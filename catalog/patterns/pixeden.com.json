@@ -1,0 +1,7 @@
+{
+  "match": "/{*}/{name}",
+  "exclude": ["/tag/{name}"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Pixeden, a free/paid resource library: every two-segment page is one resource — /<family>/<name>, e.g. /psd-mock-up-templates/minimalist-gloved-hand-holding-smartphone-psd-mockup ('Minimalist Gloved Hand Holding Smartphone PSD Mockup'), /media-icons/health-medical-icon-set ('Health & Medical Icon Set', one set per page), /photoshop-text-effects/bebel-psd-text-effect, /vector-objects/dashboard-infographic-charts-vector, /business-cards-templates/psd-corporate-business-card-vol-8. The sitemap's 2 779 two-segment URLs come from 33 resource families (psd-mock-up-templates 2 259, psd-web-elements 79, photoshop-text-effects 65, media-icons 62 …); /tag/<tag> (576) are tag listings and excluded, /<family>/page/<n> (188) pagination pages have a third segment and stay unmatched."
+}
