@@ -826,7 +826,7 @@ rest. No LLM reads individual pages.
   a pattern yet it falls back to raw sitemap URLs filtered by path slug. Entries with items get
   `capability: pages` and stop being called unreadable.
 
-### 6.2 Repo-tree adapter (4)
+### 6.2 Repo-tree adapter (4) — **done 2026-10-12** (6.12)
 GitHub tree API (one request per repo) → files under `components/`, `src/components/`, `registry/`, `ui/` become
 `code` items; `get_component` reads them through the existing repo path (safe-path rules from 1.1).
 
@@ -840,7 +840,7 @@ marketplaces with a similar endpoint get the same adapter.
 links that match the site's pattern. Skip a site after one failure. The 432 entries that expose nothing stay single
 entries until this reaches them.
 
-### 6.5 Preview images
+### 6.5 Preview images — **done 2026-10-12** (6.12)
 - `probe.mjs`: read the homepage HTML head and store `og:image` / `twitter:image` → `probe.preview`.
   Cheap, no browser.
 - `get_resource` returns `preview_image` (URL). With `include_preview: true`, return an MCP `image`
@@ -986,6 +986,40 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   with a url **26,360** / 30,378.
 - **Open:** ~3.5k page-type registry items still url-less, nearly all on skip sites with no page per item (undraw
   1,362, ui-layouts 279, 7ovr 243, thegridcn 139 …); re-run `--all` monthly (only new or changed items are fetched).
+
+### 6.12 Results (2026-10-12) — brief 21: repo trees (6.2) and preview images (6.5), Claude Code Opus 5.5 high
+- **Gap:** all 581 repo entries had 0 items (`items.mjs` read only `corpus/sites/`; 32 repos' saved `registry.json` were
+  never read). `tools/repo-trees.mjs` (`--fetch`, resumable, `GITHUB_TOKEN` optional; repo meta + commit + one recursive
+  tree per repo, ≈ 820 requests) caches `corpus/repos/<o>__<r>/tree.json` pinned to a commit sha: 273 fetched (266 ok,
+  4 archived, 1 gone).
+- **Items:** 31 registry repos → **1,390** registry items (adapter 1 on the repo's `registry.json`; only 1 of 41 serves
+  real item JSON, the rest are build inputs → code from the repo files, no install url) · 120 repos → **2,723** tree items
+  (adapter 4: component roots by tier — registry folders, package component folders, `components|ui|blocks|sections …`,
+  `src/`; docs / apps / examples / site chrome never roots; demos attach as examples; folder components are one item;
+  vendored shadcn primitives dropped (959 files in 68 repos); cap 150 per repo, round robin over folders — 4 capped).
+  **14 repos deduped** to their site (its registry items win: shadcn-ui/ui → ui.shadcn.com, magicui, react-bits, plate …).
+  Skipped by type: tool 105, template 75, agent-skill 65 (optional part not done: skill folders have no description at
+  build time), app 43, directory 28 …; 38 trees with no component files. Items 114,855 → **118,968**, entries with items
+  328 → 479; 1,694 of 2,723 tree items carry an element (sidebar 503 → 609, chart 1,137 → 1,317, modal 1,086 → 1,173).
+- **`get_component`** for repo items reads raw.githubusercontent.com at the pinned sha (HEAD fallback), folder siblings
+  included, same paging / examples, `untrusted(...)`, and a `degit` / `curl` + `git clone` line instead of `shadcn add`.
+  Hit lines name `owner/repo`. Fetch guard: safe relative path, `[\w.-]+` owner/repo, 40-hex sha or HEAD, github hosts
+  only, redirects re-checked, 2 MB.
+- **Previews:** `probe.preview` on every probe record (`bun tools/probe.mjs --previews [--retry]`): the Phase 2B crawl's
+  og:image of the entry's own page first, else a 64 KB homepage `<head>` read; each image checked once (https, public
+  host, `image/*`); generated GitHub cards skipped (custom social previews kept: 127 repos). **1,687 / 2,679** entries
+  (crawl 1,519 · probe 168); none 992 (generated GitHub card 490, no og:image 301, walled/dead 99 …). `get_resource`
+  prints `preview:` + `preview_image`; `include_preview: true` embeds png/jpeg/gif/webp ≤ 300 kB as an MCP `image` item
+  (no downscaling, no dependency — larger ones get the url). Search answers carry no previews. `catalog.json` differs
+  from before only by the `probe.preview` fields (checked by script, coordinator too).
+- **Index** 29.1 → **30.4 MB**, `loadIndex()` ~127 ms. 316 tests. **Eval unchanged** (1.000 / 0.785 · descriptive 1.000 /
+  0.758 · judged sets equal to three decimals); 5 new top-5 hits graded blind (`tools/eval/judge-2026-10-12-b21.json`:
+  3 × 2, 1 × 1, 1 × 0 — ogimagecn's "Shadcn Registry 1" for "shadcn registry", left as is).
+- **Open:** a tree item is one file or folder — relative imports outside it (tremor's `../../utils/*`) are not followed;
+  big monorepos are noisy (remotion 150 capped example components, assistant-ui 108 primitives) — an `overrides.json`
+  repo skip list would be the lever; `list_components` on a repo registry still prints the probe's 404 `HEAD/<name>.json`
+  install base; restyled libraries in the CLI layout lose their `components/ui/button.tsx`; agent-skill repos (65) as
+  docs items.
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 

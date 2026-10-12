@@ -85,4 +85,6 @@ Still running: none. u19 closed.
 | u20 (20b) | 20b filter-only answers (category / element without a query) not in name order | `phase5/category-answers` @ 5b58617 | `rankFilters` in search.mjs: filters ranked by their taxonomy concepts, ≤ 2 items per entry per round; query path byte-identical; 295 tests | 2026-10-12 | 2026-10-12 |
 
 u20 closed (worktree removed, branches kept).
-| u21 | 21 repo-tree adapter (6.2) + registry repos + preview images (6.5) | `phase6/repo-trees` | — | 2026-10-12 | — |
+| u21 | 21 repo-tree adapter (6.2) + registry repos + preview images (6.5) | `phase6/repo-trees` @ e24f69b | 273 trees cached; 1,390 repo-registry + 2,723 tree items, 14 repos deduped; previews 1,687 / 2,679; index 30.4 MB; eval unchanged, 5 hits judged blind; 316 tests | 2026-10-12 | 2026-10-12 (merged 704d069) |
+
+Still running: none. u21 closed (worktree removed, branch kept).
