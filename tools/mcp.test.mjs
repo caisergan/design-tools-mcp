@@ -5,11 +5,12 @@
 // a second server negotiates 2025-03-26 for the older protocol.
 import { test, expect, beforeAll, afterAll } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
-import { createReadStream, createWriteStream, mkdtempSync, openSync, rmSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ROOT, followProblem, isPublicHostname, isPrivateAddress, llmsUrls } from "./lib.mjs";
+import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls } from "./lib.mjs";
+import { buildIndex, packIndex } from "./search.mjs";
 import { schemaProblems as validateSchema } from "./json-schema.mjs";
 
 const SERVER = join(ROOT, "tools", "mcp.mjs");
@@ -21,8 +22,8 @@ let OUTPUT; // tool name -> outputSchema, from tools/list
 const validated = new Set();
 
 /** Server with piped stdio — the normal case. */
-function withPipes() {
-  const proc = spawn(process.execPath, [SERVER], { stdio: ["pipe", "pipe", "pipe"] });
+function withPipes(env) {
+  const proc = spawn(process.execPath, [SERVER], { stdio: ["pipe", "pipe", "pipe"], env });
   const err = [];
   proc.stderr.on("data", (d) => err.push(d));
   return { proc, input: proc.stdin, output: proc.stdout, stderr: () => Buffer.concat(err).toString() };
@@ -33,32 +34,36 @@ function withPipes() {
  * scanned file (20k in this catalog), after which pipe() fails with EBADF. Wire the child's stdio
  * to two FIFOs instead, so it still gets a real stdin/stdout pair.
  */
-function withFifos() {
+function withFifos(env) {
   const dir = mkdtempSync(join(tmpdir(), "design-mcp-test-"));
   const inFifo = join(dir, "in.fifo");
   const outFifo = join(dir, "out.fifo");
+  const errFile = join(dir, "stderr.log");
   const mkfifo = spawnSync("mkfifo", [inFifo, outFifo], { stdio: ["inherit", "inherit", "inherit"] });
   if (mkfifo.status !== 0) throw new Error(`mkfifo failed (${mkfifo.status}) — cannot reach the server's stdio`);
-  const proc = spawn("/bin/sh", ["-c", `exec '${process.execPath}' '${SERVER}' < '${inFifo}' > '${outFifo}'`], {
+  const proc = spawn("/bin/sh", ["-c", `exec '${process.execPath}' '${SERVER}' < '${inFifo}' > '${outFifo}' 2> '${errFile}'`], {
     stdio: ["inherit", "inherit", "inherit"],
+    env,
   });
   // O_RDWR on a FIFO never blocks, so both ends can be opened without ordering the child's opens.
   return {
     proc,
     input: createWriteStream(null, { fd: openSync(inFifo, "r+"), autoClose: false }),
     output: createReadStream(null, { fd: openSync(outFifo, "r+"), autoClose: false }),
-    stderr: () => "",
+    stderr: () => (existsSync(errFile) ? readFileSync(errFile, "utf8") : ""),
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
   };
 }
 
-function startServer() {
+/** `env` extends the test's environment (the hot-reload tests point a server at a scratch catalog). */
+function startServer({ env } = {}) {
+  const full = env ? { ...process.env, ...env } : undefined;
   let transport;
   try {
-    transport = withPipes();
+    transport = withPipes(full);
   } catch (e) {
     if (e.code !== "EBADF") throw e;
-    transport = withFifos();
+    transport = withFifos(full);
   }
   const pending = new Map();
   let nextId = 0;
@@ -95,7 +100,7 @@ function startServer() {
     transport.proc.kill();
     transport.cleanup?.();
   };
-  return { rpc, stop };
+  return { rpc, stop, stderr: () => transport.stderr() };
 }
 
 beforeAll(async () => {
@@ -886,4 +891,268 @@ test("get_resource without a record keeps its source text: labels, no record lin
 test("a record's keywords are searchable: an entry ranks by what its record says", async () => {
   const text = textOf(await callTool("search_resources", { query: "anti ai slop design skill", limit: 5 }));
   expect(idsOf(text)[0]).toBe("github-com-nutlope-hallmark");
+});
+
+// ------------------------------------------------------------------ phase 5: resource templates, prompts, completion
+
+const readUri = (uri) => server.rpc("resources/read", { uri });
+const contentOf = async (uri) => {
+  const { result, error } = await readUri(uri);
+  expect(error).toBeUndefined();
+  expect(result.contents).toHaveLength(1);
+  expect(result.contents[0].uri).toBe(uri);
+  return result.contents[0];
+};
+
+test("initialize announces tools, resources, prompts and completions, version 2.0.0", async () => {
+  const { result } = await legacy.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+  expect(result.capabilities).toEqual({ tools: {}, resources: { listChanged: false }, prompts: {}, completions: {} });
+  expect(result.serverInfo).toEqual({ name: "design-resources", version: "2.0.0" });
+  expect(result.instructions).toContain("design://component/{+id}");
+  expect(result.instructions).toContain("build-section");
+  await legacy.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+});
+
+test("resources: router and manifest stay listed, three templates are listed", async () => {
+  const { result } = await server.rpc("resources/list", {});
+  expect(result.resources.map((r) => r.uri)).toEqual(["design://router", "design://corpus-manifest"]);
+  expect(result.resources[0].name).toMatch(/^Agent router \(all \d+ entries\)$/);
+  expect((await contentOf("design://router")).text.length).toBeGreaterThan(1_000);
+  const templates = (await server.rpc("resources/templates/list", {})).result.resourceTemplates;
+  expect(templates.map((t) => [t.uriTemplate, t.mimeType])).toEqual([
+    ["design://resource/{id}", "application/json"],
+    ["design://component/{+id}", "text/markdown"],
+    ["design://category/{category}", "text/markdown"],
+  ]);
+  for (const t of templates) expect(t.name && t.title && t.description).toBeTruthy();
+});
+
+test("design://resource/{id} is get_resource's structuredContent as JSON, with no post data", async () => {
+  const c = await contentOf("design://resource/magicui-design");
+  expect(c.mimeType).toBe("application/json");
+  const json = JSON.parse(c.text);
+  expect(json).toEqual((await callTool("get_resource", { ref: "magicui-design" })).structuredContent.resource);
+  for (const key of ["mentions", "posts", "likes", "bookmarks", "authors"]) expect(json).not.toHaveProperty(key);
+  // a component id belongs to the other template
+  const comp = await readUri("design://resource/magicui-design/marquee");
+  expect(comp.error.code).toBe(-32002);
+  expect(comp.error.message).toContain("design://component/magicui-design/marquee");
+});
+
+test("design://component/{+id}: an item id with its slash, %2F or {registry}/{name}, answers as get_component", async () => {
+  const want = textOf(await callTool("get_component", { ref: "magicui-design/marquee" }));
+  for (const uri of ["design://component/magicui-design/marquee", "design://component/magicui-design%2Fmarquee", "design://component/magicui.design/marquee"]) {
+    const c = await contentOf(uri);
+    expect(c.mimeType).toBe("text/markdown");
+    expect(c.text).toBe(want);
+  }
+  expect(want).toContain("<untrusted-content");
+  // a docs page says so and gives its url, as get_component does
+  const page = await contentOf("design://component/navbar-gallery/1x");
+  expect(page.text).toBe(textOf(await callTool("get_component", { ref: "navbar-gallery/1x" })));
+  expect(page.text).toContain("is a docs page, not registry code: https://www.navbar.gallery/navbar/1x");
+});
+
+test("design://category/{category} is the search_resources category answer, capped, with a paging hint", async () => {
+  const c = await contentOf("design://category/fonts");
+  expect(c.mimeType).toBe("text/markdown");
+  const answer = await callTool("search_resources", { category: "fonts" });
+  expect(c.text).toBe(`${textOf(answer)}\n→ next page: search_resources({category: "fonts", offset: ${answer.structuredContent.next_offset}})`);
+  expect(bulletsOf(c.text).length).toBeLessThanOrEqual(10);
+  expect(Buffer.byteLength(c.text)).toBeLessThanOrEqual(3_000);
+});
+
+test("an unknown uri, id or category is JSON-RPC -32002 with the closest ids", async () => {
+  const cases = [
+    ["design://resource/magicuix", "magicui-design"],
+    ["design://resource/navbar%20galery", "navbar-gallery"],
+    ["design://component/magicui-design/marqee", "magicui-design/marquee"],
+    ["design://component/no-such-registry/marquee", "Unknown component id"],
+    ["design://category/typography", "Closest: fonts."],
+    ["design://category/nope", "Category ids: components, sections"],
+    ["design://nothing/here", "design://category/{category}"],
+    ["design://component/", "Unknown resource"],
+    ["design://component/%E0%A4%A", "bad percent-encoding"],
+  ];
+  for (const [uri, message] of cases) {
+    const { result, error } = await readUri(uri);
+    expect(result).toBeUndefined();
+    expect(error.code).toBe(-32002);
+    expect(error.message).toContain(message);
+    expect(error.data).toEqual({ uri });
+  }
+  expect((await server.rpc("resources/read", {})).error.code).toBe(-32602);
+});
+
+// `tool {arg:"value", …}` calls in prompt text
+const callsIn = (text) => [...text.matchAll(/\b([a-z]+(?:_[a-z]+)+) \{([^{}]*)\}/g)].map(([, name, args]) => ({ name, args: [...args.matchAll(/(?:^|,\s*)(\w+):/g)].map((m) => m[1]) }));
+
+test("prompts/list: three workflows with their arguments", async () => {
+  const { prompts } = (await server.rpc("prompts/list", {})).result;
+  expect(prompts.map((p) => [p.name, p.arguments.map((a) => `${a.name}${a.required ? "*" : ""}`)])).toEqual([
+    ["build-section", ["section*", "stack"]],
+    ["pick-typography", ["mood*"]],
+    ["design-rules", ["project"]],
+  ]);
+  for (const p of prompts) expect(p.title && p.description).toBeTruthy();
+});
+
+test("prompts/get renders each prompt with real tool names and arguments", async () => {
+  const { tools } = (await server.rpc("tools/list", {})).result;
+  const props = new Map(tools.map((t) => [t.name, Object.keys(t.inputSchema.properties)]));
+  const allArgs = new Set([...props.values()].flat());
+  const cases = [
+    ["build-section", { section: "hero" }, ['search_components {element:"hero"}', "get_install_command"]],
+    ["build-section", { section: "pricing table", stack: "next.js + tailwind" }, ['search_components {element:"pricing"}', "The project uses next.js + tailwind"]],
+    ["build-section", { section: "hero", stack: "ts-tw" }, ['search_components {element:"hero", stack:"ts-tw"}', 'get_component {ref:"<component id>", stack:"ts-tw"}']],
+    ["build-section", { section: "a \"quoted\" thing" }, ['search_resources {query:"a \\"quoted\\" thing"}']],
+    ["pick-typography", { mood: "editorial" }, ['search_resources {query:"editorial fonts", category:"fonts"}', "font pairing"]],
+    ["design-rules", {}, ['search_resources {category:"design-rules"}', "get_content"]],
+    ["design-rules", { project: "a fintech dashboard" }, ["Apply them to a fintech dashboard"]],
+  ];
+  for (const [name, args, wants] of cases) {
+    const { result, error } = await server.rpc("prompts/get", { name, arguments: args });
+    expect(error).toBeUndefined();
+    expect(result.messages).toHaveLength(1);
+    expect(result.messages[0].role).toBe("user");
+    const text = result.messages[0].content.text;
+    for (const w of wants) expect(text).toContain(w);
+    const calls = callsIn(text);
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    for (const c of calls) {
+      expect(props.has(c.name)).toBe(true);
+      for (const a of c.args) expect(props.get(c.name)).toContain(a);
+    }
+    // every snake_case word is a tool or a tool argument
+    for (const w of text.match(/\b[a-z]+_[a-z_]+\b/g) || []) expect(props.has(w) || allArgs.has(w)).toBe(true);
+  }
+});
+
+test("prompts/get: a missing required argument, an unknown prompt or argument is -32602", async () => {
+  for (const [params, message] of [
+    [{ name: "pick-typography", arguments: {} }, 'missing required argument "mood"'],
+    [{ name: "build-section", arguments: { section: "  " } }, 'missing required argument "section"'],
+    [{ name: "build-section" }, 'missing required argument "section"'],
+    [{ name: "build-section", arguments: { section: "hero", framework: "vue" } }, 'unknown argument "framework"'],
+    [{ name: "build-section", arguments: { section: 5 } }, '"section" must be a string'],
+    [{ name: "no-such-prompt" }, 'unknown prompt "no-such-prompt"'],
+  ]) {
+    const { result, error } = await server.rpc("prompts/get", params);
+    expect(result).toBeUndefined();
+    expect(error.code).toBe(-32602);
+    expect(error.message).toContain(message);
+  }
+});
+
+test("completion/complete: element ids, stacks, categories and component ids", async () => {
+  const values = async (ref, name, value) => (await server.rpc("completion/complete", { ref, argument: { name, value } })).result.completion;
+  const section = await values({ type: "ref/prompt", name: "build-section" }, "section", "her");
+  expect(section.values).toEqual(["hero"]);
+  expect((await values({ type: "ref/prompt", name: "build-section" }, "stack", "")).values).toContain("ts-tw");
+  expect((await values({ type: "ref/resource", uri: "design://category/{category}" }, "category", "fo")).values).toEqual(["fonts"]);
+  const comp = await values({ type: "ref/resource", uri: "design://component/{+id}" }, "id", "magicui-design/marq");
+  expect(comp.values).toContain("magicui-design/marquee");
+  const all = await values({ type: "ref/resource", uri: "design://component/{+id}" }, "id", "");
+  expect(all.values).toHaveLength(100);
+  expect(all.hasMore).toBe(true);
+  expect((await values({ type: "ref/prompt", name: "pick-typography" }, "mood", "ed")).values).toEqual([]);
+  const bad = await server.rpc("completion/complete", { ref: { type: "ref/prompt", name: "nope" }, argument: { name: "x", value: "" } });
+  expect(bad.error.code).toBe(-32602);
+});
+
+// ------------------------------------------------------------------ phase 7: hot reload
+// A third server reads a scratch catalog of three entries (DESIGN_MCP_TEST_* env, never the real catalog/ files)
+// and checks the files on every request (DESIGN_MCP_TEST_RELOAD_MS=0, no settle time).
+
+const FIXTURE_IDS = ["magicui-design", "navbar-gallery"];
+const realCatalog = () => loadJSON(FILE.catalog);
+const itemsOf = (ids) => ids.flatMap((id) => loadJSON(join(OUT, "items", `${id}.json`))?.items || []);
+
+function writeFixture(dir, entries) {
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: entries }));
+  writeFileSync(join(dir, "search-index.json"), JSON.stringify(packIndex(buildIndex(entries, itemsOf(entries.map((e) => e.id))))));
+}
+
+const waitFor = async (check, ms = 2_000) => {
+  for (const end = Date.now() + ms; Date.now() < end; ) {
+    if (check()) return true;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return check();
+};
+const count = (text, re) => (text.match(re) || []).length;
+
+test("hot reload: a rebuilt catalog reaches the running server; unchanged, broken or mismatched files keep the old state", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-reload-"));
+  const real = realCatalog().items;
+  const base = FIXTURE_IDS.map((id) => real.find((e) => e.id === id));
+  writeFixture(dir, base);
+  const s = startServer({
+    env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"), DESIGN_MCP_TEST_RELOAD_MS: "0" },
+  });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const summary = async () => (await s.rpc("tools/call", { name: "get_resource", arguments: { ref: "magicui-design" } })).result.structuredContent.resource.summary;
+    const searchDescription = async () => (await s.rpc("tools/list", {})).result.tools.find((t) => t.name === "search_resources").description;
+    const reloaded = () => count(s.stderr(), /reloaded \d+ entries/g);
+    const failed = () => count(s.stderr(), /reload (failed|skipped)/g);
+    expect(await summary()).toBe(base[0].desc);
+    expect(await searchDescription()).toMatch(/^Search 2 UI\/design sites & repos and the 672 /);
+
+    // a changed catalog (and its index) is picked up by the next request, tools/list counts included
+    const v2 = [{ ...base[0], desc: "hot reload v2" }, base[1], real.find((e) => e.id === "typewolf-com")];
+    writeFixture(dir, v2);
+    expect(await summary()).toBe("hot reload v2");
+    expect(await searchDescription()).toMatch(/^Search 3 UI\/design sites & repos and the 1811 /);
+    expect(await waitFor(() => reloaded() === 1)).toBe(true);
+    expect((await s.rpc("resources/list", {})).result.resources[0].name).toBe("Agent router (all 3 entries)");
+    expect((await s.rpc("tools/call", { name: "list_pages", arguments: { ref: "typewolf-com", limit: 1 } })).result.isError).toBeUndefined();
+
+    // unchanged files: no reload
+    for (let n = 0; n < 5; n++) await summary();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(reloaded()).toBe(1);
+
+    // broken JSON: the old state stays, one line on stderr, not retried on every request
+    const good = readFileSync(join(dir, "catalog.json"), "utf8");
+    writeFileSync(join(dir, "catalog.json"), good.slice(0, 500));
+    for (let n = 0; n < 3; n++) expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 1)).toBe(true);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(failed()).toBe(1);
+    expect(s.stderr()).toContain("keeping the loaded catalog");
+
+    // a catalog the index was not built from: no in-memory index build, the old state stays
+    writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: [{ ...v2[0], desc: "not indexed" }, ...v2.slice(1)] }));
+    expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 2)).toBe(true);
+    expect(s.stderr()).toContain("was built from another catalog.json");
+
+    // a missing index: the same
+    rmSync(join(dir, "search-index.json"));
+    expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 3)).toBe(true);
+    expect(reloaded()).toBe(1);
+
+    // requests in flight while the files change: every answer is whole, from the old state or the new one
+    writeFixture(dir, v2);
+    expect(await summary()).toBe("hot reload v2");
+    const v3 = [{ ...v2[0], desc: "hot reload v3" }, ...v2.slice(1)];
+    const burst = [];
+    for (let n = 0; n < 40; n++) {
+      if (n === 20) writeFixture(dir, v3);
+      burst.push(s.rpc("tools/call", { name: n % 2 ? "get_resource" : "search_resources", arguments: n % 2 ? { ref: "magicui-design" } : { query: "marquee", limit: 3 } }));
+    }
+    const answers = await Promise.all(burst);
+    for (const a of answers) {
+      expect(a.error).toBeUndefined();
+      expect(a.result.isError).toBeUndefined();
+      if (a.result.structuredContent.resource) expect(["hot reload v2", "hot reload v3"]).toContain(a.result.structuredContent.resource.summary);
+      else expect(a.result.structuredContent.total).toBeGreaterThan(0);
+    }
+    expect(await summary()).toBe("hot reload v3");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

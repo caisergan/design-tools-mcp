@@ -1,0 +1,99 @@
+# design-resources MCP server
+
+A map of UI and design resources for AI coding agents. Ask it for a navbar, a pricing section or a font pairing and
+it answers with real things to look at and real code to install, instead of the agent inventing them: about 2,700
+sites, repos and pages, and about 115,000 components, gallery examples and docs pages mapped inside them, ranked by
+a local search index.
+
+`tools/mcp.mjs` is a single-file MCP server (JSON-RPC over stdio, protocol 2025-06-18, also 2025-03-26 and
+2024-11-05) with no dependencies. It needs [Bun](https://bun.sh).
+
+## Register
+
+```sh
+claude mcp add design-resources -- bun /abs/path/tools/mcp.mjs
+```
+
+The server reads `catalog/catalog.json` and `catalog/search-index.json`. A rebuild reaches a running server without
+a restart: it checks the two files' mtimes when a request arrives (at most every 3 s) and swaps in the new catalog
+once both have settled.
+
+`catalog/corpus/` (downloaded llms.txt files, registries, sitemaps) and `catalog/items/` are not in the repo. Without
+the corpus the item layer is empty and code-reading tools fall back to the network; the network steps below fill it.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. |
+| `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. |
+| `list_pages` | The pages, gallery examples and components mapped inside one site; its raw sitemap urls when it has no pattern. |
+| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, how to get the code. |
+| `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
+| `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
+| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. |
+| `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
+
+## Resources
+
+| URI | What it returns |
+| --- | --- |
+| `design://router` | The agent router: entries by category (Markdown). |
+| `design://corpus-manifest` | What the local corpus holds (Markdown). |
+| `design://resource/{id}` | One entry as JSON, the facts `get_resource` returns. |
+| `design://component/{+id}` | What `get_component` returns for one component id, slash included (`design://component/magicui-design/marquee`); `{registry}/{name}` and `%2F` work too. |
+| `design://category/{category}` | The `search_resources` answer for one category, with its paging hint. |
+
+An unknown uri, id or category is JSON-RPC error `-32002` with the closest ids. `completion/complete` completes
+category ids, entry and component ids, element ids and build stacks.
+
+## Prompts
+
+| Prompt | Arguments | Workflow |
+| --- | --- | --- |
+| `build-section` | `section` (required), `stack` | Inspiration and components for one section, its source, one install command. |
+| `pick-typography` | `mood` (required) | Font sources and pairing references, then 2–3 pairings with a type scale. |
+| `design-rules` | `project` | DESIGN.md files and agent-skill repos, summarised as a checklist. |
+
+## Rebuild (offline)
+
+```sh
+bun tools/rebuild.mjs
+```
+
+No network. In order:
+
+1. `tools/source-curated.mjs`: `ui-design-kaynak-linkleri.md` → `catalog/sources/curated.json`.
+2. `harvest/x-ui-harvest/build_central.py` → `catalog/sources/x-community.json`. The harvest is private and
+   gitignored; the step is skipped when it is absent and the committed source file is used.
+   `catalog/sources/awesome-lists.json` is kept as it is (`bun tools/ingest.mjs <url>` refreshes it over the network).
+3. `tools/build.mjs`: the sources, the network caches (`catalog/probe.json`, `reachability.json`, `blocklist.json`),
+   `catalog/overrides.json` and the metadata records in `catalog/metadata/` → `catalog/catalog.json`, `ROUTER.md`,
+   `llms.txt`; then `tools/index.mjs` → `catalog/items/` and `catalog/search-index.json`.
+
+A rebuild with no source change leaves `catalog/catalog.json` byte-identical.
+
+## Refresh over the network
+
+Each step writes a cache the rebuild reads. Run them in this order, then `bun tools/rebuild.mjs`.
+
+1. Endpoints and corpus: `bun tools/probe.mjs` (llms.txt, registries, skills → `catalog/probe.json`),
+   `bun tools/fetch.mjs` (downloads them into `catalog/corpus/`), `bun tools/prune.mjs --apply` (reachability →
+   `catalog/reachability.json`).
+2. Sitemaps: `bun tools/sitemaps.mjs` → `corpus/sites/<domain>/sitemap.json`.
+3. Patterns: `bun tools/patterns.mjs --fetch-filters` fetches the filter pages of the patterns in `catalog/patterns/`
+   (the patterns themselves are hand-written; `--suggest` / `--check` help, offline). 21st.dev:
+   `bun tools/api-21st.mjs --fetch` and `--categories`.
+4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all`.
+5. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
+   `bun tools/crawl.mjs --queue` writes their digests.
+6. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
+   `bun tools/metadata-run.mjs` (or `tools/metadata-herdr.sh`) runs the extraction sessions (this step uses an LLM),
+   `bun tools/metadata-check.mjs` validates the records.
+
+## Tests and eval
+
+```sh
+bun test ./tools        # no network; reads catalog/ and catalog/corpus/
+bun tools/eval.mjs      # recall@5, MRR and nDCG@5 of search_resources on tools/eval/
+```

@@ -79,3 +79,8 @@ Still running: none. Brief 18 merged and closed (MCP-PLAN 2B.1).
 | u19 (19b) | 19b navigational queries: exact name / domain / former name first, typo-tolerant, two guards; fresh held-out 35 q (Claude Code Opus 5.5 high, same session) | `phase2b/ranking-names` @ 232f1e4 | fresh held-out 0.943/0.789/0.852 → 0.971/0.876/0.890; old eval unchanged; 266 tests | 2026-10-12 | 2026-10-12 |
 
 Still running: none. u19 closed.
+
+2026-10-12: briefs 20 (Phase 5 + 7, `briefs/phase-5/20-resources-prompts-housekeeping.md`) and 21 (6.2 repo trees + 6.5 previews, `briefs/phase-6/21-repo-trees-previews.md`) launched in parallel, both Claude Code Opus 5.5 high.
+| u20 | 20 Phase 5 resources/templates/prompts + Phase 7 hot reload, rebuild command, README, v2.0.0 | `phase5/resources-housekeeping` @ 5bf1ce6 | 3 templates (-32002 + closest ids), 3 prompts, completions, tools/reload.mjs, bun tools/rebuild.mjs (no-op byte-identical), tools/README.md, v2.0.0; 287 tests, eval identical | 2026-10-12 | 2026-10-12 (merged 48cb726) |
+| u20 (20b) | 20b filter-only answers (category / element without a query) not in name order | `phase5/category-answers` | — | 2026-10-12 | — |
+| u21 | 21 repo-tree adapter (6.2) + registry repos + preview images (6.5) | `phase6/repo-trees` | — | 2026-10-12 | — |

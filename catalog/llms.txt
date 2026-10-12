@@ -1339,4 +1339,4 @@
 
 ## Optional
 
-- [Full catalog JSON](/Users/egeayyildiz/Desktop/personal-projects/design-tools/catalog/catalog.json): structured index with probe results
+- [Full catalog JSON](catalog.json): structured index with probe results
