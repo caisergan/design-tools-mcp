@@ -88,3 +88,8 @@ u20 closed (worktree removed, branches kept).
 | u21 | 21 repo-tree adapter (6.2) + registry repos + preview images (6.5) | `phase6/repo-trees` @ e24f69b | 273 trees cached; 1,390 repo-registry + 2,723 tree items, 14 repos deduped; previews 1,687 / 2,679; index 30.4 MB; eval unchanged, 5 hits judged blind; 316 tests | 2026-10-12 | 2026-10-12 (merged 704d069) |
 
 Still running: none. u21 closed (worktree removed, branch kept).
+
+2026-10-12 (evening): rest of Phase 6 — briefs 22 (repo item follow-ups), 23 (6.4 render at scale: engine, pilot, batch kit 23b; queue `sites/render-sites.tsv`), 24 (6.6 screenshots) launched in parallel, all Claude Code Opus 5.5 high. 6.7 re-probe stays with the coordinator after the merges.
+| u22 | 22 repo items: imports followed in get_component, noisy repos + `repo_trees` overrides, repo registry install base | `phase6/repo-items-fixes` @ 821b6d6 | repo-imports.mjs (depth 3, ≤ 15 files, versions); survey + 3 rules + 8 overrides; no 404 install base; items 118,757; 338 tests; eval unchanged | 2026-10-12 | 2026-10-12 (merged; u22 closed) |
+| u23 | 23 render at scale: measure, engine (scroll / paging / walls), pilot (7 over-cap at 5,000, ~20 rows), batch brief 23b | `phase6/render-scale` | — | 2026-10-12 | — |
+| u24 | 24 screenshots: tools/screenshot.mjs (≤ 300, session catalog-shot), served by get_resource | `phase6/screenshots` | — | 2026-10-12 | — |

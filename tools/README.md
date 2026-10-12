@@ -31,7 +31,7 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
-| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with a `degit` / `curl` line instead of a shadcn install. |
+| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
 
 ## Resources
@@ -89,7 +89,9 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
 5. Repo trees: `GITHUB_TOKEN=$(gh auth token) bun tools/repo-trees.mjs --fetch` caches each component repo's GitHub
    tree in `corpus/repos/<owner>__<repo>/tree.json` (resumable, ≤ 2 requests/s; without a token GitHub allows 60
    requests an hour). `--report` shows which repos qualify and why the rest are skipped; `--sample <owner__repo>` the
-   items one tree gives. The rebuild turns the trees into `code` items (`from: "repo-tree"`).
+   items one tree gives, `--survey` every tree repo's items, element share and roots. The rebuild turns the trees into
+   `code` items (`from: "repo-tree"`); `catalog/overrides.json` `repo_trees["owner/repo"]` (`skip`, `roots`, `exclude`,
+   `max`) corrects a repo the rules read wrong.
 6. Preview images: `bun tools/probe.mjs --previews` → `probe.preview` in `catalog/probe.json` (the crawl digest's
    og:image, else the homepage's `<head>`; each image checked once). `--retry` re-checks the ones that failed for a
    passing reason (timeouts, 5xx).

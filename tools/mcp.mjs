@@ -27,7 +27,8 @@ import { flags } from "./build.mjs";
 import { TAXONOMY } from "./tag.mjs";
 import { loadItems, stackOf } from "./items.mjs";
 import { patternFile } from "./sitemap-items.mjs";
-import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem } from "./repo-trees.mjs";
+import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem, vendoredPrimitive, loadRepoOverrides, repoOverrideOf, repoTreeOptions } from "./repo-trees.mjs";
+import { followImports, IMPORT_DEPTH, IMPORT_FILES_MAX, commonDir, copyCommand, importContext, aliasConfig, nearestFile, dirOf, joinPath, resolveFile, parseJsonc, withVersion } from "./repo-imports.mjs";
 import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE } from "./search.mjs";
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
@@ -98,6 +99,7 @@ function applyState(st) {
   registryCache.clear();
   listedCache.clear();
   repoTreeCache.clear();
+  repoTextCache.clear();
 }
 
 const itemTotal = (id) => {
@@ -620,6 +622,15 @@ function itemBase(it) {
   return reg?.item_status === 200 && reg.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
 }
 const registryGated = (it) => [401, 403].includes(registryOf(it)?.item_status);
+/**
+ * Where list_components says a registry's item JSON is. A site: its index folder (get_component and get_install_command
+ * find the layout live). A repo: itemBase, else the base of an item's verified install_url, else null — a repo's
+ * registry.json is a build input there, not a served registry (brief 21: 40 of 41).
+ */
+function installBase(it) {
+  if (it.kind !== "repo") return String(registryOf(it)?.url || "").replace(/\/[^/]+\.json$/, "") || null;
+  return itemBase(it) || S.items.find((i) => i.parent === it.id && i.install_url)?.install_url.replace(/\/[^/]+\.json$/, "") || null;
+}
 
 /** The registry index saved in the corpus (`registry.json`), as a list of `{name, …}`. */
 const registryCache = new Map();
@@ -788,7 +799,7 @@ async function toolGetResource({ ref, include_preview = false } = {}) {
           ? `reachable: yes — ${it.reach.how} (checked ${(it.reach.checked_at || "").slice(0, 10)})`
           : `reachable: NO — ${it.reach.reason}: ${it.reach.detail || ""} · open ${it.url} in a browser instead`,
       );
-    if (reg) lines.push(`registry index: ${reg.url} (${reg.items ?? "?"} items${p.registry?.item_status === 401 || reg.item_status === 401 ? ", some or all items need a licence key" : ""})`);
+    if (reg) lines.push(`registry index: ${reg.url} (${reg.items ?? "?"} items${p.registry?.item_status === 401 || reg.item_status === 401 ? ", some or all items need a licence key" : ""}${it.kind === "repo" && !installBase(it) ? "; no item JSON served — get_component reads the repo files" : ""})`);
     if (p.llms) lines.push(`llms.txt: ${p.llms.url} — "${p.llms.title || ""}" (${p.llms.links} links)`);
     if (p.llms_full) lines.push(`llms-full.txt: ${p.llms_full.url}`);
     if (it.kind === "repo") lines.push(`clone: git clone ${it.url}.git`);
@@ -942,7 +953,7 @@ async function toolListComponents({ ref, query = "", type = "", limit = 60, offs
     }
   }
   if (!list?.length) return empty(`${it.name}: registry index is empty (${reg.url}).`);
-  const base = reg.url.replace(/\/[^/]+\.json$/, "");
+  const base = installBase(it);
   const words = wordsOf(query);
   const wantType = registryType(type);
   const matching = list.filter((c) => (!wantType || c.type === wantType) && (!words.length || componentMatches(c, words)));
@@ -969,7 +980,7 @@ async function toolListComponents({ ref, query = "", type = "", limit = 60, offs
   });
   return answer(
     [
-      `${it.name} — ${list.length} components (${shown}, ${from}); install with \`npx shadcn@latest add ${base}/<name>.json\``,
+      `${it.name} — ${list.length} components (${shown}, ${from}); ${base ? `install with \`npx shadcn@latest add ${base}/<name>.json\`` : `no shadcn install — read with get_component(ref: "${it.id}", name: "<name>")`}`,
       ...lines,
       ...(data.next_offset !== null ? [`→ more: offset=${data.next_offset}`] : []),
     ].join("\n"),
@@ -1539,15 +1550,25 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
 // as its registry.json lists them. Paths pass the 1.1 safe-path rule; only github.com and raw.githubusercontent.com are fetched.
 
 const repoTreeCache = new Map();
-/** The component of a repo's cached tree whose main file is `path`, or null (no cache here, or a newer rule set). */
-function treeComponent(it, path) {
+/**
+ * A repo's cached tree as get_component reads it: the components the build made items of, the path set imports resolve
+ * against (null without a cached tree), and the files that are the repo's own components (tree items, registry.json files).
+ */
+function repoTree(it) {
   if (!repoTreeCache.has(it.id)) {
     const tree = loadTree(it);
-    repoTreeCache.set(it.id, tree?.status === "ok" ? treeComponents(tree.paths || []).items : []);
+    const ok = tree?.status === "ok";
+    // the build's rules, the repo's overrides.json repo_trees entry included, so the item's main file names its component
+    const components = ok ? treeComponents(tree.paths || [], repoTreeOptions(repoOverrideOf(it, loadRepoOverrides().byRepo))).items : [];
+    const own = new Set(components.flatMap((c) => c.files));
+    for (const c of localRegistry(it)) for (const f of Array.isArray(c.files) ? c.files : []) if (typeof f?.path === "string") own.add(f.path);
+    repoTreeCache.set(it.id, { components, paths: ok ? new Set(tree.paths || []) : null, own });
     if (repoTreeCache.size > SECTION_CACHE_MAX) repoTreeCache.delete(repoTreeCache.keys().next().value);
   }
-  return repoTreeCache.get(it.id).find((c) => c.path === path) || null;
+  return repoTreeCache.get(it.id);
 }
+/** The component of a repo's cached tree whose main file is `path`, or null (no cache here, or a newer rule set). */
+const treeComponent = (it, path) => repoTree(it).components.find((c) => c.path === path) || null;
 
 /** GET one file from GitHub, every redirect re-checked → { status, text, cut }; status 0 on a network error. */
 async function githubFile(url) {
@@ -1570,25 +1591,63 @@ async function githubFile(url) {
   return { status: 0 };
 }
 
-/** The files of one repo component, read live: at `ref`, then at HEAD for a file the commit no longer has. */
-async function repoFiles(owner, repo, ref, paths) {
-  const parts = [];
-  const missing = [];
-  for (const path of paths) {
-    const url = rawFileUrl({ owner, repo, ref, path });
-    if (!url) {
-      missing.push(`${path} (not a safe path)`);
-      continue;
-    }
-    let got = await githubFile(url);
-    if (got.status === 404 && ref !== "HEAD") got = await githubFile(rawFileUrl({ owner, repo, ref: "HEAD", path }));
-    if (got.status === 200) parts.push({ path, content: got.text });
-    else missing.push(`${path} (${got.status ? `HTTP ${got.status}` : "network error"})`);
-  }
-  return { parts, missing };
+/** One repo file, read live at `ref`, then at HEAD when the commit no longer has it → { text } | { problem }. */
+async function repoFile(owner, repo, ref, path) {
+  const url = rawFileUrl({ owner, repo, ref, path });
+  if (!url) return { problem: "not a safe path" };
+  let got = await githubFile(url);
+  if (got.status === 404 && ref !== "HEAD") got = await githubFile(rawFileUrl({ owner, repo, ref: "HEAD", path }));
+  return got.status === 200 ? { text: got.text } : { problem: got.status ? `HTTP ${got.status}` : "network error" };
 }
 
-const shellQuote = (s) => (/^[\w./@#:-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`);
+/** The files of one repo component (an example's), read live → { parts, missing }. */
+async function repoFiles(owner, repo, ref, paths) {
+  const got = await pool(paths, 6, (path) => repoFile(owner, repo, ref, path));
+  return {
+    parts: paths.map((path, k) => ({ path, content: got[k].text })).filter((p) => typeof p.content === "string"),
+    missing: paths.map((path, k) => (got[k].problem ? `${path} (${got[k].problem})` : null)).filter(Boolean),
+  };
+}
+
+// tsconfig.json and package.json of the package that holds a component: read once per repo, like its tree
+const repoTextCache = new Map();
+function repoText(owner, repo, ref, path) {
+  const key = `${owner}/${repo}@${ref}:${path}`;
+  if (!repoTextCache.has(key)) {
+    repoTextCache.set(key, repoFile(owner, repo, ref, path).then((r) => r.text ?? null, () => null));
+    if (repoTextCache.size > SECTION_CACHE_MAX * 2) repoTextCache.delete(repoTextCache.keys().next().value);
+  }
+  return repoTextCache.get(key);
+}
+
+/**
+ * What a component's imports resolve against (tools/repo-imports.mjs): the tree, the nearest tsconfig.json / jsconfig.json
+ * (`paths`, `baseUrl`; a config with neither that extends a file of the repo is read through that file) and the nearest
+ * package.json (dependency versions).
+ */
+async function repoImportContext(owner, repo, ref, files, main) {
+  const cfgPath = nearestFile(files, dirOf(main), ["tsconfig.json", "jsconfig.json"]);
+  const pkgPath = nearestFile(files, dirOf(main), ["package.json"]);
+  const [cfgText, pkgText] = await Promise.all([cfgPath && repoText(owner, repo, ref, cfgPath), pkgPath && repoText(owner, repo, ref, pkgPath)]);
+  let config = cfgText ? aliasConfig(cfgText, cfgPath) : null;
+  if (config && !config.paths.length && config.baseUrl === null && /^\.\.?\//.test(config.extends || "")) {
+    const basePath = resolveFile(files, joinPath(dirOf(cfgPath), config.extends));
+    const baseText = basePath && (await repoText(owner, repo, ref, basePath));
+    if (baseText) config = aliasConfig(baseText, basePath) || config;
+  }
+  return { ctx: importContext(files, main, config), pkg: parseJsonc(pkgText) };
+}
+
+const depName = (d) => d.replace(/(?<=.)@[^/]*$/, "");
+/**
+ * A repo component's dependencies: its registry.json entry's, then the npm packages its files import (versions from the
+ * package's package.json when it was read), and the vendored shadcn/ui primitives it imports as registryDependencies.
+ */
+function repoDeps(deps, got, pkg) {
+  const dependencies = [...deps.dependencies];
+  for (const name of got.packages) if (!dependencies.some((d) => depName(d) === name)) dependencies.push(withVersion(name, pkg));
+  return { ...deps, dependencies, registryDependencies: [...new Set([...deps.registryDependencies, ...got.skipped])] };
+}
 
 async function repoComponent({ it, item, include_examples, offset, max_chars, data }) {
   const blob = blobParts(item.url);
@@ -1613,31 +1672,47 @@ async function repoComponent({ it, item, include_examples, offset, max_chars, da
     data.name = item.name;
     examples = (item.examples || []).map((p) => ({ name: p, paths: [p] }));
   }
-  const deps = depsOf(def);
   const main = blob?.path || paths[0] || "";
-  const dir = paths.length > 1 && main.includes("/") ? main.slice(0, main.lastIndexOf("/")) : null;
-  const sameDir = dir && paths.every((p) => p.startsWith(`${dir}/`));
-  const copy = sameDir
-    ? `npx degit ${owner}/${repo}/${dir}#${ref} ${shellQuote(dir.split("/").pop())}`
-    : main
-      ? `curl -LO ${rawFileUrl({ owner, repo, ref, path: main })}`
-      : `git clone https://github.com/${owner}/${repo}.git`;
-  const label = `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${sameDir ? dir : main}`;
+  const rawOf = (path) => `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${path}`;
   // a repo registry whose raw item JSON answers (the probe saw it) is a real shadcn install target
   const install = item.install_url ? installCommand([item.install_url]) : null;
-  Object.assign(data, { ...deps, type: deps.type || item.type || null, id: item.id, page_url: item.url || null, source: label, stacks: item.stacks || [], install_url: item.install_url || null, install_command: install });
-  if (!paths.length) return answer(`${it.name}/${item.name}: no file list for this component — open ${item.url || it.url}.`, { ...data, status: "unavailable" }, item.url ? [pageLink(item.url, item.name)] : []);
-  const got = await repoFiles(owner, repo, ref, paths);
-  if (!got.parts.length)
-    return answer(`${it.name}/${item.name}: GitHub did not return its files (${got.missing.join("; ")}). Open ${item.url || it.url}.`, { ...data, status: "unavailable" }, item.url ? [pageLink(item.url, item.name)] : []);
+  const pageLinks = item.url ? [pageLink(item.url, item.name)] : [];
+  Object.assign(data, { ...depsOf(def), type: depsOf(def).type || item.type || null, id: item.id, page_url: item.url || null, source: rawOf(commonDir(paths) ?? main), stacks: item.stacks || [], install_url: item.install_url || null, install_command: install });
+  if (!paths.length) return answer(`${it.name}/${item.name}: no file list for this component — open ${item.url || it.url}.`, { ...data, status: "unavailable" }, pageLinks);
+  // the component's own files, then the local files they import (tools/repo-imports.mjs), resolved against the cached tree
+  const tree = repoTree(it);
+  const imports = tree.paths && main ? await repoImportContext(owner, repo, ref, tree.paths, main) : null;
+  const got = await followImports(paths, {
+    ctx: imports?.ctx || null,
+    // a refused redirect (off GitHub) on one file is that file's problem, not the answer's
+    read: (path) => repoFile(owner, repo, ref, path).catch((e) => ({ problem: e.message })),
+    // a vendored shadcn/ui primitive the component imports is a registry dependency, unless it is one of the repo's own
+    skip: (path) => (tree.own.has(path) ? null : vendoredPrimitive(path)),
+  });
+  const own = got.parts.filter((p) => !p.imported);
+  const imported = got.parts.filter((p) => p.imported);
+  if (!own.length)
+    return answer(`${it.name}/${item.name}: GitHub did not return its files (${got.missing.join("; ")}). Open ${item.url || it.url}.`, { ...data, status: "unavailable" }, pageLinks);
+  const deps = repoDeps(depsOf(def), got, imports?.pkg);
   const body = joinParts(got.parts);
-  Object.assign(data, { files: got.parts.map((p) => ({ path: p.path, chars: p.content.length })), chars: body.length });
+  const all = got.parts.map((p) => p.path);
+  const label = rawOf(commonDir(all) ?? main);
+  const copy = copyCommand({ owner, repo, ref }, all, commonDir(own.map((p) => p.path)));
+  Object.assign(data, deps, { type: deps.type || item.type || null, source: label, files: got.parts.map((p) => ({ path: p.path, chars: p.content.length })), chars: body.length });
+  const list = (paths, cap = 10) => `${paths.slice(0, cap).join(", ")}${paths.length > cap ? `, … (${paths.length - cap} more)` : ""}`;
   const head = [
     `# ${it.name}/${item.name} (GitHub ${owner}/${repo} @ ${ref === "HEAD" ? "HEAD" : ref.slice(0, 7)})`,
     ...(data.type ? [`type: ${data.type}`] : []),
     ...depLines(deps),
-    `files: ${got.parts.map((p) => p.path).join(", ")}${got.missing.length ? ` · not read: ${got.missing.join(", ")}` : ""}`,
-    install ? `install: ${install}` : `install: no shadcn registry item — copy the files: ${copy} (or git clone https://github.com/${owner}/${repo}.git)`,
+    `files: ${own.map((p) => p.path).join(", ")}`,
+    ...(imported.length ? [`imports: ${imported.map((p) => p.path).join(", ")} (local files the component imports, depth ≤ ${IMPORT_DEPTH})`] : []),
+    ...(got.omitted.length ? [`+${got.omitted.length} more imports not included (cap ${IMPORT_FILES_MAX} files, depth ${IMPORT_DEPTH}): ${list(got.omitted)}`] : []),
+    ...(got.unresolved.length ? [`not found in the tree: ${list(got.unresolved.map((u) => `${u.spec} (in ${u.from.split("/").pop()})`), 6)}`] : []),
+    ...(got.assets.length ? [`assets (not inlined): ${list(got.assets, 6)}`] : []),
+    ...(got.missing.length ? [`not read: ${got.missing.join(", ")}`] : []),
+    install
+      ? `install: ${install}`
+      : `install: no shadcn registry item — ${copy ? `copy the files: ${copy} (or git clone https://github.com/${owner}/${repo}.git)` : `git clone https://github.com/${owner}/${repo}.git (the files above are spread over the repo)`}`,
     ...(item.url ? [`page: ${item.url}`] : []),
     "",
   ].join("\n");
@@ -1744,11 +1819,16 @@ async function installTarget(input) {
     if (got?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
     if (got?.def) return ok(url, got.def, "live");
   }
+  // a repo's registry.json is a build input: the probe saw its raw item JSON answer 404, no other layout serves it
+  if (entry.kind === "repo") return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url });
   const found = await resolveItemBase(reg.url, key, { ua: UA });
   if (found?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
   if (!found?.data) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url });
   return ok(`${found.base}/${encodeURIComponent(key)}.json`, found.data, "live");
 }
+
+/** A repo component with code: not a shadcn install target, but get_component reads its files from GitHub. */
+const repoCode = (id) => byItemId.get(id)?.access === "code" && byId.get(byItemId.get(id).parent)?.kind === "repo";
 
 const SKIP_WHY = {
   page: "docs page, no code",
@@ -1794,7 +1874,7 @@ async function toolGetInstallCommand({ items = [], package_manager = "npx" } = {
   if (skipped.length) {
     lines.push(`not included (${skipped.length}):`);
     for (const s of skipped)
-      lines.push(`- ${s.input} — ${SKIP_WHY[s.reason]}${s.url ? `: ${s.url}` : ""}${s.closest.length ? ` · closest ids: ${s.closest.join(", ")}` : ""}`);
+      lines.push(`- ${s.input} — ${SKIP_WHY[s.reason]}${s.url ? `: ${s.url}` : ""}${s.closest.length ? ` · closest ids: ${s.closest.join(", ")}` : ""}${repoCode(s.id) ? ` · get_component("${s.id}") returns its files` : ""}`);
   }
   return answer(lines.join("\n"), data, ok.map((o) => jsonLink(o.url, o.name)));
 }

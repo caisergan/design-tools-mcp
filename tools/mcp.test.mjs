@@ -1375,3 +1375,44 @@ test("screenshots: a broken or missing manifest is no screenshots; a new one rel
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ------------------------------------------------------------------ brief 22: repo install base, overrides
+
+test("list_components on a repo registry: no install base unless its item JSON is real; each line keeps its pinned blob url", async () => {
+  const r = await callTool("list_components", { ref: "github-com-arihantcodes-spectrum-ui", limit: 3 });
+  const text = textOf(r);
+  expect(text).not.toContain(".json`");
+  expect(text).not.toContain("/HEAD/<name>.json");
+  expect(text).toContain('no shadcn install — read with get_component(ref: "github-com-arihantcodes-spectrum-ui", name: "<name>")');
+  expect(r.structuredContent.install_base).toBeNull();
+  for (const line of bulletsOf(text)) expect(line).toMatch(/ · https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\//);
+  // the one repo whose raw item JSON answers keeps its base
+  const real = await callTool("list_components", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" });
+  expect(real.structuredContent.install_base).toBe("https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD");
+  expect(textOf(real)).toContain("install with `npx shadcn@latest add https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD/<name>.json`");
+  // a site registry is unchanged
+  expect((await callTool("list_components", { ref: "magicui.design", limit: 1 })).structuredContent.install_base).toBe("https://magicui.design/r");
+});
+
+test("get_install_command and get_resource name no install base for a repo registry that serves no item JSON (no network)", async () => {
+  const r = await callTool("get_install_command", {
+    items: ["github-com-arihantcodes-spectrum-ui/agent-plan", "github-com-tremorlabs-tremor/bar-chart", "github-com-joachimbrasier-shadcn-stacked-progress-bar/stacked-progress-bar"],
+  });
+  expect(r.structuredContent.urls).toEqual(["https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD/stacked-progress-bar.json"]);
+  expect(r.structuredContent.skipped.map((s) => [s.id, s.reason])).toEqual([
+    ["github-com-arihantcodes-spectrum-ui/agent-plan", "unavailable"],
+    ["github-com-tremorlabs-tremor/bar-chart", "no-registry"],
+  ]);
+  expect(textOf(r)).toContain('get_component("github-com-arihantcodes-spectrum-ui/agent-plan") returns its files');
+  expect(textOf(r)).toContain('get_component("github-com-tremorlabs-tremor/bar-chart") returns its files');
+  const res = textOf(await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui" }));
+  expect(res).toMatch(/\nregistry index: https:\/\/raw\.githubusercontent\.com\/arihantcodes\/spectrum-ui\/HEAD\/registry\.json \(\d+ items; no item JSON served — get_component reads the repo files\)\n/);
+  expect(textOf(await callTool("get_resource", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" }))).not.toContain("no item JSON served");
+});
+
+test("repo_trees overrides reach the items: a skipped repo has none, a rooted one only its packages", async () => {
+  expect((await callTool("get_resource", { ref: "github-com-damianricobelli-stepperize" })).structuredContent.resource.mapped).toBeNull();
+  const hits = (await callTool("search_components", { registry: "github-com-remotion-dev-remotion", limit: 50 })).structuredContent.hits;
+  expect(hits.length).toBeGreaterThan(20);
+  for (const h of hits) expect(h.url).toMatch(/\/packages\/(transitions|shapes|player|motion-blur|light-leaks|starburst|animated-emoji|rough-notation|gif|lottie|three|maptiler|rive|skia)\//);
+});
