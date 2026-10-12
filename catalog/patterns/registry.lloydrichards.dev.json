@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: every component is a Storybook docs page behind one path with a query (/storybook/?path=/docs/ui-radix-accordion--docs, 136 of them on the 1.16 MB index) and the item matcher ignores queries, so all 136 collapse into one url; the only per-component files are /v3/radix/<name>-story.json, not pages. 2026-10-12.",
+  "status": "hand"
+}

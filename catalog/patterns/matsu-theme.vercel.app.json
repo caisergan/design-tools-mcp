@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: Matsu is a theme for shadcn/ui shipped as a demo app — the whole site is a Next.js shell plus /dashboard and /login (plain 17 kB, 4 same-host links, rendered 4). No per-component or docs pages, no sitemap (robots.txt declares none), 2026-10-12.",
+  "status": "hand"
+}

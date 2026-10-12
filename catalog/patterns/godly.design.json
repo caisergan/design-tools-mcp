@@ -1,0 +1,7 @@
+{
+  "match": ["/app/{name}", "/website/{name}", "/templates/{name}"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Godly is a curated design gallery: /app/<name> is one app showcase with its screens and icon (/app/not-boring-calculator = '(Not Boring) Calculator - App Screenshots & Icon', 834 urls), /website/<name> one showcased website (40) and /templates/<name> one template page (163) — 1,037 items. The sitemap urls have no trailing slash and the canonical page adds one (308 → 200), so item pages answer 308 on the sitemap form and 200 with '/'. App / site names, so tag_names false. /posts, /trending, /apps, /websites are listings."
+}

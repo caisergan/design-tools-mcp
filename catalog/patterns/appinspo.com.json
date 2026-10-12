@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the gallery is one client-rendered app whose cards are external links. Rendered /tagged/mobile has 84 links but only 3 same-host (/ai-design-skill, /auth, /), and the 3 kB plain shell has none; there is no per-inspiration url (no sitemap either, /sitemap.xml 404, robots.txt has no rules), so nothing to map. 2026-10-12.",
+  "status": "hand"
+}

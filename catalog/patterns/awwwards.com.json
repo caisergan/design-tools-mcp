@@ -1,0 +1,10 @@
+{
+  "match": "/sites/{name}",
+  "urls_from": ["/websites/sites_of_the_day/"],
+  "paginate": { "param": "page", "max": 150 },
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 3000,
+  "status": "hand",
+  "note": "Awwwards is the site-of-the-day awards gallery: /sites/<name> is one awarded website (/sites/heron-ai). No usable sitemap (robots.txt declares https://www.awwwards.com/sitemap.xml but that url is an HTML meta-refresh page and /sitemap.xml/ is a 404). The plain /websites/sites_of_the_day/ listing shows 31 sites per page and pages on with '?page=N' (robots.txt only disallows '/websites/?' — the bare listing's own query — not the per-category query, and pages 2, 3, 100 and 200 each return 31 new sites), so the listing is the url source and max 150 pages. The archive is far over the cap, so max_items keeps the first 3,000 in listing order. Site names, so tag_names false; /websites/<filter>/ listings, /academy/*, /market/*, /directory/* and /jobs/* are not matched."
+}

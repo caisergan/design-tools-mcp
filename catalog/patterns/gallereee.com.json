@@ -1,0 +1,7 @@
+{
+  "match": "/websites/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Gallereee is an inspirational-website gallery: /websites/<project> is one showcased portfolio site (/websites/bou = 'Bou — Inspirational Portfolio Websites'). 181 urls in the sitemap, no cap needed. Sites are named after their owners, so tag_names false. /templates/<name> (15, templates for sale), /style/<name>, /type/<name> and /tools/<name> are listings."
+}
