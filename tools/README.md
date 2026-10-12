@@ -28,10 +28,10 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. |
 | `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. |
 | `list_pages` | The pages, gallery examples and components mapped inside one site; its raw sitemap urls when it has no pattern. |
-| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, how to get the code. |
+| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB). |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
-| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. |
+| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
 
 ## Resources
@@ -85,9 +85,16 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    (the patterns themselves are hand-written; `--suggest` / `--check` help, offline). 21st.dev:
    `bun tools/api-21st.mjs --fetch` and `--categories`.
 4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all`.
-5. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
+5. Repo trees: `GITHUB_TOKEN=$(gh auth token) bun tools/repo-trees.mjs --fetch` caches each component repo's GitHub
+   tree in `corpus/repos/<owner>__<repo>/tree.json` (resumable, ≤ 2 requests/s; without a token GitHub allows 60
+   requests an hour). `--report` shows which repos qualify and why the rest are skipped; `--sample <owner__repo>` the
+   items one tree gives. The rebuild turns the trees into `code` items (`from: "repo-tree"`).
+6. Preview images: `bun tools/probe.mjs --previews` → `probe.preview` in `catalog/probe.json` (the crawl digest's
+   og:image, else the homepage's `<head>`; each image checked once). `--retry` re-checks the ones that failed for a
+   passing reason (timeouts, 5xx).
+7. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
    `bun tools/crawl.mjs --queue` writes their digests.
-6. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
+8. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
    `bun tools/metadata-run.mjs` (or `tools/metadata-herdr.sh`) runs the extraction sessions (this step uses an LLM),
    `bun tools/metadata-check.mjs` validates the records.
 

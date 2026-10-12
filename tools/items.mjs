@@ -5,16 +5,20 @@
 //   2 llms.txt — link lines of catalog/corpus/sites/<domain>/llms.txt that point at component pages → access page
 // After the sitemap (3) and api (5) adapters, a registry item still without a url takes the page url that
 // tools/registry-urls.mjs verified for it (catalog/corpus/sites/<domain>/registry-urls.json).
+// Repos (MCP-PLAN 6.2): a repo's saved registry.json goes through adapter 1; a repo without one gets adapter 4, the component
+// files of its cached GitHub tree (tools/repo-trees.mjs, catalog/corpus/repos/<owner>__<repo>/tree.json). A repo whose own
+// site already has registry items gets neither: the site's items carry install urls and docs pages.
 // Tags come from tools/tag.mjs (taxonomy aliases). Output: catalog/items/<entry-id>.json (generated, never edit).
 //
 //   bun tools/items.mjs            build + write catalog/items/, print items per entry and the change since last build
 //   bun tools/items.mjs --dry      build + print the report only
 import { readdirSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, saveJSON, slug } from "./lib.mjs";
+import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
 import { tagItem, loadTagOverrides, SKIP_TYPE } from "./tag.mjs";
 import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-items.mjs";
 import { apiItems } from "./api-21st.mjs";
+import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl } from "./repo-trees.mjs";
 
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
@@ -68,8 +72,9 @@ function loadAccessChecks(domain) {
   }
 }
 
-function registryItems(domain, parent, ov) {
-  const file = join(SITES, domain, "registry.json");
+/** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
+function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+  const file = join(dir, "registry.json");
   let data;
   try {
     data = loadJSON(file);
@@ -97,7 +102,7 @@ function registryItems(domain, parent, ov) {
       continue;
     }
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
-    const local = existsSync(join(SITES, domain, "items", `${slug(raw.name)}.json`));
+    const local = existsSync(join(dir, "items", `${slug(raw.name)}.json`));
     const { access, install_url } = registryAccess(reg, raw.name, checked);
     out.set(id, {
       id,
@@ -305,6 +310,76 @@ export function applyTemplateUrls(items, results) {
 export const sitemapStats = new Map();
 /** Per-entry count of urls the last buildItems() run took from registry-urls.json: entry id → { domain, filled }. */
 export const templateStats = new Map();
+/** Per-repo outcome of the last buildItems() run: entry id → { key, from, items, capped, primitives, skip, twins }. */
+export const repoStats = new Map();
+
+/** A repo registry item's page: the first file its registry.json lists, at the cached tree's commit (HEAD without one). */
+function repoRegistryUrls(entry, items, tree) {
+  let data;
+  try {
+    data = loadJSON(join(repoDirOf(entry), "registry.json"));
+  } catch {
+    return;
+  }
+  const { owner, repo } = repoParts(entry.url);
+  const files = new Map((Array.isArray(data) ? data : data?.items || []).filter((r) => r?.name).map((r) => [r.name, (r.files || []).map((f) => f?.path).find((x) => typeof x === "string")]));
+  for (const i of items) {
+    const path = files.get(i.names?.[0]);
+    const url = path && blobUrl(owner, repo, tree?.status === "ok" ? tree.sha : null, path);
+    if (url && !i.url) i.url = url;
+  }
+}
+
+/** Items of every repo entry (adapter 1 on a registry.json, else adapter 4), after the sites: `byEntry` holds the site items. */
+function repoItems(entries, byEntry, parents, overrides) {
+  const homepages = new Map();
+  for (const e of entries) {
+    if (e.kind !== "repo" || !repoKey(e)) continue;
+    const file = join(repoDirOf(e), "registry.json");
+    if (!existsSync(file)) continue;
+    try {
+      const home = loadJSON(file)?.homepage;
+      if (typeof home === "string") homepages.set(e.id, home);
+    } catch {
+      /* a broken registry.json gives no items either */
+    }
+  }
+  const twins = siteTwins(entries, { homepages });
+  const siteRegistries = new Map(); // site entry id → its registry item ids (a tree that repeats one site's names is that site)
+  for (const [id, items] of byEntry) {
+    const ids = items.filter((i) => i.from === "registry").map((i) => i.id);
+    if (ids.length) siteRegistries.set(id, new Set(ids));
+  }
+  for (const e of entries) {
+    if (e.kind !== "repo" || !repoKey(e)) continue;
+    const stat = { key: repoKey(e), from: null, items: 0, capped: 0, primitives: 0, skip: null, twins: [] };
+    const sites = (twins.get(e.id) || []).map((d) => parents.get(d)).filter(Boolean);
+    stat.twins = sites.filter((p) => (byEntry.get(p.id) || []).some((i) => i.from === "registry")).map((p) => p.id);
+    const hasRegistry = existsSync(join(repoDirOf(e), "registry.json"));
+    const sel = repoSelection(e);
+    const tree = hasRegistry || sel.take ? loadTree(e) : null;
+    let items = [];
+    if (stat.twins.length) stat.skip = "site has the registry";
+    else if (hasRegistry && (items = registryItems(`github.com/${repoParts(e.url).owner}/${repoParts(e.url).repo}`, e, overrides, repoDirOf(e))).length) {
+      repoRegistryUrls(e, items, tree);
+      stat.from = "registry";
+    } else if (!sel.take) stat.skip = sel.reason;
+    else if (sel.skills) stat.skip = "agent-skill (no tree items)";
+    else if (!tree) stat.skip = "no tree cached";
+    else if (tree.status !== "ok") stat.skip = tree.status;
+    else {
+      const t = treeItems(e, tree, { overrides });
+      const same = registryOverlap(t.items.map((i) => i.id), siteRegistries);
+      items = same ? [] : t.items;
+      Object.assign(stat, { from: "repo-tree", capped: same ? 0 : t.capped, primitives: t.primitives });
+      if (same) Object.assign(stat, { skip: "site has the same components", twins: [same] });
+      else if (!items.length) stat.skip = "no component files";
+    }
+    stat.items = items.length;
+    repoStats.set(e.id, stat);
+    if (items.length) byEntry.set(e.id, items);
+  }
+}
 
 /**
  * entries = catalog.json items → Map(entry id → items[]); `only` limits the build to one corpus folder;
@@ -315,6 +390,7 @@ export function buildItems(entries, { overrides = loadTagOverrides(), only = nul
   const byEntry = new Map();
   sitemapStats.clear();
   templateStats.clear();
+  repoStats.clear();
   const itemFixes = loadJSON(FILE.overrides, {})?.item_fixes || {};
   if (!existsSync(SITES)) return byEntry;
   for (const domain of readdirSync(SITES).sort()) {
@@ -341,6 +417,8 @@ export function buildItems(entries, { overrides = loadTagOverrides(), only = nul
     for (const i of all) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
     if (all.length) byEntry.set(parent.id, all);
   }
+  if (!only) repoItems(entries, byEntry, parents, overrides);
+  for (const [id, items] of byEntry) if (repoStats.has(id)) for (const i of items) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
   return byEntry;
 }
 
@@ -359,7 +437,7 @@ export function loadItems() {
 function report(byEntry, previous) {
   const all = [...byEntry.values()].flat();
   const n = (f) => all.filter(f).length;
-  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")}`);
+  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")} · repo-tree ${n((i) => i.from === "repo-tree")}`);
   console.log(`access: code ${n((i) => i.access === "code")} · gated ${n((i) => i.access === "gated")} · page ${n((i) => i.access === "page")} · with an element ${n((i) => i.elements.length)}`);
   console.log(`stack-merged ${n((i) => i.stacks?.length > 1)} · with demos attached ${n((i) => i.examples?.length)} · registry items with a docs url ${n((i) => i.from === "registry" && i.url)}`);
   const siteRows = [...sitemapStats.entries()]
@@ -381,6 +459,21 @@ function report(byEntry, previous) {
   if (tplRows.length) {
     console.log(`registry url templates ${tplRows.length} sites · ${tplRows.reduce((t, s) => t + s.filled, 0)} urls from templates:`);
     for (const s of tplRows) console.log(`  ${s.domain} ${s.filled} urls from templates`);
+  }
+  const repoRows = [...repoStats.values()];
+  if (repoRows.length) {
+    const n = (f) => repoRows.filter(f).length;
+    const sum = (f) => repoRows.filter(f).reduce((t, r) => t + r.items, 0);
+    console.log(`repos ${repoRows.length}: registry ${n((r) => r.from === "registry")} (${sum((r) => r.from === "registry")} items) · tree ${n((r) => r.from === "repo-tree" && r.items)} (${sum((r) => r.from === "repo-tree")} items)`);
+    const why = {};
+    for (const r of repoRows) if (r.skip) why[r.skip] = (why[r.skip] || 0) + 1;
+    console.log(`  skipped: ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
+    const twins = repoRows.filter((r) => r.twins.length);
+    if (twins.length) console.log(`  deduped (${twins.length}): ${twins.map((r) => `${r.key} → ${r.twins.join(", ")}`).join(" · ")}`);
+    const capped = repoRows.filter((r) => r.capped);
+    if (capped.length) console.log(`  capped (${capped.length}): ${capped.map((r) => `${r.key} ${r.items} (+${r.capped})`).join(" · ")}`);
+    const prim = repoRows.filter((r) => r.primitives);
+    if (prim.length) console.log(`  vendored shadcn/ui primitives left out: ${prim.reduce((t, r) => t + r.primitives, 0)} in ${prim.length} repos`);
   }
   const nav = all.filter((i) => i.elements.includes("navbar"));
   console.log(`navbar: ${nav.length} items · ${new Set(nav.filter((i) => i.from === "registry").map((i) => i.parent)).size} registries · ${nav.filter((i) => i.from === "llms").length} docs pages · ${nav.filter((i) => i.from === "sitemap").length} sitemap pages`);

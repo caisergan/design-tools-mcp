@@ -1,0 +1,518 @@
+#!/usr/bin/env bun
+// Repo-tree adapter (MCP-PLAN 6.2, adapter 4): the component files of a GitHub repo become `code` items.
+// One recursive tree request per repo (plus the repo's metadata and the commit sha it is read at), cached in
+// catalog/corpus/repos/<owner>__<repo>/tree.json; the build (tools/items.mjs) reads only the cache, never the network.
+//
+//   GITHUB_TOKEN=… bun tools/repo-trees.mjs --fetch [--force] [--limit n] [--id <entry id>[,…]]   fetch the trees (resumable)
+//   bun tools/repo-trees.mjs --report                     which repos qualify, skip reasons, items per repo (no network)
+//   bun tools/repo-trees.mjs --sample <owner__repo>       the items one cached tree gives, with their files and examples
+//
+// Without GITHUB_TOKEN the API allows 60 requests an hour: the run stops at the limit and resumes on the next one.
+// The token is read from the environment only; it is never written anywhere.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { FILE, loadJSON, saveJSON, repoParts, slug, isSafeRelPath } from "./lib.mjs";
+import { tagItem } from "./tag.mjs";
+
+export const REPOS = join(FILE.corpus, "repos");
+const UA = "Mozilla/5.0 (compatible; design-tools-catalog/1.0; +local)";
+const API = "https://api.github.com";
+const GAP_MS = 500; // ≤ 2 requests/s
+
+// ---------------------------------------------------------------- which repos
+
+// Repo types (Phase 2B records) whose files are components; the skipped ones are whole apps, templates, tools or icons.
+const TREE_TYPES = new Set(["component-library", "registry", "block-library"]);
+const SKIP_TYPES = new Set(["template", "tool", "app", "icon-set"]);
+const TREE_CATEGORIES = new Set(["components", "sections"]);
+
+/** owner__repo of a repo entry (the corpus folder name, as tools/fetch.mjs writes it), or null. */
+export function repoKey(entry) {
+  const p = entry?.kind === "repo" ? repoParts(entry.url) : null;
+  return p ? `${p.owner}__${p.repo}` : null;
+}
+export const repoDirOf = (entry) => join(REPOS, repoKey(entry));
+export const treeFileOf = (entry) => join(repoDirOf(entry), "tree.json");
+
+/** Does a repo entry get tree items? → { take, reason }; agent-skill repos are taken for their SKILL.md files. */
+export function repoSelection(entry) {
+  if (entry.kind !== "repo") return { take: false, reason: "not a repo" };
+  if (entry.reach && entry.reach.ok === false) return { take: false, reason: `unreachable (${entry.reach.reason})` };
+  const type = entry.type || null;
+  if (TREE_TYPES.has(type)) return { take: true, reason: type };
+  if (type === "agent-skill") return { take: true, reason: "agent-skill", skills: true };
+  if (SKIP_TYPES.has(type)) return { take: false, reason: `type ${type}` };
+  const cat = (entry.categories || []).find((c) => TREE_CATEGORIES.has(c));
+  if (cat) return { take: true, reason: `category ${cat}` };
+  return { take: false, reason: `type ${type || "unknown"}, not components` };
+}
+
+// ---------------------------------------------------------------- fetch
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A GitHub API client: ≤ 2 requests/s, the catalog's user agent, the token only in the Authorization header. */
+export function githubClient({ token = process.env.GITHUB_TOKEN || "", fetchImpl = fetch } = {}) {
+  let last = 0;
+  let left = null;
+  return {
+    get remaining() {
+      return left;
+    },
+    async get(path, accept = "application/vnd.github+json") {
+      const wait = last + GAP_MS - Date.now();
+      if (wait > 0) await sleep(wait);
+      last = Date.now();
+      const headers = { "user-agent": UA, accept, "x-github-api-version": "2022-11-28" };
+      if (token) headers.authorization = `Bearer ${token}`;
+      const res = await fetchImpl(`${API}${path}`, { headers, signal: AbortSignal.timeout(60_000) });
+      const rl = res.headers.get("x-ratelimit-remaining");
+      if (rl !== null) left = Number(rl);
+      return res;
+    },
+  };
+}
+
+class RateLimited extends Error {}
+
+/**
+ * One repo → the tree.json record: { repo, status, fetched_at, … }. status ok | not-found | archived | truncated | empty.
+ * Transient failures throw (nothing is cached, the next run retries); a rate limit throws RateLimited.
+ */
+export async function fetchTree(entry, gh) {
+  const { owner, repo } = repoParts(entry.url);
+  const base = { repo: `${owner}/${repo}`, entry: entry.id, fetched_at: new Date().toISOString() };
+  const check = async (res, what) => {
+    if ((res.status === 403 || res.status === 429) && gh.remaining === 0) throw new RateLimited(`rate limit reached at ${what}`);
+    if (res.status >= 500 || res.status === 403 || res.status === 429) throw new Error(`${what}: HTTP ${res.status}`);
+    return res;
+  };
+  const meta = await check(await gh.get(`/repos/${owner}/${repo}`), "repo");
+  if (meta.status === 404 || meta.status === 451) return { ...base, status: "not-found", http: meta.status };
+  if (!meta.ok) throw new Error(`repo: HTTP ${meta.status}`);
+  const m = await meta.json();
+  const info = { ...base, full_name: m.full_name, default_branch: m.default_branch, pushed_at: m.pushed_at || null };
+  if (m.archived) return { ...info, status: "archived" };
+  const branch = encodeURIComponent(m.default_branch);
+  const commit = await check(await gh.get(`/repos/${m.full_name}/commits/${branch}`, "application/vnd.github.sha"), "commit");
+  if (commit.status === 409) return { ...info, status: "empty" }; // a repo without commits
+  if (!commit.ok) throw new Error(`commit: HTTP ${commit.status}`);
+  const sha = (await commit.text()).trim();
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`commit: unexpected answer "${sha.slice(0, 60)}"`);
+  const tree = await check(await gh.get(`/repos/${m.full_name}/git/trees/${sha}?recursive=1`), "tree");
+  if (tree.status === 404 || tree.status === 409) return { ...info, sha, status: "empty" };
+  if (!tree.ok) throw new Error(`tree: HTTP ${tree.status}`);
+  const t = await tree.json();
+  const paths = (t.tree || []).filter((n) => n.type === "blob" && typeof n.path === "string").map((n) => n.path);
+  if (t.truncated) return { ...info, sha, status: "truncated", truncated: true, count: paths.length };
+  return { ...info, sha, status: "ok", truncated: false, count: paths.length, paths };
+}
+
+/** The cached tree of a repo entry, or null (never fetched, or unreadable). */
+export function loadTree(entry, file = treeFileOf(entry)) {
+  if (!existsSync(file)) return null;
+  try {
+    const t = JSON.parse(readFileSync(file, "utf8"));
+    return t && typeof t === "object" && typeof t.status === "string" ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- which files are components (pure)
+// A tree is a flat path list. Component files sit under a root: a registry folder (anywhere, also docs/registry/…), a
+// package's src/, or a components / ui / blocks / sections folder outside the docs site and app routes; a repo uses its best
+// tier only (a registry beats the packages it also publishes, a package beats the website around it). Under a root, a
+// folder that names one component (button/Button.tsx + index.ts, data-grid/data-grid-*.tsx, hero-01/…) is one item with
+// all its files; any other folder only groups items. Demo and example files attach to their component as `examples`.
+
+const COMPONENT_EXT = /\.(tsx|jsx|vue|svelte|astro)$/i;
+const ANGULAR = /\.component\.ts$/i; // the one .ts file that is clearly a component
+const SOURCE_EXT = /\.(tsx|jsx|vue|svelte|astro|ts|js|mjs|css|scss)$/i; // files that travel inside a component folder
+const COMPONENT_DIR = /^(components?|ui|blocks?|sections?|elements|primitives|widgets)$/i;
+const EXAMPLE_DIR = /^(examples?|demos?|previews?|samples?|showcase)$/i;
+const DEMO_FILE = /(^|[-_.])(demos?|examples?|previews?)([-_.]|$)/i;
+// Never the library's components, wherever they sit: build output, tests, stories, hooks, helpers, docs-site chrome.
+const SKIP_DIR =
+  /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|locales?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?)$/i;
+// File names that are never components: routes, entry points, helpers, providers, generated indexes.
+const SKIP_FILE =
+  /^(index|__.*__|.*[-_]chunk[-_]?\d+|.*[-_]icons|.*[-_]logos?|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
+const TEST_FILE = /\.(test|spec|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$/i;
+const HOOK_FILE = /^use[-_A-Z]/;
+// A website around the library: components under these prefixes are its chrome, not its components (registries excepted).
+// Build output, vendored packages and dot folders, wherever they sit.
+const NEVER_DIR = /^(node_modules|vendor|dist|build|out|coverage|\..+)$/i;
+// …and a folder word on the way to the root that says the same (packages-internal/core-docs, packages/astro-example)
+const CHROME_WORD = /(^|[-_])(docs?|website|www|site|internal|examples?|demos?|playground|sandbox|starters?|templates?|e2e|tests?|fixtures?)($|[-_])/i;
+const SITE_PREFIX = /^(?:(?:apps|sites?)\/[^/]+\/|docs?\/|website\/|www\/|site\/|examples?\/|demos?\/|playground\/|sandbox\/|templates?\/|starters?\/|src\/app\/|app\/)/i;
+// shadcn/ui primitives a repo copies in as its own dependencies
+const SHADCN_PRIMITIVES = new Set(
+  "accordion alert alert-dialog aspect-ratio avatar badge breadcrumb button button-group calendar card carousel chart checkbox collapsible combobox command context-menu dialog drawer dropdown-menu empty field form hover-card input input-group input-otp item kbd label menubar native-select navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet sidebar skeleton slider sonner spinner switch table tabs textarea toast toaster toggle toggle-group tooltip".split(" "),
+);
+export const REPO_ITEM_CAP = 150;
+const EXAMPLES_MAX = 10;
+const FILES_MAX = 30;
+
+const baseOf = (file) => file.replace(/\.component\.ts$/i, "").replace(/\.[^.]+$/, "");
+const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+const kebab = (s) => slug(String(s).replace(/([a-z0-9])([A-Z])/g, "$1-$2"));
+/** "data-grid" → "Data Grid", "AnimatedButton" → "Animated Button", "hero_01" → "Hero 01". */
+export const readable = (s) =>
+  kebab(s)
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(" ");
+const stackOfPath = (p) =>
+  /\.vue$/i.test(p) ? "vue" : /\.svelte$/i.test(p) ? "svelte" : /\.astro$/i.test(p) ? "astro" : ANGULAR.test(p) ? "angular" : "react";
+const isComponentFile = (p) => (COMPONENT_EXT.test(p) || ANGULAR.test(p)) && !TEST_FILE.test(p);
+const itemFile = (name) => !SKIP_FILE.test(kebab(baseOf(name))) && !HOOK_FILE.test(name) && !DEMO_FILE.test(baseOf(name));
+
+/** The root a component file sits under, or null: { root, tier, rest } (tier 1 registry · 2 packages/<pkg>/src · 3 component folder · 4 src). */
+export function rootOf(path) {
+  const segs = path.split("/");
+  const dirs = segs.slice(0, -1);
+  const at = (k) => ({ root: dirs.slice(0, k + 1).join("/"), rest: segs.slice(k + 1) });
+  if (dirs.some((d) => NEVER_DIR.test(d))) return null;
+  const reg = dirs.findIndex((d) => /^registry([-_][a-z0-9-]+)?$/i.test(d));
+  if (reg >= 0) return { ...at(reg), tier: 1 };
+  if (SITE_PREFIX.test(path)) return null;
+  const firstRoot = dirs.findIndex((d) => COMPONENT_DIR.test(d) || d === "src");
+  if (dirs.slice(0, firstRoot < 0 ? dirs.length : firstRoot).some((d) => CHROME_WORD.test(d))) return null;
+  const comp = dirs.findIndex((d) => COMPONENT_DIR.test(d));
+  if (dirs[0] === "packages") {
+    // a package's component folder, or the files of a one-component package (packages/combobox/src/*.tsx)
+    if (dirs.length < 3 || /^(docs?|website|www|web|site|config|eslint.*|tsconfig|typescript-config|utils|icons?|hooks|types)$/i.test(dirs[1])) return null;
+    if (comp >= 2) return { ...at(comp), tier: 2 };
+    return dirs[2] === "src" && dirs.length === 3 ? { ...at(2), tier: 2 } : null;
+  }
+  if (comp >= 0) return { ...at(comp), tier: 3 };
+  if (dirs[0] === "src" && dirs.length === 1) return { ...at(0), tier: 4 };
+  if (dirs[0] === "src" && dirs[1] === "lib" && /\.svelte$/i.test(path)) return { ...at(1), tier: 4 };
+  return null;
+}
+
+/**
+ * Component items of one tree's path list → { items: [{ slug, name, path, files, examples, stack, context }], capped, primitives }.
+ * `path` is the main file (the item's url), `files` every file of the component, `context` the folder words between the
+ * root and the item (tagging: components/navbar/… names the element). Order is stable: by path.
+ */
+export function treeComponents(paths, { cap = REPO_ITEM_CAP } = {}) {
+  const sorted = [...new Set(paths)].filter((p) => typeof p === "string" && isSafeRelPath(p)).sort();
+  // 1. roots: the best tier present wins
+  const placed = [];
+  for (const p of sorted) {
+    if (!isComponentFile(p)) continue;
+    const r = rootOf(p);
+    if (r) placed.push({ p, ...r });
+  }
+  // the best tier that gives items: a registry folder of hooks only falls through to the components next to it
+  for (const tier of [...new Set(placed.map((x) => x.tier))].sort()) {
+    const out = componentsUnder(sorted, new Set(placed.filter((x) => x.tier === tier).map((x) => x.root)), cap, tier);
+    if (out.items.length) return { ...out, tier };
+  }
+  return { items: [], capped: 0, primitives: 0, tier: null };
+}
+
+const WEBSITE_ROUTE = /^(src\/)?(app|pages)\/(.+\/)?(page|layout|_app|index)\.(tsx|jsx|js)$/;
+// Generic folder names say which variant, not which component: "dialog/standard" is the item "dialog-standard".
+const GENERIC = /^(\d+|v\d+|standard|default|basic|simple|base|primary|secondary|main|minimal|classic|modern)$/i;
+
+function componentsUnder(sorted, found, cap, tier) {
+  // a root inside another root is part of it (packages/x and packages/x/src)
+  const roots = new Set([...found].filter((r) => ![...found].some((o) => o !== r && r.startsWith(`${o}/`))));
+  // 2. one nested node per root, over every file under it (folder components carry their .ts / .css too)
+  const nodes = new Map();
+  const nodeFor = (root) => nodes.get(root) || nodes.set(root, { files: [], dirs: new Map() }).get(root);
+  for (const p of sorted) {
+    for (const root of roots) {
+      if (!p.startsWith(`${root}/`)) continue;
+      let n = nodeFor(root);
+      const rest = p.slice(root.length + 1).split("/");
+      for (const d of rest.slice(0, -1)) n = n.dirs.get(d) || n.dirs.set(d, { files: [], dirs: new Map() }).get(d);
+      n.files.push(p);
+      break;
+    }
+  }
+  const items = [];
+  const demos = [];
+  const bySlug = new Map();
+  const add = (it) => {
+    if (bySlug.has(it.slug)) return; // the same component in a second style folder (new-york / default, radix / base)
+    bySlug.set(it.slug, it);
+    items.push(it);
+  };
+  const all = (n) => [...n.files, ...[...n.dirs.values()].flatMap(all)];
+  const fileName = (p) => p.split("/").pop();
+  const isFolderComponent = (name, n) => {
+    const own = n.files.filter((p) => isComponentFile(p) && !DEMO_FILE.test(baseOf(fileName(p))));
+    if (!own.length && !all(n).some(isComponentFile)) return false;
+    if (n.files.some((p) => norm(baseOf(fileName(p))) === norm(name) || /^index\.[a-z]+$/i.test(fileName(p)))) return true;
+    if (/\d$/.test(name)) return true; // hero-01, sidebar-02: a numbered block
+    const numbered = new RegExp(`^${norm(name)}\\d+$`);
+    return own.length > 1 && own.every((p) => norm(baseOf(fileName(p))).startsWith(norm(name)) && !numbered.test(norm(baseOf(fileName(p)))));
+  };
+  let root = null;
+  const visit = (n, context) => {
+    for (const p of n.files) {
+      if (!isComponentFile(p)) continue;
+      const f = fileName(p);
+      if (DEMO_FILE.test(baseOf(f))) demos.push(p);
+      else if (itemFile(f)) add({ slug: kebab(baseOf(f)), name: readable(baseOf(f)), path: p, files: [p], examples: [], stack: stackOfPath(p), context, root });
+    }
+    for (const [d, child] of [...n.dirs].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+      if (EXAMPLE_DIR.test(d)) {
+        demos.push(...all(child).filter(isComponentFile));
+        continue;
+      }
+      if (SKIP_DIR.test(d)) continue;
+      if (isFolderComponent(d, child)) {
+        const files = all(child).filter((p) => SOURCE_EXT.test(p) && !TEST_FILE.test(p) && !p.split("/").some((s) => /^(__tests__|tests?|stories)$/i.test(s)));
+        const own = files.filter((p) => !DEMO_FILE.test(baseOf(fileName(p))) && !EXAMPLE_DIR.test(p.split("/").at(-2)));
+        const comps = own.filter(isComponentFile);
+        const main =
+          comps.find((p) => norm(baseOf(fileName(p))) === norm(d) && p.split("/").length === child.files[0]?.split("/").length) ||
+          comps.find((p) => norm(baseOf(fileName(p))) === norm(d)) ||
+          comps.find((p) => /^index\./i.test(fileName(p))) ||
+          own.find((p) => /^index\.(ts|js)$/i.test(fileName(p))) ||
+          child.files.find(isComponentFile) ||
+          comps[0];
+        if (!main || !itemFile(d)) continue;
+        const ex = files.filter((p) => !own.includes(p) && isComponentFile(p));
+        const word = GENERIC.test(d) && context.length ? `${context.at(-1)}-${d}` : d;
+        add({ slug: kebab(word), name: readable(word), path: main, files: own.slice(0, FILES_MAX), examples: ex.slice(0, EXAMPLES_MAX), stack: stackOfPath(main), context, root });
+      } else visit(child, [...context, d]);
+    }
+  };
+  for (const r of [...roots].sort()) {
+    root = r;
+    if (nodes.has(r)) visit(nodes.get(r), []);
+  }
+  // 3. vendored shadcn/ui primitives are dependencies, not the repo's components: button.tsx … in the CLI's components/ui
+  //    folder, or in a registry's ui folder when the registry has components of its own (a restyled set keeps them)
+  const prim = (i) => SHADCN_PRIMITIVES.has(i.slug) && /\/ui\/[^/]+$/.test(`/${i.path}`);
+  const inRegistry = (i) => /(^|\/)registry([-_][a-z0-9-]+)?\//i.test(i.path);
+  const cli = (i) => /(^|\/)components\/ui\/[^/]+$/.test(i.path) && !inRegistry(i);
+  const own = items.some((i) => !/(^|\/)ui\//.test(i.path));
+  let kept = items.filter((i) => !(prim(i) && (cli(i) || (inRegistry(i) && own))));
+  const primitives = items.length - kept.length;
+  // a website around its library: of several component folders, one with under a third of the biggest one's items is the
+  // site's own chrome (components/header.tsx next to content/components/ with 150 blocks)
+  // site chrome, as is a repo-level components/ folder of a website (app/ or pages/ routes) whose library sits elsewhere
+  if (tier === 3) {
+    const per = new Map();
+    for (const i of kept) per.set(i.root, (per.get(i.root) || 0) + 1);
+    const most = Math.max(0, ...per.values());
+    const site = sorted.some((p) => WEBSITE_ROUTE.test(p));
+    const chrome = (r) => per.get(r) < most && (per.get(r) * 3 < most || (site && /^(src\/)?components$/.test(r)));
+    kept = kept.filter((i) => !chrome(i.root));
+  }
+  // 4. demos and examples attach to the component whose slug is their longest prefix
+  const slugs = [...kept].sort((a, b) => b.slug.length - a.slug.length);
+  for (const p of demos.concat(sorted.filter((p) => isComponentFile(p) && DEMO_FILE.test(baseOf(fileName(p))) && !demos.includes(p)))) {
+    const s = kebab(baseOf(fileName(p))).replace(/(^|-)(demos?|examples?|previews?)(?=-|$)/g, "").replace(/^-+|-+$/g, "");
+    const target = slugs.find((i) => s === i.slug || s.startsWith(`${i.slug}-`));
+    // the same demo in a second style folder (bases/base and bases/radix) is shown once
+    const seen = (t) => t.examples.some((x) => fileName(x) === fileName(p));
+    if (target && !seen(target) && !target.files.includes(p) && target.examples.length < EXAMPLES_MAX) target.examples.push(p);
+  }
+  // 5. over the cap: a few from every folder (round robin), not the alphabetically first 150
+  let out = kept;
+  if (kept.length > cap) {
+    const groups = new Map();
+    for (const i of kept) groups.set(i.context.join("/"), [...(groups.get(i.context.join("/")) || []), i]);
+    const pick = new Set();
+    for (let k = 0; pick.size < cap; k++) for (const g of groups.values()) if (g[k] && pick.size < cap) pick.add(g[k]);
+    out = kept.filter((i) => pick.has(i));
+  }
+  return { items: out, capped: kept.length - out.length, primitives };
+}
+
+// ---------------------------------------------------------------- items (adapter 4) and dedupe
+
+const BLOB_REF = /^[0-9a-f]{40}$/;
+/** The GitHub page of one file at a commit (or HEAD), or null when a part is not safe to put in a url. */
+export function blobUrl(owner, repo, ref, path) {
+  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo) || !isSafeRelPath(path)) return null;
+  return `https://github.com/${owner}/${repo}/blob/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${path}`;
+}
+/** A blob url's parts → { owner, repo, ref, path }, or null for anything else. */
+export function blobParts(url) {
+  const m = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/([0-9a-f]{40}|HEAD)\/(.+)$/.exec(String(url || ""));
+  return m && isSafeRelPath(m[4]) ? { owner: m[1], repo: m[2], ref: m[3], path: m[4] } : null;
+}
+/**
+ * The raw file url get_component reads, or null: only raw.githubusercontent.com, an owner / repo name, a commit sha or HEAD,
+ * and a path that passes the 1.1 safe-path rule (no `..`, no absolute path, no NUL or encoded tricks).
+ */
+export function rawFileUrl({ owner, repo, ref, path }) {
+  if (!/^[\w.-]+$/.test(owner || "") || !/^[\w.-]+$/.test(repo || "") || /^\.+$/.test(owner) || /^\.+$/.test(repo)) return null;
+  if (!isSafeRelPath(path)) return null;
+  return `https://raw.githubusercontent.com/${owner}/${repo}/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${path}`;
+}
+/** get_component fetches only from GitHub: null when `url` may be fetched (redirects included), else why not. */
+export function githubFetchProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return "not a url";
+  }
+  if (u.protocol !== "https:" || u.username || u.password || (u.port && u.port !== "443")) return "https on the default port only";
+  if (u.hostname !== "raw.githubusercontent.com" && u.hostname !== "github.com") return `${u.hostname} is not github.com or raw.githubusercontent.com`;
+  return null;
+}
+
+// Folder words that say where a file sits, not what it is; the rest (navbar, pricing, marketing/hero …) help tagging.
+const PLACE = /^(src|components?|ui|registry.*|bases?|radix|reka|base-ui|default|new-york(-v\d+)?|styles?|v\d+|packages?|core|shared|common|apps?)$/i;
+
+/** One repo's tree → its items (`code`, from repo-tree), plus the counts the report prints. */
+export function treeItems(entry, tree, { overrides } = {}) {
+  const { owner, repo } = repoParts(entry.url);
+  const reg = `github.com/${owner}/${repo}`; // the overrides.json components key of a repo item: "github.com/o/r/<name>"
+  const r = treeComponents(tree.paths || []);
+  const items = r.items.map((c) => {
+    const t = tagItem({ reg, name: c.name, title: c.context.filter((w) => !PLACE.test(w)).map(readable).join(" "), type: "" }, { overrides });
+    return {
+      id: `${entry.id}/${c.slug}`,
+      parent: entry.id,
+      name: c.name,
+      url: blobUrl(owner, repo, tree.sha, c.path),
+      elements: t.elements,
+      variants: t.variants,
+      access: "code",
+      granularity: "variant",
+      stacks: [c.stack],
+      ...(c.examples.length ? { examples: c.examples } : {}),
+      from: "repo-tree",
+    };
+  });
+  return { items, capped: r.capped, primitives: r.primitives };
+}
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+};
+const repoUrlKey = (url) => String(url || "").toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+
+/**
+ * The sites that are the same project as a repo: its record's docs url, the homepage its registry.json names, and every
+ * site whose record names this repo (related.repo). → Map(repo entry id → [domain]). GitHub itself never counts.
+ */
+export function siteTwins(entries, { homepages = new Map() } = {}) {
+  const byRepo = new Map();
+  for (const e of entries) if (e.kind !== "repo" && e.related?.repo) {
+    const k = repoUrlKey(e.related.repo);
+    byRepo.set(k, [...(byRepo.get(k) || []), e.domain]);
+  }
+  const out = new Map();
+  for (const e of entries) {
+    if (e.kind !== "repo") continue;
+    // docs.shadcnblocks.com is shadcnblocks.com's docs: the host without its first label counts too
+    const hosts = [hostOf(e.related?.docs), hostOf(homepages.get(e.id))].filter(Boolean).flatMap((h) => [h, h.split(".").length > 2 ? h.split(".").slice(1).join(".") : null]);
+    const domains = [...hosts, ...(byRepo.get(repoUrlKey(e.url)) || [])].filter((d) => d && d !== "github.com" && d !== "github.io");
+    if (domains.length) out.set(e.id, [...new Set(domains)]);
+  }
+  return out;
+}
+
+const OVERLAP_MIN_ITEMS = 10;
+const OVERLAP_SHARE = 0.6;
+const slugKey = (id) => String(id).slice(String(id).indexOf("/") + 1).replace(/[^a-z0-9]/g, "");
+/**
+ * A site that ships the same components as a repo's tree, by name: ≥ 60 % of the repo's ≥ 10 distinctive item slugs are
+ * registry item slugs of that one site (a repo no record links to its site, publishing that site's components).
+ * `sites` = Map(site entry id → Set of its registry item ids). → the site id, or null.
+ */
+export function registryOverlap(itemIds, sites) {
+  // primitives and numbered generic blocks (hero1, feature12) are in every block library: they say nothing about which one
+  const keys = [...new Set(itemIds.map(slugKey))].filter((k) => !/^[a-z]+\d+$/.test(k) && ![...SHADCN_PRIMITIVES].some((p) => p.replace(/-/g, "") === k));
+  if (keys.length < OVERLAP_MIN_ITEMS) return null;
+  let best = null;
+  for (const [id, ids] of sites) {
+    const own = new Set([...ids].map(slugKey));
+    const share = keys.filter((k) => own.has(k)).length / keys.length;
+    if (share >= OVERLAP_SHARE && (!best || share > best.share)) best = { id, share };
+  }
+  return best?.id || null;
+}
+
+/** Repo entries whose tree is fetched: the ones that get tree items, and every repo with a saved registry.json (its sha). */
+export function fetchList(entries) {
+  return entries.filter((e) => e.kind === "repo" && repoKey(e) && (repoSelection(e).take || existsSync(join(repoDirOf(e), "registry.json"))));
+}
+
+async function fetchAll(entries, { force = false, limit = Infinity, ids = null } = {}) {
+  let list = fetchList(entries);
+  if (ids) list = entries.filter((e) => ids.includes(e.id) && repoKey(e));
+  const open = list.filter((e) => force || !loadTree(e));
+  const todo = open.slice(0, limit);
+  const gh = githubClient();
+  console.log(`trees: ${list.length} repos · ${list.length - open.length} cached · fetching ${todo.length}${process.env.GITHUB_TOKEN ? "" : " (no GITHUB_TOKEN: 60 requests an hour)"}`);
+  const n = {};
+  for (const [k, e] of todo.entries()) {
+    let rec;
+    try {
+      rec = await fetchTree(e, gh);
+    } catch (err) {
+      if (err instanceof RateLimited) {
+        console.log(`stopped: ${err.message} — run again later, cached trees are kept`);
+        break;
+      }
+      console.error(`  ${repoKey(e)}: ${err.message} (not cached, retried next run)`);
+      n.error = (n.error || 0) + 1;
+      continue;
+    }
+    saveJSON(treeFileOf(e), rec);
+    n[rec.status] = (n[rec.status] || 0) + 1;
+    if (rec.status !== "ok") console.log(`  ${repoKey(e)}: ${rec.status}`);
+    if ((k + 1) % 25 === 0) console.log(`  ${k + 1}/${todo.length} · API requests left ${gh.remaining ?? "?"}`);
+  }
+  console.log(`done: ${Object.entries(n).map(([s, c]) => `${s} ${c}`).join(" · ") || "nothing fetched"}`);
+}
+
+if (import.meta.main) {
+  const arg = (k) => {
+    const i = process.argv.indexOf(k);
+    return i > 0 ? process.argv[i + 1] : undefined;
+  };
+  const entries = loadJSON(FILE.catalog)?.items;
+  if (!entries) {
+    console.error("catalog.json missing — run: bun tools/build.mjs");
+    process.exit(1);
+  }
+  if (process.argv.includes("--fetch"))
+    await fetchAll(entries, { force: process.argv.includes("--force"), limit: Number(arg("--limit")) || Infinity, ids: arg("--id")?.split(",") || null });
+  else if (arg("--sample")) {
+    const e = entries.find((x) => repoKey(x)?.toLowerCase() === arg("--sample").toLowerCase());
+    const tree = e && loadTree(e);
+    if (!tree || tree.status !== "ok") {
+      console.error(`${arg("--sample")}: ${!e ? "no such repo entry" : tree ? tree.status : "no tree cached"}`);
+      process.exit(1);
+    }
+    const r = treeComponents(tree.paths);
+    for (const c of r.items) console.log(`${c.slug} · ${c.path}${c.files.length > 1 ? ` (+${c.files.length - 1} files)` : ""}${c.examples.length ? ` · ${c.examples.length} examples` : ""}${c.context.length ? ` · in ${c.context.join("/")}` : ""}`);
+    console.log(`${r.items.length} items · capped ${r.capped} · vendored primitives left out ${r.primitives} (the build may still drop the repo as a twin of its site)`);
+  } else if (process.argv.includes("--report")) {
+    // no network and no site build: selection, cache status and tree items before the build's dedupe against sites
+    const rows = { take: {}, skip: {}, cache: {} };
+    let items = 0;
+    for (const e of entries) {
+      if (e.kind !== "repo" || !repoKey(e)) continue;
+      const sel = repoSelection(e);
+      rows[sel.take ? "take" : "skip"][sel.reason] = (rows[sel.take ? "take" : "skip"][sel.reason] || 0) + 1;
+      if (!sel.take) continue;
+      const tree = loadTree(e);
+      const st = tree?.status || "not fetched";
+      rows.cache[st] = (rows.cache[st] || 0) + 1;
+      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths).items.length;
+    }
+    const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+    console.log(`taken: ${line(rows.take)}\nskipped: ${line(rows.skip)}\ntrees: ${line(rows.cache)}\ntree items before dedupe: ${items} (bun tools/items.mjs --dry prints the build's numbers)`);
+  }
+}
