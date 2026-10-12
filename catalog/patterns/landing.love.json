@@ -1,0 +1,7 @@
+{
+  "match": "/sites/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Landing Love: /sites/<name> is one showcased landing page (/sites/10-years-kota), 2,161 in the sitemap — no render needed. /version, /categories and /authors pages are left out. Sites are named after companies (tag_names false)."
+}

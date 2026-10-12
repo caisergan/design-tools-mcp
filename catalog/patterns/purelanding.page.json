@@ -1,4 +1,8 @@
 {
-  "skip": "needs coordinator decision: 5015 items in /inspirations/{name} (one showcased landing page each, e.g. /inspirations/home-atalanta = 'Atalanta - Best Portfolio Design Inspiration', 200 OK checked 2026-10-07); under-cap alternative: 278 /shots/<year>/{name} community shots",
-  "status": "hand"
+  "match": "/inspirations/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 5000,
+  "status": "hand",
+  "note": "Landing page gallery: /inspirations/<name> is one showcased landing page (/inspirations/home-atalanta = 'Atalanta - Best Portfolio Design Inspiration'), 5,014 in the sitemap, capped at the first 5,000 in sitemap order. The 278 community /shots/<year>/<name> are left out. Showcased sites are named after companies, so tag_names is false (\"Food Hero\" is no hero section)."
 }

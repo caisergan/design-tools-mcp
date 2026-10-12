@@ -1,0 +1,8 @@
+{
+  "match": "/{name}/index.html",
+  "exclude": ["/about/index.html", "/contact/index.html"],
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "fontain: a libre font collection; /<family>/index.html is one font family page (/aileron/index.html = 'Aileron on fontain'). No sitemap; the homepage links every family in plain HTML (the rendered page shows fewer)."
+}
