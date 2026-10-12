@@ -1,0 +1,4 @@
+{
+  "skip": "moved: freeimages.com and www.freeimages.com/ answer 301/302 to istockphoto.com/?utm_medium=affiliate_SP&utm_source=freeimagesrd (probe 2026-10-12 followed it to the Turkish iStock homepage) and /photo/<id> pages redirect the same way — the host serves no content of its own, so iStock (not in the catalog) covers it",
+  "status": "hand"
+}

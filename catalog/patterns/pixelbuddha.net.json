@@ -1,0 +1,7 @@
+{
+  "match": "/mockups/{n}-{name}",
+  "max_items": 3000,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Pixelbuddha, a free-resources marketplace: one page per mockup, /mockups/<id>-<slug> (e.g. /mockups/9-rustic-wooden-sign-logo-mockup-free-download = 'Rustic Wooden Sign Logo Mockup', /mockups/19-concrete-text-logo-mockup). 3 882 of the 3 920 /mockups/* pages carry a numeric id and are items; the 38 without one are category listings ('Poster Mockup - Download Free PSDs') and stay unmatched, as do the 188 /mockups/page/<n> pagination pages (three segments). Over the 3 000 per-site cap: max_items keeps the first 3 000 in sitemap order. The site's other item families are also over the cap and left out: /fonts/* (2 841 items), /effects/* (2 182), /text-effects/* (916), /graphics/* (610), /textures/* (499), /presentations/* (333), /brushes/* (289), /templates/*, /ui-kits/*, /icons/* — a candidate for a raised cap."
+}

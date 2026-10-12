@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the OpenStatus Template demo has three pages — /landing, /status-page and /dashboard/onboarding (plain HTML links exactly those) — it is one template, not a collection, like the pilot's single-template skips",
+  "status": "hand"
+}
