@@ -3,16 +3,28 @@
 //   bun tools/patterns.mjs --suggest <domain>                     what the sitemap could be read as, writes nothing
 //   bun tools/patterns.mjs --auto briefs/phase-6/sites/auto-sites.tsv   write high-confidence auto patterns
 //   bun tools/patterns.mjs --check <domain>                       items, elements, variants, samples of one pattern
-//   bun tools/patterns.mjs --fetch-filters [--only=<domain>] [--refresh]
-// Network is only touched by --fetch-filters (≤ 2 req/s per host).
+//   bun tools/patterns.mjs --fetch-filters [--only=<domain>[,<domain>…]] [--refresh]
+//   bun tools/patterns.mjs --probe <url|domain> [--scroll=N] [--load-more="Load more"]   one index page, plain + rendered
+// Network is only touched by --fetch-filters and --probe (robots.txt respected; ≤ 2 req/s per host, ≤ 1 rendered
+// page/s through chrome-devtools-axi session `catalog-render`).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { saveJSON, saveText, loadJSON, FILE, slug } from "./lib.mjs";
 import { TAXONOMY, tagItem, loadTagOverrides } from "./tag.mjs";
 import { COMPONENT_SEGMENT, LOCALE, SKIP_SEGMENT, buildItems, parentsByDomain, sitemapStats } from "./items.mjs";
-import { PATTERNS_DIR, compilePattern, elementIndex, filterFile, filterJobs, hrefs, humanise, loadFilters, loadPattern, loadSitemap, matchingLinks, pathSegments, patternFile, renderFile, sitemapScan, sourceDomainOf } from "./sitemap-items.mjs";
+import { join } from "node:path";
+import { PATTERNS_DIR, compilePattern, elementIndex, extractAnchors, filterFile, filterJobs, filtersDir, hrefs, humanise, loadFilters, loadPattern, loadSitemap, matchingLinks, matchingRenderedLinks, pathSegments, patternFile, renderFile, sitemapScan, sourceDomainOf } from "./sitemap-items.mjs";
 import { scraplingClient } from "./scrapling-backend.mjs";
+import { parseRobots, robotsAllows } from "./registry-urls.mjs";
+import { isChallenge } from "./sitemaps.mjs";
 
 const UA = "Mozilla/5.0 (compatible; design-tools-catalog/1.0; +local)";
+const hostOf = (u) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
 
 /** Listing/taxonomy pages are not items; a region locale segment (ko-kr, en-us) is a locale copy. */
 const LISTING_SEGMENT = /^(tags?|categories|category|cat|collections?|topics?)$/i;
@@ -205,6 +217,7 @@ function cmdCheck(domain) {
   const filters = loadFilters(domain, pattern, { quiet: false });
   const src = sourceDomainOf(domain, pattern);
   for (const e of filters.empty) console.error(`warn: ${domain}: filter page ${e.kind} "${e.key}" yielded 0 matching links (JS-rendered, or not fetched yet)`);
+  if (existsSync(wallFile(src))) console.error(`warn: ${domain}: walled — ${loadJSON(wallFile(src), {}).reason || "?"} (${wallFile(src).replace(/^.*catalog\/corpus\//, "corpus/")})`);
   const scan = sitemapScan(domain, parent, { pattern, sitemap, filters, taken: new Map() });
   const built = buildItems(entries, { only: domain }).get(parent.id) || [];
   const items = built.filter((i) => i.from === "sitemap");
@@ -213,10 +226,10 @@ function cmdCheck(domain) {
   for (const i of items) for (const [el, vs] of Object.entries(i.variants || {})) for (const v of vs) variants[`${el}:${v}`] = (variants[`${el}:${v}`] || 0) + 1;
   const vlist = Object.entries(variants).sort((a, b) => b[1] - a[1]);
   console.log(
-    `${domain}${src === domain ? "" : ` → source ${src}`}: pattern ${pattern.status}${pattern.render ? " · render" : ""}${pattern.source_domain ? ` · source_domain ${pattern.source_domain}` : ""} · match ${JSON.stringify(pattern.match)}${pattern.element ? ` · element ${pattern.element}` : ""} · granularity ${pattern.granularity || "page"}`,
+    `${domain}${src === domain ? "" : ` → source ${src}`}: pattern ${pattern.status}${pattern.render ? ` · render${pattern.scroll ? ` + scroll ${pattern.scroll.max}` : ""}${pattern.load_more ? ` + load-more "${pattern.load_more.text}" ${pattern.load_more.max}` : ""}` : ""}${pattern.paginate ? ` · paginate ${pattern.paginate.path || `?${pattern.paginate.param}=`} ×${pattern.paginate.max}` : ""}${pattern.source_domain ? ` · source_domain ${pattern.source_domain}` : ""} · match ${JSON.stringify(pattern.match)}${pattern.element ? ` · element ${pattern.element}` : ""} · granularity ${pattern.granularity || "page"}`,
   );
   console.log(
-    `${sitemap ? `${sitemap.urls.length} sitemap URLs` : "no sitemap"}${filters.urls.length ? ` + ${filters.urls.length} urls_from links` : ""}${filters.anchors.length ? ` + ${filters.anchors.length} anchors_from sections` : ""} → ${scan.candidates} candidates · ${scan.matched} matched · ${items.length} items (${scan.skipped} skipped as duplicates) · ${withEl} with an element (${items.length ? Math.round((100 * withEl) / items.length) : 0}%)`,
+    `${sitemap ? `${sitemap.urls.length} sitemap URLs` : "no sitemap"}${filters.urls.length ? ` + ${filters.urls.length} urls_from links` : ""}${filters.anchors.length ? ` + ${filters.anchors.length} anchors_from sections` : ""} → ${scan.candidates} candidates · ${scan.matched} matched · ${items.length} items (${scan.skipped} skipped as duplicates${scan.capped ? ` · ${scan.capped} over max_items ${pattern.max_items}` : ""}) · ${withEl} with an element (${items.length ? Math.round((100 * withEl) / items.length) : 0}%)`,
   );
   const reg = built.filter((i) => i.from === "registry");
   if (reg.length || pattern.attach_only)
@@ -232,7 +245,11 @@ function cmdCheck(domain) {
 
 const RENDER_SESSION = "catalog-render";
 const RENDER_WAIT_MS = 3000; // the CLI's `wait`: client-rendered pages need a beat after `open`
-const RENDER_PACE = 1000; // ms between rendered pages of one host
+const ROUND_WAIT_MS = 1500; // after one scroll or "load more" click: the next batch loads
+const ROUND_PATIENCE = 2; // rounds in a row without a new link that end the growing
+const RENDER_PACE = 1000; // ms between rendered pages of one host (≤ 1 page/s)
+const EVAL_CHUNK = 200_000; // chars of the stashed result read per `eval --full`
+const STASH = "__designToolsRender"; // window property the result waits in between the chunked reads
 const AXI = "chrome-devtools-axi";
 
 /** Runs inside the page (via the CLI's `eval`): absolute links + in-page sections. Mirrors `extractAnchors`. */
@@ -248,9 +265,13 @@ function browseScript() {
   };
   const text = (el) => (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120);
   const links = [];
+  const seenLink = {};
   for (const a of document.querySelectorAll("a[href]")) {
     const href = a.href;
-    if (/^https?:/i.test(href) && href.indexOf("#") < 0 && links.indexOf(href) < 0) links.push(href);
+    if (/^https?:/i.test(href) && href.indexOf("#") < 0 && !seenLink[href]) {
+      seenLink[href] = true;
+      links.push(href);
+    }
   }
   const anchors = [];
   const seen = {};
@@ -284,7 +305,95 @@ function browseScript() {
     }
     add(id, text(a));
   }
-  return JSON.stringify({ links, anchors });
+  // controls that might grow the list: what a pattern's `load_more.text` would name (for --probe)
+  const controls = [];
+  for (const el of document.querySelectorAll('button, a, [role="button"]')) {
+    const t = text(el);
+    if (t && t.length <= 40 && /\b(more|load|next|show all|older)\b/i.test(t) && controls.indexOf(t) < 0 && controls.length < 10) controls.push(t);
+  }
+  return JSON.stringify({ url: location.href, title: document.title || "", links, anchors, controls });
+}
+
+/** Runs inside the page: what tells a bot wall apart — title, the start of the visible text, challenge widgets. */
+function wallScript() {
+  const marks = [];
+  const widgets = {
+    turnstile: '.cf-turnstile, iframe[src*="challenges.cloudflare.com"]',
+    "cf-challenge": "#challenge-form, #challenge-running, #cf-challenge-running",
+    "px-captcha": "#px-captcha",
+    datadome: 'iframe[src*="captcha-delivery.com"]',
+    hcaptcha: 'iframe[src*="hcaptcha.com"]',
+  };
+  for (const k in widgets) if (document.querySelector(widgets[k])) marks.push(k);
+  const body = document.body ? document.body.innerText || "" : "";
+  return JSON.stringify({ url: location.href, title: document.title || "", text: body.replace(/\s+/g, " ").trim().slice(0, 1500), marks });
+}
+
+/**
+ * Runs inside the page (one async `eval`): grows an infinite list. Each round scrolls to the bottom — or clicks the
+ * first visible, enabled control whose text is (or starts with) `text`, case-insensitive — waits `waitMs` and
+ * counts the page's unique links. Stops at `max` rounds, when no such control is left, or after `patience` rounds
+ * in a row that added no link.
+ */
+export async function growScript(kind, max, text, waitMs, patience) {
+  const count = () => {
+    const s = {};
+    for (const a of document.querySelectorAll("a[href]")) s[String(a.href).split("#")[0]] = true;
+    return Object.keys(s).length;
+  };
+  const click = () => {
+    const w = String(text).toLowerCase();
+    for (const el of document.querySelectorAll('button, a, [role="button"]')) {
+      const t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (!t || !(t === w || t.indexOf(w) === 0)) continue;
+      if (el.disabled || el.getAttribute("aria-disabled") === "true" || !el.getClientRects().length) continue;
+      if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
+      el.click();
+      return true;
+    }
+    return false;
+  };
+  const rounds = [];
+  let last = count();
+  let idle = 0;
+  for (let i = 0; i < max; i++) {
+    if (kind === "load_more") {
+      if (!click()) break;
+    } else window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => setTimeout(r, waitMs));
+    const now = count();
+    rounds.push({ kind, links: now });
+    idle = now > last ? 0 : idle + 1;
+    if (now > last) last = now;
+    if (idle >= patience) break;
+  }
+  return JSON.stringify({ rounds });
+}
+
+const WALL_TITLE = /^(?:just a moment|attention required|access denied|security check|are you a robot|ddos-guard|one more step|403 forbidden|request blocked)/i;
+const WALL_TEXT =
+  /verify (?:you are|that you are) (?:a )?human|checking (?:if the site connection is secure|your browser)|enable javascript and cookies to continue|sorry, you have been blocked|press (?:&|and) hold|needs to review the security of your connection/i;
+
+/**
+ * A rendered page that is a bot wall (brief 23: walls are never bypassed — the site is skipped as `walled`):
+ * the challenge title, a challenge sentence at the top of the page, or a challenge widget on a near-empty page.
+ * A widget inside a real page (a sign-up form's Turnstile) is not a wall. → reason string, or null.
+ */
+export function renderedWall({ title = "", text = "", marks = [] } = {}) {
+  const t = String(title || "").trim();
+  if (WALL_TITLE.test(t)) return `challenge page "${t.slice(0, 60)}"`;
+  const body = String(text || "").slice(0, 1500);
+  const said = WALL_TEXT.exec(body);
+  if (said) return `challenge text "${said[0]}"`;
+  if (marks?.length && body.length < 600) return `challenge widget (${marks.join(", ")})`;
+  return null;
+}
+
+export class WallError extends Error {
+  constructor(reason, url) {
+    super(`walled: ${reason} at ${url}`);
+    this.wall = reason;
+  }
 }
 
 async function axi(args, timeout = 90_000) {
@@ -313,27 +422,129 @@ export function parseEvalResult(out) {
   return null;
 }
 
-/** One page through headless Chrome → the cache object; throws when the CLI or the page fails. */
-export async function renderPage(url) {
-  const opened = await axi(["open", url]);
-  if (opened.code !== 0) throw new Error(`open failed: ${(opened.err || opened.out).trim().split("\n")[0] || `exit ${opened.code}`}`);
-  const waited = await axi(["wait", String(RENDER_WAIT_MS)], RENDER_WAIT_MS + 30_000);
-  if (waited.code !== 0) console.error(`warn: ${AXI} wait failed for ${url}: ${(waited.err || waited.out).trim().split("\n")[0]}`);
-  // `--full`: without it the CLI truncates a result bigger than ~8 kB mid-JSON (animista's link list)
-  const ev = await axi(["eval", `(${browseScript.toString()})()`, "--full"], 60_000);
+/** One `eval --full` whose script returns `JSON.stringify(object)` → that object; throws on truncation or garbage. */
+async function evalObject(run, js, timeout = 60_000) {
+  const ev = await run(["eval", js, "--full"], timeout);
   if (/Result was truncated/i.test(ev.out)) throw new Error("eval output was truncated by chrome-devtools-axi");
-  const parsed = parseEvalResult(ev.out);
-  if (!parsed) throw new Error(`eval returned no parsable result (exit ${ev.code})`);
-  return { url, fetched_at: new Date().toISOString(), links: parsed.links || [], anchors: parsed.anchors || [] };
+  const value = parseEvalResult(ev.out);
+  if (!value) throw new Error(`eval returned no parsable result (exit ${ev.code}${ev.err?.trim() ? `: ${ev.err.trim().split("\n")[0]}` : ""})`);
+  return value;
 }
 
-const stopRenderer = async () => {
+/**
+ * The page's result, read in chunks: the script's JSON waits in `window[STASH]` and comes back `chunk` chars per
+ * `eval`, so a link list of any size never meets the CLI's output limit (brief 08: ~8 kB without `--full`).
+ */
+export async function readStashed(run, script, { chunk = EVAL_CHUNK } = {}) {
+  const head = await evalObject(run, `(() => { window.${STASH} = (${script})(); return JSON.stringify({ length: window.${STASH}.length }); })()`);
+  if (!Number.isInteger(head.length) || head.length < 0) throw new Error("eval returned no result length");
+  let text = "";
+  for (let at = 0; at < head.length; at += chunk) {
+    const part = await evalObject(run, `JSON.stringify({ part: window.${STASH}.slice(${at}, ${at + chunk}) })`);
+    if (typeof part.part !== "string") throw new Error(`eval chunk at ${at} is missing`);
+    text += part.part;
+  }
+  if (text.length !== head.length) throw new Error(`eval chunks add up to ${text.length} of ${head.length} chars`);
+  return JSON.parse(text);
+}
+
+/**
+ * One page through headless Chrome → the cache object `{url, final_url, title, fetched_at, links, anchors,
+ * controls, rounds}`. `opts.scroll` / `opts.load_more` (the pattern options) grow an infinite list first
+ * (`growScript`, one `eval` each; `rounds` records the link count after every round). Throws `WallError` on a bot
+ * wall and `Error` when the CLI or the page fails.
+ * `deps.run` is the CLI seam (`(args, timeout) → {code, out, err}`), `deps.allowed` the robots.txt check.
+ */
+export async function renderPage(url, opts = {}, { run = axi, allowed = robotsAllowed, chunk = EVAL_CHUNK } = {}) {
+  const ok = await allowed(url);
+  if (ok !== true) throw new Error(ok === false ? "robots.txt disallows it" : `robots.txt unreadable (${ok})`);
+  const firstLine = (r) => (r.err || r.out || "").trim().split("\n")[0];
+  let opened = await run(["open", url]);
+  if (NO_PAGE.test(firstLine(opened)) && (await selectPage(run, null))) opened = await run(["open", url]); // left pageless by an earlier timeout
+  const said = firstLine(opened);
+  if (NAV_TIMEOUT.test(said)) {
+    // the CLI gives navigation 10 s and then leaves no page selected; a heavy page is usually rendered by then
+    if (!(await selectPage(run, url))) throw new Error(`open failed: ${said}`);
+    console.error(`warn: ${url}: navigation timed out — reading the page anyway`);
+  } else if (opened.code !== 0 || /^error:/i.test(said)) throw new Error(`open failed: ${said || `exit ${opened.code}`}`);
+  const waited = await run(["wait", String(RENDER_WAIT_MS)], RENDER_WAIT_MS + 30_000);
+  if (waited.code !== 0) console.error(`warn: ${AXI} wait failed for ${url}: ${(waited.err || waited.out).trim().split("\n")[0]}`);
+  const wall = renderedWall(await evalObject(run, `(${wallScript.toString()})()`));
+  if (wall) throw new WallError(wall, url);
+
+  // load more first (it may reveal a list that then scrolls), each kind in one async eval
+  const rounds = [];
+  for (const [kind, o] of [["load_more", opts.load_more], ["scroll", opts.scroll]]) {
+    if (!o) continue;
+    const args = [JSON.stringify(kind), o.max, JSON.stringify(o.text || ""), ROUND_WAIT_MS, ROUND_PATIENCE].join(", ");
+    const grown = await evalObject(run, `(${growScript.toString()})(${args})`, o.max * (ROUND_WAIT_MS + 1000) + 60_000);
+    rounds.push(...(grown.rounds || []));
+  }
+
+  const parsed = await readStashed(run, browseScript.toString(), { chunk });
+  return {
+    url,
+    final_url: parsed.url || url,
+    title: parsed.title || "",
+    fetched_at: new Date().toISOString(),
+    links: parsed.links || [],
+    anchors: parsed.anchors || [],
+    controls: parsed.controls || [],
+    ...(rounds.length ? { rounds } : {}),
+  };
+}
+
+const NAV_TIMEOUT = /navigation timeout/i;
+const NO_PAGE = /no page is currently selected/i;
+
+/** The CLI's `pages` table (`  2,https://x.dev/,false`) → [{id, url, selected}]. */
+export function parsePages(out) {
+  return [...String(out || "").matchAll(/^\s*(\d+),(.*),(true|false)\s*$/gm)].map((m) => ({ id: m[1], url: m[2].replace(/^"|"$/g, ""), selected: m[3] === "true" }));
+}
+
+/** Selects the tab showing `url`'s host (any non-blank tab when `url` is null) → true, or false when there is none. */
+async function selectPage(run, url) {
+  const tabs = parsePages((await run(["pages"])).out);
+  const want = url ? hostOf(url) : null;
+  const pick = tabs.filter((t) => (want ? hostOf(t.url) === want : t.url !== "about:blank")).pop() || (want ? null : tabs.pop());
+  if (!pick) return false;
+  if (pick.selected) return true;
+  return (await run(["selectpage", pick.id])).code === 0;
+}
+
+/** Ends the `catalog-render` session (browser and bridge); the next `open` starts a fresh one. */
+const stopRenderer = async (run = axi) => {
   try {
-    await axi(["stop"], 20_000);
+    await run(["stop"], 20_000);
   } catch {
     /* no session to stop */
   }
 };
+
+// ---------------------------------------------------------------- robots.txt
+
+const robotsCache = new Map(); // origin → Promise(rules | reason string)
+
+async function fetchRobots(origin) {
+  try {
+    const res = await fetch(`${origin}/robots.txt`, { redirect: "follow", headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+    const text = await res.text();
+    if (res.status === 200) return /<html/i.test(text.slice(0, 500)) ? [] : parseRobots(text); // an app shell has no rules
+    if (res.status >= 400 && res.status < 500 && ![403, 408, 425, 429].includes(res.status)) return [];
+    return `HTTP ${res.status}`;
+  } catch (e) {
+    return String(e?.message || e);
+  }
+}
+
+/** true / false, or the reason robots.txt could not be read (then nothing on that host is fetched). Cached per origin. */
+export async function robotsAllowed(url, { load = fetchRobots, cache = robotsCache } = {}) {
+  const u = new URL(url);
+  if (!cache.has(u.origin)) cache.set(u.origin, load(u.origin));
+  const rules = await cache.get(u.origin);
+  if (!Array.isArray(rules)) return rules;
+  return robotsAllows(rules, u.pathname + u.search);
+}
 
 // ---------------------------------------------------------------- --fetch-filters
 
@@ -383,57 +594,87 @@ export function nextPageUrl(html, base, n) {
   return null;
 }
 
-/** Page `n` of a `paginate` job: the same path at `?<param>=<n>`, merged into any query the path already has. */
-export function pageUrl(base, param, page) {
+/**
+ * Page `n` of a `paginate` job: the same path at `?<param>=<n>`, merged into any query the path already has — or,
+ * with `{path}`, the job's path (trailing slash dropped) + the suffix with {n} filled in: `/websites` +
+ * `/page/{n}` → `/websites/page/2`, `/` + `/page{n}` → `/page2`. `paginate` may be the param name itself.
+ */
+export function pageUrl(base, paginate, page) {
   if (page <= 1) return base;
   const u = new URL(base);
-  u.searchParams.set(param, String(page));
+  if (typeof paginate === "object" && paginate?.path) u.pathname = u.pathname.replace(/\/+$/, "") + paginate.path.replace("{n}", String(page));
+  else u.searchParams.set(typeof paginate === "object" ? paginate.param : paginate, String(page));
   return u.toString();
 }
 
+const renderOpts = (pattern) => ({ ...(pattern.scroll ? { scroll: pattern.scroll } : {}), ...(pattern.load_more ? { load_more: pattern.load_more } : {}) });
+
 /**
- * One filter job → its cached pages, in `filters/<prefix>-<key>.html`, `.2`, `.3` … A `paginate` pattern walks
- * `<path>?<param>=2,3,…` up to `max` pages and stops at the first page that adds **no new** link matching the
- * pattern (an out-of-range page repeats the last one or comes back empty); without it, the page's own
- * "next page" link decides, ≤ 20 pages. `deps` are the seams tests replace (`get`, `exists`, `readFile`, `save`, `pace`).
+ * One filter job → its cached pages: `filters/<prefix>-<key>.html`, `.2`, `.3` … — or, for a `render` pattern, the
+ * DOM result in `filters/rendered-<prefix>-<key>.json`, `.2` … A `paginate` pattern walks `<path>?<param>=2,3,…`
+ * (or `<path><suffix>` for path pagination, `pageUrl`)
+ * up to `max` pages and stops at the first page that adds **no new** link matching the pattern (an out-of-range
+ * page repeats the last one or comes back empty); without it a plain page follows its own "next page" link
+ * (≤ 20 pages) and a rendered page is one page. A rendered page that is a bot wall sets `wall` and ends the job.
+ * `deps` are the seams tests replace (`get`, `render`, `allowed`, `exists`, `readFile`, `save`, `pace`).
  */
 export async function fetchFilterJob(job, { domain, src, pattern, compiled = compilePattern(pattern), refresh = false, deps = {} } = {}) {
+  const rendered = !!pattern.render;
   const {
     get: getPage = get,
+    render = renderPage,
     exists = existsSync,
     readFile = (p) => readFileSync(p, "utf8"),
     save = saveText,
-    pace = () => sleep(PACE),
+    pace = () => sleep(rendered ? RENDER_PACE : PACE),
     log = console.log,
     warn = console.error,
   } = deps;
-  const out = { fetched: 0, cached: 0, failed: 0, pages: 0, stop: "" };
+  // robots.txt for plain pages (renderPage checks its own; a Scrapling host is checked again by fetch.py). A test
+  // that replaces `get` brings its own policy.
+  const allowed = deps.allowed ?? (deps.get ? null : robotsAllowed);
+  const out = { fetched: 0, rendered: 0, cached: 0, failed: 0, pages: 0, stop: "", wall: "", error: "" };
   const paginate = job.kind === "anchors" ? null : pattern.paginate || null;
-  const max = paginate ? paginate.max : 20;
+  const max = paginate ? paginate.max : rendered ? 1 : 20;
   const seen = new Set(); // paginate: every matching link the job has produced so far
+  const short = (f) => f.replace(/^.*catalog\/corpus\//, "corpus/");
   let next = job.url;
   for (let page = 1; page <= max && next; page++) {
     const url = next;
-    const file = filterFile(src, job.kind, job.key, page);
-    let html;
+    const file = rendered ? renderFile(src, job.kind, job.key, page) : filterFile(src, job.kind, job.key, page);
+    let body;
     if (exists(file) && !refresh) {
-      html = readFile(file);
+      body = readFile(file);
       out.cached++;
     } else {
       await pace();
       try {
-        const res = await getPage(url);
-        if (!res.ok) {
-          warn(`warn: ${domain} ${job.kind} "${job.key}" page ${page}: HTTP ${res.status}${res.error ? ` (${res.error})` : ""} — ${url}`);
-          out.failed++;
-          break;
+        if (rendered) {
+          const data = await render(url, renderOpts(pattern));
+          body = JSON.stringify(data, null, 2) + "\n";
+          save(file, body);
+          out.rendered++;
+          const grew = data.rounds?.length ? ` · ${data.rounds.length} ${data.rounds[0].kind.replace("_", "-")} rounds` : "";
+          log(`${domain} render ${job.kind}:${job.key}${page > 1 ? ` page ${page}` : ""} → ${short(file)} (${data.links.length} links, ${data.anchors.length} anchors${grew})`);
+        } else {
+          const robots = allowed ? await allowed(url) : true;
+          if (robots !== true) throw new Error(robots === false ? "robots.txt disallows it" : `robots.txt unreadable (${robots})`);
+          const res = await getPage(url);
+          if (!res.ok) {
+            out.error = `HTTP ${res.status}${res.error ? ` (${res.error})` : ""}`;
+            warn(`warn: ${domain} ${job.kind} "${job.key}" page ${page}: ${out.error} — ${url}`);
+            out.failed++;
+            break;
+          }
+          body = res.body;
+          save(file, body);
+          out.fetched++;
+          log(`${domain} ${job.kind}:${job.key} page ${page} → ${short(file)} (${(body.length / 1024).toFixed(0)} kB)`);
         }
-        html = res.body;
-        save(file, html);
-        out.fetched++;
-        log(`${domain} ${job.kind}:${job.key} page ${page} → ${file.replace(/^.*catalog\/corpus\//, "corpus/")} (${(html.length / 1024).toFixed(0)} kB)`);
       } catch (e) {
-        warn(`warn: ${domain} ${job.kind} "${job.key}" page ${page}: ${e.message}`);
+        out.error = String(e?.message || e);
+        if (e?.wall) out.wall = e.wall;
+        warn(`warn: ${domain} ${job.kind} "${job.key}" page ${page}: ${out.error}`);
         out.failed++;
         break;
       }
@@ -442,87 +683,193 @@ export async function fetchFilterJob(job, { domain, src, pattern, compiled = com
     if (job.kind === "anchors") {
       next = null;
     } else if (paginate) {
-      const links = matchingLinks(html, url, src, compiled);
+      let links;
+      if (rendered) {
+        let data = null;
+        try {
+          data = JSON.parse(body);
+        } catch {
+          data = null;
+        }
+        links = matchingRenderedLinks(data?.links, src, compiled);
+      } else links = matchingLinks(body, url, src, compiled);
       const added = [...links].filter((u) => !seen.has(u)).length;
       for (const u of links) seen.add(u);
       if (page > 1 && !added) {
         out.stop = "no-new-links";
         break;
       }
-      next = pageUrl(job.url, paginate.param, page + 1);
+      next = pageUrl(job.url, paginate, page + 1);
     } else {
-      next = nextPageUrl(html, url, page + 1);
+      next = rendered ? null : nextPageUrl(body, url, page + 1);
     }
   }
   return out;
 }
 
+/** A site found walled is remembered next to its caches, so a resumed run skips it (`--refresh` tries again). */
+export const wallFile = (domain) => join(filtersDir(domain), "wall.json");
+
+/** `--only=a.com,b.com` (or one domain) → the pattern domains to visit, in the order given; all patterns otherwise. */
+export function fetchDomains(only, all) {
+  if (!only) return [...all].sort();
+  const have = new Set(all);
+  return [...new Set(String(only).split(",").map((d) => d.trim()).filter(Boolean))].filter((d) => have.has(d));
+}
+
+/**
+ * Fetches (or renders) the filter pages of every pattern, or of `--only` domains. Resumable: cached pages are
+ * read, not fetched, and a site found walled is skipped until `--refresh`. One rendered failure stops that site
+ * for the run (MCP-PLAN 6.4) and restarts the Chrome session, so a hung page never poisons the next site.
+ * One log line per site: pages fetched / rendered / cached / failed and the links that match its pattern.
+ */
 async function cmdFetchFilters({ only, refresh }) {
-  const domains = existsSync(PATTERNS_DIR)
+  const all = existsSync(PATTERNS_DIR)
     ? readdirSync(PATTERNS_DIR)
         .filter((f) => f.endsWith(".json"))
         .map((f) => f.slice(0, -5))
-        .filter((d) => !only || d === only)
-        .sort()
     : [];
+  const domains = fetchDomains(only, all);
   if (!domains.length) {
-    console.error(only ? `no catalog/patterns/${only}.json` : "no pattern files yet");
+    console.error(only ? `no catalog/patterns/<domain>.json for ${only}` : "no pattern files yet");
     process.exit(1);
   }
-  let fetched = 0;
-  let rendered = 0;
-  let cached = 0;
-  let failed = 0;
+  const total = { fetched: 0, rendered: 0, cached: 0, failed: 0, walled: 0 };
   let usedRender = false;
   let axiBroken = "";
   for (const domain of domains) {
     const pattern = loadPattern(domain, { strict: false });
     if (!pattern || pattern.skip) continue;
     const src = pattern.source_domain || domain; // a redirecting domain downloads into the target's folder
+    if (pattern.render && existsSync(wallFile(src)) && !refresh) {
+      const w = loadJSON(wallFile(src), {});
+      console.log(`${domain}: skipped — walled ${w.at ? `on ${w.at.slice(0, 10)}` : "before"} (${w.reason || "?"}); --refresh tries again`);
+      total.walled++;
+      continue;
+    }
     const compiled = compilePattern(pattern);
+    const site = { fetched: 0, rendered: 0, cached: 0, failed: 0 };
+    let stopped = "";
     for (const job of filterJobs(src, pattern, compiled)) {
-      if (pattern.render) {
-        // rendered pages: the DOM result is the cache, one page per job (no pagination, no HTML)
-        const file = renderFile(src, job.kind, job.key);
-        if (existsSync(file) && !refresh) {
-          cached++;
-          continue;
-        }
-        if (axiBroken) {
-          failed++;
-          continue;
-        }
-        try {
-          const data = await renderPage(job.url);
-          saveJSON(file, data);
-          rendered++;
-          usedRender = true;
-          console.log(
-            `${domain} render ${job.kind}:${job.key} → ${file.replace(/^.*catalog\/corpus\//, "corpus/")} (${data.links.length} links, ${data.anchors.length} anchors)`,
-          );
-        } catch (e) {
-          const msg = String(e?.message || e);
-          if (/ENOENT|not found|spawn/i.test(msg)) axiBroken = msg;
-          console.error(`warn: ${domain} render ${job.kind} "${job.key}": ${msg} — page skipped`);
-          failed++;
-          await sleep(RENDER_PACE);
-          continue;
-        }
-        await sleep(RENDER_PACE);
-        continue;
+      if (pattern.render && axiBroken) {
+        site.failed++;
+        stopped = `${AXI} not runnable`;
+        break;
       }
       const r = await fetchFilterJob(job, { domain, src, pattern, compiled, refresh });
-      fetched += r.fetched;
-      cached += r.cached;
-      failed += r.failed;
+      for (const k of Object.keys(site)) site[k] += r[k];
+      if (r.rendered) usedRender = true;
+      if (r.wall) {
+        saveJSON(wallFile(src), { reason: r.wall, url: job.url, at: new Date().toISOString() });
+        stopped = `walled: ${r.wall}`;
+        total.walled++;
+        break;
+      }
+      if (pattern.render && r.failed) {
+        if (/ENOENT|not found|spawn/i.test(r.error)) axiBroken = r.error;
+        else if (!/robots/i.test(r.error)) await stopRenderer(); // a crash or timeout: the next site gets a fresh browser
+        stopped = `stopped after one failure: ${r.error}`;
+        break;
+      }
     }
+    for (const k of Object.keys(site)) total[k] += site[k];
+    const f = loadFilters(domain, pattern);
+    const links = f.urls.length + Object.values(f.elements).flat().length + Object.values(f.variants).flat().length;
+    console.log(
+      `${domain}: ${pattern.render ? "rendered" : "html"} · ${site.fetched + site.rendered} pages fetched · ${site.cached} cached · ${site.failed} failed · ${links} matching links${f.anchors.length ? ` · ${f.anchors.length} sections` : ""}${stopped ? ` · ${stopped}` : ""}`,
+    );
   }
   if (usedRender) await stopRenderer();
   await scraplingClient.close();
-  if (axiBroken) console.error(`warn: chrome-devtools-axi is not runnable (${axiBroken}) — rendered pages were skipped`);
+  if (axiBroken) console.error(`warn: ${AXI} is not runnable (${axiBroken}) — rendered pages were skipped`);
   console.log(
-    `--fetch-filters: ${fetched} pages downloaded · ${rendered} rendered · ${cached} pages already cached · ${failed} failed`,
+    `--fetch-filters: ${total.fetched} pages downloaded · ${total.rendered} rendered · ${total.cached} pages already cached · ${total.failed} failed · ${total.walled} sites walled`,
   );
+}
+
+// ---------------------------------------------------------------- --probe
+
+/** "/a/b/c" → "/a/b/*": the prefix groups of one page's same-host links, most links first. */
+export function linkGroups(links, host, top = 8) {
+  const want = String(host).replace(/^www\./, "");
+  const groups = new Map();
+  for (const l of links) {
+    let u;
+    try {
+      u = new URL(l);
+    } catch {
+      continue;
+    }
+    if (u.hostname.replace(/^www\./, "") !== want) continue;
+    const segs = pathSegments(u.pathname);
+    if (!segs.length) continue;
+    const key = `/${[...segs.slice(0, -1), "*"].join("/")}`;
+    const g = groups.get(key) || { prefix: key, n: 0, samples: [] };
+    g.n++;
+    if (g.samples.length < 2) g.samples.push(u.pathname);
+    groups.set(key, g);
+  }
+  return [...groups.values()].sort((a, b) => b.n - a.n || (a.prefix < b.prefix ? -1 : 1)).slice(0, top);
+}
+
+/**
+ * What one index page offers, plain and rendered — for deciding a pattern before writing it. Writes nothing.
+ * Several targets (comma-separated) share one Chrome session.
+ * `--scroll=N` / `--load-more="Text"` try the growth options on the rendered page and print each round.
+ */
+async function cmdProbe(targets, opts) {
+  const list = String(targets || "").split(",").map((t) => t.trim()).filter(Boolean);
+  if (!list.length) {
+    console.error("usage: bun tools/patterns.mjs --probe <url|domain>[,<url|domain>…] [--scroll=N] [--load-more=\"Text\"]");
+    process.exit(1);
+  }
+  for (const [i, target] of list.entries()) {
+    if (i) await sleep(RENDER_PACE);
+    if (list.length > 1) console.log(`=== ${target}`);
+    await probeOne(target, opts);
+  }
+  await stopRenderer();
+}
+
+async function probeOne(target, { scroll, loadMore }) {
+  const url = /^https?:/i.test(target) ? target : `https://${target}/`;
+  const host = new URL(url).hostname;
+  const robots = await robotsAllowed(url);
+  if (robots !== true) {
+    console.log(`${url}: ${robots === false ? "robots.txt disallows it" : `robots.txt unreadable (${robots})`} — not fetched`);
+    return;
+  }
+  const show = (label, links) => {
+    const groups = linkGroups(links, host);
+    console.log(`  ${label}: ${links.filter((l) => hostOf(l) === hostOf(url)).length} same-host links`);
+    for (const g of groups) console.log(`    ${String(g.n).padStart(5)}  ${g.prefix}   e.g. ${g.samples.join("  ")}`);
+  };
+  try {
+    const res = await get(url, null);
+    const title = (/<title[^>]*>([^<]*)/i.exec(res.body) || [])[1]?.trim() || "";
+    console.log(`plain: HTTP ${res.status}${res.error ? ` (${res.error})` : ""}${isChallenge(res.body, res.status) ? " · CHALLENGE" : ""} · ${(res.body.length / 1024).toFixed(0)} kB · "${title.slice(0, 70)}"`);
+    if (res.ok) {
+      show("links", hrefs(res.body, url));
+      console.log(`  sections (anchors_from): ${extractAnchors(res.body).length}`);
+    }
+  } catch (e) {
+    console.log(`plain: ${e?.message || e}`);
+  }
+  await sleep(RENDER_PACE);
+  const opts = { ...(scroll ? { scroll: { max: scroll } } : {}), ...(loadMore ? { load_more: { text: loadMore, max: scroll || 10 } } : {}) };
+  try {
+    const data = await renderPage(url, opts);
+    console.log(`rendered: "${data.title.slice(0, 70)}"${data.final_url !== url ? ` · now at ${data.final_url}` : ""} · ${data.links.length} links · ${data.anchors.length} sections`);
+    show("links", data.links);
+    if (data.anchors.length) console.log(`  sections: ${data.anchors.slice(0, 12).map((a) => `#${a.id}`).join(" ")}${data.anchors.length > 12 ? " …" : ""}`);
+    if (data.controls.length) console.log(`  controls: ${data.controls.map((c) => JSON.stringify(c)).join(" · ")}`);
+    const pages = data.links.filter((l) => /[?&][a-z_]*page=\d+|\/page\/\d+/i.test(l)).slice(0, 4);
+    if (pages.length) console.log(`  page links: ${pages.join("  ")}`);
+    if (data.rounds) console.log(`  rounds: ${data.rounds.map((r) => `${r.kind} ${r.links}`).join(" → ")}`);
+  } catch (e) {
+    console.log(`rendered: ${e?.wall ? `WALLED — ${e.wall}` : e?.message || e}`);
+    if (!e?.wall && !/robots/i.test(String(e?.message))) await stopRenderer(); // the next target gets a fresh browser
+  }
 }
 
 // ---------------------------------------------------------------- cli
@@ -539,12 +886,14 @@ if (import.meta.main) {
   else if (args.includes("--auto")) await cmdAuto(value("--auto"));
   else if (args.includes("--check")) cmdCheck(value("--check"));
   else if (args.includes("--fetch-filters")) await cmdFetchFilters({ only: value("--only"), refresh: args.includes("--refresh") });
+  else if (args.includes("--probe")) await cmdProbe(value("--probe"), { scroll: Number(value("--scroll")) || 0, loadMore: value("--load-more") });
   else {
     console.log(`usage:
   bun tools/patterns.mjs --suggest <domain>
   bun tools/patterns.mjs --auto briefs/phase-6/sites/auto-sites.tsv
   bun tools/patterns.mjs --check <domain>
-  bun tools/patterns.mjs --fetch-filters [--only=<domain>] [--refresh]`);
+  bun tools/patterns.mjs --fetch-filters [--only=<domain>[,<domain>…]] [--refresh]
+  bun tools/patterns.mjs --probe <url|domain> [--scroll=N] [--load-more="Load more"]`);
     process.exit(1);
   }
 }

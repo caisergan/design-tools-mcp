@@ -2,8 +2,8 @@
 // Pattern layer (MCP-PLAN 6.2): template matching, the sitemap adapter, filter pages and the guesser. No network:
 // sitemaps, HTML and `taken` maps are passed in.
 import { test, expect } from "bun:test";
-import { compilePattern, extractAnchors, filterFile, filterJobs, hrefs, humanise, loadFilters, loadSitemap, matchUrl, sitemapItems, sitemapScan, validatePattern } from "./sitemap-items.mjs";
-import { fetchFilterJob, nextPageUrl, pageUrl, parseDomainList, parseEvalResult, suggest } from "./patterns.mjs";
+import { compilePattern, extractAnchors, filterFile, filterJobs, hrefs, humanise, loadFilters, loadSitemap, matchUrl, renderFile, sitemapItems, sitemapScan, validatePattern } from "./sitemap-items.mjs";
+import { WallError, fetchDomains, fetchFilterJob, growScript, linkGroups, nextPageUrl, pageUrl, parseDomainList, parseEvalResult, parsePages, readStashed, renderPage, renderedWall, robotsAllowed, suggest, wallFile } from "./patterns.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
 const S = (loc, lastmod) => ({ loc, ...(lastmod ? { lastmod } : {}) });
@@ -686,4 +686,330 @@ test("guesser: a region locale segment is never high, on top of LOCALE", () => {
 
 test("domain lists are read from column 2", () => {
   expect(parseDomainList("entry_id\tdomain\tcurated\nfoo\tx.dev\t\nbar\t\t\n")).toEqual(["x.dev"]);
+});
+
+// ---------------------------------------------------------------- render at scale (brief 23)
+
+test("scroll, load_more and max_items are validated; growth options need render", () => {
+  const ok = { match: "/sites/{name}", render: true, urls_from: ["/"], status: "hand" };
+  expect(() => validatePattern({ ...ok, scroll: { max: 20 } }, "a.com")).not.toThrow();
+  expect(() => validatePattern({ ...ok, load_more: { text: "Load more", max: 10 } }, "a.com")).not.toThrow();
+  expect(() => validatePattern({ ...ok, paginate: { param: "page", max: 30 } }, "a.com")).not.toThrow();
+  expect(() => validatePattern({ ...ok, max_items: 5000 }, "a.com")).not.toThrow();
+  expect(() => validatePattern({ ...ok, render: undefined, scroll: { max: 5 } }, "a.com")).toThrow(/needs "render": true/);
+  expect(() => validatePattern({ ...ok, render: false, load_more: { text: "More", max: 5 } }, "a.com")).toThrow(/needs "render": true/);
+  for (const bad of [{}, { max: 0 }, { max: 51 }, { max: 2.5 }, { max: "5" }, { max: 5, wait: 100 }, [], null, true])
+    expect(() => validatePattern({ ...ok, scroll: bad }, "a.com")).toThrow(/scroll/);
+  for (const bad of [{ max: 5 }, { text: "", max: 5 }, { text: "x".repeat(61), max: 5 }, { text: "More" }, { text: "More", max: 5, selector: ".x" }])
+    expect(() => validatePattern({ ...ok, load_more: bad }, "a.com")).toThrow(/load_more/);
+  for (const bad of [0, 5001, 1.5, "100", null]) expect(() => validatePattern({ ...ok, max_items: bad }, "a.com")).toThrow(/max_items/);
+});
+
+test("max_items keeps the first N new items in sitemap order and counts the rest", () => {
+  const pattern = { match: "/site/{name}", granularity: "example", max_items: 3, status: "hand" };
+  const sitemap = { urls: ["c", "a", "b", "e", "d"].map((n) => S(`https://x.dev/site/${n}`)) };
+  const taken = new Map([["x/a", { id: "x/a", from: "registry", url: "https://x.dev/r/a" }]]);
+  const r = sitemapScan("x.dev", { id: "x" }, { overrides: ov, taken, pattern, sitemap });
+  expect(r.items.map((i) => i.id)).toEqual(["x/c", "x/b", "x/e"]); // the taken one is not a new item and does not count
+  expect(r).toMatchObject({ matched: 5, capped: 1 });
+  const anchored = scan("x.dev", "x", { pattern: { anchors_from: ["/"], max_items: 1, status: "hand" }, filters: { anchors: [{ url: "https://x.dev/", id: "one", text: "One" }, { url: "https://x.dev/", id: "two", text: "Two" }] } });
+  expect(anchored.items.map((i) => i.id)).toEqual(["x/one"]);
+  expect(anchored.capped).toBe(1);
+  expect(scan("x.dev", "x", { pattern: { ...pattern, max_items: undefined }, sitemap }).capped).toBe(0);
+});
+
+test("renderedWall: challenge titles, challenge sentences and widgets on empty pages are walls; real pages are not", () => {
+  expect(renderedWall({ title: "Attention Required! | Cloudflare", text: "Sorry, you have been blocked" })).toMatch(/challenge page/);
+  expect(renderedWall({ title: "Just a moment...", text: "" })).toMatch(/Just a moment/);
+  expect(renderedWall({ title: "uiverse.io", text: "Verify you are human by completing the action below. uiverse.io needs to review the security of your connection" })).toMatch(/challenge text/);
+  expect(renderedWall({ title: "", text: "Press & Hold to confirm you are a human (and not a bot)." })).toMatch(/Press & Hold/);
+  expect(renderedWall({ title: "Gallery", text: "Loading", marks: ["turnstile"] })).toMatch(/challenge widget \(turnstile\)/);
+  // a sign-up form's Turnstile inside a real page, and the i18n "Access denied" string deep in a page, are content
+  const page = "Beautiful landing pages, curated daily. ".repeat(40);
+  expect(renderedWall({ title: "Landing Love — Landing page inspiration", text: page, marks: ["turnstile"] })).toBeNull();
+  expect(renderedWall({ title: "Docs", text: `${page} Access denied errors are explained below.` })).toBeNull();
+  expect(renderedWall({})).toBeNull();
+});
+
+/** A fake `chrome-devtools-axi`: prints `result:` lines the way the real CLI does (the script's string, JSON-encoded twice). */
+function fakeAxi({ opens = [], tabs = "", wall = { title: "Gallery", text: "x".repeat(800), marks: [] }, rounds = [], payload = { url: "https://x.dev/", title: "Gallery", links: [], anchors: [], controls: [] }, truncate = false } = {}) {
+  const calls = [];
+  let stash = null;
+  const say = (value) => ({ code: 0, out: `result: ${JSON.stringify(JSON.stringify(JSON.stringify(value)))}\nhelp[1]:\n  Run \`chrome-devtools-axi snapshot\` to see current page state\n${truncate ? "  Result was truncated — re-run with --full flag\n" : ""}`, err: "" });
+  const run = async (args) => {
+    const [cmd, js = ""] = args;
+    const grow = /^\(async function growScript[\s\S]*\)\((.*)\)$/.exec(js);
+    calls.push(cmd === "eval" ? `eval:${/widgets/.test(js) ? "wall" : grow ? `grow ${grow[1]}` : /length: window/.test(js) ? "head" : /part:/.test(js) ? "part" : "?"}` : cmd);
+    if (cmd === "open" && opens.length) return opens.shift();
+    if (cmd === "pages") return { code: 0, out: tabs, err: "" };
+    if (cmd !== "eval") return { code: 0, out: "ok", err: "" };
+    if (/widgets/.test(js)) return say(wall);
+    if (grow) return say({ rounds: rounds.shift() || [] });
+    if (/length: window/.test(js)) {
+      stash = JSON.stringify(payload);
+      return say({ length: stash.length });
+    }
+    const part = /slice\((\d+), (\d+)\)/.exec(js);
+    if (part) return say({ part: stash.slice(Number(part[1]), Number(part[2])) });
+    return { code: 1, out: "", err: "unexpected script" };
+  };
+  return { run, calls };
+}
+const allow = async () => true;
+
+test("eval results are read in chunks, so a big link list never meets the CLI's output limit", async () => {
+  const links = Array.from({ length: 3000 }, (_, i) => `https://x.dev/site/item-${i}`);
+  const { run, calls } = fakeAxi({ payload: { url: "https://x.dev/", title: "All", links, anchors: [], controls: [] } });
+  const data = await readStashed(run, "() => ''", { chunk: 10_000 });
+  expect(data.links).toEqual(links);
+  const parts = calls.filter((c) => c === "eval:part").length;
+  expect(parts).toBe(Math.ceil(JSON.stringify({ url: "https://x.dev/", title: "All", links, anchors: [], controls: [] }).length / 10_000));
+  expect(parts).toBeGreaterThan(9);
+  await expect(readStashed(fakeAxi({ truncate: true }).run, "() => ''")).rejects.toThrow(/truncated/);
+});
+
+test("renderPage: robots.txt first, then open → wait → wall check → the stashed result", async () => {
+  const payload = { url: "https://x.dev/sites", title: "Sites", links: ["https://x.dev/site/a"], anchors: [{ id: "intro", text: "Intro" }], controls: ["Load more"] };
+  const { run, calls } = fakeAxi({ payload });
+  const data = await renderPage("https://x.dev/sites", {}, { run, allowed: allow });
+  expect(data).toMatchObject({ url: "https://x.dev/sites", final_url: "https://x.dev/sites", title: "Sites", links: payload.links, anchors: payload.anchors, controls: ["Load more"] });
+  expect(data.rounds).toBeUndefined();
+  expect(calls).toEqual(["open", "wait", "eval:wall", "eval:head", "eval:part"]);
+
+  const blocked = fakeAxi();
+  await expect(renderPage("https://x.dev/admin", {}, { run: blocked.run, allowed: async () => false })).rejects.toThrow(/robots.txt disallows/);
+  await expect(renderPage("https://x.dev/", {}, { run: blocked.run, allowed: async () => "HTTP 503" })).rejects.toThrow(/robots.txt unreadable \(HTTP 503\)/);
+  expect(blocked.calls).toEqual([]); // nothing was opened
+
+  const walled = fakeAxi({ wall: { title: "Attention Required! | Cloudflare", text: "Sorry, you have been blocked", marks: [] } });
+  const err = await renderPage("https://x.dev/", {}, { run: walled.run, allowed: allow }).catch((e) => e);
+  expect(err).toBeInstanceOf(WallError);
+  expect(err.wall).toMatch(/Attention Required/);
+  expect(walled.calls).toEqual(["open", "wait", "eval:wall"]); // no growth rounds, no extraction on a wall
+});
+
+/** growScript against a fake DOM: `pages[i]` is the link list after round i, `controls` the clickable elements. */
+async function growIn({ pages, controls = [] }, ...args) {
+  let round = 0;
+  const scrolled = [];
+  const saved = { document: globalThis.document, window: globalThis.window, setTimeout: globalThis.setTimeout };
+  globalThis.window = { scrollTo: (x, y) => scrolled.push(y) };
+  globalThis.document = {
+    documentElement: { scrollHeight: 1000 },
+    querySelectorAll: (sel) => (sel === "a[href]" ? pages[Math.min(round, pages.length - 1)].map((href) => ({ href })) : controls),
+  };
+  globalThis.setTimeout = (fn) => {
+    round++;
+    return saved.setTimeout(fn, 0);
+  };
+  try {
+    return { ...JSON.parse(await growScript(...args)), scrolled: scrolled.length };
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+}
+const page = (n) => Array.from({ length: n }, (_, i) => `https://x.dev/site/${i}`);
+
+test("scroll: rounds run until two rounds in a row add no link, or max", async () => {
+  const grown = await growIn({ pages: [page(10), page(20), page(30), page(30), page(30), page(40)] }, "scroll", 10, "", 1, 2);
+  expect(grown.rounds.map((r) => r.links)).toEqual([20, 30, 30, 30]); // the 40 never comes: two idle rounds ended it
+  expect(grown.scrolled).toBe(4);
+  const capped = await growIn({ pages: [page(10), page(20), page(30), page(40)] }, "scroll", 2, "", 1, 2);
+  expect(capped.rounds.map((r) => r.links)).toEqual([20, 30]);
+  // the same link twice (and a #hash) is one link
+  const dup = await growIn({ pages: [["https://x.dev/a", "https://x.dev/a#top"], ["https://x.dev/a", "https://x.dev/b"]] }, "scroll", 1, "", 1, 2);
+  expect(dup.rounds).toEqual([{ kind: "scroll", links: 2 }]);
+});
+
+test("load_more: clicks the named visible control until it is gone or stops adding links", async () => {
+  const clicked = [];
+  const el = (text, extra = {}) => ({ textContent: text, disabled: false, getAttribute: () => null, getClientRects: () => [1], click: () => clicked.push(text), ...extra });
+  const controls = [el("Load more", { getClientRects: () => [] }), el("Pricing"), el("  Load   more websites ")];
+  const grown = await growIn({ pages: [page(10), page(20), page(30), page(30), page(30)], controls }, "load_more", 10, "load more", 1, 2);
+  expect(clicked).toEqual(["  Load   more websites ", "  Load   more websites ", "  Load   more websites ", "  Load   more websites "]); // the hidden one is never clicked
+  expect(grown.rounds.map((r) => r.links)).toEqual([20, 30, 30, 30]);
+  const none = await growIn({ pages: [page(10)], controls: [el("Next"), el("Load more", { disabled: true })] }, "load_more", 10, "Load more", 1, 2);
+  expect(none.rounds).toEqual([]);
+  expect(none.scrolled).toBe(0);
+});
+
+test("renderPage: the growth options run in the page, load more before scroll, and their rounds are kept", async () => {
+  const { run, calls } = fakeAxi({ rounds: [[{ kind: "load_more", links: 40 }], [{ kind: "scroll", links: 60 }, { kind: "scroll", links: 60 }]] });
+  const data = await renderPage("https://x.dev/", { scroll: { max: 20 }, load_more: { text: "Show more", max: 5 } }, { run, allowed: allow });
+  expect(calls.filter((c) => c.startsWith("eval:grow"))).toEqual(['eval:grow "load_more", 5, "Show more", 1500, 2', 'eval:grow "scroll", 20, "", 1500, 2']);
+  expect(data.rounds).toEqual([{ kind: "load_more", links: 40 }, { kind: "scroll", links: 60 }, { kind: "scroll", links: 60 }]);
+});
+
+// a rendered pattern's jobs, with renderPage replaced: no browser, no filesystem
+function fakeRender(results) {
+  const asked = [];
+  const saved = new Map();
+  return {
+    asked,
+    saved,
+    deps: {
+      exists: (f) => saved.has(f),
+      readFile: (f) => saved.get(f),
+      save: (f, body) => saved.set(f, body),
+      pace: async () => {},
+      get: async () => {
+        throw new Error("a rendered job never fetches plain html");
+      },
+      render: async (url, opts) => {
+        asked.push([url, opts]);
+        const r = results.shift();
+        if (r instanceof Error) throw r;
+        return { url, final_url: url, title: "", fetched_at: "2026-10-12T00:00:00.000Z", links: r, anchors: [], controls: [] };
+      },
+      log: () => {},
+      warn: () => {},
+    },
+  };
+}
+
+test("rendered jobs: one cache per page, paginate walks rendered pages, the cache is resumed", async () => {
+  const pattern = { match: "/site/{name}", render: true, scroll: { max: 8 }, urls_from: ["/sites"], paginate: { param: "page", max: 10 }, status: "hand" };
+  const { asked, saved, deps } = fakeRender([
+    ["https://x.dev/site/a", "https://x.dev/site/b", "https://x.dev/about"],
+    ["https://x.dev/site/c", "https://x.dev/site/b"],
+    ["https://x.dev/site/c"], // nothing new: the walk stops here
+  ]);
+  const job = filterJobs("x.dev", pattern)[0];
+  const r = await fetchFilterJob(job, { domain: "x.dev", src: "x.dev", pattern, deps });
+  expect(asked).toEqual([
+    ["https://x.dev/sites", { scroll: { max: 8 } }],
+    ["https://x.dev/sites?page=2", { scroll: { max: 8 } }],
+    ["https://x.dev/sites?page=3", { scroll: { max: 8 } }],
+  ]);
+  expect(r).toMatchObject({ rendered: 3, fetched: 0, cached: 0, failed: 0, pages: 3, stop: "no-new-links" });
+  expect([...saved.keys()].map((f) => f.replace(/^.*filters\//, ""))).toEqual(["rendered-urls-1.json", "rendered-urls-1.2.json", "rendered-urls-1.3.json"]);
+  const filters = loadFilters("x.dev", pattern, { exists: (f) => saved.has(f), readFile: (f) => saved.get(f) });
+  expect(filters.urls).toEqual(["https://x.dev/site/a", "https://x.dev/site/b", "https://x.dev/site/c"]);
+
+  const again = fakeRender([]);
+  const r2 = await fetchFilterJob(job, { domain: "x.dev", src: "x.dev", pattern, deps: { ...again.deps, exists: (f) => saved.has(f), readFile: (f) => saved.get(f) } });
+  expect(again.asked).toEqual([]);
+  expect(r2).toMatchObject({ rendered: 0, cached: 3, stop: "no-new-links" });
+
+  // without paginate a rendered job is one page
+  const one = fakeRender([["https://x.dev/site/a"]]);
+  const r3 = await fetchFilterJob(job, { domain: "x.dev", src: "x.dev", pattern: { ...pattern, paginate: undefined }, deps: one.deps });
+  expect(r3).toMatchObject({ rendered: 1, pages: 1 });
+  expect(one.saved.size).toBe(1);
+});
+
+test("rendered jobs: a wall ends the job with its reason, a crash ends it with the error", async () => {
+  const pattern = { match: "/site/{name}", render: true, urls_from: ["/"], status: "hand" };
+  const job = filterJobs("x.dev", pattern)[0];
+  const walled = fakeRender([new WallError('challenge page "Just a moment..."', "https://x.dev/")]);
+  const r = await fetchFilterJob(job, { domain: "x.dev", src: "x.dev", pattern, deps: walled.deps });
+  expect(r).toMatchObject({ rendered: 0, failed: 1, wall: 'challenge page "Just a moment..."' });
+  expect(walled.saved.size).toBe(0); // a wall is never cached as a page
+  const crashed = fakeRender([new Error("open failed: net::ERR_TIMED_OUT")]);
+  const r2 = await fetchFilterJob(job, { domain: "x.dev", src: "x.dev", pattern, deps: crashed.deps });
+  expect(r2).toMatchObject({ failed: 1, wall: "", error: "open failed: net::ERR_TIMED_OUT" });
+  expect(wallFile("x.dev").endsWith("sites/x.dev/filters/wall.json")).toBe(true);
+  expect(renderFile("x.dev", "urls", "1", 2).endsWith("filters/rendered-urls-1.2.json")).toBe(true);
+});
+
+test("robots.txt: read once per origin, disallowed paths refused, an unreadable file says why", async () => {
+  let loads = 0;
+  const cache = new Map();
+  const load = async (origin) => {
+    loads++;
+    return origin === "https://x.dev" ? [{ allow: false, path: "/search" }, { allow: true, path: "/search/ok" }] : "HTTP 503";
+  };
+  expect(await robotsAllowed("https://x.dev/sites?page=2", { load, cache })).toBe(true);
+  expect(await robotsAllowed("https://x.dev/search?q=nav", { load, cache })).toBe(false);
+  expect(await robotsAllowed("https://x.dev/search/ok", { load, cache })).toBe(true);
+  expect(await robotsAllowed("https://y.dev/", { load, cache })).toBe("HTTP 503");
+  expect(loads).toBe(2);
+});
+
+test("--only takes a comma list in the order given; unknown domains are dropped", () => {
+  const all = ["b.dev", "a.dev", "c.dev"];
+  expect(fetchDomains(null, all)).toEqual(["a.dev", "b.dev", "c.dev"]);
+  expect(fetchDomains("c.dev", all)).toEqual(["c.dev"]);
+  expect(fetchDomains("c.dev, a.dev,zz.dev,c.dev", all)).toEqual(["c.dev", "a.dev"]);
+});
+
+test("linkGroups: same-host links grouped by prefix, most first", () => {
+  const groups = linkGroups(["https://www.x.dev/site/a", "https://x.dev/site/b", "https://x.dev/about", "https://y.dev/site/c", "https://x.dev/"], "x.dev");
+  expect(groups.map((g) => [g.prefix, g.n])).toEqual([
+    ["/site/*", 2],
+    ["/*", 1],
+  ]);
+  expect(groups[0].samples).toEqual(["/site/a", "/site/b"]);
+});
+
+test("renderPage survives the CLI's 10 s navigation timeout and a session left without a selected page", async () => {
+  const timeout = { code: 1, out: 'error: "Error: Navigation timeout of 10000 ms exceeded"\ncode: TIMEOUT\n', err: "" };
+  const noPage = { code: 1, out: "error: No page is currently selected\ncode: BROWSER_ERROR\n", err: "" };
+  const tabs = "pages[3]{id,url,selected}:\n  1,about:blank,false\n  2,https://x.dev/gallery,false\n  3,https://y.dev/,false\nhelp[2]:\n";
+  expect(parsePages(tabs)).toEqual([
+    { id: "1", url: "about:blank", selected: false },
+    { id: "2", url: "https://x.dev/gallery", selected: false },
+    { id: "3", url: "https://y.dev/", selected: false },
+  ]);
+
+  const slow = fakeAxi({ opens: [timeout], tabs });
+  const data = await renderPage("https://x.dev/gallery", {}, { run: slow.run, allowed: allow });
+  expect(data.url).toBe("https://x.dev/gallery");
+  expect(slow.calls).toEqual(["open", "pages", "selectpage", "wait", "eval:wall", "eval:head", "eval:part"]);
+
+  const stuck = fakeAxi({ opens: [noPage, { code: 0, out: "page:\n  title: Gallery\n", err: "" }], tabs });
+  await renderPage("https://x.dev/gallery", {}, { run: stuck.run, allowed: allow });
+  expect(stuck.calls.slice(0, 4)).toEqual(["open", "pages", "selectpage", "open"]); // select any tab, then open again
+
+  const gone = fakeAxi({ opens: [timeout], tabs: "pages[1]{id,url,selected}:\n  1,about:blank,true\n" });
+  await expect(renderPage("https://x.dev/gallery", {}, { run: gone.run, allowed: allow })).rejects.toThrow(/open failed: .*Navigation timeout/);
+  const broken = fakeAxi({ opens: [{ code: 1, out: 'error: "net::ERR_NAME_NOT_RESOLVED"\n', err: "" }] });
+  await expect(renderPage("https://x.dev/", {}, { run: broken.run, allowed: allow })).rejects.toThrow(/open failed: .*ERR_NAME_NOT_RESOLVED/);
+});
+
+test("tag_names: false keeps company names from becoming elements; fixed, captured and filter elements stay", () => {
+  const sitemap = { urls: [S("https://x.dev/site/food-hero"), S("https://x.dev/site/super-chat"), S("https://x.dev/navbar/acme")] };
+  const pattern = { match: ["/site/{name}", "/{element}/{name}"], granularity: "example", status: "hand" };
+  const on = scan("x.dev", "x", { pattern, sitemap });
+  expect(on.items.map((i) => i.elements)).toEqual([["hero"], ["chat"], ["navbar"]]);
+  const off = scan("x.dev", "x", { pattern: { ...pattern, tag_names: false }, sitemap, filters: { elements: { footer: ["https://x.dev/site/super-chat"] } } });
+  expect(off.items.map((i) => [i.name, i.elements])).toEqual([
+    ["Food Hero", []],
+    ["Super Chat", ["footer"]],
+    ["Acme — Navbar", ["navbar"]],
+  ]);
+  expect(off.unmapped).toBe(1);
+  expect(() => validatePattern({ ...pattern, tag_names: "no" }, "x.dev")).toThrow(/tag_names/);
+});
+
+test("paginate.path: page n is the job's path + the suffix; validated against param", () => {
+  expect(pageUrl("https://x.dev/websites", { path: "/page/{n}", max: 9 }, 2)).toBe("https://x.dev/websites/page/2");
+  expect(pageUrl("https://x.dev/websites/", { path: "/page/{n}", max: 9 }, 3)).toBe("https://x.dev/websites/page/3");
+  expect(pageUrl("https://x.dev/", { path: "/page{n}", max: 9 }, 12)).toBe("https://x.dev/page12");
+  expect(pageUrl("https://x.dev/fonts?sort=new", { path: "/page/{n}", max: 9 }, 2)).toBe("https://x.dev/fonts/page/2?sort=new");
+  expect(pageUrl("https://x.dev/fonts", { param: "p", max: 9 }, 2)).toBe("https://x.dev/fonts?p=2");
+  expect(pageUrl("https://x.dev/fonts", { path: "/page/{n}", max: 9 }, 1)).toBe("https://x.dev/fonts");
+  const base = { match: "/a/{name}", status: "hand" };
+  expect(() => validatePattern({ ...base, paginate: { path: "/page/{n}", max: 40 } }, "a.com")).not.toThrow();
+  expect(() => validatePattern({ ...base, paginate: { path: "/page{n}", max: 40 } }, "a.com")).not.toThrow();
+  for (const bad of ["page/{n}", "/page/", "/page/{n}/{n}x?", "/page/{n}?x=1", "/{name}/{n}"])
+    expect(() => validatePattern({ ...base, paginate: { path: bad, max: 4 } }, "a.com")).toThrow(/paginate\.path/);
+  expect(() => validatePattern({ ...base, paginate: { path: "/page/{n}", param: "page", max: 4 } }, "a.com")).toThrow(/not both/);
+});
+
+test("paginate.path: a plain job walks /page/N and stops on the first page without a new link", async () => {
+  const pattern = { match: "/site/{name}", urls_from: ["/websites"], paginate: { path: "/page/{n}", max: 50 }, status: "hand" };
+  const pages = { 1: `<a href="/site/a">a</a>`, 2: `<a href="/site/b">b</a>`, 3: `<a href="/site/b">b</a>` };
+  const { asked, deps } = fakePages(pages);
+  const r = await fetchFilterJob(filterJobs("x.dev", pattern)[0], { domain: "x.dev", src: "x.dev", pattern, deps });
+  expect(asked).toEqual(["https://x.dev/websites", "https://x.dev/websites/page/2", "https://x.dev/websites/page/3"]);
+  expect(r).toMatchObject({ fetched: 3, stop: "no-new-links" });
+});
+
+test("plain jobs ask robots.txt before each fetch; a disallowed page fails the job", async () => {
+  const pattern = { match: "/site/{name}", urls_from: ["/sites"], status: "hand" };
+  const { asked, deps } = fakePages({ 1: `<a href="/site/a">a</a>` });
+  const r = await fetchFilterJob(filterJobs("x.dev", pattern)[0], { domain: "x.dev", src: "x.dev", pattern, deps: { ...deps, allowed: async () => false } });
+  expect(asked).toEqual([]);
+  expect(r).toMatchObject({ fetched: 0, failed: 1, error: "robots.txt disallows it" });
 });
