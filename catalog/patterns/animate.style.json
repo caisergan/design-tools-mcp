@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the whole Animate.css library is one page — its 28 anchor sections are category groups (#attention_seekers, #back_entrances … holding dozens of animation demos each) or docs (#documentation, #best-practices, #migration), not single items, and animation class names are not UI elements",
+  "status": "hand"
+}

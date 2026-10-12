@@ -1,0 +1,7 @@
+{
+  "match": "/c/{*}/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "devl.dev — 'UI experiments built on coss-ui': /c/<category>/<experiment> is one screen/component built with coss ui (/c/layouts/workspace-rail = 'Workspace rail · Layouts', /c/auth/centered-signin). No sitemap; the homepage list is server-rendered and links all 158 experiments across the categories (auth, cards, layouts, settings, timelines, dashboards, empty-states …). The category paths themselves (/c/auth) are written with a trailing slash and do not match the template."
+}

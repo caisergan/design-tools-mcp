@@ -1,0 +1,7 @@
+{
+  "match": "/components/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "AnimateUI, an animated shadcn-style component library with a playground: /components/<name> is one component's page with its demos (/components/magnetic-button, /components/badge). No sitemap (/sitemap.xml 404s) and the site is client-rendered, but the served homepage HTML already lists all 20 component pages; /components itself 404s, so the homepage is the url source."
+}

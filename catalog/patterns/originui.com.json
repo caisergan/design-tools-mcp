@@ -1,0 +1,4 @@
+{
+  "skip": "moved: originui.com 301s to https://coss.com/ui (coss ui) for / and every sub-path — the Origin UI components are the /ui/docs/components/* pages of coss.com, which already has a pattern that maps them; originui.com serves no pages of its own",
+  "status": "hand"
+}

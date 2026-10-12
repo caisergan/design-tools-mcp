@@ -1,0 +1,4 @@
+{
+  "skip": "one-component library: NumberFlow is a single animated-number component — its site is one docs page ('NumberFlow for React') whose sections are #basic-usage, #props, #format, #timings … and /examples and /showcase demo the same component",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "one-component library: the whole site is the docs page of a single component, 'Async Select built with React & shadcn/ui' — one served page (421 kB) with the sections #installation, #props, #examples, #async-mode …; its only same-host links are the section anchors, so there are no other item pages",
+  "status": "hand"
+}

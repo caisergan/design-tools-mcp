@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the Chart.js documentation lives under /docs/latest/** (/docs/latest/charts/bar.html = 'Bar Chart | Chart.js', /docs/latest/samples/*.html) but nothing lists it — /docs/latest/ exposes 20 links in plain HTML and 11 rendered (top-level categories plus two chart types), the sidebar is client-rendered, and there is no sitemap (/sitemap.xml 404s, robots.txt allows only /docs/latest/). The pages are API/usage reference for a charting library rather than UI components, so leaving them out costs nothing",
+  "status": "hand"
+}

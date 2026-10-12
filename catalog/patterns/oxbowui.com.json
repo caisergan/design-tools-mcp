@@ -1,0 +1,6 @@
+{
+  "match": "/playground/{*}/{name}/{n}",
+  "granularity": "variant",
+  "status": "hand",
+  "note": "Oxbow UI, a Tailwind + Alpine block library: /playground/<category>/<block>/<nn> is one numbered block (/playground/marketing/bento-grids/01 = 'Bento Grids 01', /playground/application/alerts/05). No urls_from: the sitemap (fetched 2026-10-12, robots.txt declares /sitemap-index.xml) lists 425 of them — marketing 150, application 253, ecommerce 22 — and each block's category page (/playground/application/alerts/, 'Alerts - Oxbow UI') is the listing of its variants, so it is left out. /iframe/<category>/<block>/<nn> is the same block as a bare frame with no title (503 kB, no <title>) and is left out too; the two trees are duplicates of each other."
+}

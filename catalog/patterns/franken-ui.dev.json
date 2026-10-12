@@ -1,0 +1,8 @@
+{
+  "match": ["/docs/2.1/{name}", "/pages/2.1/{*}/{name}"],
+  "exclude": ["/docs/2.1/installation", "/docs/2.1/release-notes"],
+  "urls_from": ["/docs/2.1/installation"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Franken UI, a UIkit-based component library: /docs/2.1/<component> is one component's docs page with its examples (/docs/2.1/accordion, /docs/2.1/input-pin = 'Input Pin'), and /pages/2.1/<category>/<name> is one prebuilt page template (/pages/2.1/authentication/login-01). No sitemap; the /docs/2.1/installation page carries the docs sidebar in plain HTML: 71 /docs/2.1/* entries (installation and release-notes are excluded as install/changelog) and the 7 /pages/2.1/* templates. Rendered, the sidebar has fewer links, so the plain page is the url source."
+}

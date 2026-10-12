@@ -1,0 +1,7 @@
+{
+  "match": "/docs/components/{name}",
+  "urls_from": ["/docs/components"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Cult UI, a shadcn/uikit component collection: /docs/components/<name> is one component's docs page (/docs/components/dynamic-island = 'Dynamic Island', /docs/components/ai-instructions). The sitemap (fetched 2026-10-12; the queue did not know one) lists 134 component pages under this prefix, and the /docs/components index also links them in plain HTML (the homepage lists 39 of them behind a 'Show 28 more components' control). /docs/installation, /docs/theming and the rest of /docs/* are install/guide pages, not components, and do not match."
+}
