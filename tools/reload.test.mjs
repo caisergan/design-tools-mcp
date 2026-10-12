@@ -136,3 +136,41 @@ test("a change waits for the requests in flight, then swaps when the last one en
   expect(s.applied).toEqual([15]); // swapped between requests, without waiting for the next check interval
   expect(s.loads()).toBe(1);
 });
+
+test("an optional file (the screenshot manifest) reloads when it appears, changes or goes away, and never blocks a load", () => {
+  let t = 10_000;
+  const files = { "/c/catalog.json": { mtimeMs: 1_000, size: 10 }, "/c/search-index.json": { mtimeMs: 1_100, size: 20 } };
+  const stat = (f) => {
+    if (!files[f]) throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+    return files[f];
+  };
+  let loads = 0;
+  const r = createReloader({
+    files: ["/c/catalog.json", "/c/search-index.json"],
+    optional: ["/c/screenshots.json"],
+    load: () => ({ summary: `v${++loads}` }),
+    apply: () => {},
+    checkEvery: 1_000,
+    settle: 500,
+    now: () => t,
+    stat,
+    log: () => {},
+  });
+  t += 2_000;
+  expect(r.check()).toBe(false); // missing from the start: nothing changed, nothing blocked
+  files["/c/screenshots.json"] = { mtimeMs: t, size: 5 };
+  t += 100;
+  expect(r.check({ force: true })).toBe(false); // just written: settling
+  t += 1_000;
+  expect(r.check()).toBe(true); // appeared
+  files["/c/screenshots.json"] = { mtimeMs: t, size: 6 };
+  t += 1_000;
+  expect(r.check()).toBe(true); // changed
+  delete files["/c/screenshots.json"];
+  t += 1_000;
+  expect(r.check()).toBe(true); // gone: no screenshots, the catalog still loads
+  files["/c/catalog.json"] = { mtimeMs: t, size: 11 };
+  t += 1_000;
+  expect(r.check()).toBe(true); // a required file still reloads without it
+  expect(loads).toBe(4);
+});

@@ -93,6 +93,7 @@ export const Resource = obj({
   license: nstr,
   related: nullable(obj({ repo: nstr, docs: nstr, npm: nstr, figma: nstr, parent: nstr })),
   preview_image: nstr, // og:image / twitter:image of its page (MCP-PLAN 6.5); get_resource include_preview embeds it
+  screenshot: nullable(obj({ taken_at: str, bytes: int })), // a local screenshot (6.6), embedded when there is no preview_image
 });
 
 /** get_resource for a component id: tags, url and how to get the code. */
