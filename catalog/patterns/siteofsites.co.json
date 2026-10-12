@@ -1,0 +1,7 @@
+{
+  "match": "/websites/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Site of Sites — a curated web design gallery. One item is one showcased site: /websites/<name> (596 in sitemap, e.g. /websites/betteroff = 'Site of Sites | Web Design Inspiration | Betteroff'). Sitemap fetched 2026-10-12 (host is www.siteofsites.co). Left out: /agency/<name> (123 studio/agency profiles), /events (48), /collections, /collections-1, /collections22 (25-30 each, duplicate collection listings), /categories (49), /glossary (20), /post (12). Items are named after companies, not UI elements (tag_names false)."
+}

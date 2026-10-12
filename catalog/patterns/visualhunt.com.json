@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Cloudflare challenge on every plain request — curl (catalog UA) gets HTTP 403 with the \"Attention Required! | Cloudflare\" page for https://visualhunt.com/, and https://visualhunt.com/sitemap.xml does not connect (curl exit 7/000). The robots.txt sitemaps (sitemap_i_1.xml.gz, explore_category/board) are behind the same wall, so nothing can be fetched or spot-checked, 2026-10-12",
+  "status": "hand"
+}

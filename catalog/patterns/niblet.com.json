@@ -1,0 +1,4 @@
+{
+  "skip": "dead: niblet.com has no A record any more (DNS resolves the domain only for mail, MX mail.niblet.com; curl to https://niblet.com/ and https://www.niblet.com/ fails with \"could not resolve host\", 2026-10-12). No sitemap, no plain or rendered page answer",
+  "status": "hand"
+}

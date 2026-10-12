@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: Which AI Made This? compares AI models on one design task; its item pages are /with-design-skill/<model>/<iteration>, /without-design-skill/<model>/<iteration>, /with-taste-skill/<model>/<iteration> and /miscellaneous/<n>/<n> (310 links on the homepage), so a name would be the model plus a run number ('haiku-5-5 1') and the ~50 /compare?… links are query permutations of the same screens. No sitemap (/sitemap.xml 404), 2026-10-12",
+  "status": "hand"
+}

@@ -1,0 +1,8 @@
+{
+  "match": "/project/{name}",
+  "urls_from": ["/features"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "The Brand Identity — a brand/graphic design magazine. One item is one brand identity project case study: /project/<slug> (project pages, e.g. /project/how-faena-studio-based-alternas-identity-on-a-living-journal). No sitemap (/sitemap.xml and /sitemap_index.xml answer 404); the /features feed is server-rendered with 22 project links — /features?page=2 was fetched and returns the same 22 links (a client-side page param that adds no project), so no pagination is configured. Left out: /interview (designer interviews) and /insight (articles) — magazine editorial, not project pages — plus /store, /jobs, /account, /search. Titles are long project descriptions, not UI words (tag_names false)."
+}

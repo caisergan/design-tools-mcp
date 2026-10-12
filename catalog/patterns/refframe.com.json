@@ -1,0 +1,6 @@
+{
+  "match": "/reference/{name}",
+  "granularity": "example",
+  "status": "hand",
+  "note": "Refframe — a web design reference gallery of screenshots from real sites. One item is one captured screen or section: /reference/<what-it-shows> (1,919 in sitemap, e.g. /reference/playful-falafel-website-hero = 'Playful falafel website hero — Web design reference'). /ru/reference/<name> is the Russian copy of the same references (locale segment, dropped by the adapter). Left out: /blog/<name> (23), /web-design-inspiration/<style> (20 style listing pages), /changelog, /pricing, /faq, /about, /terms-of-use, /privacy-policy, /cookie-policy, /share. Names describe the section (hero, landing page, …) so name tagging stays on."
+}
