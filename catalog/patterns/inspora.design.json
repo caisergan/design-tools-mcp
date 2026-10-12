@@ -1,0 +1,13 @@
+{
+  "match": "/posts/{name}",
+  "render": true,
+  "scroll": {
+    "max": 40
+  },
+  "urls_from": [
+    "/"
+  ],
+  "granularity": "example",
+  "status": "hand",
+  "note": "Inspora: UI / visual effect inspiration posts; /posts/<name> is one effect or design (/posts/holo-3d-card-effect). No sitemap; the served HTML lists 16 posts, the rendered homepage loads 16 more per scroll: 15 rounds reach ~300 posts and two more add nothing (scroll max 40 is the safety cap). Plain clients get Vercel's 'Security Checkpoint' (HTTP 429) on post pages; Chrome gets the posts themselves (spot-checked rendered, 2026-10-12), so the items stay — flagged in report 23."
+}

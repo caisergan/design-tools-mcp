@@ -1,0 +1,8 @@
+{
+  "match": "/designs/{name}",
+  "render": true,
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Collect UI: daily UI design inspiration grouped by category; /designs/<category> is one category's gallery of shots (/designs/landing-page-ui-design-inspiration = 'landing-page UI Design Inspiration'). No sitemap; the served HTML of / has 8 links, the rendered page links the 161 categories (scrolling adds none). Category names are UI words, so names are tagged."
+}

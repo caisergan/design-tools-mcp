@@ -1,0 +1,4 @@
+{
+  "skip": "blocked: robots.txt answers HTTP 429 (Vercel rate limit) to every attempt on 2026-10-12, so nothing on the host is fetched",
+  "status": "hand"
+}

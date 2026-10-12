@@ -1,0 +1,8 @@
+{
+  "match": "/blocks/{name}",
+  "render": true,
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Bencho: interactive React components and micro-interactions; /blocks/<name> is one component page (/blocks/asset-swap). No sitemap; the served HTML of / links only /sounds and /finds, the rendered homepage links all 48 blocks (/blocks itself is a 404)."
+}

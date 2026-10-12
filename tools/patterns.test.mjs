@@ -3,7 +3,7 @@
 // sitemaps, HTML and `taken` maps are passed in.
 import { test, expect } from "bun:test";
 import { compilePattern, extractAnchors, filterFile, filterJobs, hrefs, humanise, loadFilters, loadSitemap, matchUrl, renderFile, sitemapItems, sitemapScan, validatePattern } from "./sitemap-items.mjs";
-import { WallError, fetchDomains, fetchFilterJob, growScript, linkGroups, nextPageUrl, pageUrl, parseDomainList, parseEvalResult, parsePages, readStashed, renderPage, renderedWall, robotsAllowed, suggest, wallFile } from "./patterns.mjs";
+import { WallError, fetchDomains, fetchFilterJob, growScript, linkGroups, nextPageUrl, pageUrl, parseDomainList, parseEvalResult, parsePages, readStashed, renderPage, renderSession, renderedWall, robotsAllowed, suggest, wallFile } from "./patterns.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
 const S = (loc, lastmod) => ({ loc, ...(lastmod ? { lastmod } : {}) });
@@ -721,9 +721,12 @@ test("max_items keeps the first N new items in sitemap order and counts the rest
 test("renderedWall: challenge titles, challenge sentences and widgets on empty pages are walls; real pages are not", () => {
   expect(renderedWall({ title: "Attention Required! | Cloudflare", text: "Sorry, you have been blocked" })).toMatch(/challenge page/);
   expect(renderedWall({ title: "Just a moment...", text: "" })).toMatch(/Just a moment/);
+  expect(renderedWall({ title: "Vercel Security Checkpoint", text: "We're verifying your browser" })).toMatch(/Vercel Security Checkpoint/);
   expect(renderedWall({ title: "uiverse.io", text: "Verify you are human by completing the action below. uiverse.io needs to review the security of your connection" })).toMatch(/challenge text/);
   expect(renderedWall({ title: "", text: "Press & Hold to confirm you are a human (and not a bot)." })).toMatch(/Press & Hold/);
   expect(renderedWall({ title: "Gallery", text: "Loading", marks: ["turnstile"] })).toMatch(/challenge widget \(turnstile\)/);
+  // the browser's language changes the words, not the script: a Turkish "Just a moment..."
+  expect(renderedWall({ title: "Bir dakika lütfen...", text: "webdesign-inspiration.com ".repeat(40), marks: ["cf-chl"] })).toMatch(/Cloudflare challenge "Bir dakika/);
   // a sign-up form's Turnstile inside a real page, and the i18n "Access denied" string deep in a page, are content
   const page = "Beautiful landing pages, curated daily. ".repeat(40);
   expect(renderedWall({ title: "Landing Love — Landing page inspiration", text: page, marks: ["turnstile"] })).toBeNull();
@@ -836,7 +839,7 @@ test("load_more: clicks the named visible control until it is gone or stops addi
 test("renderPage: the growth options run in the page, load more before scroll, and their rounds are kept", async () => {
   const { run, calls } = fakeAxi({ rounds: [[{ kind: "load_more", links: 40 }], [{ kind: "scroll", links: 60 }, { kind: "scroll", links: 60 }]] });
   const data = await renderPage("https://x.dev/", { scroll: { max: 20 }, load_more: { text: "Show more", max: 5 } }, { run, allowed: allow });
-  expect(calls.filter((c) => c.startsWith("eval:grow"))).toEqual(['eval:grow "load_more", 5, "Show more", 1500, 2', 'eval:grow "scroll", 20, "", 1500, 2']);
+  expect(calls.filter((c) => c.startsWith("eval:grow"))).toEqual(['eval:grow "load_more", 5, "Show more", 2000, 3', 'eval:grow "scroll", 20, "", 2000, 3']);
   expect(data.rounds).toEqual([{ kind: "load_more", links: 40 }, { kind: "scroll", links: 60 }, { kind: "scroll", links: 60 }]);
 });
 
@@ -986,6 +989,7 @@ test("paginate.path: page n is the job's path + the suffix; validated against pa
   expect(pageUrl("https://x.dev/websites", { path: "/page/{n}", max: 9 }, 2)).toBe("https://x.dev/websites/page/2");
   expect(pageUrl("https://x.dev/websites/", { path: "/page/{n}", max: 9 }, 3)).toBe("https://x.dev/websites/page/3");
   expect(pageUrl("https://x.dev/", { path: "/page{n}", max: 9 }, 12)).toBe("https://x.dev/page12");
+  expect(pageUrl("https://x.dev/", { path: "/page:{n}", max: 9 }, 2)).toBe("https://x.dev/page:2");
   expect(pageUrl("https://x.dev/fonts?sort=new", { path: "/page/{n}", max: 9 }, 2)).toBe("https://x.dev/fonts/page/2?sort=new");
   expect(pageUrl("https://x.dev/fonts", { param: "p", max: 9 }, 2)).toBe("https://x.dev/fonts?p=2");
   expect(pageUrl("https://x.dev/fonts", { path: "/page/{n}", max: 9 }, 1)).toBe("https://x.dev/fonts");
@@ -1012,4 +1016,10 @@ test("plain jobs ask robots.txt before each fetch; a disallowed page fails the j
   const r = await fetchFilterJob(filterJobs("x.dev", pattern)[0], { domain: "x.dev", src: "x.dev", pattern, deps: { ...deps, allowed: async () => false } });
   expect(asked).toEqual([]);
   expect(r).toMatchObject({ fetched: 0, failed: 1, error: "robots.txt disallows it" });
+});
+
+test("the render session is catalog-render, or a catalog-render-<suffix> for a parallel batch", () => {
+  expect(renderSession({})).toBe("catalog-render");
+  expect(renderSession({ CATALOG_RENDER_SESSION: "catalog-render-b3" })).toBe("catalog-render-b3");
+  for (const bad of ["default", "catalog-shot", "catalog-render-", "catalog-render-B3", "catalog-render-x y"]) expect(() => renderSession({ CATALOG_RENDER_SESSION: bad })).toThrow(/CATALOG_RENDER_SESSION/);
 });

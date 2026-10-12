@@ -1,0 +1,8 @@
+{
+  "anchors_from": ["/"],
+  "anchors_exclude": ["#gallery"],
+  "render": true,
+  "granularity": "example",
+  "status": "hand",
+  "note": "Scandinavian design before/after: one page that redesigns well-known sites (Hacker News, Craigslist, Wikipedia, GitHub, Stripe, IKEA …) in a Scandinavian style, one section each. The served HTML is an empty shell; rendered, it has 11 sections (#gallery, the intro, excluded)."
+}

@@ -235,7 +235,7 @@ export function validatePattern(pattern, domain = "?") {
     if (p.path !== undefined) {
       // path pagination (brief 23): page n is the job's path + `path` with {n} filled in — /websites → /websites/page/2
       if (p.param !== undefined) fail("paginate takes param or path, not both");
-      if (typeof p.path !== "string" || !/^\/[A-Za-z0-9._~/-]*\{n\}[A-Za-z0-9._~/-]*$/.test(p.path)) fail(`paginate.path must be a "/"-path suffix with one {n}: ${JSON.stringify(p.path)}`);
+      if (typeof p.path !== "string" || !/^\/[A-Za-z0-9._~:/-]*\{n\}[A-Za-z0-9._~:/-]*$/.test(p.path)) fail(`paginate.path must be a "/"-path suffix with one {n}: ${JSON.stringify(p.path)}`);
     } else if (typeof p.param !== "string" || !/^[A-Za-z0-9._-]{1,40}$/.test(p.param)) fail(`paginate.param must be a query parameter name (or give paginate.path): ${JSON.stringify(p.param)}`);
     if (!Number.isInteger(p.max) || p.max < 1 || p.max > 500) fail(`paginate.max must be an integer 1-500: ${JSON.stringify(p.max)}`);
   }

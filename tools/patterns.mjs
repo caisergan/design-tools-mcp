@@ -239,14 +239,23 @@ function cmdCheck(domain) {
   console.log(`elements: ${[...new Set(items.flatMap((i) => i.elements))].sort().join(", ") || "— none —"}`);
   console.log(`variants: ${vlist.length ? vlist.map(([k, n]) => `${k} ${n}`).join(" · ") : "— none —"}`);
   for (const i of items.slice(0, 8)) console.log(`  ${i.id}  ${i.name}  [${i.elements.join(",")}] ${JSON.stringify(i.variants)}  ${i.url}`);
+  // five urls spread over the list (first, ¼, ½, ¾, last) for the 200 + title spot check
+  const spread = [...new Set([0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * (items.length - 1))))].filter((n) => n >= 0);
+  if (items.length) console.log(`spot check:\n${spread.map((n) => `  ${items[n].url}  (${items[n].name})`).join("\n")}`);
 }
 
 // ---------------------------------------------------------------- render (headless Chrome)
 
-const RENDER_SESSION = "catalog-render";
+/** `catalog-render`, or `catalog-render-<suffix>` from CATALOG_RENDER_SESSION so parallel batches get a browser each. */
+export function renderSession(env = process.env) {
+  const want = env.CATALOG_RENDER_SESSION;
+  if (want === undefined || want === "") return "catalog-render";
+  if (!/^catalog-render(?:-[a-z0-9]{1,30})?$/.test(want)) throw new Error(`CATALOG_RENDER_SESSION must be catalog-render[-<suffix>]: ${JSON.stringify(want)}`);
+  return want;
+}
 const RENDER_WAIT_MS = 3000; // the CLI's `wait`: client-rendered pages need a beat after `open`
-const ROUND_WAIT_MS = 1500; // after one scroll or "load more" click: the next batch loads
-const ROUND_PATIENCE = 2; // rounds in a row without a new link that end the growing
+const ROUND_WAIT_MS = 2000; // after one scroll or "load more" click: the next batch loads
+const ROUND_PATIENCE = 3; // rounds in a row without a new link that end the growing
 const RENDER_PACE = 1000; // ms between rendered pages of one host (≤ 1 page/s)
 const EVAL_CHUNK = 200_000; // chars of the stashed result read per `eval --full`
 const STASH = "__designToolsRender"; // window property the result waits in between the chunked reads
@@ -325,6 +334,8 @@ function wallScript() {
     hcaptcha: 'iframe[src*="hcaptcha.com"]',
   };
   for (const k in widgets) if (document.querySelector(widgets[k])) marks.push(k);
+  // Cloudflare's challenge page in any language: its options object, or the challenge script (not the jsd beacon)
+  if (window._cf_chl_opt || document.querySelector('script[src*="/challenge-platform/"][src*="chl"]')) marks.push("cf-chl");
   const body = document.body ? document.body.innerText || "" : "";
   return JSON.stringify({ url: location.href, title: document.title || "", text: body.replace(/\s+/g, " ").trim().slice(0, 1500), marks });
 }
@@ -370,13 +381,14 @@ export async function growScript(kind, max, text, waitMs, patience) {
   return JSON.stringify({ rounds });
 }
 
-const WALL_TITLE = /^(?:just a moment|attention required|access denied|security check|are you a robot|ddos-guard|one more step|403 forbidden|request blocked)/i;
+const WALL_TITLE = /^(?:just a moment|attention required|access denied|security check|vercel security checkpoint|are you a robot|ddos-guard|one more step|403 forbidden|request blocked)/i;
 const WALL_TEXT =
   /verify (?:you are|that you are) (?:a )?human|checking (?:if the site connection is secure|your browser)|enable javascript and cookies to continue|sorry, you have been blocked|press (?:&|and) hold|needs to review the security of your connection/i;
 
 /**
  * A rendered page that is a bot wall (brief 23: walls are never bypassed — the site is skipped as `walled`):
- * the challenge title, a challenge sentence at the top of the page, or a challenge widget on a near-empty page.
+ * the challenge title, a challenge sentence at the top of the page, Cloudflare's challenge script (whatever the
+ * browser's language: "Bir dakika lütfen..." is "Just a moment..."), or a challenge widget on a near-empty page.
  * A widget inside a real page (a sign-up form's Turnstile) is not a wall. → reason string, or null.
  */
 export function renderedWall({ title = "", text = "", marks = [] } = {}) {
@@ -385,6 +397,7 @@ export function renderedWall({ title = "", text = "", marks = [] } = {}) {
   const body = String(text || "").slice(0, 1500);
   const said = WALL_TEXT.exec(body);
   if (said) return `challenge text "${said[0]}"`;
+  if (marks?.includes("cf-chl")) return `Cloudflare challenge${t ? ` "${t.slice(0, 60)}"` : ""}`;
   if (marks?.length && body.length < 600) return `challenge widget (${marks.join(", ")})`;
   return null;
 }
@@ -397,7 +410,9 @@ export class WallError extends Error {
 }
 
 async function axi(args, timeout = 90_000) {
-  const env = { ...process.env, CHROME_DEVTOOLS_AXI_SESSION: RENDER_SESSION };
+  // always a headless browser of our own: never attach to the user's Chrome or a remote one
+  const env = { ...process.env, CHROME_DEVTOOLS_AXI_SESSION: renderSession() };
+  for (const k of ["CHROME_DEVTOOLS_AXI_AUTO_CONNECT", "CHROME_DEVTOOLS_AXI_BROWSER_URL", "CHROME_DEVTOOLS_AXI_USER_DATA_DIR", "CHROME_DEVTOOLS_AXI_HEADED"]) delete env[k];
   const proc = Bun.spawn([AXI, ...args], { env, stdout: "pipe", stderr: "pipe", timeout, killSignal: "SIGKILL" });
   const [out, err] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
   return { code: await proc.exited, out, err };
@@ -748,9 +763,14 @@ async function cmdFetchFilters({ only, refresh }) {
       continue;
     }
     const compiled = compilePattern(pattern);
+    const jobs = filterJobs(src, pattern, compiled);
+    if (!jobs.length) {
+      console.log(`${domain}: no filter pages (sitemap only)`);
+      continue;
+    }
     const site = { fetched: 0, rendered: 0, cached: 0, failed: 0 };
     let stopped = "";
-    for (const job of filterJobs(src, pattern, compiled)) {
+    for (const job of jobs) {
       if (pattern.render && axiBroken) {
         site.failed++;
         stopped = `${AXI} not runnable`;

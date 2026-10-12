@@ -1,0 +1,10 @@
+{
+  "match": "/website/{name}",
+  "render": true,
+  "urls_from": ["/"],
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 3000,
+  "status": "hand",
+  "note": "Httpster: website design inspiration; /website/<name>/ is one showcased site (/website/makingsoftware/). No sitemap (404) and robots.txt is an HTML page (no rules). The served HTML links 77 pages; the rendered homepage links ~3,100 sites at once (scrolling adds the last few dozen, not needed), the biggest rendered list of the pilot (read in chunks). Over the usual 3,000 per-site cap: max_items keeps the first 3,000 in url order (the cached links are sorted). Sites are named after companies (tag_names false)."
+}
