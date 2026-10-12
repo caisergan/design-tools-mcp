@@ -1,0 +1,9 @@
+{
+  "match": "/nebular/docs/components/{name}",
+  "exclude": ["/nebular/docs/components/components-overview"],
+  "render": true,
+  "urls_from": ["/nebular/docs/components/button"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "akveo.github.io is a GitHub Pages host: the mapped project is Nebular, the Angular UI library's docs — one page per component, /nebular/docs/components/<name> (/nebular/docs/components/card, /accordion, /context-menu …); the /overview|/api|/theme|/examples subpages stay unmatched. The docs are an Angular SPA (served HTML is a 4 kB shell, akveo.github.io/robots.txt and /sitemap.xml 404), so the links come from the rendered sidebar of a component page (42 links, 2026-10-12) — the same pages are also in https://akveo.github.io/nebular/sitemap.xml (261 /nebular/docs urls) which the sitemap downloader cannot reach. The host's other projects (/eva-icons = one icon set, /ngx-admin = dashboard demo) and the queue row's icon-set type are not the item family."
+}

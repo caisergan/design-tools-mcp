@@ -1,0 +1,4 @@
+{
+  "skip": "one icon set on a single page: the Next.js app (rendered title still \"Create Next App\", 0 same-host links) shows one custom icon set in-page — no per-icon or per-set urls, no sitemap (robots.txt 404s).",
+  "status": "hand"
+}
