@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Hand fixes applied last by tools/build.mjs; they survive rebuilds and metadata re-runs. Allowed fields: name, desc, about, categories (category ids from taxonomy.json). Example: \"hover-dev\": { \"name\": \"Hover.dev\" }. Read by tools/tag.mjs only: items.<id>.type (icon-set | asset-library: the entry's registry items get no elements, until Phase 2B records carry the type) and components[\"<domain>/<item name>\"] = { elements, variants } (replaces the computed tags of one registry item).",
+  "note": "Hand fixes applied last by tools/build.mjs; they survive rebuilds and metadata re-runs. Allowed fields: name, desc, about, categories (category ids from taxonomy.json). Example: \"hover-dev\": { \"name\": \"Hover.dev\" }. Read by tools/tag.mjs only: items.<id>.type (icon-set | asset-library: the entry's registry items get no elements, until Phase 2B records carry the type) and components[\"<domain>/<item name>\"] = { elements, variants } (replaces the computed tags of one registry item). repo_trees[\"owner/repo\"] (read by tools/repo-trees.mjs and tools/items.mjs): skip (\"<reason>\": no items), roots (only these folders), exclude (path prefixes left out), max (item cap), note; the build warns on an unknown repo or key.",
   "items": {
     "icons-pqoqubbw-dev": {
       "type": "icon-set"
@@ -106,6 +106,68 @@
         "features",
         "dock"
       ]
+    }
+  },
+  "repo_trees": {
+    "remotion-dev/remotion": {
+      "roots": [
+        "packages/transitions/src",
+        "packages/shapes/src/components",
+        "packages/player/src",
+        "packages/motion-blur/src",
+        "packages/light-leaks/src",
+        "packages/starburst/src",
+        "packages/animated-emoji/src",
+        "packages/rough-notation/src",
+        "packages/gif/src",
+        "packages/lottie/src",
+        "packages/three/src",
+        "packages/maptiler/src",
+        "packages/rive/src",
+        "packages/skia/src"
+      ],
+      "note": "a video framework: of 722 tree components, 576 are its Studio app, brand and promo compositions, the convert app and personal videos; these are the packages a video uses"
+    },
+    "Yonom/assistant-ui": {
+      "roots": [
+        "packages/ui/src/components/react/assistant-ui"
+      ],
+      "note": "the drop-in chat UI (thread, composer, markdown-text …); the other packages are API primitives, devtools and terminal (ink) parts"
+    },
+    "thesysdev/openui": {
+      "roots": [
+        "packages/react-ui/src/components",
+        "packages/react-email/src/components"
+      ],
+      "note": "the React and email component sets; devtools and the language runtimes' renderers are not UI"
+    },
+    "manfromexistence/ui": {
+      "exclude": [
+        "integration"
+      ],
+      "note": "integration/ holds vendored copies of other projects (shadcn/ui, originui, Prismui, cnblocks, 21st)"
+    },
+    "stackzero-labs/ui": {
+      "roots": [
+        "components/commerce-ui"
+      ],
+      "note": "the commerce components; components/ also holds docs-site pieces and vendored magicui copies"
+    },
+    "radix-vue/shadcn-vue": {
+      "exclude": [
+        "deprecated"
+      ],
+      "note": "deprecated/www is the old v3 site's registry"
+    },
+    "shadcnstudio/shadcn-studio": {
+      "roots": [
+        "src/components/shadcn-studio",
+        "src/components/ui"
+      ],
+      "note": "src/components/*.tsx is the website's own chrome (component-card, component-cli, code-block …)"
+    },
+    "damianricobelli/stepperize": {
+      "skip": "stepper primitives only (Item, List, Nav, Content …): API parts, no drop-in UI"
     }
   }
 }

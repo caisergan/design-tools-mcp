@@ -18,6 +18,9 @@ import {
   rawFileUrl,
   githubFetchProblem,
   REPO_ITEM_CAP,
+  repoOverrides,
+  repoOverrideOf,
+  repoTreeOptions,
 } from "./repo-trees.mjs";
 
 const TREES = JSON.parse(readFileSync(join(ROOT, "tools", "fixtures", "repo-trees.json"), "utf8"));
@@ -220,4 +223,105 @@ test("get_component path safety: only safe paths, only GitHub hosts", () => {
   expect(blobUrl("o", "r", ok.ref, "../x.tsx")).toBeNull();
   expect(blobParts("https://github.com/o/r/blob/HEAD/../x.tsx")).toBeNull();
   expect(blobParts("https://evil.example/o/r/blob/HEAD/x.tsx")).toBeNull();
+});
+
+// ------------------------------------------------------------------ brief 22: overrides and the rule fixes
+
+test("item ids stay what brief 21 made them for the fixture repos (no override, rules unchanged for them)", () => {
+  expect(slugs(TREES["sadmann7/diceui"])).toEqual(["data-grid", "cropper", "mask-input", "scroll-spy"]);
+  expect(slugs(TREES["tremorlabs/tremor"])).toEqual(["accordion", "badge", "bar-chart", "button"]);
+  const blocks = slugs(TREES["ephraimduncan/blocks"]);
+  expect(blocks.length).toBe(38);
+  expect(blocks.filter((s) => s.startsWith("stats-")).length).toBe(15);
+  expect(blocks.slice(0, 3)).toEqual(["dialog-01", "dialog-02", "dialog-03"]);
+  // an empty override changes nothing
+  const e = { id: "github-com-tremorlabs-tremor", kind: "repo", url: "https://github.com/tremorlabs/tremor" };
+  const tree = { status: "ok", sha: "ca4d588f47820ff3d514d37fa4ee08a4222dec11", paths: TREES["tremorlabs/tremor"] };
+  expect(treeItems(e, tree, { overrides: NO_TAGS, repoOverride: null }).items.map((i) => i.id)).toEqual(treeItems(e, tree, { overrides: NO_TAGS }).items.map((i) => i.id));
+});
+
+test("a monorepo package named ui or components is not its own component folder (packages/ui/src/components/…)", () => {
+  expect(rootOf("packages/ui/src/components/chat/chat-bubble.tsx")).toMatchObject({ root: "packages/ui/src/components", tier: 2 });
+  expect(rootOf("packages/components/src/button.tsx")).toMatchObject({ root: "packages/components/src", tier: 2 });
+  expect(rootOf("packages/react/src/components/x.tsx")).toMatchObject({ root: "packages/react/src/components", tier: 2 });
+  // internal/ folders hold a library's private pieces, never its components
+  expect(slugs(["src/components/card.tsx", "src/components/internal/pressable.tsx"])).toEqual(["card"]);
+});
+
+test("a website repo's own utilities (theme toggle, copy button, tailwind indicator …) are not items, unless that is all it has", () => {
+  const site = ["app/page.tsx", "src/components/phone-input.tsx", "src/components/mode-toggle.tsx", "src/components/copy-button.tsx", "src/components/tailwind-indicator.tsx", "src/components/code-block.tsx"];
+  expect(slugs(site)).toEqual(["phone-input"]);
+  // a library without website routes keeps them: its theme toggle is a component it ships
+  expect(slugs(site.slice(1))).toEqual(["code-block", "copy-button", "mode-toggle", "phone-input", "tailwind-indicator"]);
+  expect(slugs(["app/page.tsx", "components/theme-toggle.tsx"])).toEqual(["theme-toggle"]);
+  // a registry is deliberate: its code-block stays
+  expect(slugs(["app/page.tsx", "registry/ui/code-block.tsx", "registry/ui/hero.tsx"])).toEqual(["code-block", "hero"]);
+});
+
+test("overrides: roots replace the automatic choice, exclude drops path prefixes, max is the cap", () => {
+  const paths = [
+    "packages/brand/src/arc.tsx",
+    "packages/studio/src/components/ask-ai-modal.tsx",
+    "packages/transitions/src/presentations/fade.tsx",
+    "packages/transitions/src/presentations/slide.tsx",
+    "packages/player/src/player.tsx",
+    "apps/web/components/thread.tsx", // an apps/ folder the rules never take
+  ];
+  // the rules take one-file package roots (packages/<x>/src/*.tsx) only: presentations/ is missed, apps/ never taken
+  expect(slugs(paths).sort()).toEqual(["arc", "ask-ai-modal", "player"]);
+  const o = { roots: ["packages/transitions/src", "apps/web/components/"] };
+  const r = treeComponents(paths, repoTreeOptions(o));
+  expect(r.items.map((i) => [i.slug, i.root])).toEqual([
+    ["thread", "apps/web/components"],
+    ["fade", "packages/transitions/src"],
+    ["slide", "packages/transitions/src"],
+  ]);
+  expect(r.items.find((i) => i.slug === "fade").context).toEqual(["presentations"]);
+  expect(slugs(paths, repoTreeOptions({ exclude: ["packages/studio", "packages/brand/src/arc.tsx"] }))).toEqual(["player"]);
+  const capped = treeComponents(paths, repoTreeOptions({ max: 2 }));
+  expect([capped.items.length, capped.capped]).toEqual([2, 1]);
+  expect(repoTreeOptions(null)).toEqual({ cap: REPO_ITEM_CAP, roots: null, exclude: null });
+  // vendored folders stay out under an override root too
+  expect(slugs(["lib/node_modules/x/button.tsx", "lib/card.tsx"], repoTreeOptions({ roots: ["lib"] }))).toEqual(["card"]);
+});
+
+test("overrides validation: unknown repo, unknown key and a wrong shape warn and are not used; repo names match any case", () => {
+  const repos = [
+    { kind: "repo", url: "https://github.com/remotion-dev/remotion" },
+    { kind: "repo", url: "https://github.com/Yonom/assistant-ui" },
+    { kind: "repo", url: "https://github.com/a/b" },
+  ];
+  const { byRepo, warnings } = repoOverrides(
+    {
+      "remotion-dev/remotion": { roots: ["packages/transitions/src/"], max: 40, note: "why" },
+      "yonom/assistant-ui": { skip: "API parts", roots: ["x"] },
+      "a/b": { exclude: ["../etc"], max: 0, colour: "red", skip: "" },
+      "nobody/here": { skip: "gone" },
+    },
+    repos,
+  );
+  expect(byRepo.get("remotion-dev/remotion")).toEqual({ roots: ["packages/transitions/src"], max: 40, note: "why" });
+  expect(byRepo.get("yonom/assistant-ui")).toEqual({ skip: "API parts", roots: ["x"] });
+  expect(byRepo.has("a/b")).toBe(false); // nothing valid left in it
+  expect(byRepo.has("nobody/here")).toBe(false);
+  expect(warnings).toEqual([
+    'repo_trees["yonom/assistant-ui"]: skip leaves the repo out, its other keys do nothing',
+    'repo_trees["a/b"].exclude: a list of relative repo paths',
+    'repo_trees["a/b"].max: a positive integer',
+    'repo_trees["a/b"]: unknown key "colour" (skip, roots, exclude, max, note)',
+    'repo_trees["a/b"].skip: give the reason as a string',
+    'repo_trees["nobody/here"]: no repo entry is nobody/here',
+  ]);
+  expect(repoOverrideOf({ kind: "repo", url: "https://github.com/Yonom/assistant-ui" }, byRepo).skip).toBe("API parts");
+  expect(repoOverrideOf({ kind: "repo", url: "https://github.com/a/b" }, byRepo)).toBeNull();
+  expect(repoOverrides(undefined).warnings).toEqual([]);
+  expect(repoOverrides(["x"]).warnings.length).toBe(1);
+});
+
+test("the shipped overrides.json repo_trees section is valid against the catalog", () => {
+  const catalog = JSON.parse(readFileSync(join(ROOT, "catalog", "catalog.json"), "utf8")).items;
+  const section = JSON.parse(readFileSync(join(ROOT, "catalog", "overrides.json"), "utf8")).repo_trees;
+  const { byRepo, warnings } = repoOverrides(section, catalog.filter((e) => e.kind === "repo"));
+  expect(warnings).toEqual([]);
+  expect(byRepo.size).toBe(Object.keys(section).length);
 });
