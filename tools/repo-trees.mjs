@@ -137,7 +137,7 @@ const SKIP_DIR =
   /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|locales?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?)$/i;
 // File names that are never components: routes, entry points, helpers, providers, generated indexes.
 const SKIP_FILE =
-  /^(index|__.*__|.*[-_]chunk[-_]?\d+|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
+  /^(index|__.*__|.*[-_]chunk[-_]?\d+|.*[-_]icons|.*[-_]logos?|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
 const TEST_FILE = /\.(test|spec|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$/i;
 const HOOK_FILE = /^use[-_A-Z]/;
 // A website around the library: components under these prefixes are its chrome, not its components (registries excepted).
@@ -167,7 +167,7 @@ export const readable = (s) =>
 const stackOfPath = (p) =>
   /\.vue$/i.test(p) ? "vue" : /\.svelte$/i.test(p) ? "svelte" : /\.astro$/i.test(p) ? "astro" : ANGULAR.test(p) ? "angular" : "react";
 const isComponentFile = (p) => (COMPONENT_EXT.test(p) || ANGULAR.test(p)) && !TEST_FILE.test(p);
-const itemFile = (name) => !SKIP_FILE.test(baseOf(name)) && !HOOK_FILE.test(name) && !DEMO_FILE.test(baseOf(name));
+const itemFile = (name) => !SKIP_FILE.test(kebab(baseOf(name))) && !HOOK_FILE.test(name) && !DEMO_FILE.test(baseOf(name));
 
 /** The root a component file sits under, or null: { root, tier, rest } (tier 1 registry · 2 packages/<pkg>/src · 3 component folder · 4 src). */
 export function rootOf(path) {

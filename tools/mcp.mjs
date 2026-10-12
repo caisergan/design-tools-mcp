@@ -192,7 +192,11 @@ function resolveItem(ref) {
 // ------------------------------------------------------------------ tools
 
 const clipText = (s, n) => (s && s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s || "");
-const hostOf = (id) => (byId.get(id)?.domain || id).replace(/^www\./, "");
+// a repo's items name the repo (owner/repo), not github.com
+const hostOf = (id) => {
+  const e = byId.get(id);
+  return e?.kind === "repo" && /^https:\/\/github\.com\//.test(e.url) ? e.url.slice("https://github.com/".length) : (e?.domain || id).replace(/^www\./, "");
+};
 const matchedText = (m) => (m.length ? ` · matched: ${m.map(([w, f]) => `${w} (${f})`).join(", ")}` : "");
 
 /** Element and variant filters are taxonomy ids; a wrong one gets the valid ids back instead of zero hits. */
@@ -1835,10 +1839,10 @@ const TOOLS = [
   {
     name: "get_resource",
     title: "Get resource details",
-    description: "Details for one site/repo (categories, endpoints, mapped counts, preview image url) or one component id (tags, url, how to get the code). An ambiguous ref returns the matching ids. include_preview: true adds the preview image itself (≤ 300 kB, ~1.5k tokens).",
+    description: "Details for one site/repo (categories, endpoints, mapped counts, preview) or one component id (tags, url, how to get the code). An ambiguous ref returns the matching ids.",
     inputSchema: {
       type: "object",
-      properties: { ref: REF, include_preview: { type: "boolean", description: "also return the site's preview image (fetched live, ≤ 300 kB)" } },
+      properties: { ref: REF, include_preview: { type: "boolean", description: "the image too (≤ 300 kB)" } },
       required: ["ref"],
     },
     annotations: LIVE,
@@ -1882,7 +1886,7 @@ const TOOLS = [
   {
     name: "get_component",
     title: "Get component source",
-    description: "Source code of one registry component (corpus first, then live) with its type, dependencies and install command: pass a component id, or ref + name. Use it instead of inventing UI code. offset / max_chars page a big source; include_examples adds its demos. Comes back inside <untrusted-content>.",
+    description: "Source of one component (registry: corpus, then live; repo: GitHub files) with type, deps and install command: pass a component id, or ref + name. Use it instead of inventing UI code. offset / max_chars page it; include_examples adds demos. Inside <untrusted-content>.",
     inputSchema: {
       type: "object",
       properties: {

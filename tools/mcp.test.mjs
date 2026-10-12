@@ -300,7 +300,8 @@ test("search results carry ids an agent can pass back", async () => {
 
 test("tools carry titles and read-only annotations", async () => {
   const { result } = await server.rpc("tools/list", {});
-  const local = ["search_resources", "search_components", "list_pages", "get_resource"];
+  // get_resource is open-world since include_preview fetches the preview image (brief 21)
+  const local = ["search_resources", "search_components", "list_pages"];
   for (const tool of result.tools) {
     expect(tool.title?.length).toBeGreaterThan(0);
     expect(tool.annotations.readOnlyHint).toBe(true);
@@ -310,7 +311,8 @@ test("tools carry titles and read-only annotations", async () => {
   // schemas are for the client's validator, not the model's context: they have a budget of their own.
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_000);
+  // 13,000 + get_resource's preview_image (brief 21)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_100);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
@@ -1155,4 +1157,48 @@ test("hot reload: a rebuilt catalog reaches the running server; unchanged, broke
     s.stop();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ------------------------------------------------------------------ brief 21: repo items (6.2) and previews (6.5)
+
+test("get_resource shows the preview url, in text and structuredContent; include_preview without one says so (no fetch)", async () => {
+  const r = await callTool("get_resource", { ref: "navbar-gallery" });
+  const url = r.structuredContent.resource.preview_image;
+  expect(url).toMatch(/^https:\/\//);
+  expect(textOf(r)).toContain(`\npreview: ${url}\n`);
+  expect(r.content.some((c) => c.type === "image")).toBe(false); // opt-in only
+  const none = await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks", include_preview: true });
+  expect(none.structuredContent.resource.preview_image).toBeNull(); // GitHub's generated card is not kept
+  expect(textOf(none)).not.toContain("\npreview: ");
+  expect(textOf(none)).toContain("no preview image is known for this entry");
+  expect(none.content.some((c) => c.type === "image")).toBe(false);
+});
+
+test("search answers carry no preview urls", async () => {
+  const text = textOf(await callTool("search_resources", { query: "navbar gallery", limit: 5 }));
+  expect(text).not.toContain("preview");
+  expect(text).not.toContain("website-files.com");
+});
+
+test("repo items: a tree component and a repo registry item are code items with a pinned GitHub url and no shadcn install", async () => {
+  const tree = await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks/stats-01" });
+  const c = tree.structuredContent.component;
+  expect(c).toMatchObject({ access: "code", install_url: null, install_command: null, stacks: ["react"] });
+  expect(c.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\/[0-9a-f]{40}\/content\/components\/stats\/stats-01\.tsx$/);
+  expect(textOf(tree)).toContain("install: no shadcn registry item");
+  const reg = (await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui/agent-plan" })).structuredContent.component;
+  expect(reg).toMatchObject({ access: "code", type: "registry:block", install_url: null });
+  expect(reg.url).toMatch(/^https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\/components\//);
+  // a repo whose site has the same registry (magicui ↔ magicui.design) has no items of its own
+  const magic = (await callTool("get_resource", { ref: "github-com-magicuidesign-magicui" })).structuredContent.resource;
+  expect(magic.mapped).toBeNull();
+  // the repo's components are found by element, with their GitHub page
+  const hits = (await callTool("search_components", { element: "stats", registry: "github-com-ephraimduncan-blocks", limit: 3 })).structuredContent.hits;
+  expect(hits.length).toBeGreaterThan(0);
+  for (const h of hits) expect(h.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\//);
+});
+
+test("a repo folder holding only the tree cache is not shown as a local copy", async () => {
+  const r = (await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks" })).structuredContent.resource;
+  expect(r.local_copy).toBeNull();
 });

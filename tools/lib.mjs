@@ -292,7 +292,7 @@ export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5
     const declared = Number(res.headers.get("content-length")) || 0;
     if (!res.ok || !max || declared > max) {
       await res.body?.cancel().catch(() => {});
-      return { url: current, status: res.status, type, bytes: declared, data: null, cut: declared > max && max > 0 };
+      return { url: current, status: res.status, type, bytes: declared, data: null, cut: false }; // a declared size is exact
     }
     const reader = res.body?.getReader();
     const chunks = [];
