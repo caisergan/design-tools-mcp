@@ -1,0 +1,9 @@
+{
+  "match": "/apps/{name}",
+  "urls_from": ["/"],
+  "render": true,
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Spotted in Prod — a showcase of iOS interface details. One item is one app: /apps/<app> is that app's page with its spotted screens ('Mercury | Spotted in Prod'). No sitemap (/sitemap.xml 404). The site redirects spottedinprod.com to www and the plain fetch's links would come out on the redirecting host, so the pattern renders the homepage (only the rendered links carry the canonical www host, where curl answers 200; the served HTML lists 100 apps on the redirecting host and the rendered DOM 45-64 per render). Left out: /clips and the clip pages /apps/<app>/<n> and /<user>/clips/<n> (leaf is a numeric id, gives no name) and /tags/<kind>/<tag> tag listings. App names are product names, not UI elements (tag_names false)."
+}

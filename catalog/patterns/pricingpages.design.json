@@ -1,0 +1,7 @@
+{
+  "match": "/sites/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Pricing Pages — a gallery of real SaaS/product pricing pages. One item is one collected pricing page: /sites/<company> (131, e.g. /sites/ada, /sites/airtable — title is just the company name). No sitemap in the queue; /sitemap.xml answers 200 and lists exactly the 131 /sites/ URLs (fetched 2026-10-12). Names are company names, not UI elements (tag_names false)."
+}

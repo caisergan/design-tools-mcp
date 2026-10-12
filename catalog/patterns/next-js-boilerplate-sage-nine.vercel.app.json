@@ -1,0 +1,4 @@
+{
+  "skip": "landing only: next-js-boilerplate-sage-nine.vercel.app is a Next.js boilerplate demo whose app sits behind auth — / answers 200 with the sign-in page ('Authentication | Sign In') and the only same-host links are /auth/sign-up, /terms and /privacy; no sitemap (/sitemap.xml 404, queue crawl says blocked). Nothing to open as an item, 2026-10-12",
+  "status": "hand"
+}

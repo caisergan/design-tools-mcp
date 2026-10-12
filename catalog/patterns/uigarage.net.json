@@ -1,0 +1,4 @@
+{
+  "skip": "needs a closer look: uigarage.net is a Webflow shell (4 kB, 0 plain links) whose headless render yields 1 link and 0 same-host links; /robots.txt is empty, /sitemap.xml returns an HTML page and /inspiration, /ui, /web-design, /collections, /designs, /showcase, /gallery all 404. Only the sign-in/member scripts load — no reachable item pages today, 2026-10-12",
+  "status": "hand"
+}

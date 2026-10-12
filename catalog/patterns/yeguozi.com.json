@@ -1,0 +1,7 @@
+{
+  "match": ["/en/films/{name}", "/en/objects/{name}", "/en/colors/{name}", "/en/photography/{name}", "/en/spaces/{name}"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Yeguozi — film stills as interior/colour/décor inspiration ('Yeguozi · Film stills for home color & décor'). One item is one named still collection: /en/films/<title-year> is one film's stills ('Ran (1985) · Yeguozi' — 'Interior and color inspiration from 乱(1985)'), /en/colors/<colour> ('Red · Colors · Yeguozi'), /en/objects/<object> (lamp, sofa), /en/spaces/<room> (living-room, bedroom) and /en/photography/<device> (window_light, frame_in_frame) are the themed cuts. 172 items in sitemap order. Only the /en/ family is used (129 films + 15 + 10 + 10 + 8): /films/… and /ja/films/… are the same collections on the other locales (the homepage itself redirects to /en). Left out: /en/directors (79) and /en/cinematographers (93) people profiles, /en/about, /thanks. Titles/themes are not UI element names (tag_names false)."
+}

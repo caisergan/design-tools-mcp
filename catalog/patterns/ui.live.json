@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: every UI.live share is /post/<20-char id> (e.g. /post/xYZGtzFVVQ81Cd6XB5b8, /post/w9ZgdXlRPICQBGzljq7J) — the rendered homepage links 838 of them on scroll and the slug carries no name; the rest of the site is /explore, /leaderboard, /login and marketing pages. No sitemap (/sitemap.xml 404), 2026-10-12",
+  "status": "hand"
+}

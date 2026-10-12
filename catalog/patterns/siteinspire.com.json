@@ -1,0 +1,4 @@
+{
+  "skip": "walled: every plain request answers HTTP 429 with Vercel's 'Vercel Security Checkpoint' challenge page (curl and Bun, 2026-10-12) — /, /websites, item pages such as /website/13655-royal-sites-ireland, and all seven sitemaps listed in robots.txt (/sitemap.xml, /websites/sitemap.xml, /profiles/sitemap.xml, …). robots.txt itself is readable; only the headless renderer gets through (rendered /websites shows /website/<id>-<name> items and /websites/page/N pagination), so no item url could be spot-checked with curl and no sitemap could be downloaded",
+  "status": "hand"
+}

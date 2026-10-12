@@ -1,0 +1,8 @@
+{
+  "match": "/l/{name}",
+  "urls_from": ["/"],
+  "render": true,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Abubakkar Mujeeb's Gumroad shop — digital templates/ui kits ('Abubakkar Mujeeb'). One item is one product: /l/<product> (/l/northstar-template, /l/northstar-dashboard-ui). Gumroad profiles are client-rendered: the plain page has 0 links, the rendered page links the 2-3 /l/ products. No sitemap (/sitemap.xml 404). There is no /products index (Gumroad has none) so the rendered profile is the url source."
+}

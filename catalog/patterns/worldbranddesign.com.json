@@ -1,0 +1,13 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "render": true,
+  "scroll": { "max": 1 },
+  "paginate": { "path": "/page/{n}", "max": 70 },
+  "exclude": ["/sign-in", "/create-account", "/privacy-policy", "/cookies-policy", "/terms-and-conditions", "/disclaimer"],
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 3000,
+  "status": "hand",
+  "note": "World Brand Design Society — a brand/packaging design magazine. One item is one published project case study: the article sits at the site root as a one-segment slug (/widarto-impact-rebrands-malaysian-chocolate-brand-bino-with-a-bold-new-identity-and-packaging, /sankofa-surf-club-brand-identity-design). The site is a client-rendered app (6 kB shell, 0 plain links; even the article pages only set their title client-side — /100-100-vegan-functional-drinks-with-adaptogenic-mushroom renders as '100×100: Vegan Functional Drinks with Adaptogenic Mushroom | World Brand Design Society'), so the pattern renders the homepage plus path-paginated /page/{n} feed pages (each renders 45-55 article links; 620 pages exist). `scroll: {max: 1}` is load-bearing: without the one scroll round a feed page often renders as a shell before hydration and the walk stops at the first such page — with it, all 70 pages of this run rendered and the walk stopped at the 70-page cap, giving 2,808 items (max_items 3,000 keeps the first 3,000 in url order if a longer walk is ever cached). Excluded site pages that share the one-segment shape: /sign-in, /create-account, /privacy-policy, /cookies-policy, /terms-and-conditions, /disclaimer. Article titles are project descriptions, not UI words (tag_names false)."
+}
