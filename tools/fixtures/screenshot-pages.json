@@ -1,91 +1,361 @@
 {
   "cloudflare challenge (localised title, marker only)": {
     "expect": "walled",
-    "facts": { "url": "https://saaspo.com/", "status": 403, "title": "Bir dakika lütfen...", "text": "saaspo.com\nGüvenlik doğrulaması yapılıyor\nBu web sitesi, kötü niyetli botlara karşı korunmak için bir güvenlik hizmeti kullanıyor.", "textLength": 271, "media": 0, "passwords": 0, "walls": ["script[src*='/cdn-cgi/challenge-platform/']"], "captchas": [] }
+    "facts": {
+      "url": "https://saaspo.com/",
+      "status": 403,
+      "title": "Bir dakika lütfen...",
+      "text": "saaspo.com\nGüvenlik doğrulaması yapılıyor\nBu web sitesi, kötü niyetli botlara karşı korunmak için bir güvenlik hizmeti kullanıyor.",
+      "textLength": 271,
+      "media": 0,
+      "passwords": 0,
+      "walls": [
+        "script[src*='/cdn-cgi/challenge-platform/']"
+      ],
+      "captchas": []
+    }
   },
   "cloudflare challenge served 200, title only": {
     "expect": "walled",
-    "facts": { "url": "https://example-gallery.com/", "status": 200, "title": "Just a moment...", "text": "example-gallery.com\nVerifying you are human. This may take a few seconds.", "textLength": 90, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://example-gallery.com/",
+      "status": 200,
+      "title": "Just a moment...",
+      "text": "example-gallery.com\nVerifying you are human. This may take a few seconds.",
+      "textLength": 90,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "vercel security checkpoint": {
     "expect": "walled",
-    "facts": { "url": "https://some-app.vercel.app/", "status": 429, "title": "Vercel Security Checkpoint", "text": "We're verifying your browser", "textLength": 28, "media": 1, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://some-app.vercel.app/",
+      "status": 429,
+      "title": "Vercel Security Checkpoint",
+      "text": "We're verifying your browser",
+      "textLength": 28,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "datadome / press and hold": {
     "expect": "walled",
-    "facts": { "url": "https://shop.example.com/", "status": 200, "title": "shop.example.com", "text": "Press & Hold to confirm you are a human (and not a bot).", "textLength": 57, "media": 1, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://shop.example.com/",
+      "status": 200,
+      "title": "shop.example.com",
+      "text": "Press & Hold to confirm you are a human (and not a bot).",
+      "textLength": 57,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "storybook behind a login (chromatic 401)": {
     "expect": "walled",
-    "facts": { "url": "https://65711ecf32bae758b457ae34-uryqbzvojc.chromatic.com/", "status": 401, "title": "Chromatic", "text": "Sign in to view this Storybook", "textLength": 30, "media": 1, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://65711ecf32bae758b457ae34-uryqbzvojc.chromatic.com/",
+      "status": 401,
+      "title": "Chromatic",
+      "text": "Sign in to view this Storybook",
+      "textLength": 30,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "redirect to a sign-in page": {
     "expect": "walled",
-    "facts": { "url": "https://app.example.com/login?next=%2F", "status": 200, "title": "Sign in · Example", "text": "Welcome back\nEmail\nPassword\nSign in\nForgot password?", "textLength": 54, "media": 1, "passwords": 1, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://app.example.com/login?next=%2F",
+      "status": 200,
+      "title": "Sign in · Example",
+      "text": "Welcome back\nEmail\nPassword\nSign in\nForgot password?",
+      "textLength": 54,
+      "media": 1,
+      "passwords": 1,
+      "walls": [],
+      "captchas": []
+    }
   },
   "a login form and nothing else": {
     "expect": "walled",
-    "facts": { "url": "https://members.example.com/", "status": 200, "title": "Members", "text": "Log in to continue\nEmail\nPassword\nLog in", "textLength": 40, "media": 0, "passwords": 1, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://members.example.com/",
+      "status": 200,
+      "title": "Members",
+      "text": "Log in to continue\nEmail\nPassword\nLog in",
+      "textLength": 40,
+      "media": 0,
+      "passwords": 1,
+      "walls": [],
+      "captchas": []
+    }
   },
   "captcha in front of an empty page": {
     "expect": "walled",
-    "facts": { "url": "https://example.org/", "status": 200, "title": "example.org", "text": "Please complete the security check to access example.org", "textLength": 58, "media": 1, "passwords": 0, "walls": [], "captchas": ["iframe[src*='hcaptcha.com']"] }
+    "facts": {
+      "url": "https://example.org/",
+      "status": 200,
+      "title": "example.org",
+      "text": "Please complete the security check to access example.org",
+      "textLength": 58,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": [
+        "iframe[src*='hcaptcha.com']"
+      ]
+    }
   },
   "an entry that is itself a login page is not a login wall": {
     "expect": null,
     "entry_url": "https://ui.example.com/blocks/login",
-    "facts": { "url": "https://ui.example.com/blocks/login", "status": 200, "title": "Login blocks — Example UI", "text": "Login blocks\n12 login and sign-in page designs built with Tailwind CSS. Copy the code or open the preview. Simple login, split screen login, login with social buttons, magic link login, OTP login, card login, centered login, dark login, login with illustration, two-column login, minimal login and branded login.", "textLength": 1800, "media": 12, "passwords": 3, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://ui.example.com/blocks/login",
+      "status": 200,
+      "title": "Login blocks — Example UI",
+      "text": "Login blocks\n12 login and sign-in page designs built with Tailwind CSS. Copy the code or open the preview. Simple login, split screen login, login with social buttons, magic link login, OTP login, card login, centered login, dark login, login with illustration, two-column login, minimal login and branded login.",
+      "textLength": 1800,
+      "media": 12,
+      "passwords": 3,
+      "walls": [],
+      "captchas": []
+    }
   },
   "a contact form's recaptcha on a real page is not a wall": {
     "expect": null,
-    "facts": { "url": "https://studio.example.com/", "status": 200, "title": "Studio Example — Type foundry", "text": "Studio Example\nFonts\nTrials\nAbout\nContact\nWe draw typefaces for brands and editorial work.", "textLength": 2400, "media": 9, "passwords": 0, "walls": [], "captchas": [".g-recaptcha"] }
+    "facts": {
+      "url": "https://studio.example.com/",
+      "status": 200,
+      "title": "Studio Example — Type foundry",
+      "text": "Studio Example\nFonts\nTrials\nAbout\nContact\nWe draw typefaces for brands and editorial work.",
+      "textLength": 2400,
+      "media": 9,
+      "passwords": 0,
+      "walls": [],
+      "captchas": [
+        ".g-recaptcha"
+      ]
+    }
   },
   "parked domain": {
     "expect": "parked",
-    "facts": { "url": "https://oldname.io/", "status": 200, "title": "oldname.io", "text": "The domain oldname.io is for sale!\nMake an offer\nPowered by Dan.com", "textLength": 70, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://oldname.io/",
+      "status": 200,
+      "title": "oldname.io",
+      "text": "The domain oldname.io is for sale!\nMake an offer\nPowered by Dan.com",
+      "textLength": 70,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "redirect to a parking service": {
     "expect": "parked",
-    "facts": { "url": "https://www.hugedomains.com/domain_profile.cfm?d=someui.com", "status": 200, "title": "SomeUI.com is for sale | HugeDomains", "text": "Buy now\nSomeUI.com", "textLength": 800, "media": 4, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://www.hugedomains.com/domain_profile.cfm?d=someui.com",
+      "status": 200,
+      "title": "SomeUI.com is for sale | HugeDomains",
+      "text": "Buy now\nSomeUI.com",
+      "textLength": 800,
+      "media": 4,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "404 page (awwwards collection url cut short)": {
     "expect": "error",
-    "facts": { "url": "https://www.awwwards.com/awwwards/colle", "status": 404, "title": "Error 404 (Not Found)", "text": "Error 404\nThe page you are looking for doesn't exist.", "textLength": 300, "media": 2, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://www.awwwards.com/awwwards/colle",
+      "status": 404,
+      "title": "Error 404 (Not Found)",
+      "text": "Error 404\nThe page you are looking for doesn't exist.",
+      "textLength": 300,
+      "media": 2,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "vercel deployment not found answering 200 through a proxy": {
     "expect": "error",
-    "facts": { "url": "https://gone.vercel.app/", "status": 200, "title": "", "text": "404: NOT_FOUND\nCode: DEPLOYMENT_NOT_FOUND\nID: fra1::abcd", "textLength": 55, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://gone.vercel.app/",
+      "status": 200,
+      "title": "",
+      "text": "404: NOT_FOUND\nCode: DEPLOYMENT_NOT_FOUND\nID: fra1::abcd",
+      "textLength": 55,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "github pages with no site": {
     "expect": "error",
-    "facts": { "url": "https://someone.github.io/old-repo/", "status": 200, "title": "Site not found · GitHub Pages", "text": "404\nThere isn't a GitHub Pages site here.", "textLength": 44, "media": 1, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://someone.github.io/old-repo/",
+      "status": 200,
+      "title": "Site not found · GitHub Pages",
+      "text": "404\nThere isn't a GitHub Pages site here.",
+      "textLength": 44,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "the browser's own error page": {
     "expect": "error",
-    "facts": { "url": "chrome-error://chromewebdata/", "status": null, "title": "landing.love", "text": "This site can’t be reached", "textLength": 26, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "chrome-error://chromewebdata/",
+      "status": null,
+      "title": "landing.love",
+      "text": "This site can’t be reached",
+      "textLength": 26,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "server error": {
     "expect": "error",
-    "facts": { "url": "https://flaky.example.com/", "status": 502, "title": "502 Bad Gateway", "text": "502 Bad Gateway\nnginx", "textLength": 21, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://flaky.example.com/",
+      "status": 502,
+      "title": "502 Bad Gateway",
+      "text": "502 Bad Gateway\nnginx",
+      "textLength": 21,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "blank page": {
     "expect": "blank",
-    "facts": { "url": "https://empty.example.app/", "status": 200, "title": "Empty", "text": "", "textLength": 0, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://empty.example.app/",
+      "status": 200,
+      "title": "Empty",
+      "text": "",
+      "textLength": 0,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "a canvas-only demo with no text is not blank": {
     "expect": null,
-    "facts": { "url": "https://shader.example.dev/", "status": 200, "title": "Shader", "text": "", "textLength": 0, "media": 1, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://shader.example.dev/",
+      "status": 200,
+      "title": "Shader",
+      "text": "",
+      "textLength": 0,
+      "media": 1,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "component library home (amicro.vercel.app)": {
     "expect": null,
-    "facts": { "url": "https://amicro.vercel.app/", "status": 200, "title": "Amicro — Small motion. Big difference.", "text": "Amicro\nComponents\nCLI\nSkills\nBlogs\nSponsors\n2,616\nBacked by Vercel OSS Program\nSmall motion. Big difference.\n\n160+ copy-paste React components for motion, transitions & UI effects.\n\nExplore Components\nGitHub Repo", "textLength": 2248, "media": 0, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://amicro.vercel.app/",
+      "status": 200,
+      "title": "Amicro — Small motion. Big difference.",
+      "text": "Amicro\nComponents\nCLI\nSkills\nBlogs\nSponsors\n2,616\nBacked by Vercel OSS Program\nSmall motion. Big difference.\n\n160+ copy-paste React components for motion, transitions & UI effects.\n\nExplore Components\nGitHub Repo",
+      "textLength": 2248,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "small foundry page (indestructibletype.com)": {
     "expect": null,
-    "facts": { "url": "https://indestructibletype.com/Home.html", "status": 200, "title": "indestructible type*", "text": "indestructible type*\nabout contact\n  New!  \n\n  Indestructible Fonts  \n\n  Experimental Fonts  \n\n*\n\nMade with love by Owen Earl", "textLength": 134, "media": 2, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://indestructibletype.com/Home.html",
+      "status": 200,
+      "title": "indestructible type*",
+      "text": "indestructible type*\nabout contact\n  New!  \n\n  Indestructible Fonts  \n\n  Experimental Fonts  \n\n*\n\nMade with love by Owen Earl",
+      "textLength": 134,
+      "media": 2,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   },
   "a page that mentions 'not found' in a long text is not an error": {
     "expect": null,
-    "facts": { "url": "https://ui.example.com/empty-states", "status": 200, "title": "Empty states — Example UI", "text": "Empty states\nNo results found, not found pages, 404 illustrations and zero-data screens for dashboards. Each block ships with dark mode and copy you can adapt.", "textLength": 3200, "media": 14, "passwords": 0, "walls": [], "captchas": [] }
+    "facts": {
+      "url": "https://ui.example.com/empty-states",
+      "status": 200,
+      "title": "Empty states — Example UI",
+      "text": "Empty states\nNo results found, not found pages, 404 illustrations and zero-data screens for dashboards. Each block ships with dark mode and copy you can adapt.",
+      "textLength": 3200,
+      "media": 14,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
+  },
+  "a login block demo shows its login form (shadcn-login-auth)": {
+    "expect": null,
+    "entry_text": "Shadcn Login Auth — Authentication page built with shadcn/ui",
+    "facts": {
+      "url": "https://shadcn-login-auth.vercel.app/",
+      "status": 200,
+      "title": "Authentication",
+      "text": "Acme Inc\nCreate an account\nEnter your email below to create your account\nEmail\nSign In with Email\nOr continue with\nGitHub",
+      "textLength": 180,
+      "media": 1,
+      "passwords": 1,
+      "walls": [],
+      "captchas": []
+    }
+  },
+  "a one-button demo with a label is not blank (vantaui iridescent button)": {
+    "expect": null,
+    "facts": {
+      "url": "https://vantaui-registry.vercel.app/components/iridescent-button",
+      "status": 200,
+      "title": "Iridescent Button",
+      "text": "Iridescent Button\nHover",
+      "textLength": 23,
+      "media": 0,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
+  },
+  "a site that redirects to its GitHub repo (term.ink/ui)": {
+    "expect": "redirected",
+    "entry_url": "https://term.ink/ui",
+    "facts": {
+      "url": "https://github.com/vadimdemedes/ink-ui",
+      "status": 200,
+      "title": "GitHub - vadimdemedes/ink-ui: 💄 Ink-redible command-line interface components",
+      "text": "Skip to content\nNavigation Menu\nink-ui\nPublic\nCode\nIssues\nPull requests\nREADME\nInk UI\nCollection of customizable UI components for CLIs made with Ink.",
+      "textLength": 4200,
+      "media": 6,
+      "passwords": 0,
+      "walls": [],
+      "captchas": []
+    }
   }
 }

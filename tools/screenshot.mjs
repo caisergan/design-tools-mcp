@@ -225,9 +225,10 @@ const ERROR_TEXT = /^(404|403|500|502|503)\b|page not found|not found|bad gatewa
 
 /**
  * The facts `pageFacts` read in the page → { reason, detail } when it must not be shot (walled, parked, error, blank), else
- * null. Pure: the tests feed it fixtures. `entryUrl` is the catalog url (a login path it already has is not a wall).
+ * null. Pure: the tests feed it fixtures. `entryUrl` is the catalog url and `entryText` its name and description: an entry
+ * that is a login page (or a login block demo) shows a login form as its content, not as a wall.
  */
-export function pageProblem(f, entryUrl = "") {
+export function pageProblem(f, entryUrl = "", entryText = "") {
   if (!f || typeof f !== "object") return { reason: "error", detail: "the page returned no facts" };
   const url = String(f.url || "");
   if (/^chrome-error:|^about:blank/.test(url)) return { reason: "error", detail: "the page did not load (DNS, TLS or connection)" };
@@ -244,13 +245,16 @@ export function pageProblem(f, entryUrl = "") {
   } catch {
     /* no url: no path rule */
   }
-  if (LOGIN_PATH.test(path) && !LOGIN_PATH.test(entryUrl)) return { reason: "walled", detail: `login (${path.slice(0, 60)})` };
-  if (f.passwords > 0 && length < 800) return { reason: "walled", detail: "login form" };
+  const isLoginEntry = LOGIN_PATH.test(entryUrl) || /\b(log-?in|sign-?in|sign-?up|auth(entication)?)\b/i.test(entryText);
+  if (LOGIN_PATH.test(path) && !isLoginEntry) return { reason: "walled", detail: `login (${path.slice(0, 60)})` };
+  if (f.passwords > 0 && length < 800 && !isLoginEntry) return { reason: "walled", detail: "login form" };
+  if (onHost(hostOf(url), NOT_DESIGN_HOSTS) && !onHost(hostOf(entryUrl), NOT_DESIGN_HOSTS)) return { reason: "redirected", detail: `to ${url.slice(0, 100)}` };
   if (onHost(hostOf(url), PARKING_HOSTS) || PARKED_TEXT.test(`${title}\n${text.slice(0, 3_000)}`)) return { reason: "parked", detail: title.slice(0, 80) || "parked domain" };
   if (Number(f.status) >= 400) return { reason: "error", detail: `HTTP ${f.status}${title ? ` (${title.slice(0, 60)})` : ""}` };
   if (ERROR_TEXT.test(title) && length < 2_000) return { reason: "error", detail: `error page ("${title.slice(0, 60)}")` };
   if (length < 600 && ERROR_TEXT.test(text.slice(0, 600))) return { reason: "error", detail: `error page ("${text.replace(/\s+/g, " ").trim().slice(0, 60)}")` };
-  if (length < 30 && !(f.media > 0)) return { reason: "blank", detail: `no text and no images (${length} chars)` };
+  // a few words (a one-button demo) are content: the screenshot's statistics judge those (imageProblem)
+  if (length < 5 && !(f.media > 0)) return { reason: "blank", detail: `no text and no images (${length} chars)` };
   return null;
 }
 
@@ -488,7 +492,7 @@ for (let i = 0; i < 3 && !facts; i++) {
 }
 if (!facts) throw failed;
 // an empty page may still be rendering: one more look before it is called blank
-if (facts.textLength < 30 && !facts.media) {
+if (facts.textLength < 5 && !facts.media) {
   await new Promise((r) => setTimeout(r, 3000));
   try { facts = JSON.parse(await page.eval(${JSON.stringify(`(${pageFacts.toString()})(${JSON.stringify({ ...opts, minWait: 0 })})`)})); facts.looked_twice = true; } catch (e) { /* keep the first look */ }
 }
@@ -533,10 +537,16 @@ async function shoot(e, tmp) {
     await selectTab().catch(() => {});
     return fail("error", `browser: ${facts.error}`);
   }
-  const why = pageProblem(facts, e.url);
+  const why = pageProblem(facts, e.url, `${e.name || ""} ${e.desc || ""}`);
   if (why) {
     await blank();
     return fail(why.reason, why.detail, { facts });
+  }
+  // a killed capture can leave the tab at another size (seen once: 1200×2029 for the next nine pages)
+  const vp = facts.viewport || {};
+  if (vp.w !== VIEWPORT.w || vp.h !== VIEWPORT.h || vp.dpr !== 1) {
+    await axi(["resize", String(VIEWPORT.w), String(VIEWPORT.h)], { timeout: 20_000 });
+    await sleep(1_000);
   }
   const raw = join(tmp, `${e.id}.webp`);
   rmSync(raw, { force: true });
@@ -551,6 +561,10 @@ async function shoot(e, tmp) {
   }
   const stats = await measure(raw);
   if (stats.error) return fail("error", `could not measure the screenshot: ${stats.error}`, { facts });
+  if (stats.w !== VIEWPORT.w || stats.h !== VIEWPORT.h) {
+    await selectTab().catch(() => {}); // back to one tab at 1280×800 for the next entry
+    return fail("error", `the screenshot is ${stats.w}×${stats.h}, not ${VIEWPORT.w}×${VIEWPORT.h}`, { facts, stats });
+  }
   const flat = imageProblem(stats);
   if (flat) return fail(flat.reason, flat.detail, { facts, stats });
   const data = stats.reencoded ? Buffer.from(stats.reencoded.data, "base64") : readFileSync(raw);
@@ -631,6 +645,8 @@ if (import.meta.main) {
         const what = got.row.reason ? `${got.row.reason}: ${got.row.detail}` : `${Math.ceil(got.row.bytes / 1000)} kB${got.row.quality ? ` (q${got.row.quality * 100})` : ""}`;
         console.log(`[${n + 1}/${todo.length}] ${t.entry.id} → ${what}${settle}${consent}`);
         if (verbose && got.facts) console.log(JSON.stringify({ ...got.facts, text: got.facts.text?.slice(0, 300) }));
+        // a shot that failed this time takes the old image with it: the manifest and the folder agree
+        if (got.row.reason && t.row?.file) rmSync(join(dirname(FILE.screenshots), t.row.file), { force: true });
         rows = mergeManifest(rows, { [t.entry.id]: got.row });
         // every 10 entries: a stopped run resumes about where it was, and a running server (hot reload) reloads rarely
         if ((n + 1) % 10 === 0) saveManifest(rows);

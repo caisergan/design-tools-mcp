@@ -151,8 +151,8 @@ Disallow: /shots-not-welcome
 });
 
 test("page facts → walled / parked / error / blank, or shot (fixtures cut from real pages)", () => {
-  for (const [name, { facts, entry_url, expect: want }] of Object.entries(PAGES)) {
-    const got = pageProblem(facts, entry_url || "");
+  for (const [name, { facts, expect: want }] of Object.entries(PAGES)) {
+    const got = pageProblem(facts, PAGES[name].entry_url || "", PAGES[name].entry_text || "");
     if (want === null) expect([name, got]).toEqual([name, null]);
     else expect([name, got?.reason]).toEqual([name, want]);
   }
