@@ -134,7 +134,8 @@ function renderLlmsTxt(items, hidden = 0) {
   }
   lines.push("## Optional");
   lines.push("");
-  lines.push(`- [Full catalog JSON](${FILE.catalog}): structured index with probe results`);
+  // relative to llms.txt (both in catalog/): an absolute path differs per checkout and names the owner's home
+  lines.push("- [Full catalog JSON](catalog.json): structured index with probe results");
   lines.push("");
   return lines.join("\n");
 }
