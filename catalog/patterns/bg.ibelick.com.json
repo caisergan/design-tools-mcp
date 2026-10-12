@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the background snippets are rendered into the single client-rendered homepage from a data file — 0 same-host links plain or rendered (one 'Read more' control), /bg and /snippets answer 404, /sitemap.xml 404s and robots.txt is the 404 page (2026-10-12)",
+  "status": "hand"
+}

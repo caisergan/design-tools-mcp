@@ -1,0 +1,7 @@
+{
+  "match": "/docs/components/{name}",
+  "urls_from": ["/docs/components"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Glitchcn/ui, a small shadcn component library (glitch-styled): /docs/components/<name> is one component's docs page (/docs/components/accordion, /docs/components/input-otp). No sitemap and the homepage is a JS shell with no links, but /docs/components lists its 19 components in plain HTML (same list as the /docs sidebar)."
+}

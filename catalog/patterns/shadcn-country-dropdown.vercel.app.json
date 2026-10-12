@@ -1,0 +1,7 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "shadcn/ui country-dropdown demo site: the three sibling demo pages /currency-select ('A currency select for shadcn/ui'), /phone-input ('A phone input for shadcn/ui') and /select-pills are one component each, listed in the nav of every page in plain HTML. The root page is the country-select demo itself and is the url source, so it is not an item; the site has no other pages (no sitemap, /sitemap.xml 404s)."
+}

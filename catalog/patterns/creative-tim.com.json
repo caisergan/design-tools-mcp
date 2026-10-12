@@ -1,0 +1,6 @@
+{
+  "match": ["/ui/block/{name}", "/ui/docs/components/{name}"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Creative Tim UI, a shadcn/ui component and block library inside the Creative Tim marketplace: /ui/block/<name> is one block page with its preview and code (/ui/block/navbar-with-search = 'Navigation bar with integrated search functionality for shadcn/ui', /ui/block/hero-04) and /ui/docs/components/<name> is one component's docs page (/ui/docs/components/button = '10+ Shadcn Button Components'). The sitemap (fetched 2026-10-12; the queue knew none) lists 435 blocks and 46 component docs pages. Left out: /ui/blocks/<category> and /ui/blocks/<category>/<name> (six listing pages and their '10+ … Blocks' category pages), /product/<name> (marketplace products: templates, dashboards), /coupon/*, the /learning-lab/* tutorials, /blog/*, and /bits/* (tailwindcss/bootstrap snippets — every page I sampled answers HTTP 500 'Worker threw exception' from Cloudflare, so the family is broken rather than mapped)."
+}

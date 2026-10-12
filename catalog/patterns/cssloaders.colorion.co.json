@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the 99 CSS loaders are one client-rendered grid on the root page — its only sitemap url is the root itself (the robot's sitemap line points at the sibling host css-loaders.colorion.co) and the only anchors are #loader-grid, #css-modal and #modal-title, not loaders",
+  "status": "hand"
+}
