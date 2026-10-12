@@ -1,0 +1,7 @@
+{
+  "match": "/blocks/{name}",
+  "urls_from": ["/blocks"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "AlignUI Pro: a paid Tailwind/React block library; /blocks/<name> is one block's page with its preview and code (/blocks/hero, /blocks/pricing, /blocks/testimonials). No sitemap (/sitemap.xml 404s); the /blocks index's plain HTML lists all 39 blocks. The free pro.alignui.com site also has /templates and /pricing — templates are a separate family and are not listed here because the /blocks index does not link them."
+}

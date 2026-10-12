@@ -1,0 +1,11 @@
+{
+  "match": [
+    "/docs/components/{name}",
+    "/docs/forms/{name}"
+  ],
+  "exclude": ["/docs/components/forms"],
+  "urls_from": ["/docs/getting-started/introduction/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Flowbite: Tailwind CSS component library; /docs/components/<name> is one component's docs page (/docs/components/accordion/, /docs/components/navbar/) and /docs/forms/<name> one form control (/docs/forms/input-field/, /docs/forms/select/). No sitemap (/sitemap.xml and /docs/components/ 404); robots.txt is Allow:/ and every docs page carries the plain-HTML sidebar with all 45 component and 13 form links, so the introduction page is the url source. /docs/components/forms is only the Forms section index."
+}

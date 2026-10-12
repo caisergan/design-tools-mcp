@@ -1,0 +1,22 @@
+{
+  "match": [
+    "/reference/react/{name}",
+    "/reference/react-dom/{name}",
+    "/reference/react-dom/{*}/{name}"
+  ],
+  "exclude": [
+    "/reference/react/apis",
+    "/reference/react/components",
+    "/reference/react/hooks",
+    "/reference/react/legacy",
+    "/reference/react-dom/client",
+    "/reference/react-dom/components",
+    "/reference/react-dom/hooks",
+    "/reference/react-dom/server",
+    "/reference/react-dom/static"
+  ],
+  "urls_from": ["/reference/react", "/reference/react-dom"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "react.dev: the React docs; /reference/react/<name> is one built-in component, hook or API page (<Suspense>, <Fragment>, useState) and /reference/react-dom/<name> or /reference/react-dom/<group>/<name> one react-dom API page (createPortal, components/input, client/createRoot, server/renderToString, hooks/useFormStatus). No sitemap (/sitemap.xml 404s); the plain HTML of /reference/react and /reference/react-dom lists every page (48 and 40 links). The eight matches that are only section indexes are excluded (apis, components, hooks, legacy, client, server, static; /reference/react-dom/components/common stays — it documents the props shared by all DOM components). /learn tutorials, /reference/rules, /reference/rsc and /reference/eslint-plugin-react-hooks are left out."
+}

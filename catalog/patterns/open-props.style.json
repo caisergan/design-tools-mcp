@@ -1,0 +1,17 @@
+{
+  "anchors_from": ["/"],
+  "anchors_exclude": [
+    "#gallery",
+    "#about",
+    "#overview",
+    "#getting-started",
+    "#cdn",
+    "#npm",
+    "#cli",
+    "#autocomplete"
+  ],
+  "render": true,
+  "granularity": "example",
+  "status": "hand",
+  "note": "Open Props: a library of CSS custom properties. The whole site is one long page and each in-page section documents one prop family, so the sections are the items: #colors, #palette-playground, #gradients, #shadows, #shadow-playground, #aspect-ratio, #typography, #easing, #animations, #sizes, #borders, #z-index, #media-queries, #masks, #durations (15). The served HTML is an empty shell — rendered, the page has 23 sections; #gallery is the showcase, and #about, #overview, #getting-started, #cdn, #npm, #cli and #autocomplete are marketing/setup sections, not prop families."
+}

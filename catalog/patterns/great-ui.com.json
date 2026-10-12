@@ -1,0 +1,6 @@
+{
+  "match": "/components/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "Great UI: animated React components built on motion. /components/<name> is one component page with preview and install snippet (/components/pixel-swipe-text, /components/linkedin-card, /components/accordion). The sitemap (fetched 2026-10-12, queue already had it) lists 56 urls, 50 of them component pages; /changelog, /sponsors, /logo, /terms and the /components listing are not components."
+}

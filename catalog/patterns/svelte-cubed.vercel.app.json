@@ -1,0 +1,7 @@
+{
+  "match": ["/docs/{name}", "/examples/{name}"],
+  "urls_from": ["/docs/reference", "/examples"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Svelte Cubed: 3D (three.js) components for Svelte; /docs/<page> is one docs page (getting-started, reference, faqs) and /examples/<example> one runnable example's page (hello-world, trisolaris). No sitemap (/sitemap.xml 404s) and /docs itself 307s to /docs/getting-started; the docs sidebar and the /examples index list all five pages in plain HTML. Small library, so five items."
+}

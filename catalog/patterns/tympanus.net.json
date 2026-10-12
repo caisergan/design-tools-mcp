@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Cloudflare challenge — every path answers HTTP 403 with the 'Just a moment...' interstitial to plain curl (2026-10-12): the homepage, /codrops/, /codrops/category/tutorials/ and the robots-declared sitemap /codrops/sitemap.xml",
+  "status": "hand"
+}

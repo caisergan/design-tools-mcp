@@ -1,0 +1,8 @@
+{
+  "match": "/{name}",
+  "exclude": ["/overview", "/nuxt", "/vite"],
+  "urls_from": ["/overview"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Volt: PrimeVue's UI kit of styled blocks; /<block>/ is one block's demo page with its preview and code (/button/, /datatable/, /datepicker/, /toast/). No sitemap (/sitemap.xml 404s); the /overview page's plain HTML carries the sidebar with all 57 links as directory urls. /overview itself is the index, and /nuxt and /vite are framework setup guides. The links carry a trailing slash; the catalog drops it and the site answers both."
+}
