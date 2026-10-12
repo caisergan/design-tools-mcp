@@ -1,0 +1,9 @@
+{
+  "match": ["/{name}.html", "/{name}/index.html"],
+  "exclude": ["/Home.html", "/About.html", "/Contact.html", "/index.html"],
+  "urls_from": ["/Home.html"],
+  "granularity": "page",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Indestructible Type: a small libre foundry; each family has one page, /<Family>.html (Besley, Bodoni, Jost …) or /<Family>/index.html (Cooper, Marauder). No sitemap; / is an empty redirect shell, /Home.html links every family in plain HTML."
+}

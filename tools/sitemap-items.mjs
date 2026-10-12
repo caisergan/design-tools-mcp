@@ -5,6 +5,7 @@
 //
 //   catalog/corpus/sites/<domain>/sitemap.json          full sitemap (brief 01)
 //   catalog/corpus/sites/<domain>/filters/<key>.html    cached kind/category filter pages (tools/patterns.mjs --fetch-filters)
+//   catalog/corpus/sites/<domain>/filters/rendered-<key>.json   the same pages rendered in headless Chrome (`render: true`)
 //   catalog/patterns/<domain>.json                      the pattern itself
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -168,6 +169,9 @@ const GRANULARITY = new Set(["page", "example", "variant"]);
 const ACCESS = new Set(["page", "gated"]);
 const STATUS = new Set(["hand", "auto"]);
 const TEMPLATE_RE = /\{[a-z*]+\}/g;
+/** Scroll / load-more rounds on one rendered page; the per-site item cap (brief 23: 5,000 for the over-cap galleries). */
+export const MAX_ROUNDS = 50;
+export const MAX_ITEMS = 5000;
 
 export function validatePattern(pattern, domain = "?") {
   const fail = (msg) => {
@@ -199,6 +203,7 @@ export function validatePattern(pattern, domain = "?") {
   if (pattern.render !== undefined && typeof pattern.render !== "boolean") fail('"render" must be true or false');
   if (pattern.attach_only !== undefined && typeof pattern.attach_only !== "boolean") fail('"attach_only" must be true or false');
   if (pattern.loose_ids !== undefined && typeof pattern.loose_ids !== "boolean") fail('"loose_ids" must be true or false');
+  if (pattern.tag_names !== undefined && typeof pattern.tag_names !== "boolean") fail('"tag_names" must be true or false');
   if (pattern.source_domain !== undefined && (typeof pattern.source_domain !== "string" || !/^[a-z0-9.-]+$/i.test(pattern.source_domain)))
     fail(`source_domain must be a bare domain: ${JSON.stringify(pattern.source_domain)}`);
   if (pattern.exclude !== undefined) {
@@ -225,11 +230,31 @@ export function validatePattern(pattern, domain = "?") {
 
   if (pattern.paginate !== undefined) {
     const p = pattern.paginate;
-    if (!p || typeof p !== "object" || Array.isArray(p)) fail('"paginate" must be {param: string, max: 1-500}');
-    for (const k of Object.keys(p)) if (k !== "param" && k !== "max") fail(`paginate has an unknown key ${JSON.stringify(k)} (only param and max)`);
-    if (typeof p.param !== "string" || !/^[A-Za-z0-9._-]{1,40}$/.test(p.param)) fail(`paginate.param must be a query parameter name: ${JSON.stringify(p.param)}`);
+    if (!p || typeof p !== "object" || Array.isArray(p)) fail('"paginate" must be {param: string, max: 1-500} or {path: "/page/{n}", max: 1-500}');
+    for (const k of Object.keys(p)) if (k !== "param" && k !== "path" && k !== "max") fail(`paginate has an unknown key ${JSON.stringify(k)} (only param or path, and max)`);
+    if (p.path !== undefined) {
+      // path pagination (brief 23): page n is the job's path + `path` with {n} filled in — /websites → /websites/page/2
+      if (p.param !== undefined) fail("paginate takes param or path, not both");
+      if (typeof p.path !== "string" || !/^\/[A-Za-z0-9._~:/-]*\{n\}[A-Za-z0-9._~:/-]*$/.test(p.path)) fail(`paginate.path must be a "/"-path suffix with one {n}: ${JSON.stringify(p.path)}`);
+    } else if (typeof p.param !== "string" || !/^[A-Za-z0-9._-]{1,40}$/.test(p.param)) fail(`paginate.param must be a query parameter name (or give paginate.path): ${JSON.stringify(p.param)}`);
     if (!Number.isInteger(p.max) || p.max < 1 || p.max > 500) fail(`paginate.max must be an integer 1-500: ${JSON.stringify(p.max)}`);
   }
+
+  // rendered index pages that grow in place (brief 23): infinite scroll, a "load more" control
+  const rounds = (k, v, extra = []) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) fail(`"${k}" must be an object {max: 1-${MAX_ROUNDS}${extra.length ? `, ${extra.join(", ")}` : ""}}`);
+    for (const x of Object.keys(v)) if (x !== "max" && !extra.includes(x)) fail(`${k} has an unknown key ${JSON.stringify(x)} (only max${extra.length ? `, ${extra.join(", ")}` : ""})`);
+    if (!Number.isInteger(v.max) || v.max < 1 || v.max > MAX_ROUNDS) fail(`${k}.max must be an integer 1-${MAX_ROUNDS}: ${JSON.stringify(v.max)}`);
+    if (pattern.render !== true) fail(`"${k}" needs "render": true (it acts on the rendered page)`);
+  };
+  if (pattern.scroll !== undefined) rounds("scroll", pattern.scroll);
+  if (pattern.load_more !== undefined) {
+    rounds("load_more", pattern.load_more, ["text"]);
+    const t = pattern.load_more.text;
+    if (typeof t !== "string" || !t.trim() || t.length > 60) fail(`load_more.text must be the control's visible text (1-60 chars): ${JSON.stringify(t)}`);
+  }
+  if (pattern.max_items !== undefined && (!Number.isInteger(pattern.max_items) || pattern.max_items < 1 || pattern.max_items > MAX_ITEMS))
+    fail(`max_items must be an integer 1-${MAX_ITEMS}: ${JSON.stringify(pattern.max_items)}`);
 
   // variant ids must belong to the pattern's element, or to an element the `{element}` capture can yield
   const owners = pattern.element ? [resolveElement(pattern.element, { bySlug })] : [...byId.keys()];
@@ -251,6 +276,7 @@ export function validatePattern(pattern, domain = "?") {
 // ---------------------------------------------------------------- the adapter
 
 const dedupeSorted = (a) => [...new Set(a)].sort();
+const NO_TAGS = { elements: [], variants: {} };
 
 /** Same page reached through www and non-www is one page: normalizeUrl plus a www-less host. */
 const urlKeyOf = (raw) => {
@@ -317,9 +343,12 @@ function finalizeNames(items) {
  */
 export function sitemapScan(domain, parent, { overrides = { assetDomains: new Set(), components: {} }, taken = new Map(), pattern, sitemap = null, filters = null, taxonomy = TAXONOMY } = {}) {
   const out = [];
-  if (!pattern || pattern.skip || parent?.id === undefined) return { items: out, candidates: 0, matched: 0, skipped: 0, unmapped: 0, anchors: 0, urls_attached: 0 };
+  if (!pattern || pattern.skip || parent?.id === undefined) return { items: out, candidates: 0, matched: 0, skipped: 0, unmapped: 0, anchors: 0, urls_attached: 0, capped: 0 };
   const compiled = compilePattern(pattern, { taxonomy });
   const fixed = pattern.element ? resolveElement(pattern.element, compiled) : null;
+  // tag_names: false — the slugs are company or product names ("Food Hero", "Super Chat"), not UI words: elements
+  // come only from `element`, an `{element}` capture or the filter pages
+  const readNames = pattern.tag_names !== false;
 
   // candidate URLs: the sitemap first, then the urls_from pages — and, on a site without a sitemap, the
   // variants_from/elements_from links too: those filter pages are the only place such items are listed.
@@ -363,6 +392,8 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
   let skipped = 0;
   let unmapped = 0;
   let urls_attached = 0;
+  let capped = 0;
+  const cap = pattern.max_items || Infinity;
 
   // loose_ids: a registry that slugs PascalCase names ("AnimatedContent" → animatedcontent) never equals the site's
   // kebab page slug (animated-content). Compared on letters and digits only, a page fills the url of the one
@@ -457,6 +488,11 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
       skipped++;
       continue;
     }
+    // max_items: the first N new items in candidate (sitemap) order; the rest are counted, not made
+    if (out.length >= cap) {
+      capped++;
+      continue;
+    }
 
     // name: the {author} prefix + the {name} capture (with the {element}/{n} text of its own path segment,
     // e.g. /sections/{name}-{element}-{n} → "navattic-com-hero-1"). Position decides what the other captures
@@ -479,7 +515,7 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
     if (fixed) els.add(fixed);
     if (cElement) els.add(cElement.id);
     for (const [eid, keys] of filterElementKeys) if (keys.has(key)) els.add(eid);
-    const tagged = tagItem({ reg: domain, name: base, title: humanise(base), type: "" }, { overrides, taxonomy });
+    const tagged = readNames ? tagItem({ reg: domain, name: base, title: humanise(base), type: "" }, { overrides, taxonomy }) : NO_TAGS;
     if (!els.size) for (const e of tagged.elements) els.add(e);
     if (!els.size) unmapped++;
 
@@ -524,10 +560,14 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
       skipped++;
       continue;
     }
+    if (out.length >= cap) {
+      capped++;
+      continue;
+    }
     anchors++;
     const els = new Set();
     if (fixed) els.add(fixed);
-    const tagged = tagItem({ reg: domain, name: a.id, title: a.text || humanise(a.id), type: "" }, { overrides, taxonomy });
+    const tagged = readNames ? tagItem({ reg: domain, name: a.id, title: a.text || humanise(a.id), type: "" }, { overrides, taxonomy }) : NO_TAGS;
     if (!els.size) for (const e of tagged.elements) els.add(e);
     if (!els.size) unmapped++;
     const label = fixed ? elementLabel(fixed, taxonomy) : null;
@@ -552,7 +592,7 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
     anchorUrls.add(url);
   }
   finalizeNames(out);
-  return { items: out, candidates: candidates.length, matched, skipped, unmapped, anchors, urls_attached };
+  return { items: out, candidates: candidates.length, matched, skipped, unmapped, anchors, urls_attached, capped };
 }
 
 export const sitemapItems = (domain, parent, opts) => sitemapScan(domain, parent, opts).items;
@@ -632,7 +672,25 @@ export function matchingLinks(html, base, host, compiled) {
   return links;
 }
 
-const KIND_PREFIX = (kind) => (kind === "urls" ? "urls" : kind === "element" ? "e" : kind === "anchors" ? "anchors" : "v");
+/** Same rule for a rendered cache's absolute `links` (the DOM already resolved them). */
+export function matchingRenderedLinks(list, host, compiled) {
+  const want = String(host).replace(/^www\./, "");
+  const links = new Set();
+  for (const href of list || []) {
+    let h;
+    try {
+      h = hostOf(href);
+    } catch {
+      continue;
+    }
+    if (h !== want || !matchUrl(href, compiled)) continue;
+    const n = normalizeUrl(href);
+    if (n) links.add(n);
+  }
+  return links;
+}
+
+const KIND_PREFIX =(kind) => (kind === "urls" ? "urls" : kind === "element" ? "e" : kind === "anchors" ? "anchors" : "v");
 
 export const filterFile = (domain, kind, key, page = 1) =>
   join(filtersDir(domain), `${KIND_PREFIX(kind)}-${slug(key)}${page > 1 ? `.${page}` : ""}.html`);
@@ -734,7 +792,7 @@ export function extractAnchors(html) {
 
 /**
  * Cached filter pages → { variants: {id: [urls]}, elements: {id: [urls]}, urls: [urls], anchors: [{url, id, text}],
- * empty: [{kind, key}] }. `render: true` patterns read `rendered-<key>.json` (the DOM result) instead of the HTML.
+ * empty: [{kind, key}] }. `render: true` patterns read `rendered-<key>.json` (the DOM result, one per page) instead of the HTML.
  */
 export function loadFilters(domain, pattern, { taxonomy = TAXONOMY, quiet = true, exists = existsSync, readFile = (p) => readFileSync(p, "utf8") } = {}) {
   const compiled = compilePattern(pattern, { taxonomy });
@@ -748,21 +806,20 @@ export function loadFilters(domain, pattern, { taxonomy = TAXONOMY, quiet = true
     const links = new Set();
     const anchors = [];
     if (pattern.render) {
-      const f = renderFile(src, job.kind, job.key);
-      let data = null;
-      if (exists(f))
+      // a rendered `paginate` job keeps one cache per page, like the HTML jobs below
+      for (let page = 1; page <= (job.kind === "anchors" ? 1 : pageCap); page++) {
+        const f = renderFile(src, job.kind, job.key, page);
+        if (!exists(f)) break;
+        let data = null;
         try {
           data = JSON.parse(readFile(f));
         } catch {
           data = null;
         }
-      for (const href of data?.links || []) {
-        if (hostOf(href) !== srcHost || !matchUrl(href, compiled)) continue;
-        const n = normalizeUrl(href);
-        if (n) links.add(n);
+        for (const link of matchingRenderedLinks(data?.links, srcHost, compiled)) links.add(link);
+        if (job.kind === "anchors")
+          for (const a of data?.anchors || []) if (a?.id && !isJunkAnchorId(a.id)) anchors.push({ url: job.url, id: String(a.id), text: String(a.text || "") });
       }
-      if (job.kind === "anchors")
-        for (const a of data?.anchors || []) if (a?.id && !isJunkAnchorId(a.id)) anchors.push({ url: job.url, id: String(a.id), text: String(a.text || "") });
     } else {
       for (let page = 1; page <= (job.kind === "anchors" ? 1 : pageCap); page++) {
         const f = filterFile(src, job.kind, job.key, page);

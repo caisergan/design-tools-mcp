@@ -1,0 +1,9 @@
+{
+  "match": "/posts/{name}",
+  "urls_from": ["/"],
+  "paginate": { "path": "/page:{n}", "max": 200 },
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "loadmo.re: mobile web design archive; /posts/<site> is one showcased mobile site (/posts/sabrina-zeltner). No sitemap; the homepage lists ~32 posts per page in plain HTML and pages on as /page:2, /page:3 … (path pagination with a colon), walked until a page adds no new post. /tag:<name> pages are listings."
+}

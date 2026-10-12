@@ -83,7 +83,15 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
 2. Sitemaps: `bun tools/sitemaps.mjs` → `corpus/sites/<domain>/sitemap.json`.
 3. Patterns: `bun tools/patterns.mjs --fetch-filters` fetches the filter pages of the patterns in `catalog/patterns/`
    (the patterns themselves are hand-written; `--suggest` / `--check` help, offline). 21st.dev:
-   `bun tools/api-21st.mjs --fetch` and `--categories`.
+   `bun tools/api-21st.mjs --fetch` and `--categories`. `--only=a.com,b.com` limits a run to some sites; a run is
+   resumable (cached pages are read, not fetched). Index pages that only exist client-side are rendered in headless
+   Chrome (`render: true`, `chrome-devtools-axi` session `catalog-render`, ≤ 1 page/s, robots.txt respected); a
+   rendered page that is a bot wall is never bypassed: the site is recorded in `filters/wall.json` and skipped until
+   `--refresh`. Rendered pages take `scroll: {max}` (infinite scroll: scroll until two rounds add no link),
+   `load_more: {text, max}` (click the control with that text) and `paginate` (`?page=N`, one cache per page).
+   `max_items` caps a site at its first N items in sitemap order (≤ 5,000); `tag_names: false` stops item names
+   (company names in a showcase gallery) from being read as UI elements. `bun tools/patterns.mjs --probe <url>`
+   prints what one index page offers, plain and rendered (`--scroll=N`, `--load-more="Text"`), without writing.
 4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all`.
 5. Repo trees: `GITHUB_TOKEN=$(gh auth token) bun tools/repo-trees.mjs --fetch` caches each component repo's GitHub
    tree in `corpus/repos/<owner>__<repo>/tree.json` (resumable, ≤ 2 requests/s; without a token GitHub allows 60

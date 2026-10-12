@@ -1,0 +1,7 @@
+{
+  "match": ["/components/{name}", "/patterns/{name}", "/screens/{name}"],
+  "urls_from": ["/components", "/patterns", "/screens"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Halaska UI (UI kit for AI products): one page per component (/components/<name>), pattern (/patterns/<name>) and screen (/screens/<name>). No sitemap; the three index pages list them in plain HTML."
+}

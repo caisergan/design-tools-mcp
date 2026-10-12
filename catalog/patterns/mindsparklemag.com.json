@@ -1,4 +1,7 @@
 {
-  "skip": "needs coordinator decision: 5793 items in /designs/{name} and 3418 in /website/{name} (design magazine; one article page per showcased design/website, e.g. /designs/rico-supply and /website/alena-figurova both 200 OK 2026-10-07); both families exceed the 3000 cap",
-  "status": "hand"
+  "match": "/website/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Design magazine; /website/<name> is one showcased website (article:section 'Websites', e.g. /website/alena-figurova), 3,418 pages. /designs/<name> (5,793 branding / packaging / motion articles, article:section 'Design') is graphic design rather than UI and comes first in the sitemap, so a shared 5,000 cap would keep designs and drop every website: it is left out on purpose. Showcased sites are named after companies, so tag_names is false (\"Food Hero\" is no hero section)."
 }

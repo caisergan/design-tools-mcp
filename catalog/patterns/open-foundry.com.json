@@ -1,0 +1,8 @@
+{
+  "match": "/fonts/{name}",
+  "urls_from": ["/fonts"],
+  "granularity": "page",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Open Foundry: curated free fonts; /fonts/<family> is one family page (/fonts/archivo). No sitemap; /fonts lists the 25 families in its plain HTML (rendered and scrolled it shows the same 25)."
+}
