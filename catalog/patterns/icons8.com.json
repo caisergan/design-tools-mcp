@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Cloudflare — the rendered probe of /icons shows \"Just a moment...\" (2026-10-12) and curl gets HTTP 403 with the same challenge on /icons, /icons/set/emoji--style-emoji and /illustrations/styles/3d, so no item page can be spot-checked. Bun's plain fetch does read /icons (480 kB, 147 links), but the wall rule applies.",
+  "status": "hand"
+}

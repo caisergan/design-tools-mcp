@@ -1,0 +1,4 @@
+{
+  "skip": "single glyphs: the /icon/<name>/<id> pages are individual icons (millions, in a separate icon sitemap) and the sitemap's 3,242 /creator/<name> pages are designer profiles — no set/pack pages, so nothing a search should return.",
+  "status": "hand"
+}

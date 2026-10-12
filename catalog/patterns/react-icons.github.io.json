@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: the ~62 item-like urls are one page per icon library keyed by code — /react-icons/icons/fa6/, /react-icons/icons/ai/, /react-icons/icons/bs/ — and the slug is the only name source, so every item would be named \"Ai\", \"Bs\", \"Fa6\". The host root also 404s (\"Site not found · GitHub Pages\"); the site lives under /react-icons/.",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "needs a closer look: the Next.js app serves a 14 kB shell with 0 same-host links and Chrome's navigation timed out twice (2026-10-12) — no per-icon or per-set urls are discoverable. robots.txt (200) points at the template's https://acme.com/sitemap.xml, so there is no sitemap either.",
+  "status": "hand"
+}

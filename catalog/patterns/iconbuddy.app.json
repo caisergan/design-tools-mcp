@@ -1,0 +1,23 @@
+{
+  "source_domain": "iconbuddy.com",
+  "match": "/{name}",
+  "exclude": [
+    "/pricing",
+    "/plugins",
+    "/agents",
+    "/figma-plugin",
+    "/vs-code-extension",
+    "/framer-plugin",
+    "/chrome-extension",
+    "/wordpress-plugin",
+    "/tools-directory",
+    "/logo-maker",
+    "/changelog",
+    "/privacy",
+    "/terms"
+  ],
+  "granularity": "page",
+  "tag_names": false,
+  "status": "hand",
+  "note": "iconbuddy.app 301s to iconbuddy.com (checked 2026-10-12), so the pattern follows the source domain: one item per icon library page, /<set> (e.g. /lucide = \"Lucide Icons - Free SVG Icons Download\", /material-symbols, /tabler, /heroicons). The 253-url sitemap lists ~215 set slugs at root level plus 13 of the app's own pages (excluded above) and ~23 /<set>/<icon> pages, which are single glyphs and stay unmatched. A few slugs are the libraries' short codes (si, bx, ci, fe …) and are named that way."
+}

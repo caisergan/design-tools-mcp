@@ -1,0 +1,9 @@
+{
+  "source_domain": "www.framer.com",
+  "match": "/marketplace/templates/{name}",
+  "granularity": "page",
+  "max_items": 3000,
+  "tag_names": false,
+  "status": "hand",
+  "note": "Framer's website-template marketplace, one page per template: /marketplace/templates/<slug> (/marketplace/templates/kern/ = \"Kern — Free Website Template for Framer\", /neiden/). framer.com's own sitemap (6,541 urls) holds no marketplace pages; the marketplace sitemap is advertised only in www.framer.com/robots.txt, so the download went to the source domain (38,682 urls, 2026-10-12) — resources-templates.xml lists 12,701 templates, over the 3,000 cap, so the first 3,000 in sitemap order are kept. Template names are product names, hence tag_names false. The listing pages /marketplace/templates/categories/<name>, /marketplace/components/<name> (10,292), /marketplace/vectors/<name> (512), /marketplace/plugins/<name> (1,163) and the /dictionary, /developers/reference, /help, /academy, /blog families are not items; the marketplace grid itself is a virtualised client-rendered list (72 template links in the DOM at once) so rendering it would not enumerate the family."
+}
