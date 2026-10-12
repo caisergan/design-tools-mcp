@@ -3,9 +3,11 @@
 // replaced, so the server calls check() when a request arrives and the files' mtime and size are compared, at most
 // once every `checkEvery` ms.
 //
-//   const r = createReloader({ files: [catalog, index], load, apply })
+//   const r = createReloader({ files: [catalog, index], optional: [screenshots], load, apply })
 //   r.check(); r.begin(); …handle the request…; r.end()
 //
+// - `optional` files count like the others when they change, appear or go away, but a missing one never blocks a load
+//   (the screenshot manifest: none means no screenshots).
 // - A change is loaded only once every file is present and none was written in the last `settle` ms (a build
 //   writes catalog.json seconds before search-index.json).
 // - load() builds the whole new state, synchronously; apply() swaps it in with one assignment. A request in
@@ -28,8 +30,25 @@ const sigOf = (sts) => sts?.map((st) => `${st.mtimeMs}:${st.size}`).join("|") ??
 /** `mtime:size` of each file, or null when one is missing. */
 export const signature = (files, stat = statSync) => sigOf(statAll(files, stat));
 
-export function createReloader({ files, load, apply, checkEvery = 3_000, settle = 2_000, now = Date.now, stat = statSync, log = console.error }) {
-  let loaded = signature(files, stat); // taken before the caller's first load: a write during it is seen as a change
+/** The stat of each optional file, null for a missing one. */
+const statOptional = (files, stat) =>
+  files.map((f) => {
+    try {
+      return stat(f);
+    } catch {
+      return null;
+    }
+  });
+const optionalSig = (sts) => sts.map((st) => (st ? `${st.mtimeMs}:${st.size}` : "-")).join("|");
+
+export function createReloader({ files, optional = [], load, apply, checkEvery = 3_000, settle = 2_000, now = Date.now, stat = statSync, log = console.error }) {
+  const fullSig = () => {
+    const sts = statAll(files, stat);
+    if (!sts) return { sts: null, sig: null };
+    const extra = statOptional(optional, stat);
+    return { sts: [...sts, ...extra.filter(Boolean)], sig: optional.length ? `${sigOf(sts)}#${optionalSig(extra)}` : sigOf(sts) };
+  };
+  let loaded = fullSig().sig; // taken before the caller's first load: a write during it is seen as a change
   let failed = null; // the signature whose load failed: not retried until the files change
   let lastCheck = -Infinity;
   let inflight = 0;
@@ -39,8 +58,7 @@ export function createReloader({ files, load, apply, checkEvery = 3_000, settle 
     const t = now();
     if (!force && t - lastCheck < checkEvery) return false;
     lastCheck = t;
-    const sts = statAll(files, stat);
-    const sig = sigOf(sts);
+    const { sts, sig } = fullSig();
     if (sig === loaded || (sig !== null && sig === failed)) return false;
     if (sig === null) {
       if (failed !== "missing") log(`design-resources: reload skipped — ${files.join(" or ")} is missing; keeping the loaded catalog`);

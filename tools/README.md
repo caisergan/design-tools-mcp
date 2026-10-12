@@ -14,9 +14,9 @@ a local search index.
 claude mcp add design-resources -- bun /abs/path/tools/mcp.mjs
 ```
 
-The server reads `catalog/catalog.json` and `catalog/search-index.json`. A rebuild reaches a running server without
-a restart: it checks the two files' mtimes when a request arrives (at most every 3 s) and swaps in the new catalog
-once both have settled.
+The server reads `catalog/catalog.json` and `catalog/search-index.json` (and `catalog/corpus/screenshots.json` when it
+exists). A rebuild reaches a running server without a restart: it checks the files' mtimes when a request arrives (at
+most every 3 s) and swaps in the new catalog once they have settled.
 
 `catalog/corpus/` (downloaded llms.txt files, registries, sitemaps) and `catalog/items/` are not in the repo. Without
 the corpus the item layer is empty and code-reading tools fall back to the network; the network steps below fill it.
@@ -28,7 +28,7 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. |
 | `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. |
 | `list_pages` | The pages, gallery examples and components mapped inside one site; its raw sitemap urls when it has no pattern. |
-| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB). |
+| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
 | `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
@@ -42,6 +42,7 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `design://corpus-manifest` | What the local corpus holds (Markdown). |
 | `design://resource/{id}` | One entry as JSON, the facts `get_resource` returns. |
 | `design://component/{+id}` | What `get_component` returns for one component id, slash included (`design://component/magicui-design/marquee`); `{registry}/{name}` and `%2F` work too. |
+| `design://screenshot/{id}` | The local screenshot of an entry without a preview image, as a webp blob; `completion/complete` lists the ids. |
 | `design://category/{category}` | The `search_resources` answer for one category, with its paging hint. |
 
 An unknown uri, id or category is JSON-RPC error `-32002` with the closest ids. `completion/complete` completes
@@ -102,9 +103,14 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
 6. Preview images: `bun tools/probe.mjs --previews` → `probe.preview` in `catalog/probe.json` (the crawl digest's
    og:image, else the homepage's `<head>`; each image checked once). `--retry` re-checks the ones that failed for a
    passing reason (timeouts, 5xx).
-7. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
+7. Screenshots, monthly: `bun tools/screenshot.mjs --stale 30` shoots the visual entries without a preview image
+   (≤ 300, curated first; `--plan` lists them without a browser) in headless Chrome (`chrome-devtools-axi`, session
+   `catalog-shot`) → `corpus/sites/<domain>/screenshots/<id>.webp` + `corpus/screenshots.json`, which a running server
+   picks up without a rebuild. Walls, logins, parked, error and blank pages get a reason instead of an image; robots.txt
+   is respected. `--retry` tries the ones with a reason again.
+8. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
    `bun tools/crawl.mjs --queue` writes their digests.
-8. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
+9. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
    `bun tools/metadata-run.mjs` (or `tools/metadata-herdr.sh`) runs the extraction sessions (this step uses an LLM),
    `bun tools/metadata-check.mjs` validates the records.
 

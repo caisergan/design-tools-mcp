@@ -16,6 +16,7 @@ export const FILE = {
   llms: join(OUT, "llms.txt"),
   corpus: join(OUT, "corpus"),
   manifest: join(OUT, "corpus", "MANIFEST.md"),
+  screenshots: join(OUT, "corpus", "screenshots.json"),
   sources: join(OUT, "sources"),
   overrides: join(OUT, "overrides.json"),
   taxonomy: join(OUT, "taxonomy.json"),
@@ -316,6 +317,32 @@ export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5
     return { url: current, status: res.status, type, bytes: cut ? size : declared || size, data: cut ? null : Buffer.concat(chunks.map((c) => Buffer.from(c))), cut };
   }
   return { problem: `more than ${redirects} redirects` };
+}
+
+// ---------------------------------------------------------------- screenshots (MCP-PLAN 6.6)
+
+/**
+ * The screenshot manifest tools/screenshot.mjs writes (`{ <entry id>: { file, url, taken_at, bytes, w, h, reason? } }`,
+ * `file` relative to the manifest's folder) → Map(entry id → { path, taken_at, bytes, w, h }) of the rows that hold an
+ * image. Rows with a `reason` (walled, blank …), without a file or with a path outside the folder are left out. A missing
+ * manifest is no screenshots; an unreadable one too, with `problem` saying why.
+ */
+export function loadScreenshots(file = FILE.screenshots) {
+  const shots = new Map();
+  if (!existsSync(file)) return { shots, problem: null };
+  let rows;
+  try {
+    rows = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    return { shots, problem: `${file}: ${e.message}` };
+  }
+  if (!rows || typeof rows !== "object" || Array.isArray(rows)) return { shots, problem: `${file}: not an object of entry ids` };
+  for (const [id, r] of Object.entries(rows)) {
+    if (!r || r.reason || typeof r.file !== "string" || typeof r.taken_at !== "string") continue;
+    const path = safeJoin(dirname(file), r.file);
+    if (path) shots.set(id, { path, taken_at: r.taken_at, bytes: Number(r.bytes) || 0, w: Number(r.w) || 0, h: Number(r.h) || 0 });
+  }
+  return { shots, problem: null };
 }
 
 export const loadJSON = (p, fallback = null) =>

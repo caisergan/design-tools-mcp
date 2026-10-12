@@ -5,7 +5,7 @@
 // a second server negotiates 2025-03-26 for the older protocol.
 import { test, expect, beforeAll, afterAll } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
-import { createReadStream, createWriteStream, existsSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -311,8 +311,8 @@ test("tools carry titles and read-only annotations", async () => {
   // schemas are for the client's validator, not the model's context: they have a budget of their own.
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
-  // 13,000 + get_resource's preview_image (brief 21)
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_100);
+  // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_200);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
@@ -915,7 +915,7 @@ test("initialize announces tools, resources, prompts and completions, version 2.
   await legacy.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
 });
 
-test("resources: router and manifest stay listed, three templates are listed", async () => {
+test("resources: router and manifest stay listed, four templates are listed", async () => {
   const { result } = await server.rpc("resources/list", {});
   expect(result.resources.map((r) => r.uri)).toEqual(["design://router", "design://corpus-manifest"]);
   expect(result.resources[0].name).toMatch(/^Agent router \(all \d+ entries\)$/);
@@ -924,6 +924,7 @@ test("resources: router and manifest stay listed, three templates are listed", a
   expect(templates.map((t) => [t.uriTemplate, t.mimeType])).toEqual([
     ["design://resource/{id}", "application/json"],
     ["design://component/{+id}", "text/markdown"],
+    ["design://screenshot/{id}", "image/webp"], // brief 24
     ["design://category/{category}", "text/markdown"],
   ]);
   for (const t of templates) expect(t.name && t.title && t.description).toBeTruthy();
@@ -1274,6 +1275,106 @@ test("repo items: a tree component and a repo registry item are code items with 
 test("a repo folder holding only the tree cache is not shown as a local copy", async () => {
   const r = (await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks" })).structuredContent.resource;
   expect(r.local_copy).toBeNull();
+});
+
+// ------------------------------------------------------------------ brief 24: screenshots (6.6)
+// A server on a scratch catalog (saaspo.com, no og preview; navbar.gallery, with one) and a scratch screenshot manifest
+// (DESIGN_MCP_TEST_SCREENSHOTS), checked on every request. The image is a 1×1 webp; nothing is fetched.
+
+const WEBP_1PX = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
+
+test("screenshots: a broken or missing manifest is no screenshots; a new one reloads; get_resource shows, embeds and serves it; og wins", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-shots-"));
+  const real = realCatalog().items;
+  const entries = ["saaspo-com", "navbar-gallery", "magicui-design"].map((id) => real.find((e) => e.id === id));
+  expect(entries[0].probe?.preview?.url).toBeUndefined();
+  expect(entries[1].probe.preview.url).toMatch(/^https:/);
+  writeFixture(dir, entries);
+  const manifest = join(dir, "corpus", "screenshots.json");
+  mkdirSync(join(dir, "corpus"), { recursive: true });
+  writeFileSync(manifest, "{ not json");
+  const s = startServer({
+    env: {
+      DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"),
+      DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"),
+      DESIGN_MCP_TEST_SCREENSHOTS: manifest,
+      DESIGN_MCP_TEST_RELOAD_MS: "0",
+    },
+  });
+  const get = async (args) => {
+    const { result } = await s.rpc("tools/call", { name: "get_resource", arguments: args });
+    expect(result.isError).toBeUndefined();
+    expect(schemaProblems(OUTPUT.get_resource, result.structuredContent)).toEqual([]);
+    return result;
+  };
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    // an unreadable manifest: the catalog still loads, no screenshot, one line on stderr
+    const before = await get({ ref: "saaspo-com", include_preview: true });
+    expect(before.structuredContent.resource.screenshot).toBeNull();
+    expect(textOf(before)).not.toContain("\npreview: ");
+    expect(textOf(before)).toContain("no preview image is known for this entry");
+    expect(s.stderr()).toContain("screenshots ignored");
+
+    const shot = join(dir, "corpus", "sites", "saaspo.com", "screenshots", "saaspo-com.webp");
+    mkdirSync(join(shot, ".."), { recursive: true });
+    writeFileSync(shot, WEBP_1PX);
+    const og = join(dir, "corpus", "sites", "navbar.gallery", "screenshots", "navbar-gallery.webp");
+    mkdirSync(join(og, ".."), { recursive: true });
+    writeFileSync(og, WEBP_1PX);
+    const row = (file) => ({ file, url: "https://x", taken_at: "2026-10-01T09:30:00.000Z", bytes: WEBP_1PX.length, w: 1, h: 1 });
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        "saaspo-com": row("sites/saaspo.com/screenshots/saaspo-com.webp"),
+        "navbar-gallery": row("sites/navbar.gallery/screenshots/navbar-gallery.webp"),
+        "magicui-design": { file: null, url: "https://magicui.design", taken_at: "2026-10-01T09:30:00.000Z", reason: "walled", detail: "HTTP 403" },
+      }),
+    );
+    // the next request reloads (DESIGN_MCP_TEST_RELOAD_MS=0): the catalog files did not change, the manifest did
+
+    // text + structuredContent, no image unless asked
+    const plain = await get({ ref: "saaspo-com" });
+    expect(textOf(plain)).toContain("\npreview: screenshot 2026-10-01 (local)\n");
+    expect(plain.structuredContent.resource).toMatchObject({ preview_image: null, screenshot: { taken_at: "2026-10-01T09:30:00.000Z", bytes: WEBP_1PX.length } });
+    expect(plain.content.some((c) => c.type === "image")).toBe(false);
+    expect(s.stderr()).toMatch(/reloaded 3 entries · \d+ items · 2 screenshots/);
+
+    // include_preview: the local webp as an MCP image item
+    const withImage = await get({ ref: "saaspo-com", include_preview: true });
+    const img = withImage.content.find((c) => c.type === "image");
+    expect(img).toEqual({ type: "image", data: WEBP_1PX.toString("base64"), mimeType: "image/webp" });
+    expect(textOf(withImage)).toContain("screenshot attached (image/webp, 1×1, 1 kB, taken 2026-10-01)");
+
+    // an og preview wins: its url is the preview line, the screenshot stays a fact in structuredContent
+    const both = await get({ ref: "navbar-gallery" });
+    expect(textOf(both)).toContain(`\npreview: ${both.structuredContent.resource.preview_image}\n`);
+    expect(textOf(both)).not.toContain("preview: screenshot");
+    expect(both.structuredContent.resource.screenshot).not.toBeNull();
+    // a row with a reason is no screenshot
+    expect((await get({ ref: "magicui-design" })).structuredContent.resource.screenshot).toBeNull();
+    // search answers stay without previews
+    const search = await s.rpc("tools/call", { name: "search_resources", arguments: { query: "saaspo" } });
+    expect(textOf(search.result)).not.toMatch(/screenshot|preview/);
+
+    // design://screenshot/{id}: a webp blob; completion lists the ids that have one; an unknown id is -32002
+    const read = (await s.rpc("resources/read", { uri: "design://screenshot/saaspo-com" })).result.contents[0];
+    expect(read).toEqual({ uri: "design://screenshot/saaspo-com", mimeType: "image/webp", blob: WEBP_1PX.toString("base64") });
+    const missing = await s.rpc("resources/read", { uri: "design://screenshot/magicui-design" });
+    expect(missing.error.code).toBe(-32002);
+    expect(missing.error.message).toContain('No screenshot for "magicui-design"');
+    const ids = (await s.rpc("completion/complete", { ref: { type: "ref/resource", uri: "design://screenshot/{id}" }, argument: { name: "id", value: "" } })).result.completion.values;
+    expect(ids).toEqual(["navbar-gallery", "saaspo-com"]);
+
+    // a file that went away: no image, the reason in the note, nothing breaks
+    rmSync(shot);
+    const gone = await get({ ref: "saaspo-com", include_preview: true });
+    expect(gone.content.some((c) => c.type === "image")).toBe(false);
+    expect(textOf(gone)).toContain("screenshot not embedded: its file is missing");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // ------------------------------------------------------------------ brief 22: repo install base, overrides
