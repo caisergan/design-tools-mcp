@@ -1,0 +1,8 @@
+{
+  "match": ["/examples/{name}", "/api/{name}"],
+  "exclude": ["/examples", "/api"],
+  "source_domain": "recharts.github.io",
+  "granularity": "example",
+  "status": "hand",
+  "note": "recharts.org 301s to recharts.github.io (checked 2026-10-12): Recharts, the React charting library, now lives there. Its sitemap (fetched 2026-10-12, 224 urls) lists one page per chart example — /examples/SimpleLineChart, /examples/DashedLineChart … (107) — and one per chart component API — /api/AreaChart, /api/BarChart, /api/PieChart … (96, the components themselves). Examples are the showcase items (granularity example, names like 'SimpleLineChart' tag to the chart element); the API pages are component reference and are matched as page-like items via the same template. /guide/<topic> (16) is installation/usage documentation and stays out."
+}

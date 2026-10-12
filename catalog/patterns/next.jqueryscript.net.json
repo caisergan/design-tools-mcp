@@ -1,0 +1,4 @@
+{
+  "skip": "blocked: 6 of 10 sampled item pages answer HTTP 403 ('403 - Forbidden', 75 kB) to slow single requests on 2026-10-12 — /next-js/vibra-ui/, /solidjs/render-content-new-window/, /tailwind-css/utility-management-mixins/, /svelte/cursor-reactions-cursorphobic/, /next-js/dashboard-toolkit-nextadmin/, /next-js/landing-page-template-with-shadcn-ui-components-postly — while the homepage and /shadcn-ui/ answer 200. The sitemap_index.xml (600 post urls, /<framework>/<slug>/ each) was reachable, but the family cannot be spot-checked",
+  "status": "hand"
+}

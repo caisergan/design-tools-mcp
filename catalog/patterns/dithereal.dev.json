@@ -1,0 +1,7 @@
+{
+  "match": "/components/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Dithereal: animated dither-effect React components; /components/<name> is one component page with its dither preview (/components/dither-button, /components/dither-agents). No sitemap (/sitemap.xml 404s); the homepage's plain HTML lists all 10 component links (/components is only an in-page anchor — /#components — so /components itself 404s)."
+}

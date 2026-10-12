@@ -1,0 +1,4 @@
+{
+  "skip": "landing only: shadcn.com serves the shadcn brand page and /copper (a 21 kB teaser page); every docs path 404s (/docs, /docs/components, /docs/registry, /registry, /blocks, /cli, /changelog — checked 2026-10-12), and the component docs live on ui.shadcn.com, which is already catalogued",
+  "status": "hand"
+}

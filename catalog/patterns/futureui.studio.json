@@ -1,0 +1,6 @@
+{
+  "match": "/components/{*}/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "Future UI: animated React/Tailwind components grouped by kind; /components/<kind>/<name> is one component page with preview and code (/components/blocks/fluid-navbar = 'Fluid Navbar', /components/backgrounds/aurora-curtain). The sitemap (found via robots.txt, fetched 2026-10-12) lists 76 urls: 51 component pages, 7 kind listings (/components/backgrounds, /components/effects …), the /components index and 17 other site pages. {*} is the kind segment (backgrounds, blocks, buttons, cards, carousels, displays, effects, inputs, text), which is not itself an element id, so the element comes from the component name."
+}

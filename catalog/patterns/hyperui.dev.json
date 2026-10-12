@@ -1,0 +1,10 @@
+{
+  "match": [
+    "/components/application/{name}",
+    "/components/marketing/{name}",
+    "/components/neobrutalism/{name}"
+  ],
+  "granularity": "page",
+  "status": "hand",
+  "note": "HyperUI: free Tailwind CSS components in three collections. /components/<collection>/<name> is one component page with its copy-paste snippets (/components/application/accordions, /components/neobrutalism/buttons). The sitemap (robots.txt → sitemap-index.xml, fetched 2026-10-12) has 91 urls; the three collections hold 67 component pages (57 items — the same slug in two collections, e.g. buttons, is one item), and /components/<collection> itself (/components/application) is just the listing, so the three templates are listed instead of {*}. /components/templates and /blog/<post> are not components."
+}

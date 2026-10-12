@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: no sitemap (/sitemap.xml 404s) and the HIG pages are client-rendered (plain HTML is a 17 kB shell with 5 nav links). Rendered (2026-10-12), the HIG index, the section pages and a guideline page's sidebar expose only the 6 section roots plus the 27 direct links of the Components section (/design/human-interface-guidelines/buttons, /alerts, /toggles …); the guideline pages under the category pages (navigation-and-search, presentation, selection-and-input, status …) never appear as links, so the ~150-page family cannot be enumerated and its items cannot be spot-checked",
+  "status": "hand"
+}
