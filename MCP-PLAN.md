@@ -773,7 +773,7 @@ returns one runnable command.
 
 ---
 
-## Phase 5 — MCP resources, templates, prompts  **[#13]**  ~½ day
+## Phase 5 — MCP resources, templates, prompts  **[#13]**  ~½ day — **done 2026-10-12** (results in 5.1)
 
 - `resources/templates/list`:
   - `design://resource/{id}` → the full `Resource` JSON
@@ -787,6 +787,23 @@ returns one runnable command.
 - Capabilities: `{ tools: {}, resources: { listChanged: false }, prompts: {} }`.
 
 **Done when:** templates resolve for a known id, component and category; both prompts render.
+
+### 5.1 Results (2026-10-12) — briefs 20 + 20b, Claude Code Opus 5.5 high (reports `briefs/phase-5/reports/20.md`, `20b.md`)
+- **Templates:** `design://resource/{id}` (JSON, `get_resource`'s structured facts, no post data),
+  `design://component/{+id}` (RFC 6570 reserved expansion, so item ids keep their `/`; `%2F` and `{registry}/{name}`
+  resolve too; answers what `get_component` answers), `design://category/{category}` (the `search_resources {category}`
+  answer + a paging line). Unknown uri / id / category → JSON-RPC `-32002` with the closest ids. `design://router` and
+  `design://corpus-manifest` kept.
+- **Prompts:** `build-section` (`section`*, `stack`), `pick-typography` (`mood`*), `design-rules` (`project`); a test
+  parses every tool call in every rendered prompt against the tool list. `completion/complete` for categories, entry
+  and item ids, element ids, build stacks. Capabilities `{ tools, resources: { listChanged: false }, prompts, completions }`.
+- **20b — filter-only answers:** a call with filters and no query (`{category}`, `{element}`, `{kind}`, element-only
+  `search_components`) sorted every doc by its prior and then by name, so `{category:"fonts"}` showed "1942 Report",
+  "20 Db". Now the filters' taxonomy concepts rank them with the query scorer (a category's primary entries first,
+  ≤ 2 items per entry per round, unscored docs spread instead of A–Z); counts and paging unchanged; one site's own
+  listing stays A–Z; query answers byte-identical (eval unchanged). Still weak: `{category:"components"}` favours short
+  descriptions (same as the query "component library"); a category answer shows few items (items carry no category).
+- 295 tests; eval unchanged (1.000 / 0.785 · descriptive 1.000 / 0.758 · judged sets unchanged).
 
 ---
 
@@ -970,13 +987,27 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
 - **Open:** ~3.5k page-type registry items still url-less, nearly all on skip sites with no page per item (undraw
   1,362, ui-layouts 279, 7ovr 243, thegridcn 139 …); re-run `--all` monthly (only new or changed items are fetched).
 
-## Phase 7 — Housekeeping
+## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 
 - Hot reload: watch `catalog.json` / `search-index.json` mtime, reload without restarting the server.
 - `tools/README.md`: tool list, rebuild order, registration command.
 - One command for the whole rebuild:
   `bun tools/source-curated.mjs && python3 harvest/x-ui-harvest/build_central.py && bun tools/build.mjs && bun tools/index.mjs`
 - Bump `serverInfo.version` to `2.0.0`.
+
+### 7.1 Results (2026-10-12) — brief 20
+- **Hot reload** (`tools/reload.mjs`): on a request, at most every 3 s, `stat` both files; a new `mtime:size` pair is
+  loaded once both exist and have settled for 2 s. The load is synchronous (≈ 450 ms) before the request runs, and a
+  swap waits for in-flight async requests, so no request mixes two catalogs. Bad JSON, a missing file or an index built
+  from another catalog keep the old state (one stderr line, no retry until a file changes); a reload never builds the
+  index in memory (during a rebuild the catalog lands ~70 s before the index). A real rebuild under 1 req/s: 238
+  requests, 0 errors. All state derived from the catalog lives in `loadState()` / `applyState()` in `tools/mcp.mjs` —
+  new top-level maps over `ITEMS` / `S.items` go there.
+- **Rebuild:** `bun tools/rebuild.mjs` = `source-curated.mjs` → `build_central.py` (skipped when `harvest/` is absent) →
+  `build.mjs` (which already runs `index.mjs`; the old line built items and the index twice). Puts back sources whose
+  only change is the `generated_at` stamp, so a no-op rebuild leaves `catalog.json` byte-identical. 82 s.
+- `tools/README.md` (tools, templates, prompts, rebuild, network refresh order, tests, eval); `serverInfo.version` 2.0.0;
+  `llms.txt` links `catalog.json` relatively (it printed the owner's absolute path in the public repo).
 
 ---
 
@@ -1009,8 +1040,8 @@ Rows are in the order to do them (reordered 2026-10-07 around the main goal, dec
 | 6 | **6 Deep mapping (adapters 3–6) + previews** | #7 | 2–3 days | 3 |
 | 7 | 4 Tool surface | #10 #12 #14 | 1 day | 3 |
 | 8 | 2B Site metadata — tooling ✅ (2B.1) | #7 #8 | 1 day | 2.3 (search works without it) |
-| 9 | 5 Resources + prompts | #13 | ½ day | 4 |
-| 10 | 7 Housekeeping | — | ¼ day | 5 |
+| 9 | 5 Resources + prompts ✅ (5.1) | #13 | ½ day | 4 |
+| 10 | 7 Housekeeping ✅ (7.1) | — | ¼ day | 5 |
 | — | 2B Site metadata — extraction run | — | **the user, separately** (≈ 8.2M unique tokens, measured; see 2B.1) | 2B tooling |
 
 Remaining ≈ 6–8 working days. Since row 5 a `navbar` search returns 405 navbar components from 38 registries and

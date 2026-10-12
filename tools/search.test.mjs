@@ -140,3 +140,65 @@ test("a name made of design vocabulary, or a page named like a product, is not a
   expect(ids(entries, "icon library")[0]).toBe("icons");
   expect(ids(entries, "framer motion")[0]).toBe("fm-kit"); // the page would be first if its name counted as navigational
 });
+
+// ---------------------------------------------------------------- filters only (brief 20b): ranked, not A–Z
+
+const fx = (() => {
+  const entry = (id, name, desc, categories, extra = {}) => ({ id, name, url: `https://${id}.dev`, domain: `${id}.dev`, kind: "site", desc, categories, ...extra });
+  const entries = [
+    entry("aardvark", "Aardvark Archive", "Branding archive with agency credits", ["inspiration", "fonts"]),
+    entry("bento", "Bento Blocks", "Free typeface library of open fonts", ["fonts"]),
+    entry("kit", "Kit UI", "React component library with navbars", ["components"], { elements: ["navbar"] }),
+    entry("zed", "Zed Fonts", "Font foundry selling variable fonts", ["fonts"]),
+    entry("orbit", "Orbit", "Animated React blocks", ["components"]),
+  ];
+  const item = (parent, slug, name, extra = {}) => ({ id: `${parent}/${slug}`, parent, name, slug, url: `https://${parent}.dev/${slug}`, elements: [], variants: {}, access: "page", granularity: "page", from: "sitemap", ...extra });
+  const items = [
+    ...["1", "2", "3", "4", "5"].map((n) => item("kit", `app-header-${n}`, `App Header ${n}`, { elements: ["navbar"], access: "code", granularity: "variant" })),
+    item("kit", "navbar", "Navbar", { elements: ["navbar"], access: "code", granularity: "variant", description: "Responsive navbar" }),
+    ...["0001", "0002", "0003"].map((n) => item("aardvark", `p${n}`, `${n} Project`)),
+    ...["11 Sans", "22 Serif", "33 Mono"].map((n) => item("zed", n.toLowerCase().replace(" ", "-"), n)),
+    item("bento", "aa-grotesk", "Aa Grotesk"),
+    item("orbit", "orbit-header", "Orbit Animated Sticky Glass Header Bar With Search", { elements: ["navbar"], access: "code", granularity: "variant" }),
+  ];
+  return { entries, items, S: createSearch(entries, buildIndex(entries, items)) };
+})();
+const names = (ranked) => ranked.map((r) => (fx.S.isItem(r.d) ? fx.S.itemOf(r.d).name : fx.entries[r.d].name));
+
+test("a category alone ranks the entries it is about first, not by name; items no concept scores are spread over entries", () => {
+  const { ranked } = fx.S.rank("", { category: "fonts" });
+  const got = names(ranked);
+  // the counts never change: every doc that passes, once
+  expect(got.length).toBe(3 + 7);
+  expect(new Set(ranked.map((r) => r.d)).size).toBe(ranked.length);
+  // the font foundry and the typeface library before the branding archive that lists fonts second
+  expect(got.slice(0, 3)).toEqual(["Zed Fonts", "Bento Blocks", "Aardvark Archive"]);
+  // items carry no category: they come after, one per entry per round, best-ranked entry first, each in source order
+  expect(got.slice(3)).toEqual(["11 Sans", "Aa Grotesk", "0001 Project", "22 Serif", "0002 Project", "33 Mono", "0003 Project"]);
+  expect(ranked.every((r) => r.matched.length === 0)).toBe(true); // the implicit words are not the agent's
+  for (let i = 1; i < ranked.length; i++) expect(ranked[i].score).toBeLessThanOrEqual(ranked[i - 1].score);
+});
+
+test("an element alone ranks by the element concept, at most two items of one entry per round", () => {
+  const { ranked } = fx.S.rank("", { scope: "items", element: "navbar" });
+  const got = names(ranked);
+  expect(got).toHaveLength(7);
+  expect(got[0]).toBe("Navbar"); // named after the element, not "App Header 1"
+  // Kit UI has six navbar items, Orbit one: Orbit's comes within the first three, after at most two of Kit's
+  expect(got.slice(0, 3)).toContain("Orbit Animated Sticky Glass Header Bar With Search");
+  expect(got.slice(0, 3).filter((n) => !n.startsWith("Orbit"))).toHaveLength(2);
+  expect(new Set(got)).toEqual(new Set(["Navbar", "Orbit Animated Sticky Glass Header Bar With Search", ...["1", "2", "3", "4", "5"].map((n) => `App Header ${n}`)]));
+});
+
+test("inside one site (a registry filter) the listing stays its directory: prior, then name", () => {
+  const got = names(fx.S.rank("", { scope: "items", registry: "zed" }).ranked);
+  expect(got).toEqual(["11 Sans", "22 Serif", "33 Mono"]);
+  const kit = names(fx.S.rank("", { scope: "items", registry: "kit" }).ranked);
+  expect(kit).toEqual([...["1", "2", "3", "4", "5"].map((n) => `App Header ${n}`), "Navbar"]);
+});
+
+test("a query still ranks the way it did: filters only change query-less calls", () => {
+  const q = fx.S.rank("fonts", { category: "fonts" }).ranked;
+  expect(q.every((r) => r.matched.length > 0)).toBe(true);
+  expect(names(q)[0]).toBe("Zed Fonts");
+});
