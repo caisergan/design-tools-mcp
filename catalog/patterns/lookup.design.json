@@ -1,0 +1,4 @@
+{
+  "skip": "landing only: lookup.design's homepage is its marketing page ('lookup.design - ui examples', 12 kB, 5 same-host links: /sponsor, /privacy-policy …, rendered 4 links and one #newsletter-headline section). The ui examples live inside the app behind JS and have no crawlable urls; no sitemap (robots.txt declares none), 2026-10-12.",
+  "status": "hand"
+}

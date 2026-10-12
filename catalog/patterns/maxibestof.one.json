@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Cloudflare. --probe https://maxibestof.one/ renders the challenge 'WALLED — Cloudflare challenge \"Bir dakika lütfen...\"' and plain curl gets HTTP 403 with <title>Just a moment...</title> on / and on item pages (/sections/66-north-section-footer-hhju57, /websites/836-because-recollection), 2026-10-12. A sitemap.json was downloaded before the wall (50,000 urls truncated: /websites 22,437, /sections 542, /typefaces 3,017, /directory 2,863, /colors/palettes 11,627), but no item page can be fetched or spot-checked: {\"match\": [\"/sections/{name}\", \"/websites/{name}\"], \"granularity\": \"example\", \"max_items\": 3000, \"tag_names\": false} is the pattern once the site answers.",
+  "status": "hand"
+}

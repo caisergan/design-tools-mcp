@@ -1,0 +1,6 @@
+{
+  "match": "/blocks/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "BagUI is a Tailwind block library: /blocks/<element> is one block page with its demo and code (/blocks/hero, /blocks/pricing, /blocks/navbar, /blocks/data-table). 30 urls in the sitemap (found via robots.txt, it was missing), under the cap. The sitemap has no per-component pages — /components (an index), /templates, /docs, /pricing etc. are excluded by the template."
+}

@@ -1,0 +1,7 @@
+{
+  "match": "/logo/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Logosystem is a logo-design gallery: /logo/<brand> is one logo page with the designer and the full logo set (/logo/sonata = 'SONATA logo by Little Plains — Logosystem'). 1,366 urls in the sitemap, under the cap. Brand names, so tag_names false. /logos/<category> (93: wordmark, symbol-and-text, tech, …) and /u/<designer> are listings/profiles."
+}

@@ -1,0 +1,10 @@
+{
+  "match": "/features/{name}",
+  "urls_from": ["/archive/"],
+  "render": true,
+  "load_more": { "text": "Load more", "max": 30 },
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Hoverstat.es is a gallery of alternative web design: /features/<studio-or-project>/ is one featured site with its case study (/features/soft-labor/). No sitemap (/sitemap.xml serves an HTML page) and the plain /archive/ page lists only the first 72 features; rendered, 'Load more' adds ~72 features per round (152 → 1,446 links over 10 rounds in the probe), so the pattern renders and clicks up to 30 rounds. Feature names are studio names, so tag_names false."
+}
