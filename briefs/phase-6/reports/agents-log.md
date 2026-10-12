@@ -91,5 +91,10 @@ Still running: none. u21 closed (worktree removed, branch kept).
 
 2026-10-12 (evening): rest of Phase 6 — briefs 22 (repo item follow-ups), 23 (6.4 render at scale: engine, pilot, batch kit 23b; queue `sites/render-sites.tsv`), 24 (6.6 screenshots) launched in parallel, all Claude Code Opus 5.5 high. 6.7 re-probe stays with the coordinator after the merges.
 | u22 | 22 repo items: imports followed in get_component, noisy repos + `repo_trees` overrides, repo registry install base | `phase6/repo-items-fixes` @ 821b6d6 | repo-imports.mjs (depth 3, ≤ 15 files, versions); survey + 3 rules + 8 overrides; no 404 install base; items 118,757; 338 tests; eval unchanged | 2026-10-12 | 2026-10-12 (merged; u22 closed) |
-| u23 | 23 render at scale: measure, engine (scroll / paging / walls), pilot (7 over-cap at 5,000, ~20 rows), batch brief 23b | `phase6/render-scale` | — | 2026-10-12 | — |
+| u23 | 23 render at scale: measure, engine (scroll / paging / walls), pilot (7 over-cap at 5,000, ~20 rows), batch brief 23b | `phase6/render-scale` @ e02ec07 | engine (scroll, load_more, rendered + path paginate, walls any language, chunked eval, robots, --probe, max_items, tag_names); pilot 43 rows +37,439 items; 60-query eval widened (96 grade-2 ids); 357 tests | 2026-10-12 | 2026-10-12 (merged; u23 closed) |
+
+2026-10-12: brief 23b render batches, wave 1 (omp + deepseek-v4.1-flash, --thinking max, one Chrome session each):
+| r23-44 | 23b rows 44–83 (component-library, block-library) | `phase6/render-b44` | — | 2026-10-12 | — |
+| r23-124 | 23b rows 124–163 (gallery, registry) | `phase6/render-b124` | — | 2026-10-12 | — |
+| r23-204 | 23b rows 204–243 (icon-set, font-foundry, tool, directory) | `phase6/render-b204` | — | 2026-10-12 | — |
 | u24 | 24 screenshots: tools/screenshot.mjs (≤ 300, session catalog-shot), served by get_resource | `phase6/screenshots` | — | 2026-10-12 | — |

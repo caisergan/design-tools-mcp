@@ -835,7 +835,7 @@ GitHub tree API (one request per repo) → files under `components/`, `src/compo
 carries name, title and description. Items are `access: gated` (install needs the user's 21st.dev key). Other
 marketplaces with a similar endpoint get the same adapter.
 
-### 6.4 Headless adapter (6) — opt-in
+### 6.4 Headless adapter (6) — opt-in — **in progress 2026-10-12** (6.13)
 `chrome-devtools-axi` renders the component index of bot-walled sites (uiverse.io, land-book.com) and collects
 links that match the site's pattern. Skip a site after one failure. The 432 entries that expose nothing stay single
 entries until this reaches them.
@@ -1032,6 +1032,30 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   no install base (`list_components`, `get_install_command` no longer probes live, `get_resource` says so). Items 118,968 →
   118,757; index 30.3 MB; 338 tests; eval unchanged. Not done: restyled primitives (no cheap exact signal — trees keep no
   blob shas, and old verbatim copies differ from today's shadcn sources).
+
+### 6.13 Results (2026-10-12) — brief 23: rendering at scale (6.4), Claude Code Opus 5.5 high (report `reports/23.md`)
+- **Queue:** 361 non-repo UI domains had zero items (89 reviewed skips, 272 never reviewed, 226 without a sitemap) →
+  `briefs/phase-6/sites/render-sites.tsv` (272 unreviewed + 7 over-cap + 1 revisit). Sample of 45: sitemap 9, plain index
+  13, render 6, render + scroll 1–2, path pagination 2, render + anchors 1, load-more 0, skip ~17 — a sitemap check before
+  rendering pays most.
+- **Engine** (`tools/patterns.mjs`, `tools/sitemap-items.mjs`): `scroll` / `load_more` growth in one in-page `eval`,
+  rendered + `paginate.path` pagination, wall detection in any browser language (`filters/wall.json`, skip until
+  `--refresh`), chunked `eval` reads (no 8 kB truncation), navigation-timeout / pageless-session recovery, robots.txt per
+  origin before every fetch and render, resumable `--fetch-filters --only=a,b`, `--probe`, `max_items` (≤ 5,000),
+  `tag_names: false` (showcase slugs are company names), `--check` spot-check urls, `CATALOG_RENDER_SESSION` per batch.
+- **Coordinator decisions:** no bot wall is bypassed for any host (webdesign-inspiration.com → walled skip); the 7
+  over-cap galleries get 5,000 per site (pageflows 5,000 of 8,590, purelanding 5,000, interfaceingame 5,000 of 17,278,
+  webzooo 4,009, mindsparklemag 3,418 `/website/` only, minimal.gallery 3,203); unsection.com / posts.design stay at 3,000
+  until the batches show the index size.
+- **Pilot:** 43 rows → 25 patterns, 18 reviewed skips; items 118,757 → **156,196**, entries with items 479 → 504; index
+  30.3 → **35.9 MB**, `loadIndex()` ~300 ms (coordinator, 3 runs).
+- **Eval:** newly mapped galleries lose the unreadable prior and rise for gallery queries; the old 60-query pool did not
+  know them (headline MRR 0.785 → 0.782, descriptive 0.758 → 0.742; judged tuning recall 0.978 → 0.957 — "saas website
+  inspiration" lost landing.love, dead today). 22 new judged-set hits graded blind (`judge-2026-10-12-b23.json`); the
+  60-query `expect_any` widened as in 6.8 (227 off-list hits graded blind, 96 grade-2 ids added, additions only —
+  checked by the coordinator; `judge-2026-10-12-b23-eval.json`): headline **1.000 / 0.899**, descriptive **1.000 / 0.875**
+  (main on the same widened pool: 0.902 / 0.875). 357 tests.
+- **Batches (23b):** the remaining 237 rows in six DeepSeek batches (`briefs/phase-6/23b-render-batch.md`).
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 
