@@ -224,6 +224,100 @@ export function followProblem(url, { origin, listed = new Set() } = {}) {
   return `${u.host} is not the entry's site${own ? ` (${own.host})` : ""} and the url is not listed in its llms.txt`;
 }
 
+// ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)
+
+/** get_resource include_preview embeds an image up to this size; there is no image library to downscale a bigger one. */
+export const PREVIEW_MAX_BYTES = 300_000;
+export const PREVIEW_TIMEOUT = 10_000;
+const EMBED_TYPES = /^image\/(png|jpeg|gif|webp)$/i;
+
+/** May a preview image url be fetched? https on the default port, no credentials, a public host name. null = yes, else why not. */
+export function imageUrlProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return `"${String(url).slice(0, 100)}" is not a url`;
+  }
+  if (u.protocol !== "https:") return `${u.protocol.replace(/:$/, "")} is not allowed, https only`;
+  if (u.username || u.password) return "a url with credentials is not allowed";
+  if (u.port && u.port !== "443") return `port ${u.port} is not allowed`;
+  if (!isPublicHostname(u.hostname)) return `${u.hostname} is not a public host name`;
+  return null;
+}
+
+/** GitHub's generated social card (the repo name and stats on a template), not a picture of the resource. */
+export const isGeneratedRepoCard = (url) => /^https:\/\/opengraph\.githubassets\.com\//i.test(String(url));
+
+/** Can a fetched preview be embedded as an MCP image? null = yes, else why not (the agent gets the url instead). */
+export function previewEmbedProblem({ type = "", bytes = 0, cut = false } = {}) {
+  const t = String(type).split(";")[0].trim().toLowerCase();
+  if (!/^image\//.test(t)) return `it answers ${t || "no content type"}, not an image`;
+  if (!EMBED_TYPES.test(t)) return `${t} is not embedded (png, jpeg, gif and webp only)`;
+  if (cut || bytes > PREVIEW_MAX_BYTES)
+    return `it is ${cut ? "over " : ""}${Math.ceil(bytes / 1000)} kB, over the ${PREVIEW_MAX_BYTES / 1000} kB cap (no image library here to downscale it)`;
+  return null;
+}
+
+/**
+ * GET a preview image under the SSRF rules of get_content follow_url: https only, a public host name that does not resolve
+ * to a private address, every redirect re-checked, PREVIEW_TIMEOUT for the whole exchange, at most `max` body bytes read
+ * (0 = headers only). → { url, status, type, bytes, data, cut } or { problem }. `lookupImpl` is node:dns lookup (tests stub it).
+ */
+export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", lookupImpl, fetchImpl = fetch, redirects = 5 } = {}) {
+  const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
+  const signal = AbortSignal.timeout(PREVIEW_TIMEOUT);
+  let current = url;
+  for (let hop = 0; hop <= redirects; hop++) {
+    const problem = imageUrlProblem(current);
+    if (problem) return { problem: `${problem}${hop ? ` (redirected to ${current})` : ""}` };
+    const host = new URL(current).hostname;
+    const addrs = await lookup(host, { all: true }).catch(() => []);
+    if (!addrs.length) return { problem: `${host} does not resolve` };
+    if (addrs.some((a) => isPrivateAddress(a.address))) return { problem: `${host} resolves to a private address` };
+    let res;
+    try {
+      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept: "image/avif,image/webp,image/png,image/*;q=0.8" }, signal });
+    } catch (e) {
+      return { problem: e?.name === "TimeoutError" || e?.name === "AbortError" ? `no answer within ${PREVIEW_TIMEOUT / 1000} s` : "network error" };
+    }
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {});
+      const location = res.headers.get("location");
+      if (!location) return { problem: `HTTP ${res.status} without a location` };
+      current = new URL(location, current).href;
+      continue;
+    }
+    const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const declared = Number(res.headers.get("content-length")) || 0;
+    if (!res.ok || !max || declared > max) {
+      await res.body?.cancel().catch(() => {});
+      return { url: current, status: res.status, type, bytes: declared, data: null, cut: declared > max && max > 0 };
+    }
+    const reader = res.body?.getReader();
+    const chunks = [];
+    let size = 0;
+    let cut = false;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        size += value.length;
+        if (size > max) {
+          cut = true;
+          await reader.cancel().catch(() => {});
+          break;
+        }
+      }
+    } catch {
+      return { problem: `the body did not arrive within ${PREVIEW_TIMEOUT / 1000} s` };
+    }
+    return { url: current, status: res.status, type, bytes: cut ? size : declared || size, data: cut ? null : Buffer.concat(chunks.map((c) => Buffer.from(c))), cut };
+  }
+  return { problem: `more than ${redirects} redirects` };
+}
+
 export const loadJSON = (p, fallback = null) =>
   existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : fallback;
 

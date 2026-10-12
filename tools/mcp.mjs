@@ -19,11 +19,14 @@ import {
   isPrivateAddress,
   llmsUrls,
   pool,
+  fetchImage,
+  previewEmbedProblem,
 } from "./lib.mjs";
 import { flags } from "./build.mjs";
 import { TAXONOMY } from "./tag.mjs";
 import { loadItems, stackOf } from "./items.mjs";
 import { patternFile } from "./sitemap-items.mjs";
+import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem } from "./repo-trees.mjs";
 import { buildIndex, createSearch, loadIndex, hasRecord } from "./search.mjs";
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
@@ -92,7 +95,8 @@ function corpusDir(it) {
     it.kind === "repo"
       ? join(FILE.corpus, "repos", `${repoParts(it.url).owner}__${repoParts(it.url).repo}`)
       : join(FILE.corpus, "sites", it.domain);
-  return existsSync(dir) ? dir : null;
+  // a repo folder holding only tools/repo-trees.mjs's tree.json is a cache, not a local copy
+  return existsSync(dir) && readdirSync(dir).some((f) => f !== "tree.json") ? dir : null;
 }
 
 /** A failure the agent should see as `isError: true` with this message (no stack, no "error:" prefix). */
@@ -642,11 +646,12 @@ function describeItem({ item: i, entry }) {
   if (kinds.length) lines.push(`kinds: ${kinds.join(" · ")}`);
   if (i.type) lines.push(`type: ${i.type}`);
   if (i.url) lines.push(`url: ${i.url}`);
-  if (i.stacks?.length) lines.push(`stacks: ${i.stacks.join(", ")} (get_component stack param)`);
+  if (i.stacks?.length) lines.push(entry.kind === "repo" ? `stack: ${i.stacks.join(", ")}` : `stacks: ${i.stacks.join(", ")} (get_component stack param)`);
   if (i.examples?.length) lines.push(`examples: ${i.examples.slice(0, 5).join(", ")}`);
   if (i.access === "code") {
     lines.push(`code: get_component("${i.id}")${i.local ? " — saved locally" : ""}`);
     if (i.install_url) lines.push(`install: npx shadcn@latest add ${i.install_url}`);
+    else if (entry.kind === "repo") lines.push(`install: no shadcn registry item — files in the repo (get_component returns them and a degit command) · clone: git clone ${entry.url}.git`);
   } else if (i.access === "gated") lines.push(`code: needs a licence or login at ${entry.url}${i.install_url ? ` · install: npx shadcn@latest add ${i.install_url}` : ""}`);
   else lines.push(`read: open the url, or get_content("${entry.id}") for the site's llms.txt`);
   const component = {
@@ -718,7 +723,7 @@ function recordLines(it, tier) {
   return lines;
 }
 
-async function toolGetResource({ ref } = {}) {
+async function toolGetResource({ ref, include_preview = false } = {}) {
   const comp = resolveComponent(ref);
   if (comp) return describeItem(comp);
   const it = resolveItem(ref);
@@ -726,12 +731,14 @@ async function toolGetResource({ ref } = {}) {
   const reg = registryOf(it);
   const p = it.probe || {};
   const rec = hasRecord(it);
+  const preview = typeof p.preview?.url === "string" ? p.preview.url : null;
   const render = (tier) => {
     const lines = [
       `${it.name} — ${it.desc || it.domain}`,
       `id: ${it.id}`,
       ...(rec ? recordLines(it, tier) : it.about && it.about !== it.desc ? [`about: ${it.about}`] : []),
       `url: ${it.url}`,
+      ...(preview ? [`preview: ${preview}`] : []),
       `domain: ${it.domain} · kind: ${it.kind}`,
       `categories: ${it.categories.map((id) => `${id} (${CATEGORIES.find((c) => c.id === id)?.label || id})`).join(", ")}`,
       `capabilities:${flags(it) || " (no machine endpoint — needs a browser)"}`,
@@ -794,8 +801,29 @@ async function toolGetResource({ ref } = {}) {
     pricing: rec && it.pricing && it.pricing !== "unknown" ? it.pricing : null,
     license: rec && it.license && it.license !== "unknown" ? it.license : null,
     related: rec && it.related && Object.keys(it.related).length ? Object.fromEntries(RELATED_KEYS.map((k) => [k, it.related[k] || null])) : null,
+    preview_image: preview,
   };
-  return answer(text, { resource, component: null }, [pageLink(it.url, it.name)]);
+  const out = answer(text, { resource, component: null }, [pageLink(it.url, it.name)]);
+  if (include_preview) {
+    const img = preview ? await previewImage(preview) : { note: "no preview image is known for this entry" };
+    out.text += `\n${img.note}`;
+    if (img.image) out.images = [img.image];
+  }
+  return out;
+}
+
+/**
+ * include_preview: the image itself as an MCP image item, fetched under the follow_url SSRF rules (lib.mjs fetchImage:
+ * https, public hosts only, redirects re-checked, 10 s, 300 kB). There is no image library to downscale, so a bigger image
+ * (or an svg / avif) is not embedded; the note says why and gives the url.
+ */
+async function previewImage(url) {
+  const got = await fetchImage(url, { ua: UA });
+  if (got.problem) return { note: `preview not embedded: ${got.problem} — open ${url}` };
+  if (got.status !== 200) return { note: `preview not embedded: ${url} -> HTTP ${got.status}` };
+  const why = previewEmbedProblem(got);
+  if (why || !got.data) return { note: `preview not embedded: ${why || "empty body"} — open ${url}` };
+  return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
 }
 
 async function registryList(reg) {
@@ -1334,6 +1362,9 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
     );
   const it = comp ? comp.entry : resolveItem(ref);
   data.registry = it.id;
+  // a repo's components (its tree, or its registry.json) are files in the repo: read them from GitHub
+  const repoItem = it.kind === "repo" ? comp?.item || (name ? registryItem(it.id, String(name).trim()) : null) : null;
+  if (repoItem) return repoComponent({ it, item: repoItem, include_examples, offset, max_chars, data });
   const reg = registryOf(it);
   if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
   let key = String(name || "").trim();
@@ -1437,6 +1468,147 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
     else if (data.examples_omitted.length) parts.push(`examples not shown: ${data.examples_omitted.join(", ")} — get_component(ref: "${it.id}", name: "<example>")`);
   }
   return answer(parts.join("\n"), data, installUrl ? [jsonLink(installUrl, key)] : pageLinks());
+}
+
+// ------------------------------------------------------------------ repo components (MCP-PLAN 6.2)
+// A repo item is read from raw.githubusercontent.com at the commit its tree was cached at (tools/repo-trees.mjs), HEAD when
+// that commit is gone: a tree item's whole component folder (the same rules that made the item), a registry item's files
+// as its registry.json lists them. Paths pass the 1.1 safe-path rule; only github.com and raw.githubusercontent.com are fetched.
+
+const repoTreeCache = new Map();
+/** The component of a repo's cached tree whose main file is `path`, or null (no cache here, or a newer rule set). */
+function treeComponent(it, path) {
+  if (!repoTreeCache.has(it.id)) {
+    const tree = loadTree(it);
+    repoTreeCache.set(it.id, tree?.status === "ok" ? treeComponents(tree.paths || []).items : []);
+    if (repoTreeCache.size > SECTION_CACHE_MAX) repoTreeCache.delete(repoTreeCache.keys().next().value);
+  }
+  return repoTreeCache.get(it.id).find((c) => c.path === path) || null;
+}
+
+/** GET one file from GitHub, every redirect re-checked → { status, text, cut }; status 0 on a network error. */
+async function githubFile(url) {
+  let current = url;
+  for (let hop = 0; hop <= FOLLOW_REDIRECTS; hop++) {
+    const problem = githubFetchProblem(current);
+    if (problem) throw new ToolError(`get_component refused ${current}: ${problem}.`);
+    const res = await fetch(current, { redirect: "manual", headers: { "user-agent": UA }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    if (!res) return { status: 0 };
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (location || !res.ok) {
+      await res.body?.cancel().catch(() => {});
+      if (!location) return { status: res.status };
+      current = new URL(location, current).href;
+      continue;
+    }
+    const { text, cut } = await readCapped(res, FOLLOW_MAX_BYTES);
+    return { status: 200, text, cut };
+  }
+  return { status: 0 };
+}
+
+/** The files of one repo component, read live: at `ref`, then at HEAD for a file the commit no longer has. */
+async function repoFiles(owner, repo, ref, paths) {
+  const parts = [];
+  const missing = [];
+  for (const path of paths) {
+    const url = rawFileUrl({ owner, repo, ref, path });
+    if (!url) {
+      missing.push(`${path} (not a safe path)`);
+      continue;
+    }
+    let got = await githubFile(url);
+    if (got.status === 404 && ref !== "HEAD") got = await githubFile(rawFileUrl({ owner, repo, ref: "HEAD", path }));
+    if (got.status === 200) parts.push({ path, content: got.text });
+    else missing.push(`${path} (${got.status ? `HTTP ${got.status}` : "network error"})`);
+  }
+  return { parts, missing };
+}
+
+const shellQuote = (s) => (/^[\w./@#:-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`);
+
+async function repoComponent({ it, item, include_examples, offset, max_chars, data }) {
+  const blob = blobParts(item.url);
+  const { owner, repo } = blob || repoParts(it.url);
+  const ref = blob?.ref || "HEAD";
+  let paths;
+  let examples = [];
+  let def = null;
+  if (item.from === "registry") {
+    const key = (item.names || [item.slug || item.name])[0];
+    def = localDef(it, key)?.def || null;
+    paths = (Array.isArray(def?.files) ? def.files : []).map((f) => f?.path).filter((p) => typeof p === "string");
+    data.name = key;
+    for (const ex of item.examples || []) {
+      const exDef = localDef(it, ex)?.def;
+      const exPaths = (Array.isArray(exDef?.files) ? exDef.files : []).map((f) => f?.path).filter((p) => typeof p === "string");
+      if (exPaths.length) examples.push({ name: ex, paths: exPaths });
+    }
+  } else {
+    const comp = blob ? treeComponent(it, blob.path) : null;
+    paths = comp?.files?.length ? comp.files : blob ? [blob.path] : [];
+    data.name = item.name;
+    examples = (item.examples || []).map((p) => ({ name: p, paths: [p] }));
+  }
+  const deps = depsOf(def);
+  const main = blob?.path || paths[0] || "";
+  const dir = paths.length > 1 && main.includes("/") ? main.slice(0, main.lastIndexOf("/")) : null;
+  const sameDir = dir && paths.every((p) => p.startsWith(`${dir}/`));
+  const copy = sameDir
+    ? `npx degit ${owner}/${repo}/${dir}#${ref} ${shellQuote(dir.split("/").pop())}`
+    : main
+      ? `curl -LO ${rawFileUrl({ owner, repo, ref, path: main })}`
+      : `git clone https://github.com/${owner}/${repo}.git`;
+  const label = `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${sameDir ? dir : main}`;
+  Object.assign(data, { ...deps, type: deps.type || item.type || null, id: item.id, page_url: item.url || null, source: label, stacks: item.stacks || [] });
+  if (!paths.length) return answer(`${it.name}/${item.name}: no file list for this component — open ${item.url || it.url}.`, { ...data, status: "unavailable" }, item.url ? [pageLink(item.url, item.name)] : []);
+  const got = await repoFiles(owner, repo, ref, paths);
+  if (!got.parts.length)
+    return answer(`${it.name}/${item.name}: GitHub did not return its files (${got.missing.join("; ")}). Open ${item.url || it.url}.`, { ...data, status: "unavailable" }, item.url ? [pageLink(item.url, item.name)] : []);
+  const body = joinParts(got.parts);
+  Object.assign(data, { files: got.parts.map((p) => ({ path: p.path, chars: p.content.length })), chars: body.length });
+  const head = [
+    `# ${it.name}/${item.name} (GitHub ${owner}/${repo} @ ${ref === "HEAD" ? "HEAD" : ref.slice(0, 7)})`,
+    ...(data.type ? [`type: ${data.type}`] : []),
+    ...depLines(deps),
+    `files: ${got.parts.map((p) => p.path).join(", ")}${got.missing.length ? ` · not read: ${got.missing.join(", ")}` : ""}`,
+    `install: no shadcn registry item — copy the files: ${copy} (or git clone https://github.com/${owner}/${repo}.git)`,
+    ...(item.url ? [`page: ${item.url}`] : []),
+    "",
+  ].join("\n");
+  const from = Math.min(Math.max(0, Math.floor(Number(offset) || 0)), body.length);
+  const how = `get_component("${item.id}", offset=<n>)`;
+  const wrap = untrusted(label, "").length + 160;
+  const size = Math.max(0, Math.min(Math.floor(Number(max_chars) || CODE_WINDOW), CODE_WINDOW_MAX, ANSWER_MAX - head.length - wrap));
+  const window = body.slice(from, from + size);
+  const next = from + window.length < body.length ? from + window.length : null;
+  Object.assign(data, { offset: from, next_offset: next });
+  const parts = [
+    `${head}${from || next !== null ? `chars ${from}–${from + window.length} of ${body.length}\n` : ""}${untrusted(label, window)}`,
+    ...(next !== null ? [`more: offset=${next} (${body.length - next} chars left) — ${how}`] : []),
+  ];
+  if (include_examples) {
+    let used = parts.join("\n").length;
+    for (const ex of examples) {
+      const title = `## example: ${ex.name}`;
+      const room = ANSWER_MAX - used - title.length - untrusted(label, "").length - 160;
+      const exGot = room >= 600 ? await repoFiles(owner, repo, ref, ex.paths) : { parts: [] };
+      const exBody = joinParts(exGot.parts);
+      if (!exBody) {
+        data.examples_omitted.push(ex.name);
+        continue;
+      }
+      const exLabel = `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${ex.paths[0]}`;
+      const piece = exBody.slice(0, Math.min(room, size || CODE_WINDOW));
+      const block = `${title}\n${untrusted(exLabel, piece)}${continued(exBody, piece.length, exLabel)}`;
+      parts.push(block);
+      used += block.length + 1;
+      data.examples.push({ name: ex.name, chars: exBody.length, shown: piece.length });
+    }
+    if (!examples.length) parts.push("(no examples found for this component)");
+    else if (data.examples_omitted.length) parts.push(`examples not shown: ${data.examples_omitted.join(", ")}`);
+  }
+  return answer(parts.join("\n"), data, item.url ? [pageLink(item.url, item.name)] : []);
 }
 
 // ------------------------------------------------------------------ get_install_command
@@ -1631,9 +1803,13 @@ const TOOLS = [
   {
     name: "get_resource",
     title: "Get resource details",
-    description: "Details for one site/repo (categories, endpoints, mapped counts) or one component id (tags, url, how to get the code). An ambiguous ref returns the matching ids.",
-    inputSchema: { type: "object", properties: { ref: REF }, required: ["ref"] },
-    annotations: LOCAL,
+    description: "Details for one site/repo (categories, endpoints, mapped counts, preview image url) or one component id (tags, url, how to get the code). An ambiguous ref returns the matching ids. include_preview: true adds the preview image itself (≤ 300 kB, ~1.5k tokens).",
+    inputSchema: {
+      type: "object",
+      properties: { ref: REF, include_preview: { type: "boolean", description: "also return the site's preview image (fetched live, ≤ 300 kB)" } },
+      required: ["ref"],
+    },
+    annotations: LIVE,
   },
   {
     name: "list_components",
@@ -1843,6 +2019,7 @@ async function handle(msg) {
       try {
         const out = await HANDLERS[tool.name](params?.arguments || {});
         const content = [{ type: "text", text: String(out.text ?? "") }];
+        for (const img of out.images || []) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
         if (!structured()) return reply({ content });
         for (const l of out.links) content.push({ type: "resource_link", ...l });
         return reply({ content, structuredContent: out.data });
