@@ -425,12 +425,13 @@ const OVERLAP_MIN_ITEMS = 10;
 const OVERLAP_SHARE = 0.6;
 const slugKey = (id) => String(id).slice(String(id).indexOf("/") + 1).replace(/[^a-z0-9]/g, "");
 /**
- * A site that ships the same components as a repo's tree, by name: ≥ 60 % of the repo's ≥ 10 non-primitive item slugs are
- * registry item slugs of that one site (shadcnblocks/shadcn-ui-blocks ↔ shadcnblocks.com, which no record links).
+ * A site that ships the same components as a repo's tree, by name: ≥ 60 % of the repo's ≥ 10 distinctive item slugs are
+ * registry item slugs of that one site (a repo no record links to its site, publishing that site's components).
  * `sites` = Map(site entry id → Set of its registry item ids). → the site id, or null.
  */
 export function registryOverlap(itemIds, sites) {
-  const keys = [...new Set(itemIds.map(slugKey))].filter((k) => !SHADCN_PRIMITIVES.has(k) && ![...SHADCN_PRIMITIVES].some((p) => p.replace(/-/g, "") === k));
+  // primitives and numbered generic blocks (hero1, feature12) are in every block library: they say nothing about which one
+  const keys = [...new Set(itemIds.map(slugKey))].filter((k) => !/^[a-z]+\d+$/.test(k) && ![...SHADCN_PRIMITIVES].some((p) => p.replace(/-/g, "") === k));
   if (keys.length < OVERLAP_MIN_ITEMS) return null;
   let best = null;
   for (const [id, ids] of sites) {
@@ -487,4 +488,31 @@ if (import.meta.main) {
   }
   if (process.argv.includes("--fetch"))
     await fetchAll(entries, { force: process.argv.includes("--force"), limit: Number(arg("--limit")) || Infinity, ids: arg("--id")?.split(",") || null });
+  else if (arg("--sample")) {
+    const e = entries.find((x) => repoKey(x)?.toLowerCase() === arg("--sample").toLowerCase());
+    const tree = e && loadTree(e);
+    if (!tree || tree.status !== "ok") {
+      console.error(`${arg("--sample")}: ${!e ? "no such repo entry" : tree ? tree.status : "no tree cached"}`);
+      process.exit(1);
+    }
+    const r = treeComponents(tree.paths);
+    for (const c of r.items) console.log(`${c.slug} · ${c.path}${c.files.length > 1 ? ` (+${c.files.length - 1} files)` : ""}${c.examples.length ? ` · ${c.examples.length} examples` : ""}${c.context.length ? ` · in ${c.context.join("/")}` : ""}`);
+    console.log(`${r.items.length} items · capped ${r.capped} · vendored primitives left out ${r.primitives} (the build may still drop the repo as a twin of its site)`);
+  } else if (process.argv.includes("--report")) {
+    // no network and no site build: selection, cache status and tree items before the build's dedupe against sites
+    const rows = { take: {}, skip: {}, cache: {} };
+    let items = 0;
+    for (const e of entries) {
+      if (e.kind !== "repo" || !repoKey(e)) continue;
+      const sel = repoSelection(e);
+      rows[sel.take ? "take" : "skip"][sel.reason] = (rows[sel.take ? "take" : "skip"][sel.reason] || 0) + 1;
+      if (!sel.take) continue;
+      const tree = loadTree(e);
+      const st = tree?.status || "not fetched";
+      rows.cache[st] = (rows.cache[st] || 0) + 1;
+      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths).items.length;
+    }
+    const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+    console.log(`taken: ${line(rows.take)}\nskipped: ${line(rows.skip)}\ntrees: ${line(rows.cache)}\ntree items before dedupe: ${items} (bun tools/items.mjs --dry prints the build's numbers)`);
+  }
 }

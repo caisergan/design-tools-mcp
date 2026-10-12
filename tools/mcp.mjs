@@ -1593,7 +1593,9 @@ async function repoComponent({ it, item, include_examples, offset, max_chars, da
       ? `curl -LO ${rawFileUrl({ owner, repo, ref, path: main })}`
       : `git clone https://github.com/${owner}/${repo}.git`;
   const label = `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${sameDir ? dir : main}`;
-  Object.assign(data, { ...deps, type: deps.type || item.type || null, id: item.id, page_url: item.url || null, source: label, stacks: item.stacks || [] });
+  // a repo registry whose raw item JSON answers (the probe saw it) is a real shadcn install target
+  const install = item.install_url ? installCommand([item.install_url]) : null;
+  Object.assign(data, { ...deps, type: deps.type || item.type || null, id: item.id, page_url: item.url || null, source: label, stacks: item.stacks || [], install_url: item.install_url || null, install_command: install });
   if (!paths.length) return answer(`${it.name}/${item.name}: no file list for this component — open ${item.url || it.url}.`, { ...data, status: "unavailable" }, item.url ? [pageLink(item.url, item.name)] : []);
   const got = await repoFiles(owner, repo, ref, paths);
   if (!got.parts.length)
@@ -1605,7 +1607,7 @@ async function repoComponent({ it, item, include_examples, offset, max_chars, da
     ...(data.type ? [`type: ${data.type}`] : []),
     ...depLines(deps),
     `files: ${got.parts.map((p) => p.path).join(", ")}${got.missing.length ? ` · not read: ${got.missing.join(", ")}` : ""}`,
-    `install: no shadcn registry item — copy the files: ${copy} (or git clone https://github.com/${owner}/${repo}.git)`,
+    install ? `install: ${install}` : `install: no shadcn registry item — copy the files: ${copy} (or git clone https://github.com/${owner}/${repo}.git)`,
     ...(item.url ? [`page: ${item.url}`] : []),
     "",
   ].join("\n");

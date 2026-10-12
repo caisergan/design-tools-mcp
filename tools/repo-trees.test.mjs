@@ -181,10 +181,13 @@ test("dedupe: a repo whose docs host, registry homepage or site record names it 
 
 test("dedupe: a tree that repeats one site's registry names is that site; generic names never decide it", () => {
   const ids = (prefix, names) => names.map((n) => `${prefix}/${n}`);
-  const blocks = Array.from({ length: 12 }, (_, n) => `hero${n + 1}`);
+  const blocks = ["aurora-hero", "magnetic-button", "orbit-loader", "glow-card", "split-pricing", "bento-features", "marquee-logos", "spotlight-cta", "wave-footer", "ripple-tabs", "tilt-gallery", "morph-nav"];
   const site = new Map([["shadcnblocks-com", new Set(ids("shadcnblocks-com", [...blocks, "feature1"]))]]);
   expect(registryOverlap(ids("github-com-x-y", blocks), site)).toBe("shadcnblocks-com");
   expect(registryOverlap(ids("github-com-x-y", blocks.slice(0, 5)), site)).toBeNull(); // too few to tell
+  // numbered generic blocks (hero1 … in every block library) never decide it either
+  const numbered = Array.from({ length: 12 }, (_, n) => `hero${n + 1}`);
+  expect(registryOverlap(ids("github-com-x-y", numbered), new Map([["shadcnblocks-com", new Set(ids("shadcnblocks-com", numbered))]]))).toBeNull();
   const prims = ["button", "card", "dialog", "input", "select", "tabs", "badge", "alert", "avatar", "sheet", "table", "toast"];
   const shadcn = new Map([["ui-shadcn-com", new Set(ids("ui-shadcn-com", prims))]]);
   expect(registryOverlap(ids("github-com-x-y", prims), shadcn)).toBeNull();
