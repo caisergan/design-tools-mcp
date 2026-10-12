@@ -1060,6 +1060,78 @@ test("completion/complete: element ids, stacks, categories and component ids", a
   expect(bad.error.code).toBe(-32602);
 });
 
+// ------------------------------------------------------------------ brief 20b: filter-only answers are ranked, not A–Z
+
+const hitNames = (text) => bulletsOf(text).map((l) => l.slice(2).split(/ — | \(| · /)[0]);
+const isAlphabetical = (names) => names.every((n, i) => i === 0 || names[i - 1].toLowerCase().localeCompare(n.toLowerCase()) <= 0);
+const registryOfLine = (l) => /· id:([^/\s]+)\//.exec(l)?.[1];
+
+test("a category alone answers with the entries it is about, within 3 KB, its counts unchanged", async () => {
+  const cats = (await server.rpc("tools/list", {})).result.tools.find((t) => t.name === "search_resources").inputSchema.properties.category.enum;
+  for (const category of cats) {
+    const r = await callTool("search_resources", { category });
+    const text = textOf(r);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(bulletsOf(text).length).toBeGreaterThan(0);
+    const sc = r.structuredContent;
+    expect(sc.total).toBe(sc.counts.resources + sc.counts.components + sc.counts.gallery + sc.counts.docs);
+    expect(text).not.toContain(" · matched: "); // no words were typed
+  }
+  // the old answer opened with "1942 Report", "20 Db", "3dumb": items sorted by name
+  const fonts = textOf(await callTool("search_resources", { category: "fonts" }));
+  expect(fonts).toMatch(/^# 8282 matches · 85 sites & repos · 0 components with code · 898 gallery examples · 7299 docs pages\n/);
+  for (const noise of ["1942 Report", "20 Db", "3dumb", "1933 Liquor Co"]) expect(fonts).not.toContain(noise);
+  const top = idsOf(fonts).slice(0, 5);
+  for (const id of ["fontpair-co", "fonts-google-com", "fontsquirrel-com"]) expect(top).toContain(id);
+  expect(idsOf(textOf(await callTool("search_resources", { category: "icons" }))).slice(0, 3)).toContain("lucide-dev");
+  expect(idsOf(textOf(await callTool("search_resources", { category: "design-rules" }))).slice(0, 5)).toContain("designmd-app");
+  // the paging still walks every doc of the category
+  const all = new Set();
+  for (let offset = 0; offset < 200; offset += 60) for (const id of idsOf(textOf(await callTool("search_resources", { category: "layout", limit: 60, offset })))) all.add(id);
+  expect(all.size).toBe((await callTool("search_resources", { category: "layout" })).structuredContent.total);
+});
+
+test("an element alone ranks by the element: components named for it first, at most two per registry", async () => {
+  for (const element of ["navbar", "hero", "pricing", "footer"]) {
+    const text = textOf(await callTool("search_components", { element }));
+    const lines = bulletsOf(text);
+    expect(lines).toHaveLength(10);
+    expect(isAlphabetical(hitNames(text))).toBe(false);
+    const per = new Map();
+    for (const l of lines) per.set(registryOfLine(l), (per.get(registryOfLine(l)) || 0) + 1);
+    expect(Math.max(...per.values())).toBeLessThanOrEqual(2);
+    expect(hitNames(text).slice(0, 3).some((n) => n.toLowerCase().includes(element === "navbar" ? "nav" : element))).toBe(true);
+  }
+  // the old navbar answer opened with Appheaders1–5 of one registry
+  const nav = textOf(await callTool("search_resources", { element: "navbar" }));
+  expect(Buffer.byteLength(nav)).toBeLessThanOrEqual(3_000);
+  expect(nav).not.toContain("Appheaders1");
+  expect(idsOf(nav)).toContain("navbar-gallery");
+  const mega = (await callTool("search_components", { element: "navbar", variant: "mega-menu" })).structuredContent.hits;
+  expect(mega.every((h) => h.kinds.includes("mega-menu") && h.matched.length === 0)).toBe(true);
+});
+
+test("every element, and kind or variant alone, answers within 3 KB and not in name order", async () => {
+  const elements = (await server.rpc("completion/complete", { ref: { type: "ref/prompt", name: "build-section" }, argument: { name: "section", value: "" } })).result.completion.values;
+  expect(elements.length).toBeGreaterThan(60);
+  for (const element of elements) {
+    const text = textOf(await callTool("search_resources", { element }));
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+  }
+  for (const element of ["navbar", "hero", "footer", "cta", "pricing", "faq", "button", "modal", "toast", "table", "chart", "marquee", "background", "text-effect", "404", "3d"])
+    expect(isAlphabetical(hitNames(textOf(await callTool("search_resources", { element }))).slice(0, 6))).toBe(false);
+  for (const args of [{ kind: "repo" }, { kind: "site" }, { variant: "mega-menu" }]) {
+    const text = textOf(await callTool("search_resources", args));
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(isAlphabetical(hitNames(text))).toBe(false);
+  }
+});
+
+test("inside one site the listing stays alphabetical (a directory)", async () => {
+  expect(isAlphabetical(hitNames(textOf(await callTool("list_pages", { ref: "navbar-gallery" }))))).toBe(true);
+  expect(isAlphabetical(hitNames(textOf(await callTool("search_components", { registry: "magicui.design" }))))).toBe(true);
+});
+
 // ------------------------------------------------------------------ phase 7: hot reload
 // A third server reads a scratch catalog of three entries (DESIGN_MCP_TEST_* env, never the real catalog/ files)
 // and checks the files on every request (DESIGN_MCP_TEST_RELOAD_MS=0, no settle time).

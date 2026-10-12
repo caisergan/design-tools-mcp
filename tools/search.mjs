@@ -543,11 +543,9 @@ export function createSearch(entries, index) {
     return true;
   }
 
-  /** → { analysis, ranked: [{ d, score, matched: [[word, field]] }] } over every doc that passes the filters */
-  function rank(query, f = {}) {
-    const analysis = analyse(query || "");
-    const { concepts } = analysis;
-    const acc = new Map(); // doc → { s, hit: count of concepts, matched }
+  /** doc → { s, hit: count of concepts, matched } for every doc a concept scores */
+  function scoreConcepts(concepts) {
+    const acc = new Map();
     // A plain word counts 0.7 of a concept the taxonomy knows (element, synonym, category …) when the query has one:
     // in "brand mark ideas for a new startup" the logo concept says what is asked, "ideas" and "startup" only describe it.
     const plain = concepts.some((c) => c.kind !== "word") ? 0.7 : 1;
@@ -594,20 +592,26 @@ export function createSearch(entries, index) {
         a.matched.push([c.word, fieldNames(mask)[0] || "text"]);
       }
     }
+    return acc;
+  }
+
+  /** A doc's score from its concept hits: coverage of the n concepts, all of them a bonus, times the prior. */
+  const conceptScore = (d, a, n) => {
+    const coverage = a.hit / n;
+    return a.s * (0.35 + 0.65 * coverage * coverage) * (a.hit === n && n > 1 ? 1.25 : 1) * prior(d);
+  };
+
+  /** → { analysis, ranked: [{ d, score, matched: [[word, field]] }] } over every doc that passes the filters */
+  function rank(query, f = {}) {
+    const analysis = analyse(query || "");
+    const { concepts } = analysis;
+    if (!concepts.length) return { analysis, ranked: rankFilters(f) };
+    const acc = scoreConcepts(concepts);
     const ranked = [];
-    if (!concepts.length) {
-      // filters only: every passing doc, code first, then by name
-      for (let d = 0; d < N; d++) if (passes(d, f)) ranked.push({ d, score: prior(d), matched: [] });
-      const nameOf = (d) => (isItem(d) ? itemOf(d).name : entries[d].name).toLowerCase();
-      ranked.sort((a, b) => b.score - a.score || nameOf(a.d).localeCompare(nameOf(b.d)));
-      return { analysis, ranked };
-    }
     const n = concepts.length;
     for (const [d, a] of acc) {
       if (!passes(d, f)) continue;
-      const coverage = a.hit / n;
-      const score = a.s * (0.35 + 0.65 * coverage * coverage) * (a.hit === n && n > 1 ? 1.25 : 1) * prior(d);
-      ranked.push({ d, score, matched: a.matched });
+      ranked.push({ d, score: conceptScore(d, a, n), matched: a.matched });
     }
     const top = ranked.reduce((m, r) => Math.max(m, r.score), 0) || 1;
     for (const d of navigational(query || "", concepts)) {
@@ -618,6 +622,98 @@ export function createSearch(entries, index) {
     }
     ranked.sort((a, b) => b.score - a.score || a.d - b.d);
     return { analysis, ranked };
+  }
+
+  // ---------------------------------------------------------------- filters only (brief 20b)
+  // `{category: "fonts"}`, `{element: "navbar"}`, `{kind: "repo"}` with no query words. Sorting every passing doc by
+  // name put "1942 Report" and "20 Db" first. Now the filters themselves are the query: an element or variant is its
+  // taxonomy concept, a category its tag plus its own aliases (as the query path builds them), scored the same way;
+  // matched stays empty (the words are not the agent's). Items are spread: at most ITEMS_PER_ENTRY of one entry before
+  // any entry's next ones. What nothing scores (a category's items have no category of their own, a weak entry tag,
+  // every doc of a kind-only call) comes last, spread over entries (items) or primary categories (entries) instead
+  // of A–Z; the counts never change. Inside one site (a registry filter: list_pages, search_components {registry}) the
+  // name order stays: it is that site's directory.
+  const ITEMS_PER_ENTRY = 2;
+  // An entry that lists the category second or later (a branding archive under fonts) counts this much of one whose
+  // primary category it is (a record names its primary category first).
+  const SECONDARY_CATEGORY = 0.6;
+
+  function filterConcepts(f) {
+    const out = [];
+    if (f.element) {
+      const c = analyse(f.element.replace(/-/g, " ")).concepts.find((x) => x.kind === "element" && x.el === f.element);
+      out.push(c || { word: f.element, kind: "element", el: f.element, alts: [{ terms: [elTerm(f.element)], weight: 1 }] });
+    }
+    if (f.variant) {
+      const owners = TAXONOMY.elements.filter((e) => (!f.element || e.id === f.element) && (e.variants || []).some((v) => v.id === f.variant));
+      if (owners.length) out.push({ word: f.variant, kind: "variant", alts: owners.map((e) => ({ terms: [vaTerm(e.id, f.variant), ...tokens(f.variant.replace(/-/g, " "))], weight: 1 })) });
+    }
+    if (f.category) {
+      const c = TAXONOMY.categories.find((x) => x.id === f.category);
+      if (c) out.push({ word: c.id, kind: "category", alts: [c.id.replace(/-/g, " "), ...c.aliases].map((a) => ({ terms: [...tokens(a), catTerm(c.id)], weight: 1 })) });
+    }
+    return out;
+  }
+
+  /** Round-robin over groups (in the order given): the first of each, then the second of each … */
+  function spread(groups) {
+    const out = [];
+    for (let k = 0, more = true; more; k++) {
+      more = false;
+      for (const g of groups)
+        if (k < g.length) {
+          out.push(g[k]);
+          more = true;
+        }
+    }
+    return out;
+  }
+
+  function rankFilters(f) {
+    const passing = [];
+    for (let d = 0; d < N; d++) if (passes(d, f)) passing.push(d);
+    const nameOf = (d) => (isItem(d) ? itemOf(d).name : entries[d].name).toLowerCase();
+    if (f.registry) {
+      const ranked = passing.map((d) => ({ d, score: prior(d), matched: [] }));
+      return ranked.sort((a, b) => b.score - a.score || nameOf(a.d).localeCompare(nameOf(b.d)));
+    }
+    const concepts = filterConcepts(f);
+    const acc = concepts.length ? scoreConcepts(concepts) : new Map();
+    const secondary = (d) => (f.category && !isItem(d) && entries[d].categories[0] !== f.category ? SECONDARY_CATEGORY : 1);
+    const scored = passing.filter((d) => acc.has(d)).map((d) => ({ d, score: conceptScore(d, acc.get(d), concepts.length) * secondary(d), matched: [] }));
+    scored.sort((a, b) => b.score - a.score || a.d - b.d);
+    // at most ITEMS_PER_ENTRY items of one entry, then the next round: the order inside each round stays by score
+    const rounds = [];
+    const seen = new Map();
+    for (const r of scored) {
+      let k = 0;
+      if (isItem(r.d)) {
+        const parent = itemOf(r.d).parent;
+        const n = seen.get(parent) || 0;
+        seen.set(parent, n + 1);
+        k = Math.floor(n / ITEMS_PER_ENTRY);
+      }
+      (rounds[k] ||= []).push(r);
+    }
+    const ranked = rounds.flat();
+    // scores stay non-increasing down the list (the answer's "strong hit" cut reads them in order)
+    for (let i = 1; i < ranked.length; i++) ranked[i].score = Math.min(ranked[i].score, ranked[i - 1].score);
+    // the rest: entries spread over their primary category (taxonomy order), items over their entry (best-ranked entry
+    // first), each in the source's own order; after every scored doc
+    const entryRank = new Map(ranked.filter((r) => !isItem(r.d)).map((r, n) => [entries[r.d].id, n]));
+    const rest = passing.filter((d) => !acc.has(d));
+    const byGroup = new Map();
+    for (const d of rest) {
+      const key = isItem(d) ? `i:${itemOf(d).parent}` : `e:${entries[d].categories[0] || ""}`;
+      if (!byGroup.has(key)) byGroup.set(key, []);
+      byGroup.get(key).push(d);
+    }
+    const catOrder = new Map(TAXONOMY.categories.map((c, n) => [`e:${c.id}`, n]));
+    const groupRank = (key) => (key.startsWith("e:") ? -1e6 + (catOrder.get(key) ?? 1e5) : entryRank.get(key.slice(2)) ?? 1e6);
+    const groups = [...byGroup].sort((a, b) => groupRank(a[0]) - groupRank(b[0]) || a[0].localeCompare(b[0])).map(([, ds]) => ds);
+    for (const g of groups) if (!isItem(g[0])) g.sort((a, b) => prior(b) - prior(a) || nameOf(a).localeCompare(nameOf(b)));
+    for (const d of spread(groups)) ranked.push({ d, score: 0, matched: [] });
+    return ranked;
   }
 
   return { analyse, rank, isItem, itemOf, entryOf, entries, items, N, E, entryElements: index.entry_elements };
