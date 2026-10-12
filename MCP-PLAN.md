@@ -1020,6 +1020,18 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   repo skip list would be the lever; `list_components` on a repo registry still prints the probe's 404 `HEAD/<name>.json`
   install base; restyled libraries in the CLI layout lose their `components/ui/button.tsx`; agent-skill repos (65) as
   docs items.
+- **Brief 22 (follow-ups, same day, Opus 5.5 high, report `reports/22.md`):** `get_component` follows a repo component's
+  local imports (`tools/repo-imports.mjs`: relative, `@/` `~/` `$lib`, tsconfig/jsconfig `paths` + `baseUrl`, TS
+  extension/index order; breadth first, depth 3, ≤ 15 extra files; vendored shadcn primitives → `registryDependencies`;
+  npm imports → `dependencies` with versions from the nearest package.json; install = one curl url glob that keeps repo
+  paths, or degit of the common folder) — tremor BarChart 1 → 5 files. Survey of the 120 tree repos (`repo-trees.mjs
+  --survey`); 3 rule fixes (a monorepo package named `ui`/`components` is not a component folder, `internal/` never,
+  website-utility names in route repos) and `catalog/overrides.json` `repo_trees` (`skip` / `roots` / `exclude` / `max`,
+  validated) for 8 repos (remotion 150 → 78 reusable packages, assistant-ui 107 primitives → 150 drop-in components,
+  manfromexistence `integration/` copies out, shadcn-vue `deprecated/` out …). Repo registries without real item JSON show
+  no install base (`list_components`, `get_install_command` no longer probes live, `get_resource` says so). Items 118,968 →
+  118,757; index 30.3 MB; 338 tests; eval unchanged. Not done: restyled primitives (no cheap exact signal — trees keep no
+  blob shas, and old verbatim copies differ from today's shadcn sources).
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 

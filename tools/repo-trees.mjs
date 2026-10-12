@@ -6,13 +6,14 @@
 //   GITHUB_TOKEN=… bun tools/repo-trees.mjs --fetch [--force] [--limit n] [--id <entry id>[,…]]   fetch the trees (resumable)
 //   bun tools/repo-trees.mjs --report                     which repos qualify, skip reasons, items per repo (no network)
 //   bun tools/repo-trees.mjs --sample <owner__repo>       the items one cached tree gives, with their files and examples
+//   bun tools/repo-trees.mjs --survey                     per tree repo: items, element share, API-part / app-screen names, roots
 //
 // Without GITHUB_TOKEN the API allows 60 requests an hour: the run stops at the limit and resumes on the next one.
 // The token is read from the environment only; it is never written anywhere.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FILE, loadJSON, saveJSON, repoParts, slug, isSafeRelPath } from "./lib.mjs";
-import { tagItem } from "./tag.mjs";
+import { tagItem, loadTagOverrides } from "./tag.mjs";
 
 export const REPOS = join(FILE.corpus, "repos");
 const UA = "Mozilla/5.0 (compatible; design-tools-catalog/1.0; +local)";
@@ -46,6 +47,61 @@ export function repoSelection(entry) {
   if (cat) return { take: true, reason: `category ${cat}` };
   return { take: false, reason: `type ${type || "unknown"}, not components` };
 }
+
+// ---------------------------------------------------------------- per-repo overrides (catalog/overrides.json `repo_trees`)
+// Where a repo's tree misleads the general rules: "owner/repo": { skip: "<reason>" } (no tree items), roots: [paths] (only
+// these folders, in place of the automatic choice), exclude: [path prefixes] (left out), max: N (the item cap); `note` is
+// for people. A repo registry (adapter 1) reads only `skip`.
+
+const REPO_OVERRIDE_KEYS = new Set(["skip", "roots", "exclude", "max", "note"]);
+
+/**
+ * The `repo_trees` section → { byRepo: Map(lower-case "owner/repo" → override), warnings: [text] }. `repos` (the catalog's repo
+ * entries) names the repos that exist: an unknown repo, an unknown key or a value of the wrong shape is a warning, and that
+ * repo's override (or that key) is not used.
+ */
+export function repoOverrides(section, repos = null) {
+  const byRepo = new Map();
+  const warnings = [];
+  if (section === undefined || section === null) return { byRepo, warnings };
+  if (typeof section !== "object" || Array.isArray(section)) return { byRepo, warnings: ["repo_trees must be an object of \"owner/repo\": { … }"] };
+  const known = repos ? new Set(repos.map((e) => repoKey(e)?.replace("__", "/").toLowerCase()).filter(Boolean)) : null;
+  const paths = (v) => Array.isArray(v) && v.length && v.every((p) => typeof p === "string" && isSafeRelPath(p.replace(/\/+$/, "")));
+  for (const [repo, o] of Object.entries(section)) {
+    const where = `repo_trees["${repo}"]`;
+    if (known && !known.has(repo.toLowerCase())) {
+      warnings.push(`${where}: no repo entry is ${repo}`);
+      continue;
+    }
+    if (!o || typeof o !== "object" || Array.isArray(o)) {
+      warnings.push(`${where}: must be an object`);
+      continue;
+    }
+    const ok = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (!REPO_OVERRIDE_KEYS.has(k)) warnings.push(`${where}: unknown key "${k}" (skip, roots, exclude, max, note)`);
+      else if (k === "skip" && !(typeof v === "string" && v.trim())) warnings.push(`${where}.skip: give the reason as a string`);
+      else if ((k === "roots" || k === "exclude") && !paths(v)) warnings.push(`${where}.${k}: a list of relative repo paths`);
+      else if (k === "max" && !(Number.isInteger(v) && v > 0)) warnings.push(`${where}.max: a positive integer`);
+      else if (k === "note" && typeof v !== "string") warnings.push(`${where}.note: a string`);
+      else ok[k] = Array.isArray(v) ? v.map((p) => p.replace(/\/+$/, "")) : v;
+    }
+    if (ok.skip && Object.keys(ok).some((k) => k !== "skip" && k !== "note")) warnings.push(`${where}: skip leaves the repo out, its other keys do nothing`);
+    if (Object.keys(ok).some((k) => k !== "note")) byRepo.set(repo.toLowerCase(), ok);
+  }
+  return { byRepo, warnings };
+}
+
+/** The repo_trees overrides of catalog/overrides.json, checked against `repos` (warnings are the caller's to print). */
+export function loadRepoOverrides(repos = null, file = FILE.overrides) {
+  return repoOverrides(loadJSON(file, {})?.repo_trees, repos);
+}
+
+/** One repo entry's override, or null. */
+export const repoOverrideOf = (entry, byRepo) => byRepo?.get(repoKey(entry)?.replace("__", "/").toLowerCase()) || null;
+
+/** treeComponents options for a repo's override: its roots, exclusions and cap. */
+export const repoTreeOptions = (o) => ({ cap: o?.max ?? REPO_ITEM_CAP, roots: o?.roots || null, exclude: o?.exclude || null });
 
 // ---------------------------------------------------------------- fetch
 
@@ -134,7 +190,7 @@ const EXAMPLE_DIR = /^(examples?|demos?|previews?|samples?|showcase)$/i;
 const DEMO_FILE = /(^|[-_.])(demos?|examples?|previews?)([-_.]|$)/i;
 // Never the library's components, wherever they sit: build output, tests, stories, hooks, helpers, docs-site chrome.
 const SKIP_DIR =
-  /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|locales?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?)$/i;
+  /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|locales?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?|internal)$/i;
 // File names that are never components: routes, entry points, helpers, providers, generated indexes.
 const SKIP_FILE =
   /^(index|__.*__|.*[-_]chunk[-_]?\d+|.*[-_]icons|.*[-_]logos?|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
@@ -182,9 +238,11 @@ export function rootOf(path) {
   if (dirs.slice(0, firstRoot < 0 ? dirs.length : firstRoot).some((d) => CHROME_WORD.test(d))) return null;
   const comp = dirs.findIndex((d) => COMPONENT_DIR.test(d));
   if (dirs[0] === "packages") {
-    // a package's component folder, or the files of a one-component package (packages/combobox/src/*.tsx)
+    // a package's component folder, or the files of a one-component package (packages/combobox/src/*.tsx); the package's
+    // own name is not its component folder (packages/ui/src/components/…)
     if (dirs.length < 3 || /^(docs?|website|www|web|site|config|eslint.*|tsconfig|typescript-config|utils|icons?|hooks|types)$/i.test(dirs[1])) return null;
-    if (comp >= 2) return { ...at(comp), tier: 2 };
+    const inPkg = dirs.findIndex((d, k) => k >= 2 && COMPONENT_DIR.test(d));
+    if (inPkg >= 2) return { ...at(inPkg), tier: 2 };
     return dirs[2] === "src" && dirs.length === 3 ? { ...at(2), tier: 2 } : null;
   }
   if (comp >= 0) return { ...at(comp), tier: 3 };
@@ -197,14 +255,16 @@ export function rootOf(path) {
  * Component items of one tree's path list → { items: [{ slug, name, path, files, examples, stack, context }], capped, primitives }.
  * `path` is the main file (the item's url), `files` every file of the component, `context` the folder words between the
  * root and the item (tagging: components/navbar/… names the element). Order is stable: by path.
+ * A repo's overrides (repoTreeOptions) give `roots` (only these, in place of the automatic choice), `exclude` (path
+ * prefixes left out) and `cap`.
  */
-export function treeComponents(paths, { cap = REPO_ITEM_CAP } = {}) {
-  const sorted = [...new Set(paths)].filter((p) => typeof p === "string" && isSafeRelPath(p)).sort();
+export function treeComponents(paths, { cap = REPO_ITEM_CAP, roots = null, exclude = null } = {}) {
+  const sorted = [...new Set(paths)].filter((p) => typeof p === "string" && isSafeRelPath(p) && !(exclude || []).some((x) => underPath(p, x))).sort();
   // 1. roots: the best tier present wins
   const placed = [];
   for (const p of sorted) {
     if (!isComponentFile(p)) continue;
-    const r = rootOf(p);
+    const r = roots ? givenRoot(p, roots) : rootOf(p);
     if (r) placed.push({ p, ...r });
   }
   // the best tier that gives items: a registry folder of hooks only falls through to the components next to it
@@ -215,6 +275,17 @@ export function treeComponents(paths, { cap = REPO_ITEM_CAP } = {}) {
   return { items: [], capped: 0, primitives: 0, tier: null };
 }
 
+const underPath = (p, prefix) => p === prefix || p.startsWith(`${prefix.replace(/\/+$/, "")}/`);
+/** The override root a file sits under (the first that holds it), as one tier; build output and vendored folders never. */
+function givenRoot(path, roots) {
+  const root = roots.find((r) => underPath(path, r));
+  return root && !path.split("/").slice(0, -1).some((d) => NEVER_DIR.test(d)) ? { root: root.replace(/\/+$/, ""), tier: 1 } : null;
+}
+
+// Docs-site utilities a component repo's website keeps next to its component (brief 22 survey: theme / mode toggles in 13
+// website repos; code blocks, copy buttons, snippets, tailwind-indicator, shell … in 27 of them in all).
+const SITE_UTILITY =
+  /^((color-|theme-)?(mode|theme)-(toggle|toggler|switch|switcher)|toggle-(mode|theme)|tailwind-indicator|shell|site-(header|footer|nav)|main-nav|mobile-nav|copy-(code-)?button|code-(block|snippet|preview|copy|sheet|display-block|block-wrapper|block-command)|codeblock-buttons|snippet|pre|code|github-(stars|stars-button|corner)|git-hub-stars|buy-me-a-coffee|socials|npm-label|component-install|how-to|contribute|theme-provider-context)$/;
 const WEBSITE_ROUTE = /^(src\/)?(app|pages)\/(.+\/)?(page|layout|_app|index)\.(tsx|jsx|js)$/;
 // Generic folder names say which variant, not which component: "dialog/standard" is the item "dialog-standard".
 const GENERIC = /^(\d+|v\d+|standard|default|basic|simple|base|primary|secondary|main|minimal|classic|modern)$/i;
@@ -300,13 +371,17 @@ function componentsUnder(sorted, found, cap, tier) {
   // a website around its library: of several component folders, one with under a third of the biggest one's items is the
   // site's own chrome (components/header.tsx next to content/components/ with 150 blocks)
   // site chrome, as is a repo-level components/ folder of a website (app/ or pages/ routes) whose library sits elsewhere
-  if (tier === 3) {
+  if (tier >= 3) {
     const per = new Map();
     for (const i of kept) per.set(i.root, (per.get(i.root) || 0) + 1);
     const most = Math.max(0, ...per.values());
     const site = sorted.some((p) => WEBSITE_ROUTE.test(p));
-    const chrome = (r) => per.get(r) < most && (per.get(r) * 3 < most || (site && /^(src\/)?components$/.test(r)));
+    const chrome = (r) => tier === 3 && per.get(r) < most && (per.get(r) * 3 < most || (site && /^(src\/)?components$/.test(r)));
     kept = kept.filter((i) => !chrome(i.root));
+    // a website's own utilities next to the component it shows (theme toggle, copy button, tailwind indicator …), unless
+    // that is all the repo has
+    const own = site ? kept.filter((i) => !SITE_UTILITY.test(i.slug)) : kept;
+    if (own.length) kept = own;
   }
   // 4. demos and examples attach to the component whose slug is their longest prefix
   const slugs = [...kept].sort((a, b) => b.slug.length - a.slug.length);
@@ -327,6 +402,17 @@ function componentsUnder(sorted, found, cap, tier) {
     out = kept.filter((i) => pick.has(i));
   }
   return { items: out, capped: kept.length - out.length, primitives };
+}
+
+/**
+ * The shadcn/ui primitive a file vendors in the CLI layout, else null: `components/ui/button.tsx` → "button", and the
+ * folder form of the Vue / Svelte ports (`components/ui/button/index.ts`). A registry folder's ui/ is the registry's own.
+ */
+export function vendoredPrimitive(path) {
+  const m = /(?:^|\/)components\/ui\/([^/]+?)(?:\.(?:tsx|jsx)|\/[^/]+)$/.exec(String(path || ""));
+  if (!m || /(^|\/)registry([-_][a-z0-9-]+)?\//i.test(path)) return null;
+  const name = kebab(m[1]);
+  return SHADCN_PRIMITIVES.has(name) ? name : null;
 }
 
 // ---------------------------------------------------------------- items (adapter 4) and dedupe
@@ -367,11 +453,11 @@ export function githubFetchProblem(url) {
 // Folder words that say where a file sits, not what it is; the rest (navbar, pricing, marketing/hero …) help tagging.
 const PLACE = /^(src|components?|ui|registry.*|bases?|radix|reka|base-ui|default|new-york(-v\d+)?|styles?|v\d+|packages?|core|shared|common|apps?)$/i;
 
-/** One repo's tree → its items (`code`, from repo-tree), plus the counts the report prints. */
-export function treeItems(entry, tree, { overrides } = {}) {
+/** One repo's tree → its items (`code`, from repo-tree), plus the counts the report prints. `repoOverride`: its repo_trees entry. */
+export function treeItems(entry, tree, { overrides, repoOverride = null } = {}) {
   const { owner, repo } = repoParts(entry.url);
   const reg = `github.com/${owner}/${repo}`; // the overrides.json components key of a repo item: "github.com/o/r/<name>"
-  const r = treeComponents(tree.paths || []);
+  const r = treeComponents(tree.paths || [], repoTreeOptions(repoOverride));
   const items = r.items.map((c) => {
     const t = tagItem({ reg, name: c.name, title: c.context.filter((w) => !PLACE.test(w)).map(readable).join(" "), type: "" }, { overrides });
     return {
@@ -442,6 +528,46 @@ export function registryOverlap(itemIds, sites) {
   return best?.id || null;
 }
 
+// Survey signals (brief 22): compound-component parts and helpers (ThreadPrimitive.Root, mcp-add-form-trigger) say "API piece",
+// a page / screen / panel name or an app folder on the way says "app screen"; neither decides anything, they are for people.
+const PART_NAME = /(^|-)(root|trigger|content|portal|viewport|primitives?|scope|slot|anchor|thumb|context|impl|wrapper|renderers?|override|provider)$/;
+const APP_NAME = /(^|-)(page|screen|view|panel|tab|layout|settings|modal)$/;
+const APP_DIR = /(^|\/)(app|pages|routes|views|screens|studio)(\/|$)/;
+
+/**
+ * Every repo that gets tree items, as the build makes them (overrides included): items, over the cap, share with an
+ * element, API-part and app-screen names, and the roots used → rows sorted by items.
+ */
+export function repoSurvey(entries, { byRepo = loadRepoOverrides(entries.filter((e) => e.kind === "repo")).byRepo, overrides = loadTagOverrides() } = {}) {
+  const rows = [];
+  // the build drops a repo whose site has the registry (tools/items.mjs); a saved registry.json stands for "has registry items"
+  const twins = siteTwins(entries);
+  const deduped = (e) => (twins.get(e.id) || []).some((d) => existsSync(join(FILE.corpus, "sites", d, "registry.json")));
+  for (const e of entries) {
+    if (e.kind !== "repo" || !repoKey(e) || existsSync(join(repoDirOf(e), "registry.json")) || deduped(e)) continue;
+    const sel = repoSelection(e);
+    const tree = sel.take && !sel.skills ? loadTree(e) : null;
+    if (tree?.status !== "ok") continue;
+    const o = repoOverrideOf(e, byRepo);
+    const r = treeComponents(tree.paths || [], repoTreeOptions(o));
+    const t = o?.skip ? { items: [] } : treeItems(e, tree, { overrides, repoOverride: o });
+    if (!r.items.length && !o) continue;
+    const roots = new Map();
+    for (const c of r.items) roots.set(c.root, (roots.get(c.root) || 0) + 1);
+    rows.push({
+      repo: repoKey(e).replace("__", "/"),
+      items: t.items.length,
+      capped: o?.skip ? 0 : r.capped,
+      element: t.items.length ? Math.round((100 * t.items.filter((i) => i.elements.length).length) / t.items.length) : 0,
+      parts: r.items.filter((c) => PART_NAME.test(c.slug)).length,
+      app: r.items.filter((c) => APP_NAME.test(c.slug) || APP_DIR.test(c.path.slice(c.root.length))).length,
+      roots: [...roots].sort((a, b) => b[1] - a[1]),
+      override: o ? Object.keys(o).filter((k) => k !== "note").join("+") : "",
+    });
+  }
+  return rows.sort((a, b) => b.items - a.items || (a.repo < b.repo ? -1 : 1));
+}
+
 /** Repo entries whose tree is fetched: the ones that get tree items, and every repo with a saved registry.json (its sha). */
 export function fetchList(entries) {
   return entries.filter((e) => e.kind === "repo" && repoKey(e) && (repoSelection(e).take || existsSync(join(repoDirOf(e), "registry.json"))));
@@ -498,6 +624,12 @@ if (import.meta.main) {
     const r = treeComponents(tree.paths);
     for (const c of r.items) console.log(`${c.slug} · ${c.path}${c.files.length > 1 ? ` (+${c.files.length - 1} files)` : ""}${c.examples.length ? ` · ${c.examples.length} examples` : ""}${c.context.length ? ` · in ${c.context.join("/")}` : ""}`);
     console.log(`${r.items.length} items · capped ${r.capped} · vendored primitives left out ${r.primitives} (the build may still drop the repo as a twin of its site)`);
+  } else if (process.argv.includes("--survey")) {
+    const rows = repoSurvey(entries);
+    console.log("| repo | items | over cap | with element | API-part names | app-screen names | roots (items) | override |\n| --- | --- | --- | --- | --- | --- | --- | --- |");
+    for (const r of rows)
+      console.log(`| ${r.repo} | ${r.items} | ${r.capped || ""} | ${r.element}% | ${r.parts || ""} | ${r.app || ""} | ${r.roots.slice(0, 3).map(([k, v]) => `${k} ${v}`).join(", ")}${r.roots.length > 3 ? ` +${r.roots.length - 3}` : ""} | ${r.override} |`);
+    console.log(`${rows.length} tree repos · ${rows.reduce((t, r) => t + r.items, 0)} items`);
   } else if (process.argv.includes("--report")) {
     // no network and no site build: selection, cache status and tree items before the build's dedupe against sites
     const rows = { take: {}, skip: {}, cache: {} };

@@ -18,7 +18,7 @@ import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
 import { tagItem, loadTagOverrides, SKIP_TYPE } from "./tag.mjs";
 import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-items.mjs";
 import { apiItems } from "./api-21st.mjs";
-import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl } from "./repo-trees.mjs";
+import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl, loadRepoOverrides, repoOverrideOf } from "./repo-trees.mjs";
 
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
@@ -345,6 +345,9 @@ function repoItems(entries, byEntry, parents, overrides) {
     }
   }
   const twins = siteTwins(entries, { homepages });
+  // catalog/overrides.json repo_trees: per-repo skip, roots, exclude, max (tools/repo-trees.mjs)
+  const { byRepo, warnings } = loadRepoOverrides(entries.filter((e) => e.kind === "repo"));
+  for (const w of warnings) console.error(`warn: overrides.json ${w} — ignored`);
   const siteRegistries = new Map(); // site entry id → its registry item ids (a tree that repeats one site's names is that site)
   for (const [id, items] of byEntry) {
     const ids = items.filter((i) => i.from === "registry").map((i) => i.id);
@@ -353,6 +356,7 @@ function repoItems(entries, byEntry, parents, overrides) {
   for (const e of entries) {
     if (e.kind !== "repo" || !repoKey(e)) continue;
     const stat = { key: repoKey(e), from: null, items: 0, capped: 0, primitives: 0, skip: null, twins: [] };
+    const override = repoOverrideOf(e, byRepo);
     const sites = (twins.get(e.id) || []).map((d) => parents.get(d)).filter(Boolean);
     stat.twins = sites.filter((p) => (byEntry.get(p.id) || []).some((i) => i.from === "registry")).map((p) => p.id);
     const hasRegistry = existsSync(join(repoDirOf(e), "registry.json"));
@@ -360,6 +364,7 @@ function repoItems(entries, byEntry, parents, overrides) {
     const tree = hasRegistry || sel.take ? loadTree(e) : null;
     let items = [];
     if (stat.twins.length) stat.skip = "site has the registry";
+    else if (override?.skip) stat.skip = `override: ${override.skip}`;
     else if (hasRegistry && (items = registryItems(`github.com/${repoParts(e.url).owner}/${repoParts(e.url).repo}`, e, overrides, repoDirOf(e))).length) {
       repoRegistryUrls(e, items, tree);
       stat.from = "registry";
@@ -368,7 +373,7 @@ function repoItems(entries, byEntry, parents, overrides) {
     else if (!tree) stat.skip = "no tree cached";
     else if (tree.status !== "ok") stat.skip = tree.status;
     else {
-      const t = treeItems(e, tree, { overrides });
+      const t = treeItems(e, tree, { overrides, repoOverride: override });
       const same = registryOverlap(t.items.map((i) => i.id), siteRegistries);
       items = same ? [] : t.items;
       Object.assign(stat, { from: "repo-tree", capped: same ? 0 : t.capped, primitives: t.primitives });
