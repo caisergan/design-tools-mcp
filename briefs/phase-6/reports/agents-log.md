@@ -97,4 +97,4 @@ Still running: none. u21 closed (worktree removed, branch kept).
 | r23-44 | 23b rows 44–83 (component-library, block-library) | `phase6/render-b44` | — | 2026-10-12 | — |
 | r23-124 | 23b rows 124–163 (gallery, registry) | `phase6/render-b124` | — | 2026-10-12 | — |
 | r23-204 | 23b rows 204–243 (icon-set, font-foundry, tool, directory) | `phase6/render-b204` | — | 2026-10-12 | — |
-| u24 | 24 screenshots: tools/screenshot.mjs (≤ 300, session catalog-shot), served by get_resource | `phase6/screenshots` | — | 2026-10-12 | — |
+| u24 | 24 screenshots: tools/screenshot.mjs (≤ 300, session catalog-shot), served by get_resource | `phase6/screenshots` @ d362e0a | 270 selected, 221 shot (1280×800 webp ≤ 127 kB), 15 walled skipped; get_resource embed + design://screenshot/{id} + manifest hot reload; 347 tests | 2026-10-12 | 2026-10-12 (merged; u24 closed) |

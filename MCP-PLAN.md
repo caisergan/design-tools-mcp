@@ -846,7 +846,7 @@ entries until this reaches them.
 - `get_resource` returns `preview_image` (URL). With `include_preview: true`, return an MCP `image`
   content item (downscaled, ≤ 300 kB). Images cost ~1.5k tokens each for the agent, so they stay opt-in.
 
-### 6.6 Screenshots (opt-in, decision 5)
+### 6.6 Screenshots (opt-in, decision 5) — **done 2026-10-12** (6.14)
 New `tools/screenshot.mjs` using the local headless Chrome (`chrome-devtools-axi`) for 300
 unreadable galleries (curated entries first) → `catalog/corpus/sites/<domain>/screenshot.webp` (1280×800,
 ≤ 200 kB). Served the same way as 6.5. Re-run monthly.
@@ -1056,6 +1056,21 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   checked by the coordinator; `judge-2026-10-12-b23-eval.json`): headline **1.000 / 0.899**, descriptive **1.000 / 0.875**
   (main on the same widened pool: 0.902 / 0.875). 357 tests.
 - **Batches (23b):** the remaining 237 rows in six DeepSeek batches (`briefs/phase-6/23b-render-batch.md`).
+
+### 6.14 Results (2026-10-12) — brief 24: screenshots (6.6), Claude Code Opus 5.5 high (report `reports/24.md`)
+- `tools/screenshot.mjs` (local tool, Chrome session `catalog-shot`, never the user's browser): targets are entries
+  without a usable og preview, not repos / social pages / dead entries / the 3 disabled hosts, of a visual type or first
+  category; curated → awesome-lists → x-community; cap 300 (`--max`). 270 selected → **221 shot** (1280×800 webp, median
+  35 kB, max 127 kB, 8.6 MB in `corpus/sites/<domain>/screenshots/`, manifest `corpus/screenshots.json`; gitignored).
+  No image for 49: error 24 (behance 10, unreachable hosts 8 …), walled 15 (never bypassed), robots 7, redirected 1,
+  too big 1, blank 1. Settle: readyState + fonts + images + 800 ms network quiet, cap 12 s (median 1.2 s); consent boxes
+  hidden by CSS on 12 (nothing clicked). ~70 min for the run. Refresh: `--stale 30` monthly, `--retry`.
+- Served: `get_resource` prints `preview: screenshot <date> (local)` when there is no og preview,
+  `structuredContent.resource.screenshot = {taken_at, bytes}`, `include_preview` embeds the local webp (no network);
+  `design://screenshot/{id}` returns the blob; the manifest is hot-reloaded as an optional file. Previews now cover
+  1,687 (og) + 221 (screenshot) entries.
+- 366 tests (on main after the merge); eval unchanged by this brief.
+- **Open:** catalog junk noticed — `awwwards-com-awwwards-colle` (cut url), `document-body-style`, `dribble-com` (typo).
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 
