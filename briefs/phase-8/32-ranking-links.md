@@ -22,7 +22,12 @@ e2e runs and the coordinator's audit left ranking and linking gaps that make an 
    (brief 29); `search_components` does not.
 4. **A subdomain outranks its site.** "21st.dev react components" ranks jahed.21st.dev (a creator's page on 21st.dev, record
    since brief 28) above 21st.dev itself (headline MRR 0.896 → 0.888).
-5. **A missing root SKILL.md sends the model in circles.** e2e task 7 once took 17 calls: `get_content(<repo>, file:
+5. **A gallery query gets the gallery's examples instead of the gallery** (brief 30's held-out losses, both of this kind): since
+   126k items carry their page's description, "a gallery of real website footers" puts two sectionmaster footer examples
+   (graded 1: single examples where a gallery was asked) at #4–#5 and the sectionmaster gallery (2) out; "animated icons for
+   buttons" loses animate-ui's Icon Button (2) to button-animation examples (1). Held-out recall 0.892 → 0.865, fresh
+   held-out 0.971 → 0.943 on main after brief 30.
+6. **A missing root SKILL.md sends the model in circles.** e2e task 7 once took 17 calls: `get_content(<repo>, file:
    "SKILL.md")` on a repo whose skills live in sub-folders answers 404 without naming the repo's skill ids
    (`<repo id>/<skill>`, brief 27).
 
@@ -45,7 +50,10 @@ for page and skill items and `toolSearchComponents`.
    every other strong registry had one (same rule as `search_resources`, brief 29 D). Filter-only answers keep their order.
 4. **Site over subdomain** when the query names the site ("21st.dev react components" → 21st.dev first), without breaking
    brief 19b's navigational rules and guards.
-5. **The root SKILL.md dead end:** `get_content(<repo>, file: "SKILL.md")` (or README) that does not exist names the repo's skill
+5. **The gallery over its own examples** when the query asks for a kind of resource ("X gallery", "X library", "X
+   collection", "examples of X" …): the entry that is that resource ranks before items inside it, without hiding the items
+   for element queries ("footer" alone still lists footer examples). Win back the two held-out losses above, or show why not.
+6. **The root SKILL.md dead end:** `get_content(<repo>, file: "SKILL.md")` (or README) that does not exist names the repo's skill
    ids, or the files that do exist, in one line.
 
 ## Eval (this changes ranking — follow it exactly)
@@ -57,7 +65,8 @@ for page and skill items and `toolSearchComponents`.
   `tools/eval/judged-queries-32.json` and registered in `tools/eval.mjs`.
 - Every top-5 hit nobody graded goes to a blind judge (query + hit lines only, shuffled, no ids, `tools/eval/judge-rules-b19.md`).
   The owner's rule for volume: more than ~30 grades → headless DeepSeek (`omp -p --model deepseek/deepseek-v4.1-flash
-  --thinking max`), not Claude subagents. Grades into `tools/eval/judge-2026-10-14-b32.json`, registered.
+  --thinking max`); on 2026-10-13 its credits ran out, and the owner chose Haiku 5.5 subagents instead (brief 30) — use
+  whichever works then, and say which graded what. Grades into `tools/eval/judge-2026-10-14-b32.json`, registered.
 - Headline recall@5 stays 1.000 (or every miss explained); no held-out set may drop without a reason you can show.
 - `bun tools/e2e.mjs` before and after (sonnet, ≈ $1 each): tasks 5, 7, 8 should take fewer calls; report every task.
 
@@ -71,6 +80,6 @@ Every change gets tests (no network). `bun test ./tools` green. Index < 40 MB, `
   `catalog/search-index*.json`. Merge or push.
 
 ## Done when
-- 1–5 done; judged set 32 written before tuning; eval with held-out reported; 0 unjudged; e2e before/after; tests green.
+- 1–6 done; judged set 32 written before tuning; eval with held-out reported; 0 unjudged; e2e before/after; tests green.
 - Report `briefs/phase-8/reports/32.md` committed with the code: rules changed and why, the numbers, every changed top 5 among
   the judged sets explained, anything you were unsure about. Last line of your final message: `PHASE8-DONE-32`.
