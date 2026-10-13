@@ -1082,10 +1082,10 @@ test("a category alone answers with the entries it is about, within 3 KB, its co
   }
   // the old answer opened with "1942 Report", "20 Db", "3dumb": items sorted by name
   const fonts = textOf(await callTool("search_resources", { category: "fonts" }));
-  expect(fonts).toMatch(/^# 8698 matches · 85 sites & repos · 0 components with code · 898 gallery examples · 7715 docs pages\n/); // + brief 23's 416 font family pages
+  expect(fonts).toMatch(/^# 13239 matches · 85 sites & repos · 0 components with code · 2439 gallery examples · 10715 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages
   for (const noise of ["1942 Report", "20 Db", "3dumb", "1933 Liquor Co"]) expect(fonts).not.toContain(noise);
-  // brief 23 made Supa Fonts readable (145 family pages): it now shares the readable prior and sits at #5, Google Fonts at #6
-  const top = idsOf(fonts).slice(0, 6);
+  // brief 23 made Supa Fonts readable (145 family pages) and brief 23b DaFont (3,000 font pages): they sit at #5 and #6, Google Fonts at #7
+  const top = idsOf(fonts).slice(0, 7);
   for (const id of ["fontpair-co", "fonts-google-com", "fontsquirrel-com"]) expect(top).toContain(id);
   expect(idsOf(textOf(await callTool("search_resources", { category: "icons" }))).slice(0, 3)).toContain("lucide-dev");
   expect(idsOf(textOf(await callTool("search_resources", { category: "design-rules" }))).slice(0, 5)).toContain("designmd-app");

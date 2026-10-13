@@ -572,8 +572,9 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
     return answer([`# ${host} · ${ranked.length} pages${kinds}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
   }
   // A skip file (catalog/patterns/<domain>.json) is a human verdict that this site has no UI pages:
-  // say why instead of dumping its sitemap.
-  const skip = loadJSON(patternFile(it.domain))?.skip;
+  // say why instead of dumping its sitemap. It judges the host's own pages, so it says nothing about a repo
+  // on that host (github.com's skip is not a verdict on the 581 repos).
+  const skip = it.kind !== "repo" && loadJSON(patternFile(it.domain))?.skip;
   if (skip) throw new ToolError(`${host} has no component or example pages: ${skip} — open ${it.url}`);
   const urls = sitemapUrls(it);
   if (!urls.length) throw new ToolError(`${it.name} has no mapped pages yet (no items, no sitemap.json in the corpus) — open ${it.url} in a browser instead.`);
