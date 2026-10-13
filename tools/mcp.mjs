@@ -28,6 +28,10 @@ import {
   readCapped,
   previewEmbedProblem,
   loadScreenshots,
+  findConverter,
+  embedPreview,
+  CONVERT_INPUT_MAX,
+  PREVIEW_MAX_BYTES,
 } from "./lib.mjs";
 import { flags } from "./build.mjs";
 import { TAXONOMY } from "./tag.mjs";
@@ -530,6 +534,69 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
 
 const SEARCH_MAX = 3_000;
 
+// ------------------------------------------------------------------ filters that match nothing (brief 31)
+// search_components {element: "navbar", variant: "mega-menu", access: "code", stack: "ts-tw"} matched nothing: only
+// reactbits ships stack builds. When the filters together match nothing, the answer is the closest relaxation. Filters are
+// dropped in this order, the last one dropped as early in it as possible and, among those, as few as possible:
+//   stack     the narrowest: one registry's stack builds (ts-tw, js-css …); an agent passes it to mean "TypeScript +
+//             Tailwind", which most components are without the label
+//   access    a licence label: gated hits keep their `gated` tag in the answer, so dropping it hides nothing
+//   variant   a refinement of the element: the element's other kinds are the nearest neighbours
+//   element   what the query or registry is about; dropped only after its variant
+//   registry  the scope the agent chose explicitly, dropped last ({registry: navbar.gallery, access: code, stack: ts-tw}
+//             keeps navbar.gallery and drops stack and access)
+// The query words are never dropped, and a relaxation keeps a query, an element, a variant or a registry (the tool's
+// own requirement). The answer says which filters were dropped and how many match without them.
+const RELAX_ORDER = ["stack", "access", "variant", "element", "registry"];
+
+/** The k-element subsets of `keys`, earlier keys first (["a","b","c"], 2 → ab, ac, bc). */
+function subsets(keys, k, from = 0) {
+  if (!k) return [[]];
+  const out = [];
+  for (let i = from; i <= keys.length - k; i++) for (const rest of subsets(keys, k - 1, i + 1)) out.push([keys[i], ...rest]);
+  return out;
+}
+
+/**
+ * `filters` that together match nothing → the closest relaxation that matches something: { dropped: [keys], ranked,
+ * analysis, alone: [[key, count]] } (alone: what dropping each filter alone matches, for the answer), or null.
+ * `rank(filters)` → { analysis, ranked }; `keep(filters)` says whether a relaxed set is still a valid call.
+ */
+function relaxFilters(filters, order, rank, keep = () => true) {
+  const keys = order.filter((k) => filters[k]);
+  const tried = new Map(); // dropped keys → rank result
+  const attempt = (drop) => {
+    const id = drop.join();
+    if (!tried.has(id)) {
+      const f = { ...filters };
+      for (const key of drop) f[key] = null;
+      tried.set(id, keep(f) ? rank(f) : null);
+    }
+    return tried.get(id);
+  };
+  const alone = keys.map((k) => [k, attempt([k])?.ranked.length ?? 0]);
+  // the last key dropped as early in the order as possible, then the fewest earlier keys dropped with it
+  for (let j = 0; j < keys.length; j++)
+    for (let k = 0; k <= j; k++)
+      for (const before of subsets(keys.slice(0, j), k)) {
+        const drop = [...before, keys[j]];
+        const r = attempt(drop);
+        if (r?.ranked.length) return { dropped: drop, ...r, alone };
+      }
+  return null;
+}
+
+/** The answer's first line for a relaxation: what matched nothing, what was dropped, how many match without it. */
+function relaxedLine(what, filters, relaxed) {
+  const all = Object.entries(filters).filter(([, v]) => v).map(([k, v]) => `${k}="${v}"`).join(" ");
+  const dropped = relaxed.dropped.map((k) => `${k}="${filters[k]}"`).join(" and ");
+  const others = relaxed.alone.filter(([k, n]) => n && !(relaxed.dropped.length === 1 && relaxed.dropped[0] === k));
+  return (
+    `No ${what} matches ${all} together. Dropped ${dropped}: ${relaxed.ranked.length} match without ${relaxed.dropped.length > 1 ? "them" : "it"}.` +
+    (others.length ? ` (Dropping only ${others.map(([k, n]) => `${k} instead: ${n} match`).join("; only ")}.)` : "")
+  );
+}
+
 function toolSearchComponents({ query = "", element = "", variant = "", registry = "", access = "", stack = "", limit = 10, offset = 0 } = {}) {
   checkFilters({ element, variant });
   if (!String(query).trim() && !element && !variant && !registry)
@@ -540,11 +607,18 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
     if (!itemCount.has(e.id)) throw new ToolError(`${e.name} (id:${e.id}) has no mapped components or docs pages.`);
     reg = e.id;
   }
-  const f = { scope: "items", element: element || null, variant: variant || null, registry: reg, access: access || null, stack: stack || null };
-  const { analysis, ranked } = S.rank(query, f);
+  const asked = { element: element || null, variant: variant || null, registry: reg, access: access || null, stack: stack || null };
+  const rankWith = (f) => S.rank(query, { scope: "items", ...f });
+  let { analysis, ranked } = rankWith(asked);
+  let relaxed = null;
+  if (!ranked.length && Object.values(asked).filter(Boolean).length > (String(query).trim() ? 0 : 1)) {
+    relaxed = relaxFilters(asked, RELAX_ORDER, rankWith, (f) => String(query).trim() || f.element || f.variant || f.registry);
+    if (relaxed) ({ analysis, ranked } = relaxed);
+  }
+  const used = relaxed ? Object.fromEntries(Object.entries(asked).map(([k, v]) => [k, relaxed.dropped.includes(k) ? null : v])) : asked;
   const L = Math.min(Number(limit) || 10, 50);
   const from = Number(offset) || 0;
-  const focus = element || analysis.elements[0] || null;
+  const focus = used.element || analysis.elements[0] || null;
   const data = {
     query: String(query),
     filters: nullFilters({ element, variant, registry: reg, access, stack }),
@@ -554,31 +628,38 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
     hits: [],
     offset: from,
     next_offset: ranked.length > from + L ? from + L : null,
+    relaxed: relaxed ? { dropped: relaxed.dropped, matches: ranked.length } : null,
   };
   if (!ranked.length)
     return answer(`No component matches query="${query}"${element ? ` element="${element}"` : ""}${variant ? ` variant="${variant}"` : ""}. Try search_resources for sites and galleries.`, data);
   const page = ranked.slice(from, from + L);
   const head = [`# ${ranked.length} components & docs pages · showing ${from + 1}–${from + page.length}`];
-  if (focus && !variant) {
+  if (relaxed) head.unshift(relaxedLine("component", { ...(String(query).trim() ? { query } : {}), ...asked, registry: registry || null }, relaxed));
+  if (focus && !used.variant) {
     const fc = elementFacets(ranked, focus);
     data.kinds = kindData(fc.kinds.slice(0, 12));
     if (fc.kinds.length) head.push(`kinds of ${focus}: ${fc.kinds.slice(0, 12).map(([v, n]) => `${v} ${n}`).join(" · ")}`);
   }
   data.hits = page.map((r) => componentHit(S.itemOf(r.d), r));
-  const lines = page.map((r) => {
-    const i = S.itemOf(r.d);
-    const tags = [...(i.elements || []), ...Object.values(i.variants || {}).flat()].join(", ");
-    const description = S.description(i);
-    const bits = [`- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, 60)}` : ""}`, `id:${i.id}`, i.access];
-    if (tags) bits.push(tags);
-    if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
-    // every item with a page shows it, code items too: the page is where a person sees the component
-    if (i.url) bits.push(i.url);
-    return bits.join(" · ") + matchedText(r.matched);
-  });
+  // ≤ 3 KB at the default limit (MCP-PLAN token budget; a relaxation's line comes on top): descriptions 60 → 40 chars → none
+  const lines = (tier) =>
+    page.map((r) => {
+      const i = S.itemOf(r.d);
+      const tags = [...(i.elements || []), ...Object.values(i.variants || {}).flat()].join(", ");
+      const description = tier < 2 ? S.description(i) : "";
+      const bits = [`- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, tier ? 40 : 60)}` : ""}`, `id:${i.id}`, i.access];
+      if (tags) bits.push(tags);
+      if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
+      // every item with a page shows it, code items too: the page is where a person sees the component
+      if (i.url) bits.push(i.url);
+      return bits.join(" · ") + matchedText(r.matched);
+    });
   const next = [`get_component("<id>") returns code for code items · get_content("<id>") reads a page item`];
   if (ranked.length > from + L) next.push(`more: offset=${from + L}`);
-  return answer([...head, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
+  const render = (tier) => [...head, ...lines(tier), `→ ${next.join(" · ")}`].join("\n");
+  let text = render(0);
+  for (let tier = 1; tier < 3 && L <= 10 && byteSize(text) > SEARCH_MAX; tier++) text = render(tier);
+  return answer(text, data);
 }
 
 // ------------------------------------------------------------------ list_pages
@@ -635,12 +716,18 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
   const host = it.domain.replace(/^www\./, "");
   const L = Math.min(Number(limit) || 20, 50);
   const from = Number(offset) || 0;
-  const data = { ref: it.id, host, source: "items", total: 0, matches: 0, kinds: [], prefixes: [], pages: [], offset: from, next_offset: null };
+  const data = { ref: it.id, host, source: "items", total: 0, matches: 0, kinds: [], prefixes: [], pages: [], offset: from, next_offset: null, relaxed: null };
   if (itemTotal(it.id)) {
-    const { analysis, ranked } = S.rank(query, { scope: "items", registry: it.id, element: element || null, variant: variant || null });
+    const asked = { element: element || null, variant: variant || null };
+    const rankWith = (f) => S.rank(query, { scope: "items", registry: it.id, ...f });
+    let { analysis, ranked } = rankWith(asked);
+    // the site's own pages without the element / variant that emptied the set (brief 31); the query words stay
+    const relaxed = !ranked.length && (asked.element || asked.variant) ? relaxFilters(asked, ["variant", "element"], rankWith) : null;
+    if (relaxed) ({ analysis, ranked } = relaxed);
+    data.relaxed = relaxed ? { dropped: relaxed.dropped, matches: ranked.length } : null;
     const filters = Object.entries({ query, element, variant }).filter(([, v]) => v).map(([k, v]) => `${k}="${v}"`).join(" ");
     if (!ranked.length) return answer(`No page of ${host} matches ${filters || "the filters"}. Try fewer words, or list without them.`, data);
-    const focus = element || analysis.elements[0];
+    const focus = (relaxed?.dropped.includes("element") ? null : element) || analysis.elements[0];
     const fc = focus ? elementFacets(ranked, focus) : null;
     const kinds = fc && fc.kinds.length ? ` · kinds: ${fc.kinds.slice(0, 8).map(([v, n]) => `${v} ${n}`).join(" · ")}` : "";
     const page = ranked.slice(from, from + L);
@@ -667,7 +754,8 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
     if (page.some((r) => S.itemOf(r.d).access === "page")) next.push(`get_content("<id>") reads a page`);
     if (page.some((r) => isExamplePage(S.itemOf(r.d)))) next.push(`get_resource("<id>", include_preview: true) shows an example`);
     if (ranked.length > from + page.length) next.push(`more: offset=${from + page.length}`);
-    return answer([`# ${host} · ${ranked.length} pages${kinds}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
+    const said = relaxed ? [relaxedLine(`page of ${host}`, { ...(String(query).trim() ? { query } : {}), ...asked }, relaxed)] : [];
+    return answer([...said, `# ${host} · ${ranked.length} pages${kinds}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
   }
   // A skip file (catalog/patterns/<domain>.json) is a human verdict that this site has no UI pages:
   // say why instead of dumping its sitemap. It judges the host's own pages, so it says nothing about a repo
@@ -989,16 +1077,21 @@ async function toolGetResource({ ref, include_preview = false } = {}) {
 
 /**
  * include_preview: the image itself as an MCP image item, fetched under the follow_url SSRF rules (lib.mjs fetchImage:
- * https, public hosts only, redirects re-checked, 10 s, 300 kB). There is no image library to downscale, so a bigger image
- * (or an svg / avif) is not embedded; the note says why and gives the url.
+ * https, public hosts only, redirects re-checked, 10 s). png / jpeg / gif / webp up to 300 kB are embedded as they are; an
+ * avif / heic image or a bigger one is converted to a jpeg by `sips` or `magick` when one is on PATH (lib.mjs embedPreview,
+ * brief 31), else the note says why and gives the url. Entry and item previews share this path and its cache.
  */
-async function previewImage(url) {
-  const got = await fetchImage(url, { ua: UA });
-  if (got.problem) return { note: `preview not embedded: ${got.problem} — open ${url}` };
-  if (got.status !== 200) return { note: `preview not embedded: ${url} -> HTTP ${got.status}` };
-  const why = previewEmbedProblem(got);
-  if (why || !got.data) return { note: `preview not embedded: ${why || "empty body"} — open ${url}` };
-  return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
+let converter; // undefined: not looked up yet
+function imageConverter() {
+  if (converter === undefined) converter = process.env.DESIGN_RESOURCES_CONVERT === "0" ? null : findConverter();
+  return converter;
+}
+function previewImage(url) {
+  return cached(imageCache, IMAGE_CACHE_MAX, url, async () => {
+    const conv = imageConverter();
+    const got = await fetchImage(url, { ua: UA, max: conv ? CONVERT_INPUT_MAX : PREVIEW_MAX_BYTES });
+    return embedPreview(got, url, { converter: conv });
+  });
 }
 
 // ------------------------------------------------------------------ item previews (brief 29)
@@ -1010,7 +1103,7 @@ const HEAD_MAX = 64 * 1024;
 const HEAD_TIMEOUT = 10_000;
 const HOST_PACE = 1_000;
 const HEAD_CACHE_MAX = 1_000; // head results (small), per process
-const IMAGE_CACHE_MAX = 40; // embedded images (≤ 300 kB each)
+const IMAGE_CACHE_MAX = 40; // embedded images (≤ 300 kB each, converted ones included), entry and item previews
 // owner decision (catalog/scrapling-hosts.json `enabled: false`), kept here too so a missing file never opens them
 const DISABLED_HOSTS = ["land-book.com", "ui8.net", "saasframe.io"];
 let disabledList = null;
@@ -1072,8 +1165,8 @@ function robotsRules(u, rule) {
   return robotsCache.get(u.origin);
 }
 
-// what may pass by the next time: a timeout, a network error, an unreadable robots.txt — never kept in a cache
-const TRANSIENT = /no answer within|network error|did not arrive|could not be read|does not resolve/;
+// what may pass by the next time: a timeout (a conversion's too), a network error, an unreadable robots.txt — never kept in a cache
+const TRANSIENT = /no answer within|no result within|network error|did not arrive|could not be read|does not resolve/;
 /** A per-process cache of promises, the oldest dropped past `max`; a transient answer is dropped once it arrives. */
 const cached = (map, max, key, make) => {
   if (!map.has(key)) {
@@ -1120,7 +1213,7 @@ async function itemPreview(item, entry) {
   if (!head?.image) return { head, note };
   const off = disabledHost(head.image);
   if (off) return { head, note: `preview image not fetched: ${off} is disabled (owner decision) — ${head.image}` };
-  const img = await cached(imageCache, IMAGE_CACHE_MAX, head.image, () => previewImage(head.image));
+  const img = await previewImage(head.image);
   return { head, ...img, note: img.image ? `${img.note} — the page's og:image ${head.image}` : img.note };
 }
 

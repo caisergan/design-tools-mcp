@@ -43,13 +43,20 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | Tool | What it does |
 | --- | --- |
 | `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. In each group no registry takes a second slot before the others had one; a registry's same-name variants are one line (`Navbars ×4 (bundui.io) · id:bundui-io/navbars-01, …-02 …`). ≤ 3 KB. |
-| `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. |
-| `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url; its raw sitemap urls when it has no pattern. |
-| `get_resource` | One site, repo or item (id or url): categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). For an item (a gallery example) it reads the item page's `<head>` (≤ 64 kB, the follow_url rules, robots.txt, ≤ 1 request/s per host, never a disabled host) and embeds its og:image / twitter:image, plus the page's title and description when the item has none; results are cached per process. |
+| `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. Filters that together match nothing relax to the closest set that matches (stack, then access, variant, element, registry; the query words stay), and the answer's first line says what was dropped and how many match without it. |
+| `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url; its raw sitemap urls when it has no pattern. An element / variant the site has no page of relaxes the same way (variant, then element). |
+| `get_resource` | One site, repo or item (id or url): categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB; an avif / heic image or a bigger one is converted to a jpeg ≤ 1280 px wide when `sips` (macOS) or ImageMagick's `magick` is on PATH, see below), or, for an entry without one, its local screenshot (no network). For an item (a gallery example) it reads the item page's `<head>` (≤ 64 kB, the follow_url rules, robots.txt, ≤ 1 request/s per host, never a disabled host) and embeds its og:image / twitter:image, plus the page's title and description when the item has none; results are cached per process. |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md, or one skill of an agent-skill repo (a skill item id): an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. A repo without a corpus copy is read live once, at the file the probe or its cached tree names (its README whatever the file is called). Any other item id (or url) reads the item's own page: a docs page, page or gallery example (its recorded url is allowed even off the entry's site); a component id points to `get_component`. A 404/406 to the markdown Accept is asked once more as html; a JS-only page answers with what its `<head>` says. |
 | `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A skill, docs, page or example id says to call `get_content`, a gated id says gated + its url. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
+
+Preview conversion: Claude takes png, jpeg, gif and webp. An image in another raster format (avif, heic …; the magic bytes
+decide, never svg) or over 300 kB is converted with the first tool found on PATH — `sips` on macOS, else `magick` — to a
+jpeg 1280 px wide at most (800 px when that is still over 300 kB), never upscaled, and embedded when it fits. The bytes go
+through a temp folder under the OS temp dir that is removed after; one conversion has 8 s; at most 6 MB of an image is read
+to convert it. No tool on PATH, or `DESIGN_RESOURCES_CONVERT=0` in the server's environment: the url, as before. Converted
+images share the per-process image cache (40) with the others.
 
 ## Resources
 
@@ -132,8 +139,12 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    prints what one index page offers, plain and rendered (`--scroll=N`, `--load-more="Text"`), without writing.
 4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all` (each item of
    the registries probed gated) and `--all-code` (each remote item of the registries labelled `code`: mixed free/pro
-   registries whose first item is free; ≈ 12.6k requests, shadcn.io alone ≈ 7.8k ≈ 2 h). Same cache, ≤ 2 req/s per host,
-   robots.txt, a host stopped after 3× 403/429; resumable (a re-run checks only names without a verdict).
+   registries whose first item is free; ≈ 12.6k requests, shadcn.io alone ≈ 7.8k ≈ 2 h), then `--unchecked` (`--dry` lists
+   them): the `code` registries neither run selected because the probe saw no item JSON next to the index (ui.aceternity.com
+   serves its items under `/registry/`, tweakcn under `/r/themes/`). It finds each one's item layout the way `get_component`
+   does (the layouts of `lib.mjs itemBaseCandidates`, in order) and checks every remote name there (≈ 1k requests, 2 min).
+   Same cache, ≤ 2 req/s per host, robots.txt, a host stopped after 3× 403/429, never a host `scrapling-hosts.json`
+   disables; resumable (a re-run checks only names without a verdict).
 5. Repo trees: `GITHUB_TOKEN=$(gh auth token) bun tools/repo-trees.mjs --fetch` caches each component repo's GitHub
    tree in `corpus/repos/<owner>__<repo>/tree.json` (resumable, ≤ 2 requests/s; without a token GitHub allows 60
    requests an hour). `--report` shows which repos qualify and why the rest are skipped; `--sample <owner__repo>` the

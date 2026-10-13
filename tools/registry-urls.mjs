@@ -24,7 +24,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, pool, saveJSON } from "./lib.mjs";
+import { FILE, OUT, loadJSON, pool, readCapped, saveJSON } from "./lib.mjs";
 import { buildItems, parentsByDomain, registryUrlsFile } from "./items.mjs";
 import { UA, decodeXml } from "./sitemaps.mjs";
 import { sitemapFile } from "./sitemap-items.mjs";
@@ -373,6 +373,12 @@ export async function getPage(url, via = scraplingClient) {
     });
     const type = res.headers.get("content-type") || "";
     if (res.status !== 200) {
+      // a JSON error body says why (shadcnexamples.com answers 404 "Authentication is required for the pro components"):
+      // its first 4 kB are kept for tools/registry-access.mjs; any other body is dropped unread
+      if (/json/i.test(type)) {
+        const { text } = await readCapped(res, 4096).catch(() => ({ text: "" }));
+        return { status: res.status, type, finalUrl: res.url || url, title: "", text };
+      }
       await res.body?.cancel().catch(() => {});
       return { status: res.status, type, finalUrl: res.url || url, title: "", text: "" };
     }

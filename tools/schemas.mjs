@@ -182,6 +182,8 @@ export const InstallPlan = obj({
   ),
 });
 
+/** The filters together matched nothing: the answer is the closest relaxation, these filters dropped (brief 31). */
+const Relaxed = nullable(obj({ dropped: strs, matches: int }));
 const filters = (names) => obj(Object.fromEntries(names.map((n) => [n, nstr])));
 const withDefs = ($defs, properties) => ({ ...obj(properties), $defs });
 
@@ -209,6 +211,7 @@ export const OUTPUT_SCHEMAS = {
     hits: list(ComponentHit),
     offset: int,
     next_offset: nextOffset,
+    relaxed: Relaxed,
   }),
   list_pages: obj({
     ref: str,
@@ -221,6 +224,7 @@ export const OUTPUT_SCHEMAS = {
     pages: list(PageHit),
     offset: int,
     next_offset: nextOffset,
+    relaxed: Relaxed,
   }),
   get_resource: obj({ resource: nullable(Resource), component: nullable(Component) }),
   list_components: obj({

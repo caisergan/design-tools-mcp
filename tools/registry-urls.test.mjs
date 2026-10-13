@@ -381,6 +381,22 @@ test("the Accept header asks for html first and never lists text/plain (Mintlify
   expect(sent.accept).toBe(ACCEPT);
 });
 
+test("a non-200 JSON answer keeps the first 4 kB of its body (registry-access reads a licence wall from it); html is dropped", async () => {
+  const real = globalThis.fetch;
+  const wall = JSON.stringify({ error: "Authentication error!", message: "Authentication is required" + " x".repeat(5_000) });
+  globalThis.fetch = async (url) =>
+    url.endsWith(".json") ? new Response(wall, { status: 404, headers: { "content-type": "application/json" } }) : new Response("<h1>gone</h1>", { status: 404, headers: { "content-type": "text/html" } });
+  try {
+    const j = await getPage("https://x.dev/r/pro.json", null);
+    expect(j.status).toBe(404);
+    expect(j.text.startsWith('{"error":"Authentication error!"')).toBe(true);
+    expect(j.text.length).toBe(4096);
+    expect((await getPage("https://x.dev/r/gone", null)).text).toBe("");
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("carve-out: a sitemap-listed candidate passes a blind or soft probe, every other rule still applies", () => {
   const blind = { state: "blind", why: "soft-404 echoes the requested name in its <title>" };
   const soft = { state: "soft", title: "X Kit" };
