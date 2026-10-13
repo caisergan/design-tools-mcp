@@ -1,0 +1,110 @@
+{
+  "id": "jahed-21st-dev",
+  "url": "https://jahed.21st.dev",
+  "kind": "site",
+  "hints_hash": "b8ecb22ab9d4556e",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:19:00Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://jahed.21st.dev/llms.txt",
+      "title": "21st (https://21st.dev)",
+      "status": null
+    },
+    {
+      "url": "https://jahed.21st.dev",
+      "title": "Hossain Jahed's UI components | 21st",
+      "status": 200
+    },
+    {
+      "url": "https://21st.dev/@jahed.md",
+      "title": "Hossain Jahed",
+      "status": 200
+    },
+    {
+      "url": "https://21st.dev/@jahed/components/material-design-3-button.md",
+      "title": "Material Design 3 Button",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "Hossain Jahed's UI components",
+  "summary": "66 Material Design 3 and motion-focused React components by Hossain Jahed, published on 21st.dev for shadcn/ui.",
+  "description": "Hossain Jahed's component library on 21st.dev: 66 React components built with shadcn/ui and Tailwind CSS, from Material Design 3 buttons, sliders, switches and ripple effects to animated heroes, gradient, noise and particle backgrounds, magnetic cursors and 3D scenes. Components preview live, list their npm dependencies and install through the 21st CLI or MCP from the EaseMize UI registry.",
+  "type": "component-library",
+  "categories": [
+    "components"
+  ],
+  "elements": [
+    "background",
+    "button",
+    "hero",
+    "prompt-input",
+    "cursor",
+    "3d",
+    "card",
+    "carousel",
+    "navbar",
+    "form",
+    "ai-agent-ui",
+    "pricing"
+  ],
+  "keywords": [
+    "react component",
+    "shadcn",
+    "tailwind",
+    "material design 3",
+    "ripple effect",
+    "button",
+    "animated background",
+    "hero section",
+    "magnetic cursor",
+    "3d component",
+    "component library",
+    "copy paste component",
+    "registry",
+    "ai chat input",
+    "prompt input",
+    "glassmorphism",
+    "particle background",
+    "switch",
+    "slider",
+    "carousel"
+  ],
+  "contains": [
+    "66 published components by Hossain Jahed (@easemize)",
+    "Material Design 3 set: button, slider, switch, ripple, dropdown, autocomplete",
+    "animated heroes, gradient, noise and particle backgrounds, cursors, 3D scenes",
+    "AI pieces: agent response, chat input, prompt box",
+    "library: EaseMize UI Registry",
+    "components list npm dependencies and install via the 21st CLI or MCP",
+    "free accounts get a limited number of installs per day; unlimited on a paid plan"
+  ],
+  "formats": [
+    "code",
+    "registry",
+    "cli"
+  ],
+  "stack": [
+    "react",
+    "tailwind",
+    "shadcn",
+    "typescript",
+    "radix"
+  ],
+  "pricing": "freemium",
+  "license": "unknown",
+  "related": {
+    "repo": null,
+    "docs": null,
+    "npm": null,
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.85
+}

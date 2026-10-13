@@ -1,0 +1,107 @@
+{
+  "id": "pixelbuddha-net",
+  "url": "https://pixelbuddha.net",
+  "kind": "site",
+  "hints_hash": "8ac4d99024c149f3",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash:max",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://pixelbuddha.net",
+      "title": "Pixelbuddha - Free Graphic Design Resources",
+      "status": null
+    },
+    {
+      "url": "https://pixelbuddha.net/pricing",
+      "title": "Pixelbuddha",
+      "status": null
+    },
+    {
+      "url": "https://pixelbuddha.net/docs/license",
+      "title": "Pixelbuddha Studio Licensing Terms",
+      "status": null
+    },
+    {
+      "url": "https://pixelbuddha.net/about",
+      "title": "About Pixelbuddha Studio",
+      "status": null
+    },
+    {
+      "url": "https://pixelbuddha.net/fonts",
+      "title": "Free Fonts: Script, Sans Serif, Serif and Display on Pixelbuddha",
+      "status": null
+    },
+    {
+      "url": "https://pixelbuddha.net/mockups",
+      "title": "Free Mockup Templates on Pixelbuddha",
+      "status": 200
+    },
+    {
+      "url": "https://pixelbuddha.net/mockups/12111-knit-beanie-mockup",
+      "title": "Download Knit Beanie Mockup",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "Pixelbuddha",
+  "summary": "Library of free and premium mockups, fonts, text effects, textures and brushes for graphic design projects.",
+  "description": "A graphic design library under one membership: layered PSD mockups with Smart Objects, fonts for Windows and Mac, text effects, textures, brushes for Procreate, Photoshop, Illustrator and Affinity, plus graphics, presentations, templates, social media sets, icons, patterns and actions. Free accounts download 2,000+ freebie items under a personal license; Plus ($10/mo) and Pro ($20/mo) unlock the full library with commercial or extended licenses.",
+  "type": "asset-library",
+  "categories": [
+    "media"
+  ],
+  "elements": [],
+  "keywords": [
+    "mockup",
+    "psd mockup",
+    "smart object",
+    "font",
+    "free font",
+    "script font",
+    "display font",
+    "text effect",
+    "texture",
+    "gradient",
+    "brush",
+    "procreate brush",
+    "photoshop brush",
+    "graphic design resource",
+    "presentation template",
+    "logo template",
+    "social media template",
+    "icon set",
+    "pattern",
+    "freebie",
+    "design library"
+  ],
+  "contains": [
+    "3,000 catalogued pages; sitemap lists 12,877 URLs",
+    "sections: mockups (~4,400), fonts, text effects, textures, brushes (Procreate, Photoshop, Illustrator, Affinity)",
+    "also graphics, presentations, templates, social media, icons, patterns, logo templates, bundles, photo",
+    "mockup products ship as layered PSD with Smart Objects (e.g. 4500x3000 px, 300 dpi)",
+    "fonts delivered in Windows and Mac formats, tagged by ~50 styles",
+    "free account: 2,000+ freebie items, 3 downloads per 24 hours, personal license",
+    "plans: Plus $10/mo ($120/y), Pro $20/mo ($240/y); lifetime and enterprise options",
+    "license tiers: Personal, Commercial, Extended Commercial"
+  ],
+  "formats": [
+    "font-files",
+    "templates"
+  ],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {
+    "repo": null,
+    "docs": null,
+    "npm": null,
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.9
+}

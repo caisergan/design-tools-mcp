@@ -1,0 +1,38 @@
+{
+  "id": "github-com-stash-ui-icons",
+  "url": "https://github.com/stash-ui/icons",
+  "kind": "repo",
+  "hints_hash": "384fff0d5fea6e60",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/stash-ui/icons/blob/HEAD/readme.md", "title": "Stash Icons", "status": null},
+    {"url": "https://github.com/stash-ui/icons", "title": "GitHub - stash-ui/icons: A gorgeous set of 24x24 icons. Designed by the @getpingback team. · GitHub", "status": 200},
+    {"url": "https://raw.githubusercontent.com/stash-ui/icons/HEAD/packages/duotone/readme.md", "title": "@stash-ui/duotone-icons", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Stash Icons",
+  "summary": "Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone, light, regular, solid and editor.",
+  "description": "High-quality 24x24 SVG icons as React and TypeScript code, designed by the Pingback team (Rachel Andrade, Pedro Ladeira and Tiago Gerken). The five style variations — Duotone, Light, Regular, Solid and Editor — are installed separately (for example @stash-ui/duotone-icons, documented for yarn and npm) and used by adding the SVG icon to your application. The repo is a lerna monorepo with one package per style, accompanied by a website at stash-ui.com and Figma and Discord links.",
+  "type": "icon-set",
+  "categories": ["icons"],
+  "elements": [],
+  "keywords": ["icon", "icon set", "svg icon", "react icon", "typescript", "24x24 icon", "duotone icon", "light icon", "regular icon", "solid icon", "editor icon", "svg", "icon pack", "npm package", "open source icon", "free icon", "ui icon", "figma"],
+  "contains": [
+    "24x24 SVG icons as React and TypeScript components",
+    "5 styles installed separately: duotone, light, regular, solid, editor",
+    "install per style with yarn or npm, e.g. @stash-ui/duotone-icons",
+    "lerna monorepo with one package per style",
+    "21 GitHub stars, 2 forks, 257 commits",
+    "MIT licensed, copyright Pingback LLC, 2022-present",
+    "website at stash-ui.com plus Figma and Discord links",
+    "authors: Rachel Andrade, Pedro Ladeira, Tiago Gerken"
+  ],
+  "formats": ["svg", "npm-package", "code"],
+  "stack": ["react", "typescript"],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/stash-ui/icons", "docs": null, "npm": "@stash-ui/duotone-icons", "figma": null, "parent": null},
+  "confidence": 0.9
+}

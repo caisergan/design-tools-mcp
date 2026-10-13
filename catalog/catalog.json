@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T10:21:33.056Z",
+  "generated_at": "2026-10-13T14:28:34.152Z",
   "sources": [
     {
       "id": "curated",
@@ -21,28 +21,28 @@
     }
   ],
   "stats": {
-    "items": 2688,
-    "pruned": 7,
-    "unreadable": 1305,
-    "repos": 580,
+    "items": 2660,
+    "pruned": 35,
+    "unreadable": 1286,
+    "repos": 577,
     "registries": 323,
-    "llms_txt": 741,
+    "llms_txt": 732,
     "skills": 37,
     "by_category": {
-      "design-rules": 161,
-      "inspiration": 317,
+      "design-rules": 166,
+      "inspiration": 313,
       "motion": 226,
       "sections": 132,
-      "components": 722,
+      "components": 721,
       "registries": 133,
-      "design-tools": 171,
-      "dev-ai-tools": 787,
-      "templates": 189,
+      "design-tools": 173,
+      "dev-ai-tools": 760,
+      "templates": 190,
       "fonts": 84,
       "media": 91,
       "layout": 4,
       "icons": 106,
-      "learning": 205,
+      "learning": 210,
       "color-effects": 109
     }
   },
@@ -12021,7 +12021,7 @@
       "kind": "site",
       "desc": "Open, editable library catalog with 3M+ books to read or borrow free, browsable by subject, author, lists and collections.",
       "categories": [
-        "dev-ai-tools"
+        "learning"
       ],
       "mentions": 1,
       "origin": "curated",
@@ -12919,7 +12919,7 @@
         "claude",
         "mcp"
       ],
-      "type": "agent-skill",
+      "type": "block-library",
       "contains": [
         "500+ premium website design prompts, with fresh drops daily",
         "sections prompt library: hero, features, footer, CTA, pricing and more",
@@ -13995,11 +13995,11 @@
     },
     {
       "id": "github-com-familyjs-famicons",
-      "name": "familyjs/famicons",
+      "name": "Famicons",
       "url": "https://github.com/familyjs/famicons",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - familyjs/famicons: Premium hand-crafted icons built by Family, for Family apps and web apps everywhere",
+      "desc": "Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS, Android and desktop.",
       "categories": [
         "icons"
       ],
@@ -14019,7 +14019,56 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "Famicons is an MIT-licensed icon set of 1,300 icons built for Family Framework, shipped as a web component that loads each icon's SVG on demand. Icons come in filled, outline and sharp variants (logo icons filled only) with Material Design and iOS versions, size, colour and stroke-width controls, and per-platform md/ios attributes.",
+      "keywords": [
+        "icon",
+        "icon set",
+        "icon pack",
+        "svg icon",
+        "web component",
+        "open source icon",
+        "material design icon",
+        "ios icon",
+        "android icon",
+        "desktop icon",
+        "app icon",
+        "logo icon",
+        "filled icon",
+        "outline icon",
+        "sharp icon",
+        "stroke width",
+        "custom icon",
+        "mit license"
+      ],
+      "type": "icon-set",
+      "contains": [
+        "1,300 icons for web, iOS, Android and desktop apps",
+        "filled, outline and sharp variants; logo icons are filled only",
+        "web component loads only the SVGs in view",
+        "size, colour and --famicon-stroke-width controls",
+        "Material Design and iOS versions; fml-icon md/ios platform attributes",
+        "custom SVG via the src attribute",
+        "npm package famicons (v7.2.3) built with rindo",
+        "MIT licensed; 27 GitHub stars"
+      ],
+      "formats": [
+        "svg",
+        "npm-package",
+        "code"
+      ],
+      "stack": [
+        "rindo",
+        "typescript"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/familyjs/famicons",
+        "docs": "https://famicons.web.app",
+        "npm": "famicons"
+      },
+      "confidence": 0.9
     },
     {
       "id": "github-com-lucide-icons-lucide",
@@ -14183,11 +14232,11 @@
     },
     {
       "id": "github-com-stash-ui-icons",
-      "name": "stash-ui/icons",
+      "name": "Stash Icons",
       "url": "https://github.com/stash-ui/icons",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - stash-ui/icons: A gorgeous set of 24x24 icons. Designed by the @getpingback team.",
+      "desc": "Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone, light, regular, solid and editor.",
       "categories": [
         "icons"
       ],
@@ -14196,10 +14245,6 @@
       "origins": [
         "curated"
       ],
-      "elements": [
-        "team"
-      ],
-      "elements_from": "hints",
       "probe": {
         "preview": {
           "none": "generated GitHub card"
@@ -14211,7 +14256,55 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "High-quality 24x24 SVG icons as React and TypeScript code, designed by the Pingback team (Rachel Andrade, Pedro Ladeira and Tiago Gerken). The five style variations — Duotone, Light, Regular, Solid and Editor — are installed separately (for example @stash-ui/duotone-icons, documented for yarn and npm) and used by adding the SVG icon to your application. The repo is a lerna monorepo with one package per style, accompanied by a website at stash-ui.com and Figma and Discord links.",
+      "keywords": [
+        "icon",
+        "icon set",
+        "svg icon",
+        "react icon",
+        "typescript",
+        "24x24 icon",
+        "duotone icon",
+        "light icon",
+        "regular icon",
+        "solid icon",
+        "editor icon",
+        "svg",
+        "icon pack",
+        "npm package",
+        "open source icon",
+        "free icon",
+        "ui icon",
+        "figma"
+      ],
+      "type": "icon-set",
+      "contains": [
+        "24x24 SVG icons as React and TypeScript components",
+        "5 styles installed separately: duotone, light, regular, solid, editor",
+        "install per style with yarn or npm, e.g. @stash-ui/duotone-icons",
+        "lerna monorepo with one package per style",
+        "21 GitHub stars, 2 forks, 257 commits",
+        "MIT licensed, copyright Pingback LLC, 2022-present",
+        "website at stash-ui.com plus Figma and Discord links",
+        "authors: Rachel Andrade, Pedro Ladeira, Tiago Gerken"
+      ],
+      "formats": [
+        "svg",
+        "npm-package",
+        "code"
+      ],
+      "stack": [
+        "react",
+        "typescript"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/stash-ui/icons",
+        "npm": "@stash-ui/duotone-icons"
+      },
+      "confidence": 0.9
     },
     {
       "id": "hugeicons-com",
@@ -16386,7 +16479,7 @@
       "kind": "site",
       "desc": "Library of 79,574 free public-domain eBooks to read online or download, with no fees or registration.",
       "categories": [
-        "dev-ai-tools"
+        "learning"
       ],
       "mentions": 1,
       "origin": "curated",
@@ -30555,13 +30648,14 @@
     },
     {
       "id": "github-com-arikchakma-maily-to",
-      "name": "arikchakma/maily.to",
+      "name": "Maily",
       "url": "https://github.com/arikchakma/maily.to",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "Notion-like powerful email editor.",
+      "desc": "Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted or self-hosted.",
       "categories": [
-        "components"
+        "components",
+        "design-tools"
       ],
       "mentions": 1,
       "origin": "awesome-lists",
@@ -30579,7 +30673,56 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A browser editor for writing emails with blocks instead of HTML tables: logo, buttons and variants, variables, text formatting, image, alignment, divider, spacer, footer, inline code, link cards, section, columns, repeat and show-if conditions, with more being added. Use the hosted editor at maily.to or self-host the pnpm monorepo (apps/web plus packages, Supabase auth for Google and GitHub). MIT licensed.",
+      "elements": [
+        "button",
+        "footer"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "email editor",
+        "email builder",
+        "email template",
+        "email component",
+        "transactional email",
+        "marketing email",
+        "newsletter",
+        "wysiwyg",
+        "rich text editor",
+        "react",
+        "nextjs",
+        "tiptap",
+        "supabase",
+        "self-hosted",
+        "open source"
+      ],
+      "type": "tool",
+      "contains": [
+        "pre-designed blocks: logo, buttons, variables, text formatting, image, divider, spacer, footer",
+        "more blocks: inline code, link cards, section, columns, repeat, show-if conditions",
+        "hosted editor at maily.to; self-host the repo to run your own",
+        "pnpm monorepo: apps/web, packages, turbo; Supabase auth for Google and GitHub",
+        "4.0k GitHub stars, 250 forks, 615 commits",
+        "MIT licensed, copyright Arik Chakma",
+        "topics: email-editor, react, shadcn-ui, tiptap, tiptap-email, wysiwyg"
+      ],
+      "formats": [
+        "app",
+        "code"
+      ],
+      "stack": [
+        "react",
+        "nextjs",
+        "tiptap",
+        "shadcn",
+        "supabase"
+      ],
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/arikchakma/maily.to"
+      },
+      "confidence": 0.8
     },
     {
       "id": "github-com-manfromexistence-ui",
@@ -31383,11 +31526,11 @@
     },
     {
       "id": "github-com-sherifawad-multi-selection-with-add-remove",
-      "name": "multi-selection",
+      "name": "multi-selection-with-add-remove",
       "url": "https://github.com/sherifawad/multi-selection-with-add-remove",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "Managing multi-selection functionality with highlighter.",
+      "desc": "React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a highlighter.",
       "categories": [
         "components"
       ],
@@ -31407,7 +31550,52 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A small Next.js demo of multi-selection functionality: a Fruit Selector lists items that are added to and removed from a Selected Fruits list with buttons, with a highlighter on the selectable items. The repo is a TypeScript shadcn project (components.json, registry folder, Tailwind config) and ships a live demo on Vercel. No README and no stated license.",
+      "elements": [
+        "select",
+        "button"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "multi select",
+        "multi-selection",
+        "select component",
+        "add remove button",
+        "highlighter",
+        "react",
+        "nextjs",
+        "tailwind",
+        "shadcn",
+        "typescript",
+        "component demo",
+        "ui component",
+        "vercel demo"
+      ],
+      "type": "component-library",
+      "contains": [
+        "live demo at multi-selection-with-add-remove.vercel.app",
+        "demo: Fruit Selector with a Selected Fruits list",
+        "multi-selection managed with add and remove buttons and a highlighter",
+        "Next.js + TypeScript + Tailwind + shadcn (components.json, registry folder)",
+        "topics: react, shadcn-ui, typescript",
+        "18 GitHub stars, 0 forks, 7 commits"
+      ],
+      "formats": [
+        "code"
+      ],
+      "stack": [
+        "react",
+        "nextjs",
+        "typescript",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "related": {
+        "repo": "https://github.com/sherifawad/multi-selection-with-add-remove"
+      },
+      "confidence": 0.75
     },
     {
       "id": "blocks-mvp-subha-me",
@@ -33652,7 +33840,7 @@
       "url": "https://platejs.org",
       "domain": "platejs.org",
       "kind": "site",
-      "desc": "Rich-text editor framework for React, with a shadcn registry of editor components and plugins.",
+      "desc": "React framework for building rich-text editors, with a shadcn registry of editor UI components and plugins.",
       "categories": [
         "components",
         "registries"
@@ -33693,7 +33881,86 @@
         "how": "corpus:llms.txt",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A React framework for building rich-text editors: a headless editor runtime (platejs) with composable @platejs/* plugins for nodes, marks, serialization, collaboration and AI, plus Plate UI — app-local editor components, kits and templates installed through the shadcn CLI. The registry holds 324 items (buttons, tables, lists, switches, selects, alerts, modals); premium components and a full-stack AI editor template are sold separately as Plate Plus.",
+      "elements": [
+        "button",
+        "list",
+        "switch",
+        "select",
+        "table",
+        "alert",
+        "input",
+        "cursor",
+        "modal",
+        "dropdown",
+        "toast",
+        "file-upload"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "rich text editor",
+        "wysiwyg editor",
+        "react editor",
+        "editor framework",
+        "shadcn registry",
+        "editor component",
+        "editor plugin",
+        "slate",
+        "typescript",
+        "nextjs",
+        "markdown editor",
+        "ai editor",
+        "copilot",
+        "comment",
+        "suggestion",
+        "collaboration",
+        "yjs",
+        "table",
+        "code block",
+        "toolbar",
+        "headless editor",
+        "mention",
+        "media",
+        "docx",
+        "csv",
+        "registry item"
+      ],
+      "type": "component-library",
+      "contains": [
+        "324 shadcn registry items; 323 code items and 7 docs pages measured",
+        "plugins for AI, copilot, comments, suggestions, tables, media, math, mentions and Yjs collaboration",
+        "install editor UI, kits and templates with the shadcn CLI",
+        "install guides for Next.js, React, RSC, Node.js, manual setup and MCP",
+        "API reference for core, editor transforms, utils, floating and resizable",
+        "16.7k GitHub stars",
+        "Plate Plus adds 100+ premium components and a full-stack AI editor template (€299 personal, €799 team)",
+        "llms.txt and llms-full.txt for agents"
+      ],
+      "formats": [
+        "code",
+        "registry",
+        "cli",
+        "npm-package",
+        "docs",
+        "templates"
+      ],
+      "stack": [
+        "react",
+        "typescript",
+        "slate",
+        "tailwind",
+        "shadcn",
+        "nextjs"
+      ],
+      "pricing": "freemium",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/udecode/plate",
+        "docs": "https://platejs.org/docs",
+        "npm": "platejs"
+      },
+      "confidence": 0.9
     },
     {
       "id": "platejs-org-docs-multi-select",
@@ -47740,7 +48007,7 @@
       "url": "https://zippystarter.com",
       "domain": "zippystarter.com",
       "kind": "site",
-      "desc": "Starter templates, components and a theme generator for shadcn/ui, served as a shadcn registry.",
+      "desc": "Next.js starter templates, copy-paste shadcn blocks and components, free themes and a private shadcn registry.",
       "categories": [
         "templates",
         "registries"
@@ -47779,7 +48046,77 @@
         "how": "corpus:src/",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A template and UI system for shadcn + Next.js: complete website templates (portfolio, marketing, SaaS), copy-paste blocks and components powered by React, Tailwind CSS and shadcn, and free shadcn themes installable by CLI or copy. Paying members get a private shadcn registry (77 items), all current and future templates, premium blocks, lifetime updates and unlimited projects.",
+      "elements": [
+        "navbar",
+        "hero",
+        "footer",
+        "cta",
+        "pricing",
+        "features",
+        "testimonials",
+        "faq",
+        "stats",
+        "contact",
+        "avatar",
+        "card",
+        "marquee",
+        "timeline"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "shadcn",
+        "nextjs template",
+        "react template",
+        "tailwind",
+        "shadcn registry",
+        "shadcn block",
+        "landing page template",
+        "saas template",
+        "portfolio template",
+        "marketing website",
+        "blog template",
+        "shadcn theme",
+        "theme generator",
+        "copy paste component",
+        "hero section",
+        "pricing block",
+        "faq block",
+        "testimonials",
+        "registry item",
+        "starter",
+        "mdx blog"
+      ],
+      "type": "template",
+      "contains": [
+        "77 shadcn registry items: blocks, components, themes and fonts",
+        "3 Next.js templates: Devstarter (free), Focus ($99), Nimble ($79)",
+        "blocks: hero, pricing, FAQ, contact, features, testimonials, stats, image groups, blog, about, timeline",
+        "components: avatars, calls to action, footers, headers, icons, marquees, post cards, section headings",
+        "31 free shadcn themes, installable via CLI or copy",
+        "Pro membership $149 one-time: all templates, premium blocks, private registry, lifetime updates",
+        "shadcn UI theme generator and an Unsplash focal-point crop tool",
+        "MDX blog with a CLI that scaffolds posts and organises them by category"
+      ],
+      "formats": [
+        "code",
+        "registry",
+        "cli",
+        "templates",
+        "docs"
+      ],
+      "stack": [
+        "react",
+        "nextjs",
+        "tailwind",
+        "shadcn",
+        "typescript",
+        "mdx"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.85
     },
     {
       "id": "zippystarter-com-tools-shadcn-ui-theme-generator",
@@ -59675,11 +60012,11 @@
     },
     {
       "id": "next-js-boilerplate-sage-nine-vercel-app",
-      "name": "unknown",
+      "name": "Next.js Boilerplate",
       "url": "https://next-js-boilerplate-sage-nine.vercel.app",
       "domain": "next-js-boilerplate-sage-nine.vercel.app",
       "kind": "site",
-      "desc": "unknown",
+      "desc": "Next.js starter with TypeScript, NextAuth.js, PostgreSQL (Prisma), Sentry, Tailwind CSS v4 and shadcn/ui; the live demo is behind a sign-in.",
       "categories": [
         "templates"
       ],
@@ -79595,7 +79932,7 @@
       "url": "https://svgator.com",
       "domain": "svgator.com",
       "kind": "site",
-      "desc": "Online SVG animation maker with a library of animation templates: UI elements, icons, logos and ad designs.",
+      "desc": "Online SVG animation maker with a library of free animated templates and export to SVG, Lottie, GIF, video and app formats.",
       "categories": [
         "motion"
       ],
@@ -79623,7 +79960,65 @@
         "detail": "home -> 200 | https://svgator.com/llms.txt -> 404; https://svgator.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A browser-based SVG animation editor: import static SVG or Lottie, animate with a timeline, motion paths, morphing and easing presets, then export production-ready files as SVG (JS or CSS), Lottie JSON, React Native, Flutter, GIF/APNG/WebP or video up to 4K. A free template library of animated UI elements, cards, toggles, menus, loaders, logos and ad designs opens as a starting project; Figma and WordPress plugins and team collaboration round it out.",
+      "elements": [
+        "card",
+        "button",
+        "logo-cloud",
+        "carousel",
+        "toast",
+        "text-effect",
+        "alert",
+        "features",
+        "loader",
+        "switch",
+        "list",
+        "chat"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "svg animation",
+        "svg animator",
+        "animation maker",
+        "animated svg",
+        "lottie",
+        "motion design",
+        "animated icon",
+        "loader animation",
+        "logo animation",
+        "text animation",
+        "no-code animation",
+        "figma plugin",
+        "export gif",
+        "export video",
+        "react native",
+        "flutter",
+        "ui animation",
+        "web animation",
+        "keyframe animation",
+        "morph",
+        "motion graphics"
+      ],
+      "type": "tool",
+      "contains": [
+        "online editor: timeline, motion paths, morphing, gradient transitions, easing presets",
+        "exports: SVG (JS or CSS), Lottie JSON, React Native JS, Flutter Dart, GIF/APNG/WebP/PNG, MP4/MOV/WebM up to 4K",
+        "free animated template library, free for commercial use",
+        "UI element templates for cards, toggles and menus; also icons, loaders, logos and ads",
+        "Figma plugin and WordPress plugin",
+        "Free plan exports unlimited static SVG; animated exports need Starter or Pro",
+        "Pro and Team plans add collaboration, 100 GB storage, GDPR and ISO 27001 compliance",
+        "161 template and use-case pages measured; founded 2017, 2M+ animation projects"
+      ],
+      "formats": [
+        "svg",
+        "video",
+        "png"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.85
     },
     {
       "id": "svgator-com-blog-ui-animation-mobile-apps-android-ios",
@@ -80696,16 +81091,17 @@
     },
     {
       "id": "github-com-bradtraversy-design-resources-for-developers",
-      "name": "bradtraversy/design-resources-for-developers",
+      "name": "Design Resources for Developers",
       "url": "https://github.com/bradtraversy/design-resources-for-developers",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - bradtraversy/design-resources-for-developers: Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libraries, tools and much more",
+      "desc": "Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks, UI libraries, fonts, icons and tools.",
       "title": "GitHub - bradtraversy/design-resources-for-developers: Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libraries, tools and much more",
-      "about": "Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libraries, tools and much more - bradtraversy/design-resources-for-developers",
+      "about": "A long-running awesome-style directory of free design and UI resources in 33 sections: UI graphics, fonts, colors, icons, logos, stock photos, videos, vectors, mockups, HTML/CSS templates, CSS frameworks, methodologies and animations, JavaScript animation and chart libraries, UI component kits and libraries for React, Vue, Angular, Svelte and React Native, design systems, online design tools, extensions and AI graphic design tools. Each entry is a table row with a one-line description; contributions go through the contributing guidelines.",
       "categories": [
         "components",
-        "templates"
+        "templates",
+        "media"
       ],
       "mentions": 3,
       "note": "We started this \"design resources for developers\" repo 3 years ago and it's just grown into a monster of free resources",
@@ -80714,9 +81110,11 @@
         "x-community"
       ],
       "elements": [
-        "list"
+        "avatar",
+        "chart",
+        "background"
       ],
-      "elements_from": "hints",
+      "elements_from": "metadata",
       "probe": {
         "preview": {
           "none": "generated GitHub card"
@@ -80728,7 +81126,55 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "keywords": [
+        "design resource",
+        "ui resource",
+        "free design resource",
+        "stock photo",
+        "stock video",
+        "illustration",
+        "mockup",
+        "vector",
+        "font",
+        "icon",
+        "color palette",
+        "gradient",
+        "pattern",
+        "html template",
+        "css framework",
+        "css animation",
+        "ui kit",
+        "react component",
+        "vue component",
+        "design system",
+        "style guide",
+        "design tool",
+        "figma",
+        "chart library",
+        "animation library",
+        "awesome list"
+      ],
+      "type": "directory",
+      "contains": [
+        "33 sections from UI graphics and fonts to UI libraries and design tools",
+        "sections: fonts, colors, icons, logos, favicons, stock photos, videos, music, vectors, mockups",
+        "sections: HTML/CSS templates, CSS frameworks, methodologies, animations, JS chart libraries",
+        "sections: UI kits and React, Vue, Angular, Svelte and React Native UI libraries",
+        "sections: design systems, online design tools, downloadable software, design inspiration",
+        "also: image compression, Chrome/Firefox extensions, AI graphic design tools",
+        "each entry is a table row with a link and a one-line description",
+        "67.1k GitHub stars, 12.3k forks; MIT licensed; contributions via contributing guidelines"
+      ],
+      "formats": [
+        "links"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/bradtraversy/design-resources-for-developers"
+      },
+      "confidence": 0.85
     },
     {
       "id": "pryzm-design",
@@ -89757,7 +90203,7 @@
       "url": "https://boomlibrary.com",
       "domain": "boomlibrary.com",
       "kind": "site",
-      "desc": "Professional royalty-free sound effect packs, including UI and game interface sounds.",
+      "desc": "Professional royalty-free sound effect libraries for games, film and trailers, including UI and interface sound packs.",
       "categories": [
         "media"
       ],
@@ -89777,7 +90223,41 @@
         "detail": "home -> 200 | https://boomlibrary.com/llms.txt -> 404; https://boomlibrary.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A royalty-free sound effects company founded in 2010 by sound designers from Dynamedion in Mainz, Germany. It sells theme-driven Signature Series packs (Magic UI, Casual UI, Tactical Guns, Mechs & Robots …), the BOOM ONE general library with 60,000+ files, Quiet Planet nature ambiences and BOOM Tools sound-design plug-ins, as buyout or subscription, with unlimited perpetual sync rights.",
+      "keywords": [
+        "sound effect",
+        "sound library",
+        "royalty free",
+        "game audio",
+        "ui sound",
+        "game interface",
+        "sound design",
+        "audio asset",
+        "film sound",
+        "trailer sound",
+        "nature ambience",
+        "foley",
+        "plug-in",
+        "sound pack",
+        "buyout",
+        "subscription",
+        "3d surround",
+        "download"
+      ],
+      "type": "asset-library",
+      "contains": [
+        "BOOM ONE: 60,000+ files, 199,000+ sounds, 850+ GB, updated monthly",
+        "147 products in the shop, from $495, sold as buyout or subscription",
+        "Signature Series theme packs incl. Magic UI and Casual UI game interface sounds",
+        "sound categories: ambiences, animals, cinematic, foley, nature, weapons, transportation",
+        "royalty-free: unlimited and perpetual sync rights with each purchase",
+        "BOOM Tools sound-design plug-ins and software (Enrage, Total Transient Control)",
+        "Quiet Planet nature ambience label (18 products); founded 2010 in Mainz, Germany"
+      ],
+      "pricing": "paid",
+      "license": "proprietary",
+      "confidence": 0.9
     },
     {
       "id": "boomlibrary-com-sound-effects-magic-ui",
@@ -92104,11 +92584,11 @@
     },
     {
       "id": "figcomponents-com",
-      "name": "figcomponents.com",
+      "name": "Figcomponents",
       "url": "https://figcomponents.com",
       "domain": "figcomponents.com",
       "kind": "site",
-      "desc": "Figma Components",
+      "desc": "Curated library of 1,619 Figma components — buttons, dashboards, charts, iOS screens — free to copy into your designs.",
       "categories": [
         "components"
       ],
@@ -92135,7 +92615,87 @@
         "detail": "home -> 200 | https://figcomponents.com/llms.txt -> html; https://figcomponents.com/llms-full.txt -> html",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A browsable index of Figma components gathered from community kits and collections: 1,002 free and 670 Pro items, organised by category (website, section, landing page, iOS, dashboard, ecommerce, chart, table, hero …) and by collection such as buttons, input & forms, charts & tables, device mockups and iOS 15. Components are copied straight into a Figma file or inserted with the companion Figma plugin; the library is published by Danny Postma under CC BY 4.0.",
+      "elements": [
+        "chart",
+        "table",
+        "dashboard",
+        "input",
+        "card",
+        "button",
+        "checkbox",
+        "dropdown",
+        "modal",
+        "alert",
+        "badge",
+        "tabs",
+        "form",
+        "navbar",
+        "sidebar",
+        "hero",
+        "pricing",
+        "testimonials",
+        "faq",
+        "cta",
+        "footer",
+        "team",
+        "stats",
+        "avatar",
+        "logo-cloud",
+        "chat",
+        "contact",
+        "kanban",
+        "stepper",
+        "calendar",
+        "list",
+        "file-upload",
+        "empty-state",
+        "404"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "figma component",
+        "figma library",
+        "figma ui kit",
+        "copy paste component",
+        "design system",
+        "figma plugin",
+        "ios component",
+        "dashboard ui",
+        "chart component",
+        "table component",
+        "button",
+        "input",
+        "landing page",
+        "wireframe",
+        "mockup",
+        "ecommerce design",
+        "free component",
+        "pro component",
+        "figma community",
+        "dark mode",
+        "mobile app design",
+        "design resource"
+      ],
+      "type": "component-library",
+      "contains": [
+        "1,619 components: 1,002 free and 670 Pro",
+        "categories: website, section, landing page, iOS, dashboard, ecommerce, chart, table, hero, sidebar and more",
+        "copy and paste any component in Figma, or insert with the Figma Component plugin",
+        "collections: buttons, input & forms, charts & tables, website sections, device mockups, iOS 15",
+        "UI kits from Untitled UI, iOS 15, Designership, macOS Browser and more",
+        "indexed by popularity: element, website, signup, section, dashboard, table, hero …",
+        "CC BY 4.0 license; made by Danny Postma",
+        "sections for Webflow components, Tailwind components and landing page inspiration"
+      ],
+      "formats": [
+        "figma-file",
+        "links"
+      ],
+      "pricing": "freemium",
+      "license": "CC-BY-4.0",
+      "confidence": 0.85
     },
     {
       "id": "csscursors-colorion-co",
@@ -102136,65 +102696,6 @@
         "parent": "framer-com"
       },
       "confidence": 0.85
-    },
-    {
-      "id": "cal-com-adarsh-goldar-secret",
-      "name": "Quick Discovery Call",
-      "url": "https://cal.com/adarsh-goldar/secret",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Booking page on Cal.com for a 15-minute discovery call with Adarsh Goldar, a freelance product designer based in India.",
-      "title": "Quick Discovery Call / Adarsh Goldar / Cal.com",
-      "about": "A Cal.com scheduling page where visitors book a quick 15-minute discovery call with Adarsh Goldar, a freelance product designer based in India; his profile also lists a 30-minute meeting. The booking page renders client-side, so only its title and meta description are readable without a browser.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 2,
-      "note": "Need a fresh look? I design landing pages, websites, and mobile apps just for you — schedule a call!",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=Quick+Discovery+Call&meetingProfileName=Adarsh+Goldar&meetingImage=https%3A%2F%2Fcal.com%2Fapi%2Favatar%2Fc7138a80-80fa-4227-925b-b1a054d36e5c.png&names=Adarsh+Goldar&usernames=adarsh-goldar&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "discovery call",
-        "scheduling",
-        "meeting booking",
-        "15 minute call",
-        "calendar",
-        "product designer",
-        "freelance",
-        "consultation",
-        "appointment"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.7
     },
     {
       "id": "skills-sh-vercel-labs-agent-skills-web-design-guidelines",
@@ -114061,7 +114562,7 @@
       "url": "https://mockupcloud.com",
       "domain": "mockupcloud.com",
       "kind": "site",
-      "desc": "Mockup marketplace: premium and free PSD mockup packs, scene creators, graphics and fonts.",
+      "desc": "Mockup marketplace with premium and free PSD mockups, scene creators, graphics and fonts for branding presentations.",
       "categories": [
         "media"
       ],
@@ -114089,7 +114590,48 @@
         "detail": "home -> 200 | https://mockupcloud.com/llms.txt -> 404; https://mockupcloud.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "An online store of PSD mockups for branding, stationery, packaging, apparel, devices, editorial and signage: each product is a fully layered Photoshop file with smart objects, plus bundles, scene creators and an edit-online option. A free section offers individual mockups, and the site also sells fonts (serif, sans serif, mono, display, script) and effects and brushes; the Full Access bundle unlocks all products for a one-time $149.",
+      "keywords": [
+        "mockup",
+        "psd mockup",
+        "free mockup",
+        "device mockup",
+        "branding mockup",
+        "packaging mockup",
+        "stationery mockup",
+        "t-shirt mockup",
+        "scene creator",
+        "smart object",
+        "photoshop template",
+        "product mockup",
+        "billboard mockup",
+        "apparel mockup",
+        "font",
+        "display font",
+        "graphic asset",
+        "design asset",
+        "mockup template",
+        "studio scene"
+      ],
+      "type": "asset-library",
+      "contains": [
+        "3,000+ product pages measured; 9,945 sitemap URLs",
+        "products: branding & stationery, device, packaging, editorial, apparel, signs & billboards, scene creators",
+        "Full Access bundle: all products for $149, pay once, no subscription",
+        "free mockups section and a showcase of customer projects",
+        "fonts store: serif, sans serif, mono, display and script categories",
+        "graphics: effects and brushes",
+        "layered PSD files with smart objects, personal support and user guides",
+        "extended multi-use license; edit-online option for some products"
+      ],
+      "formats": [
+        "templates",
+        "font-files"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.85
     },
     {
       "id": "mockupcloud-com-free-dark-iphone-17-pro-mockup-1",
@@ -114289,19 +114831,16 @@
       "url": "https://pixeden.com",
       "domain": "pixeden.com",
       "kind": "site",
-      "desc": "Design resources for creatives: PSD mockup templates, web elements, icon sets, text effects and print templates.",
+      "desc": "Design assets club with free and premium PSD mockups, web elements, text effects, textures and web and print templates.",
       "categories": [
-        "media"
+        "media",
+        "templates"
       ],
       "mentions": 1,
       "origin": "x-community",
       "origins": [
         "x-community"
       ],
-      "elements": [
-        "text-effect"
-      ],
-      "elements_from": "hints",
       "probe": {
         "sitemap": {
           "url": "https://pixeden.com/sitemap.xml",
@@ -114320,7 +114859,49 @@
         "detail": "home -> 200 | https://pixeden.com/llms.txt -> 404; https://pixeden.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A resource club for designers: Photoshop-ready mockups, web elements, text effects, texture packs, backgrounds and print templates (business cards, logos, flyers, brochures, catalogs), plus HTML5 website and Bootstrap admin templates, WordPress themes, email templates and wireframing kits. Resources are royalty-free for personal and commercial projects, free items need only a member account, and a premium membership unlocks the rest from $9 a month.",
+      "keywords": [
+        "mockup",
+        "psd mockup",
+        "graphic asset",
+        "text effect",
+        "photoshop template",
+        "web template",
+        "wordpress theme",
+        "html template",
+        "business card template",
+        "logo template",
+        "flyer template",
+        "brochure template",
+        "print template",
+        "texture pack",
+        "background graphic",
+        "web element",
+        "design resource",
+        "free asset",
+        "premium asset",
+        "wireframe kit",
+        "resume template",
+        "catalog template"
+      ],
+      "type": "asset-library",
+      "contains": [
+        "2,779 product pages measured; 3,620 sitemap URLs",
+        "graphics, mockups, text effects, textures, backgrounds and web elements",
+        "free resources plus a premium membership from $9 a month",
+        "sections: PSD mockups, web elements, HTML5 website templates, WordPress themes, email templates, wireframing",
+        "print templates: business cards, logos, flyers, brochures, catalogs, resumes",
+        "formats: JPG and layered PSD for graphics, HTML/CSS for web templates",
+        "royalty-free for personal and commercial use, no attribution required; no redistribution",
+        "own license; PSD web templates may not be resold as website themes"
+      ],
+      "formats": [
+        "templates"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.85
     },
     {
       "id": "pixeden-com-psd-mock-up-templates-minimalist-macbook-pro-on-textured-bou",
@@ -114390,7 +114971,7 @@
       "url": "https://pixelbuddha.net",
       "domain": "pixelbuddha.net",
       "kind": "site",
-      "desc": "Free and premium graphic design resources: mockups, fonts, text effects, textures, graphics and UI kits.",
+      "desc": "Library of free and premium mockups, fonts, text effects, textures and brushes for graphic design projects.",
       "categories": [
         "media"
       ],
@@ -114399,10 +114980,6 @@
       "origins": [
         "x-community"
       ],
-      "elements": [
-        "text-effect"
-      ],
-      "elements_from": "hints",
       "probe": {
         "sitemap": {
           "url": "https://pixelbuddha.net/sitemap.xml",
@@ -114422,7 +114999,49 @@
         "detail": "home -> 200 | https://pixelbuddha.net/llms.txt -> 404; https://pixelbuddha.net/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A graphic design library under one membership: layered PSD mockups with Smart Objects, fonts for Windows and Mac, text effects, textures, brushes for Procreate, Photoshop, Illustrator and Affinity, plus graphics, presentations, templates, social media sets, icons, patterns and actions. Free accounts download 2,000+ freebie items under a personal license; Plus ($10/mo) and Pro ($20/mo) unlock the full library with commercial or extended licenses.",
+      "keywords": [
+        "mockup",
+        "psd mockup",
+        "smart object",
+        "font",
+        "free font",
+        "script font",
+        "display font",
+        "text effect",
+        "texture",
+        "gradient",
+        "brush",
+        "procreate brush",
+        "photoshop brush",
+        "graphic design resource",
+        "presentation template",
+        "logo template",
+        "social media template",
+        "icon set",
+        "pattern",
+        "freebie",
+        "design library"
+      ],
+      "type": "asset-library",
+      "contains": [
+        "3,000 catalogued pages; sitemap lists 12,877 URLs",
+        "sections: mockups (~4,400), fonts, text effects, textures, brushes (Procreate, Photoshop, Illustrator, Affinity)",
+        "also graphics, presentations, templates, social media, icons, patterns, logo templates, bundles, photo",
+        "mockup products ship as layered PSD with Smart Objects (e.g. 4500x3000 px, 300 dpi)",
+        "fonts delivered in Windows and Mac formats, tagged by ~50 styles",
+        "free account: 2,000+ freebie items, 3 downloads per 24 hours, personal license",
+        "plans: Plus $10/mo ($120/y), Pro $20/mo ($240/y); lifetime and enterprise options",
+        "license tiers: Personal, Commercial, Extended Commercial"
+      ],
+      "formats": [
+        "font-files",
+        "templates"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.9
     },
     {
       "id": "pixelbuddha-net-mockups-12111-knit-beanie-mockup",
@@ -114561,7 +115180,7 @@
       "url": "https://wannathis.one",
       "domain": "wannathis.one",
       "kind": "site",
-      "desc": "Marketplace of high-quality 3D mockups and illustrations for design projects.",
+      "desc": "Marketplace of 1,400+ device, branding and outdoor mockups plus 1,400+ 3D illustration collections, free and premium.",
       "categories": [
         "media"
       ],
@@ -114570,10 +115189,6 @@
       "origins": [
         "x-community"
       ],
-      "elements": [
-        "3d"
-      ],
-      "elements_from": "hints",
       "probe": {
         "sitemap": {
           "url": "https://wannathis.one/sitemap.xml",
@@ -114593,7 +115208,47 @@
         "detail": "home -> 200 | https://wannathis.one/llms.txt -> 404; https://wannathis.one/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "An art-directed asset library: mockups of devices (iPhone, iPad, MacBook, desktop, Watch), branding, apparel, packaging, print and outdoor scenes, plus 3D illustration collections across abstract, character and themed styles. Products are sold individually with Personal, Commercial and Extended license options, and a Pro Access subscription unlocks the whole library; free mockups and illustrations are available too.",
+      "keywords": [
+        "mockup",
+        "device mockup",
+        "iphone mockup",
+        "ipad mockup",
+        "macbook mockup",
+        "animated mockup",
+        "3d illustration",
+        "3d asset",
+        "illustration collection",
+        "branding mockup",
+        "billboard mockup",
+        "packaging mockup",
+        "apparel mockup",
+        "figma mockup",
+        "psd",
+        "free mockup",
+        "premium asset",
+        "design asset",
+        "marketplace",
+        "presentation visual"
+      ],
+      "type": "asset-library",
+      "contains": [
+        "1,413 mockups and 1,435 3D illustration collections",
+        "mockup categories: devices (579), branding (570), print (187), packaging (112), apparel, billboards, stationery",
+        "device mockups for iPhone, iPad, MacBook, desktop, Apple Watch; animated scenes; edit-online scenes",
+        "mockups available in Figma and PSD; product scenes up to 3680x2760 px",
+        "free section: free mockups and 70 free 3D illustrations",
+        "single products $36-$48; Pro Access subscription $12/mo unlocks the library",
+        "licenses: Individual, Business and Enterprise plans; Personal, Commercial, Extended tiers",
+        "1,515 catalogued pages; sitemap lists 3,005 URLs"
+      ],
+      "formats": [
+        "figma-file"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.9
     },
     {
       "id": "wannathis-one-mockups-skincare-tube-mockup-glass-shelf-from-mockups-free",
@@ -126551,8 +127206,8 @@
       "title": "Community Resource Library",
       "about": "Community-curated directory of approved design resources tagged as prompts, skills, evals, UI, motion, tools, agents or critique. Browse and submit on the site (submissions are reviewed) or read the JSON API; an llms.txt and an agents page support machine browsing.",
       "categories": [
-        "dev-ai-tools",
-        "learning"
+        "design-rules",
+        "dev-ai-tools"
       ],
       "mentions": 1,
       "note": "I'm part of a Cursor design WhatsApp community and we keep sharing design resources that get lost in the chat. So I built a small curated library that you (or your agent!) can browse, search and submit.",
@@ -133519,13 +134174,13 @@
     },
     {
       "id": "github-com-lllyasviel-fooocus",
-      "name": "lllyasviel/Fooocus",
+      "name": "Fooocus",
       "url": "https://github.com/lllyasviel/Fooocus",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - lllyasviel/Fooocus: Focus on prompting and generating",
+      "desc": "Offline, open-source image generator built on Stable Diffusion XL that turns plain prompts into images on a 4GB Nvidia GPU.",
       "title": "GitHub - lllyasviel/Fooocus: Focus on prompting and generating",
-      "about": "Focus on prompting and generating. Contribute to lllyasviel/Fooocus development by creating an account on GitHub.",
+      "about": "A local text-to-image application based on Gradio and Stable Diffusion XL, built so users only focus on prompts and images: a GPT-2 based prompt-processing engine and sampling improvements replace manual parameter tuning. Features include upscale or vary, inpaint and outpaint, image prompts, FaceSwap, Describe, styles, guidance, quality, negative prompts and aspect ratios, plus default, anime and realistic presets. Runs on Windows, Colab, Linux, Docker and Mac (MPS).",
       "categories": [
         "dev-ai-tools"
       ],
@@ -133549,7 +134204,65 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "elements": [
+        "prompt-input",
+        "file-upload"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "image generator",
+        "text to image",
+        "stable diffusion",
+        "sdxl",
+        "ai image",
+        "offline",
+        "local",
+        "open source",
+        "gpu",
+        "vram",
+        "inpaint",
+        "outpaint",
+        "upscale",
+        "image prompt",
+        "faceswap",
+        "negative prompt",
+        "wildcard",
+        "gradio",
+        "python",
+        "docker",
+        "colab",
+        "anime preset",
+        "realistic preset",
+        "generative art"
+      ],
+      "type": "app",
+      "contains": [
+        "offline, open source and free; Windows, Colab, Linux, Docker and Mac builds",
+        "runs on 4GB Nvidia VRAM and 8GB RAM minimum",
+        "based on Stable Diffusion XL; GPT-2 prompt engine, no parameter tuning",
+        "features: upscale or vary, inpaint/outpaint, image prompt, FaceSwap, Describe",
+        "styles, guidance, quality, negative prompt, aspect ratios, wildcards and hidden tricks",
+        "presets default, anime and realistic, switchable in the browser",
+        "models auto-download on first launch, including a 1.28GB inpaint patch",
+        "53.4k GitHub stars, 8.6k forks; GPL-3.0; in LTS with bug fixes only"
+      ],
+      "formats": [
+        "app",
+        "code",
+        "docs"
+      ],
+      "stack": [
+        "python",
+        "pytorch",
+        "gradio"
+      ],
+      "pricing": "free",
+      "license": "GPL-3.0",
+      "related": {
+        "repo": "https://github.com/lllyasviel/Fooocus"
+      },
+      "confidence": 0.9
     },
     {
       "id": "github-com-swamimalode07-rare-ui",
@@ -144736,37 +145449,6 @@
       "confidence": 0.8
     },
     {
-      "id": "discord-gg-rtdwx3brbb",
-      "name": "Rejoins le serveur Discord 💥/ Aetron Workshop (discord.gg)",
-      "url": "https://discord.gg/RTDWX3bRBb",
-      "domain": "discord.gg",
-      "kind": "page",
-      "desc": "Rejoins le serveur Discord 💥/ Aetron Workshop !",
-      "title": "Rejoins le serveur Discord 💥/ Aetron Workshop !",
-      "about": "Small ideas to big things. / 489 membres",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "ANIMATED UI Pack - For Sale 💸 💰25,000R$ + tax / $70 🎨13 Frames 📩DM - rbx.lohan (discord) or *everything is easy to edit* #ROBLOX #RobloxDev #RobloxDevs #robloxart",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "robots.txt unreadable (self signed certificate)"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (network) | https://discord.gg/llms.txt -> robots.txt unreadable (network); https://discord.gg/llms-full.txt -> robots.txt unreadable (network)",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
-    },
-    {
       "id": "payhip-com-b-gpgve",
       "name": "Hyper Dragon Flamethrower",
       "url": "https://payhip.com/b/GpgVe",
@@ -145939,40 +146621,6 @@
         "repo": "https://github.com/prasadgujar/low-level-design-primer"
       },
       "confidence": 0.8
-    },
-    {
-      "id": "github-com-tssovi-grokking-the-object-oriented-design-interview",
-      "name": "tssovi/grokking-the-object-oriented-design-interview",
-      "url": "https://github.com/tssovi/grokking-the-object-oriented-design-interview",
-      "domain": "github.com",
-      "kind": "repo",
-      "desc": "GitHub - tssovi/grokking-the-object-oriented-design-interview",
-      "title": "GitHub - tssovi/grokking-the-object-oriented-design-interview",
-      "about": "Contribute to tssovi/grokking-the-object-oriented-design-interview development by creating an account on GitHub.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "Grokking OOD Interview"
-      ],
-      "note": "Grokking OOD Interview",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "generated GitHub card"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
     },
     {
       "id": "isthereanytool-app",
@@ -147837,7 +148485,7 @@
       "title": "FoundersDB",
       "about": "A database of 1,500+ startup case studies with verified revenue data ($25K average), growth tactics, pricing strategy and real P&L data, browsable by category (SaaS, AI tools, no-code, agency) and by app — Outrank.so ($250k+ MRR), Jenni.ai, Cal AI, Vonu and others — with founder stories such as Marc Lou, David Park and Tibo. Full access requires an account; the site also offers a newsletter.",
       "categories": [
-        "inspiration"
+        "learning"
       ],
       "mentions": 1,
       "note": "Database ide startup yang sudah terbukti (validated ideas), case study founder, revenue breakdown, dll. Biar nggak asal tebak saat mau monetisasi.",
@@ -150236,14 +150884,15 @@
     },
     {
       "id": "github-com-pmndrs-react-three-fiber",
-      "name": "pmndrs/react-three-fiber",
+      "name": "React Three Fiber",
       "url": "https://github.com/pmndrs/react-three-fiber",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - pmndrs/react-three-fiber: 🇨🇭 A React renderer for Three.js",
+      "desc": "React renderer for three.js: declarative, state-driven 3D scenes built from reusable JSX components with no runtime overhead.",
       "title": "GitHub - pmndrs/react-three-fiber: 🇨🇭 A React renderer for Three.js",
-      "about": "🇨🇭 A React renderer for Three.js. Contribute to pmndrs/react-three-fiber development by creating an account on GitHub.",
+      "about": "A React renderer for three.js that expresses the scene graph in JSX — <mesh /> becomes new THREE.Mesh() — so 3D scenes are built from re-usable, self-contained components that react to state and participate in React's ecosystem. Everything that works in three.js works here with no overhead. Ships as the npm package @react-three/fiber (@8 pairs with React 18, @9 with React 19), works in React Native, and has a wide ecosystem of helpers, physics, XR, post-processing and editor packages.",
       "categories": [
+        "motion",
         "dev-ai-tools"
       ],
       "mentions": 1,
@@ -150258,7 +150907,7 @@
       "elements": [
         "3d"
       ],
-      "elements_from": "hints",
+      "elements_from": "metadata",
       "probe": {
         "preview": {
           "none": "generated GitHub card"
@@ -150270,7 +150919,60 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "keywords": [
+        "react",
+        "three.js",
+        "3d",
+        "webgl",
+        "renderer",
+        "jsx",
+        "declarative",
+        "3d scene",
+        "react component",
+        "animation",
+        "interactive",
+        "typescript",
+        "react native",
+        "gltf",
+        "shader",
+        "xr",
+        "vr",
+        "physics",
+        "post-processing",
+        "npm package",
+        "3d graphics"
+      ],
+      "type": "tool",
+      "contains": [
+        "React renderer for three.js: JSX like <mesh /> maps to three.js objects",
+        "declarative, state-driven components with no overhead over plain three.js",
+        "@react-three/fiber@8 pairs with React 18; @react-three/fiber@9 with React 19",
+        "works in React Native via Expo or a bare project",
+        "ecosystem: drei, gltfjsx, postprocessing, uikit, xr, csg, rapier, cannon, a11y",
+        "also: test-renderer, offscreen, flex, gpu-pathtracer, lamina, leva, maath, miniplex",
+        "state and animation peers: zustand, jotai, valtio, react-spring, framer-motion-3d",
+        "32.9k GitHub stars, 2k forks; MIT licensed; docs at docs.pmnd.rs"
+      ],
+      "formats": [
+        "npm-package",
+        "code",
+        "docs"
+      ],
+      "stack": [
+        "react",
+        "react-native",
+        "three.js",
+        "typescript"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/pmndrs/react-three-fiber",
+        "docs": "https://docs.pmnd.rs/react-three-fiber",
+        "npm": "@react-three/fiber"
+      },
+      "confidence": 0.9
     },
     {
       "id": "github-com-pmndrs-zustand",
@@ -150550,13 +151252,13 @@
     },
     {
       "id": "github-com-reduxjs-redux-toolkit",
-      "name": "reduxjs/redux-toolkit",
+      "name": "Redux Toolkit",
       "url": "https://github.com/reduxjs/redux-toolkit",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "GitHub - reduxjs/redux-toolkit: The official, opinionated, batteries-included toolset for efficient Redux development",
+      "desc": "Opinionated, batteries-included toolset for Redux, with RTK Query for data fetching and caching.",
       "title": "GitHub - reduxjs/redux-toolkit: The official, opinionated, batteries-included toolset for efficient Redux development",
-      "about": "The official, opinionated, batteries-included toolset for efficient Redux development - reduxjs/redux-toolkit",
+      "about": "The standard way to write Redux logic: configureStore with good defaults (combining slice reducers, redux-thunk and Redux DevTools), createSlice combining actions and reducers with Immer-powered immutable updates, plus createAction, createReducer, combineSlices, createListenerMiddleware, createAsyncThunk, createEntityAdapter and a re-exported Reselect createSelector. RTK Query ships inside the package as a data fetching and caching layer. Official templates exist for Vite, Next.js and Expo; docs live at redux-toolkit.js.org.",
       "categories": [
         "dev-ai-tools"
       ],
@@ -150580,7 +151282,59 @@
         "detail": "home -> 200",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "keywords": [
+        "state management",
+        "redux",
+        "store",
+        "reducer",
+        "slice",
+        "action",
+        "middleware",
+        "redux devtool",
+        "data fetching",
+        "caching",
+        "rtk query",
+        "typescript",
+        "react",
+        "immer",
+        "reselect",
+        "redux thunk",
+        "async",
+        "npm package",
+        "open source"
+      ],
+      "type": "tool",
+      "contains": [
+        "APIs: configureStore, createReducer, createAction, createSlice, combineSlices",
+        "also: createListenerMiddleware, createAsyncThunk, createEntityAdapter, createSelector",
+        "createReducer and createSlice use Immer for simpler immutable updates",
+        "RTK Query: createApi, fetchBaseQuery, <ApiProvider />, setupListeners",
+        "includes redux-thunk by default and enables the Redux DevTools Extension",
+        "official templates: Redux Toolkit + TS for Vite, Next.js with-redux, Expo",
+        "precompiled browser ESM build loadable with a script tag and an import map",
+        "11.2k GitHub stars, 1.3k forks; MIT licensed; docs at redux-toolkit.js.org"
+      ],
+      "formats": [
+        "npm-package",
+        "code",
+        "docs"
+      ],
+      "stack": [
+        "typescript",
+        "redux",
+        "immer",
+        "reselect",
+        "redux-thunk"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "related": {
+        "repo": "https://github.com/reduxjs/redux-toolkit",
+        "docs": "https://redux-toolkit.js.org",
+        "npm": "@reduxjs/toolkit"
+      },
+      "confidence": 0.9
     },
     {
       "id": "github-com-remix-run-react-router",
@@ -152537,11 +153291,11 @@
       "url": "https://styleshift.shefali.dev",
       "domain": "styleshift.shefali.dev",
       "kind": "site",
-      "desc": "StyleShift / CSS to Tailwind CSS Converter",
+      "desc": "Browser tool that converts custom CSS into efficient, responsive Tailwind CSS code.",
       "title": "StyleShift / CSS to Tailwind CSS Converter",
-      "about": "StyleShift is a powerful CSS to Tailwind converter, designed to seamlessly transform your custom CSS into efficient, responsive Tailwind CSS code. Simplify your development process and boost your productivity with StyleShift.",
+      "about": "StyleShift takes CSS and rewrites it as Tailwind CSS utility classes, so hand-written styles can move into a Tailwind codebase. It runs as a client-rendered single-page app with a saved-code view; only the page title and meta description are readable to crawlers.",
       "categories": [
-        "components"
+        "design-tools"
       ],
       "mentions": 1,
       "note": "Convert your CSS code to Tailwind CSS code easily",
@@ -152568,7 +153322,30 @@
         "detail": "home -> 200 | https://styleshift.shefali.dev/llms.txt -> html; https://styleshift.shefali.dev/llms-full.txt -> html",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "partial",
+      "keywords": [
+        "css",
+        "tailwind",
+        "converter",
+        "css to tailwind",
+        "tailwind css",
+        "utility class",
+        "code converter",
+        "css refactor",
+        "responsive design",
+        "web tool",
+        "developer tool"
+      ],
+      "type": "tool",
+      "contains": [
+        "converts custom CSS to Tailwind CSS code",
+        "aims at efficient, responsive Tailwind output",
+        "client-rendered single-page app (sitemap lists 1 URL)"
+      ],
+      "formats": [
+        "code"
+      ],
+      "confidence": 0.7
     },
     {
       "id": "svgrepo-com",
@@ -153618,6 +154395,7 @@
       "title": "ByteByteGo Newsletter / Alex Xu / Substack",
       "about": "Substack newsletter from the authors of the System Design Interview book series, read by over 1,000,000 subscribers. Free posts and the full archive cover system design, databases, networking, CI/CD, Kubernetes, API design and AI/LLM engineering; premium members get one issue every Saturday plus an extra deep dive on Wednesdays.",
       "categories": [
+        "learning",
         "dev-ai-tools"
       ],
       "mentions": 1,
@@ -153662,7 +154440,7 @@
         "llm",
         "ai engineering"
       ],
-      "type": "directory",
+      "type": "article",
       "contains": [
         "1,000,000+ readers",
         "one issue every Saturday; extra deep dive on Wednesdays for premium members",
@@ -155310,9 +156088,10 @@
       "url": "https://wise.design",
       "domain": "wise.design",
       "kind": "site",
-      "desc": "Wise's design system: brand foundations, components and patterns.",
+      "desc": "Wise's design system: brand foundations, components and patterns documented for product teams.",
       "categories": [
-        "components"
+        "components",
+        "design-rules"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -155338,7 +156117,52 @@
         "detail": "home -> 200 | https://wise.design/llms.txt -> 404; https://wise.design/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "The design system for Wise's products and brand: foundations (colour, typography, icons, illustration, motion, photography, tone of voice, logo) plus a library of documented UI components and patterns, from buttons, inputs and cards to tabs, date pickers and progress. Written for designers, engineers and product teams building with the system.",
+      "elements": [
+        "list",
+        "input",
+        "card",
+        "button",
+        "features",
+        "checkbox",
+        "tabs",
+        "hero",
+        "date-picker",
+        "banner",
+        "progress",
+        "switch"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "design system",
+        "component library",
+        "colour",
+        "typography",
+        "iconography",
+        "illustration",
+        "motion",
+        "photography",
+        "tone of voice",
+        "brand guideline",
+        "logo",
+        "pattern",
+        "date picker",
+        "product design"
+      ],
+      "type": "design-system",
+      "contains": [
+        "foundations: colour, typography, icons, illustration, motion, photography, tone of voice",
+        "components include date picker, progress, tabs, switch, button, avatar",
+        "brand resources: logo, flags, cards, product demos, tapestries",
+        "95 catalogued docs pages; sitemap lists 136 URLs",
+        "docs pages for designers, engineers and product teams"
+      ],
+      "formats": [
+        "docs"
+      ],
+      "pricing": "free",
+      "confidence": 0.7
     },
     {
       "id": "wise-design-brand",
@@ -155945,7 +156769,7 @@
       "url": "https://ui.arctis.sh",
       "domain": "ui.arctis.sh",
       "kind": "site",
-      "desc": "Copy-paste React components, blocks and motion primitives for building a design system.",
+      "desc": "Open-source React components, page blocks and motion primitives copied into your app with a CLI.",
       "categories": [
         "components",
         "motion"
@@ -155974,7 +156798,96 @@
         "detail": "home -> 200 | https://ui.arctis.sh/llms.txt -> 404; https://ui.arctis.sh/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "An open-source React component set for building a design system: 57 components, 22 page blocks and 21 motion primitives. The CLI copies the pieces you need into your app (components/ui, components/blocks, components/motion) and installs their dependencies; colours and radii read from your CSS variables. Peer dependencies are React and React DOM 19, and the components target Tailwind CSS v4.",
+      "elements": [
+        "accordion",
+        "alert",
+        "avatar",
+        "background",
+        "badge",
+        "banner",
+        "bento-grid",
+        "breadcrumbs",
+        "button",
+        "card",
+        "carousel",
+        "checkbox",
+        "cta",
+        "drawer",
+        "dropdown",
+        "empty-state",
+        "faq",
+        "features",
+        "footer",
+        "hero",
+        "input",
+        "kanban",
+        "modal",
+        "navbar",
+        "otp-input",
+        "popover",
+        "pricing",
+        "progress",
+        "scroll-effect",
+        "select",
+        "slider",
+        "stats",
+        "switch",
+        "table",
+        "tabs",
+        "team",
+        "testimonials",
+        "text-effect",
+        "toast",
+        "tooltip"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "react",
+        "react component",
+        "component library",
+        "copy paste component",
+        "tailwind",
+        "tailwind v4",
+        "open source",
+        "cli",
+        "design system",
+        "block library",
+        "landing page block",
+        "motion primitive",
+        "animated component",
+        "theme token",
+        "css variable",
+        "react 19",
+        "npm package"
+      ],
+      "type": "component-library",
+      "contains": [
+        "57 components, 22 page blocks and 21 motion primitives",
+        "CLI: npx @arctis-sh/ui add writes files to components/ui, components/blocks and lib",
+        "theming via CSS variables (--background, --foreground, --primary, --radius ...)",
+        "peer dependencies react and react-dom ^19; Tailwind CSS v4",
+        "blocks incl. hero, pricing, navbar, footer, FAQ, testimonials, kanban, onboarding, checkout",
+        "motion primitives incl. aurora, parallax, typing, scramble; aurora, mask and morph need ogl",
+        "npm package @arctis-sh/ui; source on GitHub"
+      ],
+      "formats": [
+        "code",
+        "cli",
+        "docs"
+      ],
+      "stack": [
+        "react",
+        "tailwind",
+        "ogl"
+      ],
+      "pricing": "free",
+      "related": {
+        "docs": "https://ui.arctis.sh/docs",
+        "npm": "@arctis-sh/ui"
+      },
+      "confidence": 0.85
     },
     {
       "id": "ui-arctis-sh-motion",
@@ -157094,57 +158007,6 @@
         "docs": "https://graygrids.com/docs"
       },
       "confidence": 0.85
-    },
-    {
-      "id": "servocity-com-motion-components-rotary-motion-gears-worm-gears",
-      "name": "Worm Gears (ServoCity)",
-      "url": "https://servocity.com/motion-components/rotary-motion/gears/worm-gears",
-      "domain": "servocity.com",
-      "kind": "page",
-      "desc": "Product listing of worm gear sets sold by ServoCity, a robotics motion-parts store.",
-      "title": "MOTION - Gears - Worm Gears - ServoCity®",
-      "about": "Category page in the MOTION store section of ServoCity, listing worm gears for robotics builds, such as a 6mm D-bore MOD 1.25 worm gear set at $34.99. Most of the page renders through JavaScript, so only the title and a partial product listing are readable.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "Time for an #ActoboticsFreebie! We're giving away three Worm Gear Sets ! Answer the following question by Sept. 30th &amp; you're entered! If you could spend the day building w/anyone (besides your team of course) who would it be? #omgrobots #RoverRuckus",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://servocity.com/llms.txt -> 404; https://servocity.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "worm gear",
-        "gear set",
-        "robot part",
-        "robotics store",
-        "motion component",
-        "mechanical part",
-        "d-bore",
-        "mod 1.25",
-        "robot building",
-        "hobby robotics",
-        "worm drive"
-      ],
-      "type": "tool",
-      "contains": [
-        "worm gear sets, e.g. a 6mm D-bore MOD 1.25 worm gear set at $34.99",
-        "part of ServoCity's MOTION > Gears store category"
-      ],
-      "pricing": "paid",
-      "confidence": 0.5
     },
     {
       "id": "accessgrid-com",
@@ -158851,10 +159713,10 @@
       "url": "https://madewithvuejs.com",
       "domain": "madewithvuejs.com",
       "kind": "site",
-      "desc": "Showcase of websites, apps and UI component libraries built with Vue.js.",
+      "desc": "Showcase of 1,492 websites, apps, UI libraries and templates built with Vue.js.",
       "categories": [
-        "components",
-        "inspiration"
+        "inspiration",
+        "components"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -158875,7 +159737,41 @@
         "detail": "home -> 200 | https://madewithvuejs.com/llms.txt -> 404; https://madewithvuejs.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A community showcase of projects made with Vue.js: websites, apps, UI component libraries, frameworks, templates, dev tools and more. Each project gets a card with topic tags and its own page, and entries are grouped by category (UI components, frameworks, dashboards, e-commerce, tables ...) and themed collections (SaaS, travel, finance, CMS, conference websites ...). Anyone can submit a project.",
+      "keywords": [
+        "vue",
+        "vue.js",
+        "nuxt",
+        "showcase",
+        "gallery",
+        "website showcase",
+        "app showcase",
+        "ui library",
+        "ui component",
+        "component library",
+        "template",
+        "admin dashboard",
+        "vuetify",
+        "open source project",
+        "web app",
+        "developer tool",
+        "inspiration"
+      ],
+      "type": "gallery",
+      "contains": [
+        "1,492 catalogued projects",
+        "categories: UI components, frameworks, apps, templates, dashboards, utilities, dev tools, testing",
+        "collections: SaaS (72), e-commerce (25), CMS (18), collaboration (15), analytics (13), travel, finance, sports",
+        "community submissions and newsletter",
+        "each project has its own page with topic tags"
+      ],
+      "formats": [
+        "screenshots",
+        "links"
+      ],
+      "pricing": "free",
+      "confidence": 0.85
     },
     {
       "id": "madewithvuejs-com-vue-bits",
@@ -159795,7 +160691,8 @@
       "title": "Expose your design system to LLMs",
       "about": "A written method for making an existing design system readable by LLM coding agents: structured spec files the model reads, a closed token layer it picks from, and an automated audit that catches drift. It explains why agents fabricate token names and lose context between sessions, shows a file hierarchy of 64 spec files across three tiers, and reports results from applying it to Atlassian's design system.",
       "categories": [
-        "learning"
+        "learning",
+        "design-rules"
       ],
       "mentions": 1,
       "note": "How to ensure your 10th AI session produces the same visual quality as your 1st 👇 LLMs drift, fabricate tokens, and start every session from scratch. Here's how to feed your design system to AI coding agents so they stop guessing. → By Hardik Pandya",
@@ -163775,10 +164672,10 @@
       "url": "https://tanstack.com",
       "domain": "tanstack.com",
       "kind": "site",
-      "desc": "Open-source headless libraries for the web: Query, Table, Router, Form and Charts, with a catalog of chart examples.",
+      "desc": "Open-source TypeScript libraries for routing, data, tables, forms and charts, with 188 browsable chart examples.",
       "categories": [
-        "dev-ai-tools",
-        "components"
+        "components",
+        "dev-ai-tools"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -163786,11 +164683,20 @@
         "x-community"
       ],
       "elements": [
-        "form",
+        "chart",
+        "tooltip",
+        "cursor",
+        "slider",
+        "map",
+        "timeline",
+        "calendar",
+        "progress",
+        "dashboard",
+        "select",
         "table",
-        "chart"
+        "globe"
       ],
-      "elements_from": "hints",
+      "elements_from": "metadata",
       "probe": {
         "llms_full": {
           "url": "https://tanstack.com/llms-full.txt",
@@ -163820,7 +164726,63 @@
         "how": "corpus:llms.txt",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A set of headless, type-safe TypeScript libraries for building web apps: Router, Start, Query, DB, Store, AI, Table, Charts, Form, Virtual, Pacer, Hotkeys, Devtools, Config, CLI, Intent, Markdown and Highlight. Each product has its own docs with framework-specific guides (React, Vue, Svelte, Solid, Angular, Lit), per-product llms.txt files for agents, and the Charts docs include a gallery of 188 copyable chart examples, many styled with shadcn/ui.",
+      "keywords": [
+        "chart library",
+        "react chart",
+        "chart example",
+        "data visualization",
+        "data table",
+        "react table",
+        "headless table",
+        "form library",
+        "type-safe form",
+        "data fetching",
+        "caching",
+        "router",
+        "state management",
+        "typescript",
+        "npm package",
+        "virtual list",
+        "shadcn chart",
+        "svg chart",
+        "canvas chart",
+        "open source",
+        "server state",
+        "code example"
+      ],
+      "type": "tool",
+      "contains": [
+        "188 chart examples to browse and copy, incl. shadcn-styled charts",
+        "18 open-source libraries: Router, Query, Table, Charts, Form, Virtual, AI and more",
+        "headless and framework-agnostic: React, Vue, Svelte, Solid, Angular, Lit",
+        "MIT licensed with no paid tiers; self-host anywhere",
+        "site figures: 129,538 GitHub stars, 18.4B npm downloads",
+        "per-product llms.txt files route agents to the smallest useful docs",
+        "showcase of apps built with the libraries, incl. Sentry, Bluesky, Claude.ai",
+        "application starter and prompt-driven intents"
+      ],
+      "formats": [
+        "npm-package",
+        "code",
+        "docs",
+        "cli",
+        "templates"
+      ],
+      "stack": [
+        "typescript",
+        "javascript",
+        "react",
+        "vue",
+        "svelte",
+        "solid",
+        "angular",
+        "lit"
+      ],
+      "pricing": "free",
+      "license": "MIT",
+      "confidence": 0.9
     },
     {
       "id": "tanstack-com-query-latest",
@@ -165835,7 +166797,8 @@
       "title": "Vibe Coding Visual Guide",
       "about": "Browse UI components from shadcn/ui, HTML5 and Material-UI as visuals, adjust their options, then copy a ready vibe prompt or code to paste into an AI coding assistant. Built to help people name the component they mean instead of describing a \"floating thingy\".",
       "categories": [
-        "dev-ai-tools"
+        "learning",
+        "design-rules"
       ],
       "mentions": 1,
       "note": "Vibe Coding Struggle to Describe UI Components? We've got your back! 🚀 Don't know what that \"floating thingy\" is called? Can't remember if it's a \"popup\" or \"modal\"? Browse our visual component gallery, see exactly what each component looks like, and get perfect vibe prompts to describe them to AI.",
@@ -166923,7 +167886,7 @@
       "title": "Promise Jacob / Frontend Developer",
       "about": "Personal portfolio of a frontend developer, described in its own metadata as specializing in React, Next.js and TypeScript web applications. The homepage is client-rendered, so only its title and meta description were readable.",
       "categories": [
-        "dev-ai-tools"
+        "inspiration"
       ],
       "mentions": 1,
       "note": "Frontend Dev | React &amp; Next.js I build fast, responsive web apps that convert. I do: • High-converting landing pages • SaaS dashboards • Site speed/bug fixes • Figma → live product Portfolio: DMs open if you need help.",
@@ -167775,15 +168738,15 @@
     },
     {
       "id": "airbnb-design",
-      "name": "Airbnb",
+      "name": "Airbnb Design",
       "url": "https://airbnb.design",
       "domain": "airbnb.design",
       "kind": "site",
-      "desc": "Airbnb's vacation-rental marketplace; the airbnb.design domain now redirects here, with no design content left.",
+      "desc": "Former Airbnb design team site; airbnb.design now redirects to the Airbnb homepage and its articles are gone.",
       "title": "Airbnb / Vacation rentals, cabins, beach houses, & more",
       "about": "The airbnb.design domain redirects to the Airbnb consumer marketplace at www.airbnb.com, which sells vacation rentals, experiences and services. Subpaths such as /lottie no longer resolve. No design blog, design system or other design resource is served from this domain.",
       "categories": [
-        "dev-ai-tools"
+        "learning"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -170821,7 +171784,7 @@
       "url": "https://wrappixel.com",
       "domain": "wrappixel.com",
       "kind": "site",
-      "desc": "Admin dashboard and website templates for Angular, React, Next.js, Bootstrap, Framer and more.",
+      "desc": "Admin dashboard and website templates for React, Next.js, Angular, Vue, Bootstrap, Tailwind, Shadcn and Framer.",
       "categories": [
         "templates"
       ],
@@ -170831,9 +171794,25 @@
         "x-community"
       ],
       "elements": [
-        "dashboard"
+        "dashboard",
+        "chart",
+        "table",
+        "calendar",
+        "kanban",
+        "chat",
+        "form",
+        "contact",
+        "pricing",
+        "features",
+        "card",
+        "list",
+        "avatar",
+        "badge",
+        "navbar",
+        "sidebar",
+        "footer"
       ],
-      "elements_from": "hints",
+      "elements_from": "metadata",
       "probe": {
         "llms": {
           "url": "https://wrappixel.com/llms.txt",
@@ -170859,7 +171838,68 @@
         "how": "corpus:llms.txt",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A marketplace of 50+ production-ready admin dashboard and website templates built on Bootstrap, React, Next.js, Angular, Vue, Nuxt, Tailwind, Shadcn, Astro and Framer. Templates ship with reusable UI components and full app screens — analytics, CRM, ecommerce, calendar, chat, kanban — plus documentation and one year of support and updates, sold under single, multiple or extended licenses; some templates are free under the MIT license.",
+      "keywords": [
+        "admin dashboard",
+        "admin template",
+        "dashboard template",
+        "react template",
+        "nextjs template",
+        "angular template",
+        "vue template",
+        "bootstrap template",
+        "tailwind template",
+        "framer template",
+        "saas template",
+        "crm template",
+        "analytics dashboard",
+        "landing page template",
+        "website template",
+        "internal tool",
+        "ecommerce admin",
+        "free template",
+        "material design",
+        "nuxt",
+        "astro",
+        "shadcn dashboard",
+        "ui kit"
+      ],
+      "type": "template",
+      "contains": [
+        "50+ admin dashboard and website templates",
+        "stacks: Bootstrap, React, Next.js, Angular, Vue, Nuxt, Tailwind, Shadcn, Framer, Astro, TypeScript",
+        "template screens: analytics, CRM, ecommerce, calendar, chat, kanban, email, invoice, notes",
+        "free templates under MIT; premium templates from $29 to $59",
+        "licenses: Single, Multiple, Extended and Multiple Extended use; Figma files on some tiers",
+        "12 months of template updates and 1 year of dedicated support",
+        "MaterialPro example: 5+ demo variations, 600+ page templates, 12 app designs",
+        "llms.txt lists every template category (React, Next.js, Shadcn, Framer, Astro …)"
+      ],
+      "formats": [
+        "code",
+        "templates",
+        "docs",
+        "figma-file"
+      ],
+      "stack": [
+        "react",
+        "nextjs",
+        "angular",
+        "vue",
+        "nuxt",
+        "bootstrap",
+        "tailwind",
+        "shadcn",
+        "framer",
+        "astro",
+        "typescript",
+        "vuetify",
+        "material-ui"
+      ],
+      "pricing": "freemium",
+      "license": "proprietary",
+      "confidence": 0.9
     },
     {
       "id": "wrappixel-com-animated-ui-component-libraries",
@@ -173366,65 +174406,6 @@
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
       "metadata": "blocked"
-    },
-    {
-      "id": "cal-com-instantly-intro",
-      "name": "Intro Call with Instantly Studio",
-      "url": "https://cal.com/instantly/intro",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Cal.com booking page for an intro call with Hamza of Instantly Studio, covering design needs, process and next steps.",
-      "title": "Intro Call with Hamza / Hamza / Cal.com",
-      "about": "A Cal.com scheduling page where visitors book an intro call with Hamza of Instantly Studio, whose profile also offers a 30-minute Quick chat. The profile lists what the call covers: a quick introduction, your project and goals, how we work, and next steps. The booking page renders client-side, so only its title and meta description are readable without a browser.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "I design landing pages &amp; websites for startups. Let's chat ↓",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=Intro+Call+with+Instantly+Studio&meetingProfileName=Hamza&meetingImage=https%3A%2F%2Fcal.com%2Fapi%2Favatar%2F9fe6a4ae-7cbd-4d8a-9b6b-f69497504fd4.png&names=Hamza&usernames=instantly&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "intro call",
-        "scheduling",
-        "appointment",
-        "meeting booking",
-        "calendar",
-        "discovery call",
-        "design studio",
-        "freelancer",
-        "consultation"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.7
     },
     {
       "id": "codedvisuals-com-visuals",
@@ -177824,61 +178805,6 @@
       "confidence": 0.85
     },
     {
-      "id": "contra-com-payment-link-4anc9dq8-cyclorama-inside-out-gallery",
-      "name": "Cyclorama - Inside out Gallery (Single user License)",
-      "url": "https://contra.com/payment-link/4anc9dQ8-cyclorama-inside-out-gallery",
-      "domain": "contra.com",
-      "kind": "page",
-      "desc": "Payment link selling a single-user license for the Cyclorama \"Inside out Gallery\" asset by Prem Shandilya.",
-      "title": "Cyclorama - Inside out Gallery (Single user License) by Prem Shandilya",
-      "categories": [
-        "inspiration"
-      ],
-      "mentions": 1,
-      "labels": [
-        "✨Grab Yours Today"
-      ],
-      "note": "✨Grab Yours Today",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "sitemap": {
-          "url": "https://contra.com/sitemap.xml",
-          "status": 200,
-          "bytes": 8192
-        },
-        "preview": {
-          "url": "https://contra.com/api/@internal/open-graph-card/payment-link/ptpasoiS-cyclorama-inside-out-gallery-single-user-license",
-          "type": "image/jpeg",
-          "bytes": 76002,
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://contra.com/llms.txt -> 404; https://contra.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "about": "A Contra payment-link page for purchasing the Cyclorama \"Inside out Gallery\" single-user license by Prem Shandilya. Only the page title and meta description are readable; the price, contents and file details are rendered by JavaScript and could not be read.",
-      "keywords": [
-        "inside out gallery",
-        "gallery carousel",
-        "cylinder gallery",
-        "3d gallery",
-        "single user license",
-        "design asset",
-        "license purchase",
-        "payment page",
-        "gallery template",
-        "buy asset"
-      ],
-      "confidence": 0.5
-    },
-    {
       "id": "cyclorama-framer-ai",
       "name": "Cyclorama",
       "url": "https://cyclorama.framer.ai",
@@ -178246,68 +179172,6 @@
         "checked_at": "2026-09-23T18:48:28.971Z"
       },
       "metadata": "blocked"
-    },
-    {
-      "id": "discord-gg-bewzmhtnpq",
-      "name": "BeWzMhTnpq (Join the The Roblox Place Discord Server)",
-      "url": "https://discord.gg/beWzMhTnpq",
-      "domain": "discord.gg",
-      "kind": "page",
-      "desc": "Join the The Roblox Place Discord Server!",
-      "title": "Join the The Roblox Place Discord Server!",
-      "about": "Check out the The Roblox Place community on Discord - hang out with 105 other members and enjoy free voice and text chat.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "More Sneak Peaks on UI coming in my new fully animated UI pack! Join the discord for more pictures and when it'll be out! #ROBLOX #RobloxDev #RobloxUI",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "robots.txt unreadable (self signed certificate)"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (network) | https://discord.gg/llms.txt -> robots.txt unreadable (network); https://discord.gg/llms-full.txt -> robots.txt unreadable (network)",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
-    },
-    {
-      "id": "discord-gg-qxzfp5trrh",
-      "name": "QxzFp5TrRH (Join the The Roblox Place Discord Server)",
-      "url": "https://discord.gg/qxzFp5TrRH",
-      "domain": "discord.gg",
-      "kind": "page",
-      "desc": "Join the The Roblox Place Discord Server!",
-      "title": "Join the The Roblox Place Discord Server!",
-      "about": "Check out the The Roblox Place community on Discord - hang out with 105 other members and enjoy free voice and text chat.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "👀 A perfect customizable shop GUI for any game. 📢 This is part of my animated UI pack releasing soon, check out the discord for more pictures and so you can be notified when the pack drops! #Roblox #RobloxDev #RobloxUI",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "robots.txt unreadable (self signed certificate)"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (network) | https://discord.gg/llms.txt -> robots.txt unreadable (network); https://discord.gg/llms-full.txt -> robots.txt unreadable (network)",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
     },
     {
       "id": "dribbble-com-shots-25330511-stunning-social-media-design-for-travel-agen",
@@ -180808,7 +181672,7 @@
         "detail": "home -> 200 | https://hyperframes.com/llms.txt -> 404; https://hyperframes.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "dead"
     },
     {
       "id": "iconbuddy-app",
@@ -181024,7 +181888,7 @@
       "url": "https://jahed.21st.dev",
       "domain": "jahed.21st.dev",
       "kind": "site",
-      "desc": "Material Design 3 components for shadcn/ui and Tailwind (button, slider, switch, ripple …), published on 21st.dev.",
+      "desc": "66 Material Design 3 and motion-focused React components by Hossain Jahed, published on 21st.dev for shadcn/ui.",
       "categories": [
         "components"
       ],
@@ -181034,11 +181898,20 @@
         "x-community"
       ],
       "elements": [
+        "background",
         "button",
-        "switch",
-        "slider"
+        "hero",
+        "prompt-input",
+        "cursor",
+        "3d",
+        "card",
+        "carousel",
+        "navbar",
+        "form",
+        "ai-agent-ui",
+        "pricing"
       ],
-      "elements_from": "hints",
+      "elements_from": "metadata",
       "probe": {
         "llms": {
           "url": "https://jahed.21st.dev/llms.txt",
@@ -181071,7 +181944,54 @@
         "how": "corpus:llms.txt",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "Hossain Jahed's component library on 21st.dev: 66 React components built with shadcn/ui and Tailwind CSS, from Material Design 3 buttons, sliders, switches and ripple effects to animated heroes, gradient, noise and particle backgrounds, magnetic cursors and 3D scenes. Components preview live, list their npm dependencies and install through the 21st CLI or MCP from the EaseMize UI registry.",
+      "keywords": [
+        "react component",
+        "shadcn",
+        "tailwind",
+        "material design 3",
+        "ripple effect",
+        "button",
+        "animated background",
+        "hero section",
+        "magnetic cursor",
+        "3d component",
+        "component library",
+        "copy paste component",
+        "registry",
+        "ai chat input",
+        "prompt input",
+        "glassmorphism",
+        "particle background",
+        "switch",
+        "slider",
+        "carousel"
+      ],
+      "type": "component-library",
+      "contains": [
+        "66 published components by Hossain Jahed (@easemize)",
+        "Material Design 3 set: button, slider, switch, ripple, dropdown, autocomplete",
+        "animated heroes, gradient, noise and particle backgrounds, cursors, 3D scenes",
+        "AI pieces: agent response, chat input, prompt box",
+        "library: EaseMize UI Registry",
+        "components list npm dependencies and install via the 21st CLI or MCP",
+        "free accounts get a limited number of installs per day; unlimited on a paid plan"
+      ],
+      "formats": [
+        "code",
+        "registry",
+        "cli"
+      ],
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn",
+        "typescript",
+        "radix"
+      ],
+      "pricing": "freemium",
+      "confidence": 0.85
     },
     {
       "id": "jahed-21st-dev-components-material-design-3-expressive-slider",
@@ -182500,61 +183420,6 @@
       ],
       "pricing": "freemium",
       "confidence": 0.85
-    },
-    {
-      "id": "rdltechnologies-co-uk-gallery",
-      "name": "RDL Technologies Gallery",
-      "url": "https://rdltechnologies.co.uk/gallery",
-      "domain": "rdltechnologies.co.uk",
-      "kind": "page",
-      "desc": "Photo gallery on the RDL Technologies site, a Leicester-based CNC machine shop making turned parts and machined components.",
-      "title": "Component Machine Shop UK / CNC Turned Components",
-      "about": "Specialists in the manufacture of CNC turned components and machined parts from our Leicester Midlands based CNC machine shop.",
-      "categories": [
-        "inspiration"
-      ],
-      "mentions": 1,
-      "note": "Precision in every part - see it for yourself. 👀 Our component gallery is packed with real examples of the high-spec, high-volume work we deliver from our Leicester-based factory. Take a look: #Machining #CNCTurning #CNCMilling #MachinedComponents",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://rdltechnologies.co.uk/llms.txt",
-          "status": 200,
-          "bytes": 1257,
-          "title": "llms.txt — RDL Technologies Ltd (rdltechnologies.co.uk)",
-          "links": 0
-        },
-        "preview": {
-          "url": "https://www.rdltechnologies.co.uk/wp-content/uploads/RDL-Technologies.png",
-          "type": "image/png",
-          "bytes": 16705,
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "gallery",
-        "cnc machining",
-        "cnc turning",
-        "cnc milling",
-        "machined component",
-        "turned part",
-        "precision engineering",
-        "machine shop",
-        "manufacturing",
-        "photo gallery",
-        "component gallery",
-        "leicester"
-      ],
-      "confidence": 0.5
     },
     {
       "id": "realfavicongenerator-net",
@@ -184388,205 +185253,6 @@
       "confidence": 0.8
     },
     {
-      "id": "app-testedrecruits-com-posting-16680",
-      "name": "Coalition Technologies Jobs & Careers",
-      "url": "https://app.testedrecruits.com/posting/16680",
-      "domain": "app.testedrecruits.com",
-      "kind": "page",
-      "desc": "Company careers page on the Tested Recruits hiring app, listing job openings at Coalition Technologies.",
-      "title": "Coalition Technologies Jobs & Careers",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "Remote Office Assistants (Multiple Openings) — 💰 $15 – $25/hour",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "sitemap": {
-          "url": "https://app.testedrecruits.com/sitemap.xml",
-          "status": 200,
-          "bytes": 8192
-        },
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://app.testedrecruits.com/llms.txt -> 404; https://app.testedrecruits.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "about": "Job posting URL that resolves to the Coalition Technologies careers listing inside the Tested Recruits app. Only the page title and heading were readable, as the rest of the page renders with JavaScript.",
-      "keywords": [
-        "job posting",
-        "career",
-        "job listing",
-        "job board",
-        "remote job",
-        "hiring",
-        "job opening",
-        "employment",
-        "application",
-        "recruiting app"
-      ],
-      "confidence": 0.35
-    },
-    {
-      "id": "app-testedrecruits-com-posting-16681",
-      "name": "Coalition Technologies Jobs & Careers",
-      "url": "https://app.testedrecruits.com/posting/16681",
-      "domain": "app.testedrecruits.com",
-      "kind": "page",
-      "desc": "Company careers page on the Tested Recruits hiring app, listing job openings at Coalition Technologies.",
-      "title": "Coalition Technologies Jobs & Careers",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "Frontend Developers — 💰 $45,000/year"
-      ],
-      "note": "Frontend Developers — 💰 $45,000/year",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "sitemap": {
-          "url": "https://app.testedrecruits.com/sitemap.xml",
-          "status": 200,
-          "bytes": 8192
-        },
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://app.testedrecruits.com/llms.txt -> 404; https://app.testedrecruits.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "about": "Job posting URL that resolves to the Coalition Technologies careers listing inside the Tested Recruits app. Only the page title and heading were readable, as the rest of the page renders with JavaScript.",
-      "keywords": [
-        "job posting",
-        "career",
-        "job listing",
-        "job board",
-        "remote job",
-        "hiring",
-        "job opening",
-        "employment",
-        "application",
-        "recruiting app"
-      ],
-      "confidence": 0.35
-    },
-    {
-      "id": "app-testedrecruits-com-posting-16685",
-      "name": "Coalition Technologies Jobs & Careers",
-      "url": "https://app.testedrecruits.com/posting/16685",
-      "domain": "app.testedrecruits.com",
-      "kind": "page",
-      "desc": "Company careers page in the TestedRecruits job app, listing open roles at digital agency Coalition Technologies.",
-      "title": "Coalition Technologies Jobs & Careers",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "UI/UX Designers — 💰 $15 – $35/hour"
-      ],
-      "note": "UI/UX Designers — 💰 $15 – $35/hour",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "sitemap": {
-          "url": "https://app.testedrecruits.com/sitemap.xml",
-          "status": 200,
-          "bytes": 8192
-        },
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://app.testedrecruits.com/llms.txt -> 404; https://app.testedrecruits.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "job posting",
-        "job listing",
-        "career page",
-        "hiring",
-        "job board",
-        "job opening",
-        "job application",
-        "digital agency"
-      ],
-      "confidence": 0.5
-    },
-    {
-      "id": "app-testedrecruits-com-posting-16686",
-      "name": "Coalition Technologies Jobs & Careers",
-      "url": "https://app.testedrecruits.com/posting/16686",
-      "domain": "app.testedrecruits.com",
-      "kind": "page",
-      "desc": "Company careers page in the TestedRecruits job app, listing open roles at digital agency Coalition Technologies.",
-      "title": "Coalition Technologies Jobs & Careers",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "Social Media Manager — 💰 $17 – $35/hour"
-      ],
-      "note": "Social Media Manager — 💰 $17 – $35/hour",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "sitemap": {
-          "url": "https://app.testedrecruits.com/sitemap.xml",
-          "status": 200,
-          "bytes": 8192
-        },
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://app.testedrecruits.com/llms.txt -> 404; https://app.testedrecruits.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "job posting",
-        "job listing",
-        "career page",
-        "hiring",
-        "job board",
-        "job opening",
-        "job application",
-        "digital agency"
-      ],
-      "confidence": 0.5
-    },
-    {
       "id": "apps-apple-com-app-things-take-time-logbook-id6758779782",
       "name": "Things take time — Logbook",
       "url": "https://apps.apple.com/app/things-take-time-logbook/id6758779782",
@@ -185124,176 +185790,6 @@
         "npm": "boardui"
       },
       "confidence": 0.92
-    },
-    {
-      "id": "cal-com-imran-uxi",
-      "name": "Imran",
-      "url": "https://cal.com/imran.uxi",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Cal.com booking profile for Imran, offering a free 30-minute strategy session.",
-      "title": "Get Your Free Strategy Session / Imran / Cal.com",
-      "about": "Get Your Free Strategy Session",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "if you're building an AI product and want your site to actually convert, this is what I do all day",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=Get+Your+Free+Strategy+Session&meetingProfileName=Imran&meetingImage=https%3A%2F%2Flh3.googleusercontent.com%2Fa%2FACg8ocKsxLtBIjBrO3o6LRb_cUeTcmDulaHdfh54kxQSuSeDwZ7L2QJTtQ%3Ds96-c&names=Imran&usernames=imran.uxi&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "schedule a call",
-        "appointment scheduling",
-        "free consultation",
-        "strategy session",
-        "30 minute meeting",
-        "meeting scheduler",
-        "calendar booking"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.5
-    },
-    {
-      "id": "cal-com-imran-uxi-30min-user-imran-uxi",
-      "name": "Get Your Free Strategy Session",
-      "url": "https://cal.com/imran.uxi/30min?user=imran.uxi",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Bookable 30-minute strategy session event page for Imran on Cal.com.",
-      "title": "Get Your Free Strategy Session / Imran / Cal.com",
-      "about": "Get Your Free Strategy Session",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "if you're building an AI product and want your site to actually convert, this is what I do all day",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=Get+Your+Free+Strategy+Session&meetingProfileName=Imran&meetingImage=https%3A%2F%2Flh3.googleusercontent.com%2Fa%2FACg8ocKsxLtBIjBrO3o6LRb_cUeTcmDulaHdfh54kxQSuSeDwZ7L2QJTtQ%3Ds96-c&names=Imran&usernames=imran.uxi&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "schedule a call",
-        "appointment scheduling",
-        "strategy session",
-        "30 minute meeting",
-        "free consultation",
-        "meeting scheduler",
-        "calendar booking"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.5
-    },
-    {
-      "id": "cal-com-maazh-discovery",
-      "name": "Introduction Call",
-      "url": "https://cal.com/maazh/discovery",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Cal.com booking page for an introduction call with Maaz Hasan.",
-      "title": "Introduction Call / Maaz Hasan / Cal.com",
-      "about": "Introduction Call",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "Pouring your energy into a course only for your website to flop is 𝗳𝗿𝘂𝘀𝘁𝗿𝗮𝘁𝗶𝗻𝗴 I design landing pages that convert visitors into eager students Reach out and lets get started!",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=Introduction+Call&meetingProfileName=Maaz+Hasan&meetingImage=https%3A%2F%2Fcal.com%2Fapi%2Favatar%2Fa7de22d9-57e6-4245-8d06-5e57b120ebc3.png&names=Maaz+Hasan&usernames=maazh&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "introduction call",
-        "discovery call",
-        "schedule a call",
-        "appointment scheduling",
-        "meeting scheduler",
-        "calendar booking"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.5
     },
     {
       "id": "codepen-io",
@@ -186559,9 +187055,10 @@
       "url": "https://gestalt.pinterest.systems",
       "domain": "gestalt.pinterest.systems",
       "kind": "site",
-      "desc": "Pinterest's design system: foundations and React UI components with docs and examples.",
+      "desc": "Pinterest's design system: guidelines and foundations plus a documented React component library.",
       "categories": [
-        "components"
+        "components",
+        "design-rules"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -186579,7 +187076,68 @@
         "detail": "home -> 200 | https://gestalt.pinterest.systems/llms.txt -> html; https://gestalt.pinterest.systems/llms-full.txt -> html",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "The design system behind Pinterest: foundations (colour, typography, iconography, design principles), guidelines and patterns, and a React component library documented with examples. The React package (gestalt on npm) is deprecated as of November 2025 but the docs and code remain available for reference.",
+      "elements": [
+        "accordion",
+        "avatar",
+        "badge",
+        "banner",
+        "button",
+        "chart",
+        "checkbox",
+        "date-picker",
+        "dropdown",
+        "input",
+        "list",
+        "modal",
+        "popover",
+        "select",
+        "tabs"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "design system",
+        "react",
+        "react component library",
+        "ui component",
+        "component guideline",
+        "iconography",
+        "design principle",
+        "typography",
+        "pattern",
+        "date picker",
+        "popover",
+        "modal",
+        "avatar",
+        "badge",
+        "chart"
+      ],
+      "type": "design-system",
+      "contains": [
+        "React component library with comprehensive guidelines and best practices",
+        "foundations: colour, typography, iconography, design principles",
+        "samples include accordion, avatar, badge, button, chart, date picker, modal, popover, tabs",
+        "83 catalogued docs pages",
+        "npm package gestalt, Apache-2.0; repo deprecated November 2025 at v177.0.13 (4.4k stars)"
+      ],
+      "formats": [
+        "code",
+        "npm-package",
+        "docs"
+      ],
+      "stack": [
+        "react",
+        "css"
+      ],
+      "pricing": "free",
+      "license": "Apache-2.0",
+      "related": {
+        "repo": "https://github.com/pinterest/gestalt",
+        "docs": "https://gestalt.pinterest.systems",
+        "npm": "gestalt"
+      },
+      "confidence": 0.9
     },
     {
       "id": "gestalt-pinterest-systems-ios-overview",
@@ -189442,80 +190000,6 @@
       "confidence": 0.75
     },
     {
-      "id": "megmcclain-com",
-      "name": "Meg McClain Voiceover",
-      "url": "https://megmcclain.com",
-      "domain": "megmcclain.com",
-      "kind": "site",
-      "desc": "Portfolio site of voice actor Meg McClain: demo reels for commercials, animation, games and apps, plus roles, clients and studio setup.",
-      "title": "Meg McClain Voiceover",
-      "categories": [
-        "media"
-      ],
-      "mentions": 1,
-      "note": "@DevilArtemisX Hi there! Thank you so much for the opportunity. You can find my demos on my website at -- I specialize in anime, animation, mobile apps, video games, toys, children's media, and more! 😊 Have an awesome day!",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://megmcclain.com/llms.txt",
-          "status": 200,
-          "bytes": 2735,
-          "title": "MegMcClainVO",
-          "links": 3
-        },
-        "sitemap": {
-          "url": "https://megmcclain.com/sitemap.xml",
-          "status": 200,
-          "bytes": 154
-        },
-        "preview": {
-          "url": "https://static.wixstatic.com/media/f5bdea_5f470b3f2f504c119c3ff962493a4844%7Emv2.png/v1/fit/w_2500,h_1330,al_c/f5bdea_5f470b3f2f504c119c3ff962493a4844%7Emv2.png",
-          "type": "image/png",
-          "bytes": 17178,
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "ok",
-      "about": "Voice-over portfolio and booking site: audio demo players for commercial, animation, children's promo and K-12 game and app work, a highlighted-roles list with client credits, and a home studio gear rundown (Neumann TLM 103, SSL 2, Source-Connect). Built on Wix; publishes an MCP endpoint so AI agents can read business details and search the site.",
-      "keywords": [
-        "voiceover",
-        "voice actor",
-        "voice acting",
-        "demo reel",
-        "voice demo",
-        "anime voice",
-        "video game voice",
-        "commercial voiceover",
-        "character voice",
-        "dubbing",
-        "narration",
-        "children's media",
-        "voiceover portfolio",
-        "home studio gear",
-        "audition"
-      ],
-      "type": "asset-library",
-      "contains": [
-        "audio demos: commercial, animation, children's promo, K-12 mobile games & apps",
-        "credits include Angels of Death, Fairy Tail Final, Fire Force, Goblin Slayer, Cygames and Yu-Gi-Oh",
-        "highlighted roles and client sections",
-        "home studio gear list: Neumann TLM 103, SSL 2, Audition, Twisted Wave, Source-Connect",
-        "Wix-powered MCP endpoint for AI agent access"
-      ],
-      "formats": [
-        "links"
-      ],
-      "confidence": 0.7
-    },
-    {
       "id": "microsoft-github-io-apm",
       "name": "APM – Agent Package Manager",
       "url": "https://microsoft.github.io/apm",
@@ -191794,56 +192278,6 @@
       "metadata": "blocked"
     },
     {
-      "id": "themousist-co-za",
-      "name": "themousist.co.za",
-      "url": "https://themousist.co.za",
-      "domain": "themousist.co.za",
-      "kind": "site",
-      "desc": "Placeholder site pointing visitors to its social profiles and a full creative portfolio while the site is being redesigned.",
-      "categories": [
-        "inspiration"
-      ],
-      "mentions": 1,
-      "note": "BizAlive @TheMousistcoza offers the following services: Photography | Videography | Graphic Design | Animation | Mobile Apps and Talent Acquisition. Website: Mobile: 082 665 8439 #TuesdayMotivation",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "no og:image"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://themousist.co.za/llms.txt -> 404; https://themousist.co.za/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "about": "A one-screen holding page headed \"Welcome to Our Playground!\" that says the space is being revisited, with links to Facebook, Instagram and Twitter/X as stand-ins for the work, plus a \"Full Creative Portfolio\". Project and portfolio paths on the domain return 404.",
-      "keywords": [
-        "portfolio",
-        "creative portfolio",
-        "holding page",
-        "placeholder site",
-        "under construction",
-        "social profile",
-        "coming soon"
-      ],
-      "type": "gallery",
-      "contains": [
-        "one placeholding screen: \"Welcome to Our Playground!\"",
-        "links to Facebook, Instagram and Twitter/X",
-        "points to a full creative portfolio",
-        "/portfolio and /work return 404"
-      ],
-      "formats": [
-        "links"
-      ],
-      "confidence": 0.35
-    },
-    {
       "id": "ui-shadcn-com-docs-components-base-empty",
       "name": "Empty",
       "url": "https://ui.shadcn.com/docs/components/base/empty",
@@ -193207,53 +193641,6 @@
       "confidence": 0.8
     },
     {
-      "id": "axiom-trade-t-0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23-uhfr-chain-robi",
-      "name": "Axiom",
-      "url": "https://axiom.trade/t/0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23/@uhfr?chain=robinhood",
-      "domain": "axiom.trade",
-      "kind": "page",
-      "desc": "Axiom trading terminal page for a token on the Robinhood chain; the page renders with JavaScript, so little was readable.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "Chart &amp; trade"
-      ],
-      "note": "Chart &amp; trade",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "url": "https://axiom-assets-v2.axiom-cdn.io/images/social-preview.jpg",
-          "type": "image/jpeg",
-          "bytes": 807907,
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://axiom.trade/llms.txt -> 404; https://axiom.trade/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "about": "Token page on Axiom, a DeFi trading terminal described as \"The Gateway to DeFi\", for a token contract address on the Robinhood chain. The page renders with JavaScript, so only the title, meta description and social preview image could be read; the crawl found no page text and no links.",
-      "keywords": [
-        "trading terminal",
-        "defi",
-        "token",
-        "crypto trading",
-        "on-chain trading",
-        "chart",
-        "robinhood chain",
-        "web3"
-      ],
-      "confidence": 0.3
-    },
-    {
       "id": "axonprotocol-site",
       "name": "AXON Protocol",
       "url": "https://axonprotocol.site",
@@ -193384,117 +193771,6 @@
       ],
       "pricing": "free",
       "confidence": 0.7
-    },
-    {
-      "id": "basedbot-app-token-robinhood-0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23",
-      "name": "BasedBot",
-      "url": "https://basedbot.app/token/robinhood/0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23",
-      "domain": "basedbot.app",
-      "kind": "page",
-      "desc": "Token trading page on the BasedBot on-chain trading terminal; the page renders with JavaScript, so little was readable.",
-      "title": "BasedBot",
-      "about": "A single token's page on basedbot.app, described as \"BasedBot Terminal, the fastest way to trade on-chain\". The page renders with JavaScript, so only the title, meta description, navigation (Discover, Pulse, Trackers, Portfolio, Rewards) and the chain switcher (ETH, SOL, BNB) could be read; no token details were available.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "url": "https://basedbot.app/og-v2.jpg",
-          "type": "image/webp",
-          "bytes": 78360,
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://basedbot.app/llms.txt -> 404; https://basedbot.app/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "trading terminal",
-        "on-chain trading",
-        "token",
-        "crypto trading",
-        "trading bot",
-        "portfolio tracker",
-        "copy trading",
-        "token sniper",
-        "multichart",
-        "robinhood chain",
-        "solana",
-        "ethereum",
-        "bnb"
-      ],
-      "confidence": 0.3
-    },
-    {
-      "id": "cal-com-amena-s-15min-overlaycalendar-true-layout-mobile",
-      "name": "15 Min Meeting",
-      "url": "https://cal.com/amena-s/15min?overlayCalendar=true&layout=mobile",
-      "domain": "cal.com",
-      "kind": "page",
-      "desc": "Booking page for a 15-minute meeting with Amena Sabuwala, hosted on Cal.com.",
-      "title": "15 Min Meeting / Amena Sabuwala / Cal.com",
-      "about": "Cal.com scheduling page where visitors book a 15-minute meeting with Amena Sabuwala. The booking app renders client-side, so only the page's title and description are readable.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "But don't worry, now I re design landing pages for $500 Book a call to get started",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://cal.com/llms.txt",
-          "status": 200,
-          "bytes": 8167,
-          "links": 0
-        },
-        "sitemap": {
-          "url": "https://cal.com/sitemap.xml",
-          "status": 200,
-          "bytes": 130
-        },
-        "preview": {
-          "url": "https://cal.com/api/social/og/image?type=meeting&title=15+Min+Meeting&meetingProfileName=Amena+Sabuwala&meetingImage=https%3A%2F%2Fcal.com%2Fapi%2Favatar%2F01087b38-dbae-419f-8486-485a9f09dc96.png&names=Amena+Sabuwala&usernames=amena-s&v=84f5340f",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "booking page",
-        "meeting scheduler",
-        "schedule a meeting",
-        "appointment booking",
-        "cal.com",
-        "calendar booking",
-        "scheduling link",
-        "15 minute meeting"
-      ],
-      "contains": [
-        "15-minute meeting booking page",
-        "hosted by Amena Sabuwala",
-        "runs on Cal.com"
-      ],
-      "related": {
-        "parent": "cal-com"
-      },
-      "confidence": 0.6
     },
     {
       "id": "canvasui-dev-components",
@@ -194642,35 +194918,6 @@
       "confidence": 0.7
     },
     {
-      "id": "get-boringmarketing-com-saasplaybook",
-      "name": "Saasplaybook (get.boringmarketing.com)",
-      "url": "https://get.boringmarketing.com/saasplaybook",
-      "domain": "get.boringmarketing.com",
-      "kind": "page",
-      "desc": "We created a solid outline then filled the gaps with AI. It’s like using ChatGPT for writing. It gives you a great start. Check this AI-assisted lead magnet out that helps SaaS design landing pages th",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "We created a solid outline then filled the gaps with AI. It’s like using ChatGPT for writing. It gives you a great start. Check this AI-assisted lead magnet out that helps SaaS design landing pages that attract AND convert traffic organically",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "robots.txt unreadable (unknown certificate verification error)"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (network) | https://get.boringmarketing.com/llms.txt -> robots.txt unreadable (network); https://get.boringmarketing.com/llms-full.txt -> robots.txt unreadable (network)",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
-    },
-    {
       "id": "github-com-aider-ai-aider",
       "name": "Aider",
       "url": "https://github.com/Aider-AI/aider",
@@ -195568,48 +195815,6 @@
         "docs": "https://sparkbites.dev/design-bites"
       },
       "confidence": 0.9
-    },
-    {
-      "id": "github-com-features-copilot",
-      "name": "features/copilot",
-      "url": "https://github.com/features/copilot",
-      "domain": "github.com",
-      "kind": "repo",
-      "desc": "GitHub Copilot · Your AI coding agent",
-      "title": "GitHub Copilot · Your AI coding agent",
-      "about": "GitHub is where people build software. More than 150 million people use GitHub to discover, fork, and contribute to over 420 million projects.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "GitHub Copilot"
-      ],
-      "note": "GitHub Copilot",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "elements": [
-        "features",
-        "ai-agent-ui"
-      ],
-      "elements_from": "hints",
-      "probe": {
-        "preview": {
-          "url": "https://images.ctfassets.net/8aevphvgewt8/4KxWJH8PVVXdqBLs1V3UJ8/8926c7d150a8b8f3bf33c1c8a133724b/github-copilot-social-img.png",
-          "type": "image/png",
-          "bytes": 349739,
-          "from": "probe"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
     },
     {
       "id": "github-com-hasi98-designpull",
@@ -199421,34 +199626,6 @@
       "confidence": 0.7
     },
     {
-      "id": "business-adobe-com-blog-adobe-experience-manager-journey-optimizer-claud",
-      "name": "Adobe experience manager journey optimizer claude design (business.adobe.com)",
-      "url": "https://business.adobe.com/blog/adobe-experience-manager-journey-optimizer-claude-design",
-      "domain": "business.adobe.com",
-      "kind": "page",
-      "desc": "",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "timeout"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> timeout | https://business.adobe.com/llms.txt -> 404; https://business.adobe.com/llms-full.txt -> 404",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
-    },
-    {
       "id": "camarabilbao-com-event-acelerapyme-claude-design-ia-reinventando-diseno",
       "name": "Claude Design: la IA que está reinventando el diseño",
       "url": "https://camarabilbao.com/event/acelerapyme-claude-design-ia-reinventando-diseno",
@@ -201634,37 +201811,6 @@
       "confidence": 0.9
     },
     {
-      "id": "github-com-dammy-the-traveller-banking-wallet-system",
-      "name": "Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
-      "url": "https://github.com/Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
-      "domain": "github.com",
-      "kind": "repo",
-      "desc": "GitHub - Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
-      "title": "GitHub - Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
-      "about": "Contribute to Dammy-The-Traveller/BANKING-WALLET-SYSTEM development by creating an account on GitHub.",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "note": "No Spring Boot. No frameworks. No AI coding agent. Just Java + VS Code + GitHub + ChatGPT as my reviewer. Next thing i will be implementing will be: transactions + deposits + withdrawals. Let’s see how far and how fast I can take this GITHUB link",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "generated GitHub card"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
-    },
-    {
       "id": "github-com-florianbruniaux-claude-code-ultimate-guide",
       "name": "Claude Code Ultimate Guide",
       "url": "https://github.com/FlorianBruniaux/claude-code-ultimate-guide",
@@ -203717,52 +203863,6 @@
       "confidence": 0.9
     },
     {
-      "id": "instantfind-me-danieldesignzz",
-      "name": "Daniel Allison - Product Designer",
-      "url": "https://instantfind.me/danieldesignzz",
-      "domain": "instantfind.me",
-      "kind": "page",
-      "desc": "InstantFind profile page of a product designer with 4 years of experience in motion, animation and illustration work.",
-      "title": "InstantFind",
-      "about": "A professional profile page published on InstantFind, a service for creating profile pages, for a product designer with 4 years of experience (1 year remote) working on digital products with motion, animation and illustration. Only the title and meta description were readable; the rest of the profile is rendered by JavaScript.",
-      "categories": [
-        "motion"
-      ],
-      "mentions": 1,
-      "note": "@semochkin_alex @relate_studio Middle+/Senior Digital Designer here. Web3, FinTech, SaaS + AI. Portfolio: shipped design systems, complex dashboards, and live prototypes. Would love to chat.",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "url": "https://instantfind.me/danieldesignzz/opengraph-image?26d119bd9fe8e7f3",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "no-endpoint",
-        "detail": "home -> 200 | https://instantfind.me/llms.txt -> html; https://instantfind.me/llms-full.txt -> html",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "partial",
-      "keywords": [
-        "profile page",
-        "portfolio",
-        "product designer",
-        "motion design",
-        "animation",
-        "illustration",
-        "design portfolio",
-        "remote designer",
-        "digital product design",
-        "designer profile"
-      ],
-      "confidence": 0.5
-    },
-    {
       "id": "iwmentor-com-products-live-events-build-ai-agent-copilot-studio-septembe",
       "name": "Build Your No-Code AI Agent (iwmentor.com)",
       "url": "https://iwmentor.com/products/live_events/build-ai-agent-copilot-studio-september",
@@ -203961,10 +204061,10 @@
       "url": "https://madewithreactjs.com",
       "domain": "madewithreactjs.com",
       "kind": "site",
-      "desc": "Showcase of websites, apps and UI component libraries built with React.",
+      "desc": "Showcase of 1,171 websites, apps, UI component libraries and templates built with React.",
       "categories": [
-        "components",
-        "inspiration"
+        "inspiration",
+        "components"
       ],
       "mentions": 1,
       "origin": "x-community",
@@ -203985,7 +204085,40 @@
         "detail": "home -> 200 | https://madewithreactjs.com/llms.txt -> 404; https://madewithreactjs.com/llms-full.txt -> 404",
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A community showcase of projects made with React.js: websites, apps, UI component libraries, frameworks, templates, dev tools and native apps. Projects are listed as cards with topic tags and their own pages, sorted into categories (UI components, frameworks, dashboards, templates, tables, animation ...); sponsored entries are marked.",
+      "keywords": [
+        "react",
+        "react.js",
+        "showcase",
+        "gallery",
+        "website showcase",
+        "app showcase",
+        "ui library",
+        "ui component",
+        "component library",
+        "template",
+        "admin dashboard",
+        "open source project",
+        "web app",
+        "react native",
+        "developer tool",
+        "inspiration"
+      ],
+      "type": "gallery",
+      "contains": [
+        "1,171 catalogued projects",
+        "categories: UI components, frameworks, templates, boilerplates, dashboards, utilities, tables, animation, native, apps",
+        "community submissions and newsletter",
+        "projects have their own pages with topic tags",
+        "sponsored placements marked"
+      ],
+      "formats": [
+        "screenshots",
+        "links"
+      ],
+      "pricing": "free",
+      "confidence": 0.85
     },
     {
       "id": "madewithreactjs-com-billing-sdk",
@@ -204518,40 +204651,6 @@
       "pricing": "freemium",
       "license": "proprietary",
       "confidence": 0.85
-    },
-    {
-      "id": "muse-6m9-pages-dev-jobs",
-      "name": "momo.space (muse-6m9.pages.dev)",
-      "url": "https://muse-6m9.pages.dev/jobs",
-      "domain": "muse-6m9.pages.dev",
-      "kind": "page",
-      "desc": "momo.space",
-      "title": "momo.space",
-      "about": "Your visual inspiration stash",
-      "categories": [
-        "inspiration"
-      ],
-      "mentions": 1,
-      "labels": [
-        "More jobs we found"
-      ],
-      "note": "More jobs we found",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "none": "robots.txt unreadable (timeout)"
-        }
-      },
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (timeout) | https://muse-6m9.pages.dev/llms.txt -> robots.txt unreadable (timeout); https://muse-6m9.pages.dev/llms-full.txt -> robots.txt unreadable (timeout)",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "missing"
     },
     {
       "id": "note-com-note-suke-n-nbf5980eb80ad-sub-rt-share-pb",
@@ -206157,74 +206256,6 @@
       "related": {
         "npm": "suluu"
       },
-      "confidence": 0.9
-    },
-    {
-      "id": "support-claude-com-en-articles-13456702-claude-code-claude-cowork-and-cl",
-      "name": "Claude Code, Claude Cowork, and Claude Design guest passes",
-      "url": "https://support.claude.com/en/articles/13456702-claude-code-claude-cowork-and-claude-design-guest-passes",
-      "domain": "support.claude.com",
-      "kind": "page",
-      "desc": "Help-center article on the guest passes that Pro and Max subscribers can share as seven-day free trials.",
-      "title": "Claude Code, Claude Cowork, and Claude Design guest passes / Claude Help Center",
-      "categories": [
-        "dev-ai-tools"
-      ],
-      "mentions": 1,
-      "labels": [
-        "Claudeの紹介で7日間無料トライアルやってる"
-      ],
-      "note": "Claudeの紹介で7日間無料トライアルやってる",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "llms": {
-          "url": "https://support.claude.com/llms.txt",
-          "status": 200,
-          "bytes": 8190,
-          "title": "Claude Help Center",
-          "links": 63
-        },
-        "sitemap": {
-          "url": "https://support.claude.com/sitemap.xml",
-          "status": 200,
-          "bytes": 7800
-        },
-        "preview": {
-          "none": "crawl og:image: network error"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "corpus:llms.txt",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "ok",
-      "about": "Claude Help Center article explaining the guest pass program: eligible Pro and Max subscribers get a limited number of referral links to share, and each pass gives a recipient seven days of free access to the Claude Pro plan, including Claude Code, Claude Cowork and Claude Design. It covers who can send passes, how to send them (for example via the /passes command in Claude Code), what recipients get, first-come first-served redemption and referral overage credits.",
-      "keywords": [
-        "guest pass",
-        "free trial",
-        "referral link",
-        "claude code",
-        "claude cowork",
-        "claude design",
-        "pro plan",
-        "max plan",
-        "subscription",
-        "help center",
-        "credit",
-        "seven day trial"
-      ],
-      "type": "article",
-      "contains": [
-        "seven-day free access to the Claude Pro plan per guest pass",
-        "only eligible Pro and Max subscribers can send passes",
-        "send and track passes in Claude Code, Desktop settings or Claude Design settings",
-        "recipients must be new to paid Claude subscriptions",
-        "referee conversion can earn overage credits valid one year"
-      ],
       "confidence": 0.9
     },
     {

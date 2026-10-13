@@ -1,0 +1,36 @@
+{
+  "id": "gestalt-pinterest-systems",
+  "url": "https://gestalt.pinterest.systems",
+  "kind": "site",
+  "hints_hash": "4807245675235b0a",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://gestalt.pinterest.systems", "title": "Welcome to Gestalt - Pinterest's Design System", "status": null},
+    {"url": "https://gestalt.pinterest.systems/components/card", "title": "Card", "status": null},
+    {"url": "https://github.com/pinterest/gestalt", "title": "A set of React UI components that supports Pinterest's design language", "status": 200},
+    {"url": "https://github.com/pinterest/gestalt/blob/HEAD/README.md", "title": "gestalt/README.md at 7c1f32cb621ac75edfad1d549c0306348bcc64ec", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Gestalt",
+  "summary": "Pinterest's design system: guidelines and foundations plus a documented React component library.",
+  "description": "The design system behind Pinterest: foundations (colour, typography, iconography, design principles), guidelines and patterns, and a React component library documented with examples. The React package (gestalt on npm) is deprecated as of November 2025 but the docs and code remain available for reference.",
+  "type": "design-system",
+  "categories": ["components", "design-rules"],
+  "elements": ["accordion", "avatar", "badge", "banner", "button", "chart", "checkbox", "date-picker", "dropdown", "input", "list", "modal", "popover", "select", "tabs"],
+  "keywords": ["design system", "react", "react component library", "ui component", "component guideline", "iconography", "design principle", "typography", "pattern", "date picker", "popover", "modal", "avatar", "badge", "chart"],
+  "contains": [
+    "React component library with comprehensive guidelines and best practices",
+    "foundations: colour, typography, iconography, design principles",
+    "samples include accordion, avatar, badge, button, chart, date picker, modal, popover, tabs",
+    "83 catalogued docs pages",
+    "npm package gestalt, Apache-2.0; repo deprecated November 2025 at v177.0.13 (4.4k stars)"
+  ],
+  "formats": ["code", "npm-package", "docs"],
+  "stack": ["react", "css"],
+  "pricing": "free",
+  "license": "Apache-2.0",
+  "related": {"repo": "https://github.com/pinterest/gestalt", "docs": "https://gestalt.pinterest.systems", "npm": "gestalt", "figma": null, "parent": null},
+  "confidence": 0.9
+}

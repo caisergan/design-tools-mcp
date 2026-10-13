@@ -1,0 +1,39 @@
+{
+  "id": "pixeden-com",
+  "url": "https://pixeden.com",
+  "kind": "site",
+  "hints_hash": "749dbe568b29cff4",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:36:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://pixeden.com", "title": "Inspired Design Resources for Creatives | Pixeden Club", "status": 200},
+    {"url": "https://www.pixeden.com/faq", "title": "Faq | Pixeden Club", "status": 200},
+    {"url": "https://www.pixeden.com/license", "title": "License | Pixeden Club", "status": 200},
+    {"url": "https://www.pixeden.com/graphics", "title": "Premium & Free Graphics | Pixeden Club", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Pixeden",
+  "summary": "Design assets club with free and premium PSD mockups, web elements, text effects, textures and web and print templates.",
+  "description": "A resource club for designers: Photoshop-ready mockups, web elements, text effects, texture packs, backgrounds and print templates (business cards, logos, flyers, brochures, catalogs), plus HTML5 website and Bootstrap admin templates, WordPress themes, email templates and wireframing kits. Resources are royalty-free for personal and commercial projects, free items need only a member account, and a premium membership unlocks the rest from $9 a month.",
+  "type": "asset-library",
+  "categories": ["media", "templates"],
+  "elements": [],
+  "keywords": ["mockup", "psd mockup", "graphic asset", "text effect", "photoshop template", "web template", "wordpress theme", "html template", "business card template", "logo template", "flyer template", "brochure template", "print template", "texture pack", "background graphic", "web element", "design resource", "free asset", "premium asset", "wireframe kit", "resume template", "catalog template"],
+  "contains": [
+    "2,779 product pages measured; 3,620 sitemap URLs",
+    "graphics, mockups, text effects, textures, backgrounds and web elements",
+    "free resources plus a premium membership from $9 a month",
+    "sections: PSD mockups, web elements, HTML5 website templates, WordPress themes, email templates, wireframing",
+    "print templates: business cards, logos, flyers, brochures, catalogs, resumes",
+    "formats: JPG and layered PSD for graphics, HTML/CSS for web templates",
+    "royalty-free for personal and commercial use, no attribution required; no redistribution",
+    "own license; PSD web templates may not be resold as website themes"
+  ],
+  "formats": ["templates"],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}
