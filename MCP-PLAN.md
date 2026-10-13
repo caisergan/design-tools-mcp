@@ -1273,6 +1273,23 @@ Merge order: 27 → 28 → 29 (29 merges main after 27: both edit `get_content`)
   repo items are not found by their repo's words ("toast svelte" misses shadcn-svelte's items); `search_components` with
   several filters that match nothing does not relax them; "21st.dev react components" ranks the subdomain first.
 
+
+### 8.4 Results (2026-10-13) — brief 31, readiness follow-ups (report `reports/31.md`, merged 086a5b1)
+- **Access, the rest:** `registry-access.mjs --unchecked` finds registries the probe never saw answer item JSON (layout found
+  the way `get_component` finds it) — 12 registries, 975 names: **354 items code → gated** (ui.aceternity.com 160 of 237 —
+  `navbar-mega` included —, efferd.com 117, shadcnexamples.com 66 behind a 404 JSON licence wall, shadcn.io 11). Remote-code
+  sample **40/40** source. Not checkable (robots.txt forbids `/r/`): 8bitcn, localmode, thegridcn, 1st-pouf, shadcnstore's
+  48 unlabelled names. Access counts: code 16,753 · gated 24,921.
+- **Previews:** `lib.mjs` converts avif / heic / oversized images with `sips` (macOS) or `magick` to a ≤ 1,280 px jpeg
+  (`DESIGN_RESOURCES_CONVERT=0` turns it off): 100 examples on 25 galleries → embedded **58 → 79**, url only 34 → 13; median
+  1.42 → 0.84 s. navbar.gallery's Adaline mega menu now reaches the model as an image.
+- **Filters that match nothing** relax in `search_components` / `list_pages` (stack → access → variant → element → registry,
+  as few as possible) and say what was dropped.
+- 427 tests; eval equal (tuning nDCG 0.751 → 0.752), 0 unjudged. **e2e:** u31 8/8 ($0.95); coordinator on main 7/8 ($0.86):
+  task 3 (image) passes now; task 5 failed this run — the model searched "BarChart tremor", where tremorlabs/tremor's code
+  item ranks #10 (repo items do not match their repo's words) and six tremor.so docs pages fill the top; it read the source
+  from the docs page instead, without the imports. Next ranking brief: repo words in repo items' fields, a docs page pointing
+  to its project's code item (2B `related.repo`), one registry not filling a `search_components` page.
 ---
 
 ## Final tool surface
