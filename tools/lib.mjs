@@ -1,8 +1,10 @@
 // Shared helpers for the design-tools catalog pipeline.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, accessSync, statSync, mkdtempSync, rmSync, constants as FS } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep, delimiter } from "node:path";
 import { isIP } from "node:net";
+import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const OUT = join(ROOT, "catalog");
@@ -368,7 +370,7 @@ export function headMeta(html, base) {
 
 // ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)
 
-/** get_resource include_preview embeds an image up to this size; there is no image library to downscale a bigger one. */
+/** get_resource include_preview embeds an image up to this size; a bigger one is converted when a tool is on PATH (embedPreview). */
 export const PREVIEW_MAX_BYTES = 300_000;
 export const PREVIEW_TIMEOUT = 10_000;
 const EMBED_TYPES = /^image\/(png|jpeg|gif|webp)$/i;
@@ -399,7 +401,7 @@ export function previewEmbedProblem({ type = "", bytes = 0, cut = false } = {}) 
   if (!/^image\//.test(t)) return `it answers ${t || "no content type"}, not an image`;
   if (!EMBED_TYPES.test(t)) return `${t} is not embedded (png, jpeg, gif and webp only)`;
   if (cut || bytes > PREVIEW_MAX_BYTES)
-    return `it is ${cut ? "over " : ""}${Math.ceil(bytes / 1000)} kB, over the ${PREVIEW_MAX_BYTES / 1000} kB cap (no image library here to downscale it)`;
+    return `it is ${cut ? "over " : ""}${Math.ceil(bytes / 1000)} kB, over the ${PREVIEW_MAX_BYTES / 1000} kB cap`;
   return null;
 }
 
@@ -460,6 +462,171 @@ export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5
     return { url: current, status: res.status, type, bytes: cut ? size : declared || size, data: cut ? null : Buffer.concat(chunks.map((c) => Buffer.from(c))), cut };
   }
   return { problem: `more than ${redirects} redirects` };
+}
+
+// ---------------------------------------------------------------- preview conversion (brief 31)
+// Claude takes png, jpeg, gif and webp. An avif / heic preview (navbar.gallery's Webflow CDN serves every og:image as a
+// literal .avif), or one over the cap, is converted to a jpeg no wider than CONVERT_STEPS[0].width px by a platform tool when
+// one is on PATH — `sips` on macOS, else ImageMagick's `magick` — and embedded when it then fits the cap. No npm dependency
+// (MCP-PLAN decision 1); no tool on PATH = the url, as before. The bytes go through a temp folder under the OS temp dir,
+// removed after; each conversion has a time limit; only raster formats the magic bytes confirm are handed over.
+
+/** Bytes of an image read to convert it (a bigger one keeps its url). */
+export const CONVERT_INPUT_MAX = 6_000_000;
+/** One conversion, every step included. */
+export const CONVERT_TIMEOUT = 8_000;
+// the second step only when the first is still over the cap (a tall full-page shot)
+export const CONVERT_STEPS = [
+  { width: 1280, quality: 80 },
+  { width: 800, quality: 70 },
+];
+const CONVERT_MAX_PIXELS = 60_000_000; // a decompression bomb is refused before it is decoded
+const CONVERT_EXT = { "image/avif": "avif", "image/heic": "heic", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/bmp": "bmp", "image/tiff": "tiff" };
+
+/** The raster type an image's first bytes show (avif, heic, png, jpeg, gif, webp, bmp, tiff), else null — never svg or html. */
+export function sniffImageType(data) {
+  if (!data || data.length < 12) return null;
+  const ascii = (a, b) => data.toString("latin1", a, b);
+  if (data[0] === 0x89 && ascii(1, 4) === "PNG") return "image/png";
+  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return "image/jpeg";
+  if (ascii(0, 4) === "GIF8") return "image/gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(0, 2) === "BM") return "image/bmp";
+  if (ascii(0, 4) === "II*\0" || ascii(0, 4) === "MM\0*") return "image/tiff";
+  if (ascii(4, 8) === "ftyp") {
+    const brand = ascii(8, 12);
+    if (/^avi[fs]$/.test(brand)) return "image/avif";
+    if (/^(hei[cx]|hev[cx]|mif1|msf1)$/.test(brand)) return "image/heic";
+  }
+  return null;
+}
+
+const isExecutable = (file) => {
+  try {
+    accessSync(file, FS.X_OK);
+    return statSync(file).isFile();
+  } catch {
+    return false;
+  }
+};
+
+/** The converter on this machine: { name: "sips" | "magick", bin } (sips on macOS first), or null. `path` etc. are seams. */
+export function findConverter({ path = process.env.PATH || "", platform = process.platform, executable = isExecutable } = {}) {
+  const dirs = path.split(delimiter).filter(Boolean);
+  const which = (name) => dirs.map((d) => join(d, name)).find((f) => executable(f)) || null;
+  const sips = platform === "darwin" ? which("sips") : null;
+  if (sips) return { name: "sips", bin: sips };
+  const magick = which("magick");
+  return magick ? { name: "magick", bin: magick } : null;
+}
+
+/** Run a tool → { stdout }; killed (SIGKILL) past `timeout` ms (the error then has `killed`). stdin is closed. */
+function runTool(bin, args, { timeout }) {
+  return new Promise((ok, fail) => {
+    let child;
+    try {
+      child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    } catch (e) {
+      return fail(e);
+    }
+    const out = [];
+    const err = [];
+    let killed = false;
+    const timer = setTimeout(() => {
+      killed = true;
+      child.kill("SIGKILL");
+    }, Math.max(1, timeout));
+    child.stdout.on("data", (d) => out.length < 64 && out.push(d));
+    child.stderr.on("data", (d) => err.length < 16 && err.push(d));
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      fail(e);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (killed) return fail(Object.assign(new Error(`killed after ${timeout} ms`), { killed: true }));
+      if (code !== 0) return fail(new Error(`exit ${code}: ${Buffer.concat(err).toString().trim().slice(0, 200)}`));
+      ok({ stdout: Buffer.concat(out).toString() });
+    });
+  });
+}
+
+/**
+ * Convert one image to a jpeg ≤ `max` bytes, no wider than CONVERT_STEPS[0].width px (never upscaled) → { data, width,
+ * height, step } or { problem }. `run(bin, args, { timeout })` is the process seam (tests stub it); `tmp` the parent folder
+ * of the temp folder, which is always removed.
+ */
+export async function convertImage(data, { converter, max = PREVIEW_MAX_BYTES, timeout = CONVERT_TIMEOUT, run = runTool, tmp = tmpdir(), now = Date.now } = {}) {
+  if (!converter) return { problem: "no converter on this machine" };
+  const type = sniffImageType(data);
+  if (!type) return { problem: "its bytes are not a raster image this server converts" };
+  const end = now() + timeout;
+  const left = () => end - now();
+  const failed = (e) => ({ problem: e?.killed ? `no result within ${timeout / 1000} s` : `${converter.name} failed (${String(e?.message || e).split("\n")[0].slice(0, 120)})` });
+  let dir;
+  try {
+    dir = mkdtempSync(join(tmp, "design-preview-"));
+    const input = join(dir, `in.${CONVERT_EXT[type]}`);
+    const output = join(dir, "out.jpg");
+    writeFileSync(input, data);
+    let width = 0;
+    let height = 0;
+    if (converter.name === "sips") {
+      // sips -Z / --resampleWidth also upscale: read the size first and resample only a wider image
+      const { stdout } = await run(converter.bin, ["-g", "pixelWidth", "-g", "pixelHeight", input], { timeout: left() });
+      width = Number(/pixelWidth:\s*(\d+)/.exec(stdout)?.[1]) || 0;
+      height = Number(/pixelHeight:\s*(\d+)/.exec(stdout)?.[1]) || 0;
+      if (!width || !height) return { problem: `${converter.name} could not read its size` };
+      if (width * height > CONVERT_MAX_PIXELS) return { problem: `${width}×${height} px is too big to convert` };
+    }
+    for (const [n, step] of CONVERT_STEPS.entries()) {
+      if (left() <= 0) return { problem: `no result within ${timeout / 1000} s` };
+      rmSync(output, { force: true });
+      const args =
+        converter.name === "sips"
+          ? ["-s", "format", "jpeg", "-s", "formatOptions", String(step.quality), ...(width > step.width ? ["--resampleWidth", String(step.width)] : []), input, "--out", output]
+          : ["-limit", "width", "20000", "-limit", "height", "20000", "-limit", "area", "60MP", `${CONVERT_EXT[type].replace("jpg", "jpeg")}:${input}[0]`, "-auto-orient", "-resize", `${step.width}x>`, "-strip", "-quality", String(step.quality), `jpeg:${output}`];
+      await run(converter.bin, args, { timeout: left() });
+      let out;
+      try {
+        out = readFileSync(output);
+      } catch {
+        return { problem: `${converter.name} wrote no file` };
+      }
+      if (sniffImageType(out) !== "image/jpeg") return { problem: `${converter.name} did not write a jpeg` };
+      if (out.length <= max) return { data: out, width: width ? Math.min(width, step.width) : null, step: n };
+      if (n === CONVERT_STEPS.length - 1) return { problem: `still ${Math.ceil(out.length / 1000)} kB as a ${step.width} px jpeg, over the ${max / 1000} kB cap` };
+    }
+    return { problem: "no step ran" };
+  } catch (e) {
+    return failed(e);
+  } finally {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * A fetchImage result → { note, image? }: embedded as it is when the rules allow, else converted when a converter is given
+ * and the image is avif / heic / another raster type or over the cap, else the url and why. `convert` is a seam.
+ */
+export async function embedPreview(got, url, { converter = null, convert = convertImage } = {}) {
+  if (got.problem) return { note: `preview not embedded: ${got.problem} — open ${url}` };
+  if (got.status !== 200) return { note: `preview not embedded: ${url} -> HTTP ${got.status}` };
+  const why = previewEmbedProblem(got);
+  if (!why && got.data) return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
+  // a converter takes what fetchImage read whole (≤ CONVERT_INPUT_MAX) and what its bytes show to be a raster image
+  if (converter && got.data && !got.cut && sniffImageType(got.data)) {
+    const c = await convert(got.data, { converter });
+    const was = `${String(got.type || "?").split(";")[0]}, ${Math.ceil(got.data.length / 1000)} kB`;
+    if (c.data)
+      return {
+        note: `preview image attached (image/jpeg, ${Math.ceil(c.data.length / 1000)} kB${c.width ? `, ${c.width} px wide` : ""}; converted from ${was} with ${converter.name})`,
+        image: { data: c.data.toString("base64"), mimeType: "image/jpeg" },
+      };
+    return { note: `preview not embedded: ${why || "empty body"}; converting it failed: ${c.problem} — open ${url}` };
+  }
+  const tooBig = converter && (got.cut || got.bytes > CONVERT_INPUT_MAX) ? ` (over the ${CONVERT_INPUT_MAX / 1_000_000} MB a conversion reads)` : "";
+  return { note: `preview not embedded: ${why || "empty body"}${tooBig} — open ${url}` };
 }
 
 // ---------------------------------------------------------------- screenshots (MCP-PLAN 6.6)

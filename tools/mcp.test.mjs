@@ -5,11 +5,11 @@
 // a second server negotiates 2025-03-26 for the older protocol.
 import { test, expect, beforeAll, afterAll } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
-import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls } from "./lib.mjs";
+import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls, repoParts } from "./lib.mjs";
 import { buildIndex, writeIndexFiles, descriptionsFile } from "./search.mjs";
 import { schemaProblems as validateSchema } from "./json-schema.mjs";
 
@@ -322,7 +322,8 @@ test("tools carry titles and read-only annotations", async () => {
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
   // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_500);
+  // + search_components' and list_pages' `relaxed` (brief 31)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_800);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
@@ -1352,7 +1353,17 @@ test("repo items: a tree component and a repo registry item are code items with 
 });
 
 test("a repo folder holding only the tree cache is not shown as a local copy", async () => {
-  const r = (await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks" })).structuredContent.resource;
+  // a repo of the catalog whose corpus folder holds caches only (the shared corpus fills: ephraimduncan__blocks got its
+  // README.md on 2026-10-13, d05b415)
+  const caches = new Set(["tree.json", "skills.json", "screenshots"]);
+  const repo = realCatalog().items.find((e) => {
+    if (e.kind !== "repo") return false;
+    const p = repoParts(e.url);
+    const dir = p && join(FILE.corpus, "repos", `${p.owner}__${p.repo}`);
+    return dir && existsSync(join(dir, "tree.json")) && readdirSync(dir).every((f) => caches.has(f));
+  });
+  if (!repo) return; // every cached repo has a copy now: nothing to check
+  const r = (await callTool("get_resource", { ref: repo.id })).structuredContent.resource;
   expect(r.local_copy).toBeNull();
 });
 
@@ -1601,4 +1612,56 @@ test("include_preview on an item: a disabled host or a non-https page is never f
     s.stop();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// ------------------------------------------------------------------ brief 31: filters that match nothing relax
+
+test("search_components: filters that together match nothing answer with the closest relaxation, and say so", async () => {
+  // e2e task 1's first call: only reactbits ships stack builds, and it has no mega-menu navbar
+  const args = { element: "navbar", variant: "mega-menu", access: "code", stack: "ts-tw" };
+  const r = await callTool("search_components", args);
+  const text = textOf(r);
+  expect(text.split("\n")[0]).toMatch(/^No component matches element="navbar" variant="mega-menu" access="code" stack="ts-tw" together\. Dropped stack="ts-tw": \d+ match without it\./);
+  const sc = r.structuredContent;
+  expect(sc.relaxed).toEqual({ dropped: ["stack"], matches: sc.total });
+  expect(sc.filters).toEqual({ element: "navbar", variant: "mega-menu", registry: null, access: "code", stack: "ts-tw" }); // what was asked
+  expect(sc.hits.length).toBeGreaterThan(0);
+  for (const h of sc.hits) {
+    expect(h.access).toBe("code");
+    expect(h.elements).toContain("navbar");
+    expect(h.kinds).toContain("mega-menu");
+  }
+  expect(Buffer.byteLength(textOf(await plainCall("search_components", args)))).toBeLessThanOrEqual(3_000);
+  // the registry the agent chose is dropped last: stack and access go first, navbar.gallery's pages stay
+  const site = await callTool("search_components", { query: "mega menu", element: "navbar", registry: "navbar.gallery", access: "code", stack: "ts-tw" });
+  expect(site.structuredContent.relaxed.dropped).toEqual(["stack", "access"]);
+  expect(textOf(site).split("\n")[0]).toMatch(/Dropped stack="ts-tw" and access="code": \d+ match without them\./);
+  expect(site.structuredContent.hits.every((h) => h.registry === "navbar-gallery")).toBe(true);
+  // the fewest drops at the earliest place in the order: access and element go, the registry and its stack stay
+  const rb = (await callTool("search_components", { element: "footer", registry: "reactbits.dev", access: "gated", stack: "js-css" })).structuredContent;
+  expect(rb.relaxed.dropped).toEqual(["access", "element"]);
+  expect(rb.hits.every((h) => h.registry === "reactbits-dev" && h.stacks.includes("js-css"))).toBe(true);
+});
+
+test("search_components relaxes nothing that already matches, never drops the query words, and keeps a valid call", async () => {
+  const ok = (await callTool("search_components", { element: "navbar", variant: "mega-menu", limit: 3 })).structuredContent;
+  expect(ok.relaxed).toBeNull();
+  const none = await callTool("search_components", { query: "zzqxvqq", element: "navbar", stack: "ts-tw" });
+  expect(none.structuredContent.relaxed).toBeNull();
+  expect(textOf(none)).toMatch(/^No component matches query="zzqxvqq"/);
+  // element + stack, no query: dropping the element would leave a stack-only call, so only the stack can go
+  const two = (await callTool("search_components", { element: "pricing", stack: "ts-tw" })).structuredContent;
+  expect(two.relaxed?.dropped ?? ["stack"]).toEqual(["stack"]);
+});
+
+test("list_pages: an element / variant the site has no page of relaxes to the site's own pages, and says so", async () => {
+  const r = await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "with-cart", limit: 5 });
+  const text = textOf(r);
+  expect(text.split("\n")[0]).toMatch(/^No page of navbar\.gallery matches element="navbar" variant="with-cart" together\. Dropped variant="with-cart": \d+ match without it\./);
+  expect(r.structuredContent.relaxed).toEqual({ dropped: ["variant"], matches: r.structuredContent.matches });
+  expect(r.structuredContent.pages).toHaveLength(5);
+  const fine = (await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "mega-menu", limit: 2 })).structuredContent;
+  expect(fine.relaxed).toBeNull();
+  // the query words stay: a query the site has no page for still says so
+  expect(textOf(await callTool("list_pages", { ref: "navbar-gallery", query: "zzqxvqq", element: "footer" }))).toMatch(/^No page of navbar\.gallery matches/);
 });
