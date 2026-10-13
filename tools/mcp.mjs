@@ -909,7 +909,7 @@ async function toolGetResource({ ref, include_preview = false } = {}) {
           ? `reachable: yes — ${it.reach.how} (checked ${(it.reach.checked_at || "").slice(0, 10)})`
           : `reachable: NO — ${it.reach.reason}: ${it.reach.detail || ""} · open ${it.url} in a browser instead`,
       );
-    if (reg) lines.push(`registry index: ${reg.url} (${reg.items ?? "?"} items${p.registry?.item_status === 401 || reg.item_status === 401 ? ", some or all items need a licence key" : ""}${it.kind === "repo" && !installBase(it) ? "; no item JSON served — get_component reads the repo files" : ""})`);
+    if (reg) lines.push(`registry index: ${reg.url} (${reg.items ?? "?"} items${registryGated(it) || p.registry?.item_status === 401 ? ", some or all items need a licence key" : ""}${it.kind === "repo" && !installBase(it) ? "; no item JSON served — get_component reads the repo files" : ""})`);
     if (p.llms) lines.push(`llms.txt: ${p.llms.url} — "${p.llms.title || ""}" (${p.llms.links} links)`);
     if (p.llms_full) lines.push(`llms-full.txt: ${p.llms_full.url}`);
     if (it.kind === "repo") lines.push(`clone: git clone ${it.url}.git`);
