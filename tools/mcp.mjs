@@ -361,17 +361,26 @@ function entryFlags(it) {
 }
 
 function entryLine(it, r, tier = 0) {
-  const desc = clipText(it.desc || it.domain, [90, 60, 40][tier]);
-  return `- ${it.name} — ${desc} · ${it.url} · id:${it.id}${entryFlags(it)}${tier < 2 ? matchedText(r.matched) : ""}`;
+  const desc = clipText(it.desc || it.domain, TIERS[tier].entry);
+  return `- ${it.name} — ${desc} · ${it.url} · id:${it.id}${entryFlags(it)}${TIERS[tier].matched ? matchedText(r.matched) : ""}`;
 }
 
-/** One search hit. `tier` shortens it when the answer would pass its budget: 0 as is, 1 shorter descriptions, 2 none. */
+// How a search hit shortens when the answer would pass its budget: description chars (items, entries), `matched` shown.
+const TIERS = [
+  { item: 70, entry: 90, matched: true },
+  { item: 40, entry: 60, matched: true },
+  { item: 40, entry: 60, matched: false },
+  { item: 0, entry: 40, matched: false },
+];
+
+/** One search hit, shortened to `tier` (TIERS). */
 function itemLine(i, r, tier = 0) {
+  const t = TIERS[tier];
   const kinds = Object.entries(i.variants || {}).flatMap(([, vs]) => vs);
-  const description = tier < 2 ? S.description(i) : null;
+  const description = t.item ? S.description(i) : null;
   const same = r.same?.length > 1 ? r.same : null;
   const bits = [
-    `- ${i.name}${same ? ` ×${same.length}` : ""} (${hostOf(i.parent)})${description ? ` — ${clipText(description, tier ? 40 : 70)}` : ""}`,
+    `- ${i.name}${same ? ` ×${same.length}` : ""} (${hostOf(i.parent)})${description ? ` — ${clipText(description, t.item)}` : ""}`,
     `id:${same ? idList(same, ALSO_MAX) : i.id}`,
     i.access === "page" ? i.url : i.access === "gated" ? "code needs a licence" : "code",
   ];
@@ -380,7 +389,7 @@ function itemLine(i, r, tier = 0) {
   if (kinds.length) bits.push(`kinds: ${kinds.slice(0, 3).join(", ")}`);
   if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
   if (r.also) bits.push(`also in: ${r.also.slice(0, ALSO_TEXT).join(", ")}${r.also.length > ALSO_TEXT ? ` +${r.also.length - ALSO_TEXT} more` : ""}`);
-  return bits.join(" · ") + (tier < 2 ? matchedText(r.matched) : "");
+  return bits.join(" · ") + (t.matched ? matchedText(r.matched) : "");
 }
 
 // ------------------------------------------------------------------ structured hits (tools/schemas.mjs)
@@ -512,10 +521,10 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   data.resources = groups.res.map((r) => resourceHit(ITEMS[r.d], r));
   for (const [g, key] of [["code", "components"], ["gallery", "gallery"], ["docs", "docs"]]) data[key] = groups[g].map((r) => componentHit(S.itemOf(r.d), r));
   data.next_offset = list.length > taken ? (Number(offset) || 0) + L : null;
-  // ≤ 3 KB at the default limit (MCP-PLAN token budget): shorter descriptions, then none and no `matched`
+  // ≤ 3 KB at the default limit (MCP-PLAN token budget): shorter descriptions, no `matched`, then no item descriptions
   const render = (tier) => [...head, ...body(tier), `→ ${next.join(" · ")}`].join("\n");
   let text = render(0);
-  for (let tier = 1; tier <= 2 && byteSize(text) > SEARCH_MAX; tier++) text = render(tier);
+  for (let tier = 1; tier < TIERS.length && byteSize(text) > SEARCH_MAX; tier++) text = render(tier);
   return answer(text, data);
 }
 
