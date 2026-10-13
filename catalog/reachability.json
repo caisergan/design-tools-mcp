@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T10:21:29.485Z",
+  "generated_at": "2026-10-13T14:34:36.803Z",
   "criteria": "MCP reachability: corpus copy, repo README/SKILL on raw.githubusercontent.com, shadcn registry item JSON (or inline payload), llms.txt / llms-full.txt as text",
   "items": {
     "https://styles.refero.design": {
@@ -913,10 +913,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/familyjs/famicons": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/lucide-icons/lucide": {
       "ok": true,
@@ -929,10 +928,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/stash-ui/icons": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://hugeicons.com": {
       "ok": false,
@@ -2075,13 +2073,12 @@
       "ok": false,
       "reason": "repo-gone",
       "detail": "home -> 404",
-      "checked_at": "2026-10-13T10:21:29.485Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/arikchakma/maily.to": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/manfromexistence/ui": {
       "ok": true,
@@ -2132,9 +2129,9 @@
     },
     "https://github.com/sherifawad/multi-selection-with-add-remove": {
       "ok": false,
-      "reason": "repo-gone",
+      "reason": "no-endpoint",
       "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://blocks.mvp-subha.me": {
       "ok": true,
@@ -5487,10 +5484,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/bradtraversy/design-resources-for-developers": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/CapSoftware/cap": {
       "ok": true,
@@ -6530,7 +6526,7 @@
       "ok": false,
       "reason": "repo-gone",
       "detail": "home -> 451",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/shadcn-labs/pdfcn": {
       "ok": true,
@@ -9941,7 +9937,7 @@
       "ok": false,
       "reason": "repo-gone",
       "detail": "home -> 404",
-      "checked_at": "2026-10-13T10:21:29.485Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/creativetimofficial/notus-nextjs": {
       "ok": true,
@@ -9965,9 +9961,9 @@
     },
     "https://github.com/Dammy-The-Traveller/BANKING-WALLET-SYSTEM": {
       "ok": false,
-      "reason": "repo-gone",
+      "reason": "no-endpoint",
       "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/daniel-style/magic-slide": {
       "ok": true,
@@ -10226,10 +10222,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/lllyasviel/Fooocus": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/LLMQuant/awesome-trading-agents": {
       "ok": true,
@@ -10562,10 +10557,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/pmndrs/react-three-fiber": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/pmndrs/zustand": {
       "ok": true,
@@ -10623,10 +10617,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/reduxjs/redux-toolkit": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/remix-run/react-router": {
       "ok": true,
@@ -10857,7 +10850,7 @@
       "ok": false,
       "reason": "repo-gone",
       "detail": "home -> 404",
-      "checked_at": "2026-10-13T10:21:29.485Z"
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/travisvn/awesome-claude-skills": {
       "ok": true,
@@ -10880,10 +10873,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/tssovi/grokking-the-object-oriented-design-interview": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 200",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-10-13T14:34:36.803Z"
     },
     "https://github.com/tt-a1i/archify": {
       "ok": true,

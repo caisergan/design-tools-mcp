@@ -68,7 +68,7 @@
 - **Astryx** — Open source React design system with 180+ components, themes, page templates and an agent-ready CLI. · https://astryx.atmeta.com `llms.txt`
 - **BagUi** — Open-source shadcn/ui registry of production-ready components, blocks and sections: navbars, hero… · https://github.com/anelkabag/bag-ui `registry:41 repo`
 - **Base UI** — Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI. · https://base-ui.com `llms-full`
-- **bradtraversy/design-resources-for-developers** — Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libr… · https://github.com/bradtraversy/design-resources-for-developers `repo unreadable:repo-gone`
+- **bradtraversy/design-resources-for-developers** — Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libr… · https://github.com/bradtraversy/design-resources-for-developers `repo`
 - **Chart.js** — Open-source JavaScript charting library drawing 8 animated, responsive chart types on HTML5 canvas. · https://chartjs.org `unreadable:no-endpoint`
 - **componentful.com** · https://componentful.com `unreadable:no-endpoint`
 - **Cult UI** — Free MIT-licensed shadcn/ui component library: 154 animated React components plus blocks, templat… · https://www.cult-ui.com `registry:307 llms-full`
@@ -143,7 +143,7 @@
 - **Animated Header** — Scroll-aware animated header component for Next.js, built with Tailwind CSS, shadcn/ui and Motion… · https://github.com/mehrdadrafiee/animated-header `repo`
 - **Animated Tabs** — Animated tab component for Next.js built with Tailwind CSS, shadcn/ui and Motion, with smooth ani… · https://github.com/mehrdadrafiee/animated-tabs `repo`
 - **approvals-ui** — shadcn registry of React Flow components for approval workflows: quorum gates, thresholds, policy… · https://approvals-ui.vercel.app `registry:6`
-- **arikchakma/maily.to** — Notion-like powerful email editor. · https://github.com/arikchakma/maily.to `repo unreadable:repo-gone`
+- **arikchakma/maily.to** — Notion-like powerful email editor. · https://github.com/arikchakma/maily.to `repo`
 - **assistant-ui** — Open-source TypeScript/React library of composable primitives for building AI chat interfaces. · https://github.com/Yonom/assistant-ui `repo`
 - **Async Select** — Copy-paste async select component for React built on shadcn/ui's Popover and Command, with deboun… · https://async.rdsx.dev `unreadable:no-endpoint`
 - **audio/ui** — Copy-paste React components for building audio interfaces: faders, knobs, XY pads, channel strips… · https://github.com/ouestlabs/audio-ui `repo`
@@ -238,7 +238,7 @@
 - **Motiq** — Free registry of 86 animated React components and 8 workflow blocks for product UIs, installed as… · https://github.com/RMahammad/motiq `registry:100 repo`
 - **mrdoge-ui** — Open-source React components for sports apps: match cards, odds selectors, bet slips, timelines a… · https://github.com/mrdogeco/docs `registry:26 repo`
 - **Multi Select** — Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo h… · https://platejs.org/docs/multi-select `registry:324 llms-full`
-- **multi-selection** — Managing multi-selection functionality with highlighter. · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:repo-gone`
+- **multi-selection** — Managing multi-selection functionality with highlighter. · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:no-endpoint`
 - **MVPBlocks** — Copy-paste UI blocks and templates for Next.js, React and Tailwind CSS, free under the BSD 3-Clau… · https://blocks.mvp-subha.me `llms-full`
 - **MynaUI** — Tailwind CSS and shadcn/ui UI kit: 346 React components plus a matching Figma kit and open-source… · https://mynaui.com `registry:346 llms.txt`
 - **nativecn-ui** — Copy-paste React Native components for Expo with NativeWind, CSS variables and built-in dark mode. · https://github.com/Mobilecn-UI/nativecn-ui `repo`
@@ -820,11 +820,11 @@
 - **Reicon** — Open-source icon library with 2,700+ handcrafted SVG icons in Outline and Filled weights, free un… · https://reicon.dev `llms-full`
 - **Slim Icons** — Free open-source icon library of 200 slim-style icons, shipped as React components from npm with… · https://slimicons.com `unreadable:no-endpoint`
 - **CoreUI Icons** — Open-source icon set of 1,500+ icons in SVG, PNG and webfont formats, with React, Vue and Angular… · https://github.com/coreui/coreui-icons `repo`
-- **familyjs/famicons** — Premium hand-crafted icons built by Family, for Family apps and web apps everywhere · https://github.com/familyjs/famicons `repo unreadable:repo-gone`
+- **familyjs/famicons** — Premium hand-crafted icons built by Family, for Family apps and web apps everywhere · https://github.com/familyjs/famicons `repo`
 - **heroicons-animated** — Open-source set of 316 animated Heroicons for React, built with Motion and installable icon by ic… · https://heroicons-animated.vercel.app `registry:316 llms.txt`
 - **lucide-animated** — Open-source collection of 467 animated React icons built on Lucide and powered by Motion, install… · https://icons.pqoqubbw.dev `registry:468 llms-full`
 - **React Icons** — React SVG icon components for 30+ popular icon packs, imported per icon so only the icons used ar… · https://github.com/react-icons/react-icons `repo`
-- **stash-ui/icons** — A gorgeous set of 24x24 icons. Designed by the @getpingback team. · https://github.com/stash-ui/icons `repo unreadable:repo-gone`
+- **stash-ui/icons** — A gorgeous set of 24x24 icons. Designed by the @getpingback team. · https://github.com/stash-ui/icons `repo`
 
 ## Color & effects · `color-effects` (48)
 

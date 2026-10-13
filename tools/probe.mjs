@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // Bulk-probe every catalog entry for machine-readable endpoints an LLM can pull.
 //   bun tools/probe.mjs [--force]              endpoints of new entries (all with --force)
+//   bun tools/probe.mjs --only <id>[,<id>…]     endpoints of these entries (re-probed)
 //   bun tools/probe.mjs --previews [--force]   preview images (MCP-PLAN 6.5) → probe.preview of every entry still without one
 //   bun tools/probe.mjs --previews --retry     …and again for the entries whose check failed for a passing reason (timeout, 5xx)
 //
@@ -8,6 +9,7 @@
 // robots.txt is read once per host, ≤ 2 requests/s per host, a host is stopped after 3× 403/429, a url is fetched once per
 // run. A re-probe keeps what it does not re-check: the `preview` of an entry, and the whole record of an entry whose host
 // was disabled or never answered (every request a network error, a timeout or a stopped host).
+// A repo's README is found whatever its file name (tools/readme.mjs: the cached tree, GitHub's API, the common casings).
 import { existsSync } from "node:fs";
 import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
@@ -15,6 +17,8 @@ import { metaOf, attrs, disabledHost } from "./crawl.mjs";
 import { digestFile } from "./metadata.mjs";
 import { createFetcher } from "./registry-urls.mjs";
 import { loadHosts } from "./scrapling-backend.mjs";
+import { loadTree, githubClient } from "./repo-trees.mjs";
+import { findReadme, githubReadmeApi, symlinkTarget } from "./readme.mjs";
 
 const TIMEOUT = Number(process.env.PROBE_TIMEOUT_MS || 6000);
 const CONCURRENCY = Number(process.env.PROBE_CONCURRENCY || 24);
@@ -128,8 +132,10 @@ function jsonSummary(r) {
  * The endpoints of one entry. `get(url, limit)` is the run's probeFetcher. Two non-enumerable fields (never stored) say
  * what was not re-checked: `answered` — some request got an HTTP answer; `unanswered` — the endpoint keys whose url got
  * none (a timeout, a network error, a stopped host, robots.txt), whose previous record a re-probe keeps.
+ * A repo's README (tools/readme.mjs findReadme): `tree` (default: its cached tree, if any), else `api` (githubReadmeApi),
+ * else the common casings through `get`.
  */
-export async function probeItem(item, get = probeFetcher()) {
+export async function probeItem(item, get = probeFetcher(), { tree, api = null } = {}) {
   let answered = false;
   const unanswered = [];
   const out = { mcp: /\/mcp\b/.test(item.url) || undefined };
@@ -139,7 +145,10 @@ export async function probeItem(item, get = probeFetcher()) {
   if (item.kind === "repo") {
     const { owner, repo } = repoParts(item.url);
     const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`;
-    targets.push(["readme", `${raw}/README.md`, isText], ["skill", `${raw}/SKILL.md`, isText], ["registry", `${raw}/registry.json`, isJson]);
+    const readme = await findReadme({ owner, repo, tree: tree === undefined ? loadTree(item) : tree, api, get: (url) => get(url, 8192) });
+    if (readme.path) targets.push(["readme", `${raw}/${readme.path}`, isText]);
+    else if (readme.unanswered) unanswered.push("readme");
+    targets.push(["skill", `${raw}/SKILL.md`, isText], ["registry", `${raw}/registry.json`, isJson]);
   } else {
     targets.push(
       ["llms", `${origin}/llms.txt`, isText],
@@ -151,9 +160,13 @@ export async function probeItem(item, get = probeFetcher()) {
     );
   }
 
-  for (const [key, url, validate] of targets) {
+  for (const [key, first, validate] of targets) {
     // registry indexes can be multi-MB; everything else only needs a head
-    const r = await get(url, key.includes("registry") ? 4 * 1024 * 1024 : 8192);
+    let url = first;
+    let r = await get(url, key.includes("registry") ? 4 * 1024 * 1024 : 8192);
+    // a README that is a git symlink: its target is the endpoint (one hop)
+    const link = key === "readme" && validate(r) ? symlinkTarget(url.split("/HEAD/")[1], r.body) : null;
+    if (link) r = await get((url = `${url.split("/HEAD/")[0]}/HEAD/${link}`), 8192);
     if (r.status) answered = true;
     else unanswered.push(key, ...(key === "llms" ? ["llms_full"] : []));
     if (!validate(r)) continue;
@@ -323,16 +336,20 @@ if (import.meta.main && process.argv.includes("--previews")) {
   await previews(process.argv.includes("--force"), process.argv.includes("--retry"));
 } else if (import.meta.main) {
   const force = process.argv.includes("--force");
+  const onlyAt = process.argv.indexOf("--only");
+  const only = onlyAt > 0 ? new Set(String(process.argv[onlyAt + 1] || "").split(",").filter(Boolean)) : null;
   const previous = loadJSON(FILE.probe, { items: {} });
   const all = loadItems();
   const hosts = loadHosts();
-  const items = force ? all : all.filter((i) => !previous.items?.[i.url]);
+  const items = only ? all.filter((i) => only.has(i.id)) : force ? all : all.filter((i) => !previous.items?.[i.url]);
   console.log(`probing ${items.length}/${all.length} entries · concurrency ${CONCURRENCY} · timeout ${TIMEOUT}ms · ≤ 2 req/s per host, robots.txt`);
   const fetchUrl = probeFetcher({ hosts });
+  // repos without a cached tree ask GitHub's API for their README (GITHUB_TOKEN from the environment, ≤ 2 requests/s)
+  const api = githubReadmeApi(githubClient());
   let done = 0;
   const results = await pool(items, CONCURRENCY, async (item) => {
     const disabled = item.kind !== "repo" && !!disabledHost(item.url, hosts);
-    const probe = disabled ? null : await probeItem(item, fetchUrl);
+    const probe = disabled ? null : await probeItem(item, fetchUrl, { api });
     if (++done % 25 === 0) console.error(`  ${done}/${items.length}`);
     return [item, probe, disabled];
   });

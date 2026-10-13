@@ -41,7 +41,7 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `list_pages` | The pages, gallery examples and components mapped inside one site; its raw sitemap urls when it has no pattern. |
 | `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
-| `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
+| `get_content` | An entry's llms.txt / README / SKILL.md, or one skill of an agent-skill repo (a skill item id): an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. A repo without a corpus copy is read live once, at the file the probe or its cached tree names (its README whatever the file is called). |
 | `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
 
@@ -90,13 +90,23 @@ Catalog junk is fixed where the build reads it: a curated entry in `ui-design-ka
 typo domains, cut urls, redirect duplicates); and a domain the sources only know through deep pages through
 `catalog/overrides.json` `sites` (a site entry its mapped items hang on, instead of one of its pages).
 
+Asset sets: an entry whose 2B record type is `icon-set` or `asset-library` gets no elements on its items (an icon named
+"menu" is not a menu) when its record puts it in no component category (components, sections, registries) and fewer than
+half of its items carry an element; `bun tools/items.mjs --dry` lists every asset-typed entry, gated or kept and why.
+`catalog/overrides.json` `items.<id>.type` gates an entry unconditionally.
+
 ## Refresh over the network
 
 Each step writes a cache the rebuild reads. Run them in this order, then `bun tools/rebuild.mjs`.
 
 1. Endpoints and corpus: `bun tools/probe.mjs` (llms.txt, registries, skills → `catalog/probe.json`; `--force` re-probes
    every entry), `bun tools/fetch.mjs` (downloads them into `catalog/corpus/`), `bun tools/prune.mjs --apply`
-   (reachability → `catalog/reachability.json`; marks only). Both read robots.txt, keep ≤ 2 requests/s per host, never
+   (reachability → `catalog/reachability.json`; marks only). A repo's README is found whatever its file name
+   (`tools/readme.mjs`, shared by probe, fetch, prune, crawl and `get_content`: the cached tree, else GitHub's
+   `/repos/<o>/<r>/readme` with `GITHUB_TOKEN` from the environment, else the common casings at HEAD) and kept in the
+   corpus as `README.md`; `repo-gone` means the repo itself answers 404 / 451, a live repo with neither README nor
+   SKILL.md is `no-endpoint`. `--only <id>[,<id>…]` limits probe and prune to some entries (`fetch.mjs --only=` takes ids,
+   domains or urls). Both read robots.txt, keep ≤ 2 requests/s per host, never
    fetch a host `catalog/scrapling-hosts.json` disables, and keep what they could not re-check (a re-probe keeps the
    previews and every endpoint whose url got no answer; the sweep keeps an entry's previous mark when robots.txt or a
    missing answer stopped the check). A full run takes ~20 min (probe) and ~12 min (sweep). `bun tools/prune.mjs
@@ -120,7 +130,13 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    requests an hour). `--report` shows which repos qualify and why the rest are skipped; `--sample <owner__repo>` the
    items one tree gives, `--survey` every tree repo's items, element share and roots. The rebuild turns the trees into
    `code` items (`from: "repo-tree"`); `catalog/overrides.json` `repo_trees["owner/repo"]` (`skip`, `roots`, `exclude`,
-   `max`) corrects a repo the rules read wrong.
+   `max`) corrects a repo the rules read wrong. Agent-skill repos (2B type `agent-skill`): `bun tools/repo-skills.mjs
+   --fetch` reads the YAML frontmatter (`name`, `description`) of each SKILL.md in the cached tree, once, at the tree's
+   commit (the first 8 kB, ≤ 2 requests/s, raw.githubusercontent.com only, resumable) into
+   `corpus/repos/<owner>__<repo>/skills.json` (a file that fits whole is kept whole); one skill per folder name (mirrored
+   `.claude/` / `.agents/` copies dropped), a root SKILL.md is the repo's own, ≤ 150 per repo round robin over folders.
+   The rebuild turns them into `docs` items (`from: "repo-skill"`, url = the SKILL.md at the commit); `--report` lists
+   skills per repo.
 6. Preview images: `bun tools/probe.mjs --previews` → `probe.preview` in `catalog/probe.json` (the crawl digest's
    og:image, else the homepage's `<head>`; each image checked once). `--retry` re-checks the ones that failed for a
    passing reason (timeouts, 5xx).

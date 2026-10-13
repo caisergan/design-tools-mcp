@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T10:21:33.056Z",
+  "generated_at": "2026-10-13T14:34:39.632Z",
   "sources": [
     {
       "id": "curated",
@@ -23,10 +23,10 @@
   "stats": {
     "items": 2688,
     "pruned": 7,
-    "unreadable": 1305,
-    "repos": 580,
+    "unreadable": 1296,
+    "repos": 579,
     "registries": 323,
-    "llms_txt": 741,
+    "llms_txt": 742,
     "skills": 37,
     "by_category": {
       "design-rules": 161,
@@ -14009,15 +14009,19 @@
         "curated"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/familyjs/famicons/HEAD/readme.md",
+          "status": 200,
+          "bytes": 1665
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -14201,15 +14205,19 @@
       ],
       "elements_from": "hints",
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/stash-ui/icons/HEAD/readme.md",
+          "status": 200,
+          "bytes": 785
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -30549,7 +30557,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "dead"
     },
@@ -30569,15 +30577,19 @@
         "awesome-lists"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/arikchakma/maily.to/HEAD/readme.md",
+          "status": 200,
+          "bytes": 1569
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -31403,9 +31415,9 @@
       },
       "reach": {
         "ok": false,
-        "reason": "repo-gone",
+        "reason": "no-endpoint",
         "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -80718,15 +80730,19 @@
       ],
       "elements_from": "hints",
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/bradtraversy/design-resources-for-developers/HEAD/readme.md",
+          "status": 200,
+          "bytes": 55861
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -92730,7 +92746,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 451",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -104930,7 +104946,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -133539,15 +133555,19 @@
         "x-community"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/lllyasviel/Fooocus/HEAD/readme.md",
+          "status": 200,
+          "bytes": 11131
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -145962,15 +145982,19 @@
         "x-community"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/tssovi/grokking-the-object-oriented-design-interview/HEAD/readme.md",
+          "status": 200,
+          "bytes": 1260
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -150260,15 +150284,19 @@
       ],
       "elements_from": "hints",
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/HEAD/readme.md",
+          "status": 200,
+          "bytes": 4767
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -150570,15 +150598,19 @@
         "x-community"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/reduxjs/redux-toolkit/HEAD/packages/toolkit/README.md",
+          "status": 200,
+          "bytes": 3417
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -151461,7 +151493,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -195571,10 +195603,10 @@
     },
     {
       "id": "github-com-features-copilot",
-      "name": "features/copilot",
+      "name": "Your AI coding agent (GitHub Copilot)",
       "url": "https://github.com/features/copilot",
       "domain": "github.com",
-      "kind": "repo",
+      "kind": "page",
       "desc": "GitHub Copilot · Your AI coding agent",
       "title": "GitHub Copilot · Your AI coding agent",
       "about": "GitHub is where people build software. More than 150 million people use GitHub to discover, fork, and contribute to over 420 million projects.",
@@ -195591,11 +195623,17 @@
         "x-community"
       ],
       "elements": [
-        "features",
         "ai-agent-ui"
       ],
       "elements_from": "hints",
       "probe": {
+        "llms": {
+          "url": "https://github.com/llms.txt",
+          "status": 200,
+          "bytes": 7944,
+          "title": "GitHub",
+          "links": 0
+        },
         "preview": {
           "url": "https://images.ctfassets.net/8aevphvgewt8/4KxWJH8PVVXdqBLs1V3UJ8/8926c7d150a8b8f3bf33c1c8a133724b/github-copilot-social-img.png",
           "type": "image/png",
@@ -195604,10 +195642,9 @@
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:llms.txt",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -201658,9 +201695,9 @@
       },
       "reach": {
         "ok": false,
-        "reason": "repo-gone",
+        "reason": "no-endpoint",
         "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
