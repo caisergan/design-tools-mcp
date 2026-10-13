@@ -1,0 +1,35 @@
+{
+  "id": "madewithvuejs-com",
+  "url": "https://madewithvuejs.com",
+  "kind": "site",
+  "hints_hash": "66bb3fafa114090c",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://madewithvuejs.com", "title": "Vue.js Showcase - Made With Vue.js", "status": null},
+    {"url": "https://madewithvuejs.com/documentation", "title": "Documentation - Made with Vue.js", "status": null},
+    {"url": "https://madewithvuejs.com/templates", "title": "Templates - Made with Vue.js", "status": null}
+  ],
+  "status": "ok",
+  "name": "Made with Vue.js",
+  "summary": "Showcase of 1,492 websites, apps, UI libraries and templates built with Vue.js.",
+  "description": "A community showcase of projects made with Vue.js: websites, apps, UI component libraries, frameworks, templates, dev tools and more. Each project gets a card with topic tags and its own page, and entries are grouped by category (UI components, frameworks, dashboards, e-commerce, tables ...) and themed collections (SaaS, travel, finance, CMS, conference websites ...). Anyone can submit a project.",
+  "type": "gallery",
+  "categories": ["inspiration", "components"],
+  "elements": [],
+  "keywords": ["vue", "vue.js", "nuxt", "showcase", "gallery", "website showcase", "app showcase", "ui library", "ui component", "component library", "template", "admin dashboard", "vuetify", "open source project", "web app", "developer tool", "inspiration"],
+  "contains": [
+    "1,492 catalogued projects",
+    "categories: UI components, frameworks, apps, templates, dashboards, utilities, dev tools, testing",
+    "collections: SaaS (72), e-commerce (25), CMS (18), collaboration (15), analytics (13), travel, finance, sports",
+    "community submissions and newsletter",
+    "each project has its own page with topic tags"
+  ],
+  "formats": ["screenshots", "links"],
+  "stack": [],
+  "pricing": "free",
+  "license": "unknown",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}

@@ -1,0 +1,37 @@
+{
+  "id": "github-com-bradtraversy-design-resources-for-developers",
+  "url": "https://github.com/bradtraversy/design-resources-for-developers",
+  "kind": "repo",
+  "hints_hash": "7253428b3e173763",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/bradtraversy/design-resources-for-developers/blob/HEAD/readme.md", "title": null, "status": null},
+    {"url": "https://github.com/bradtraversy/design-resources-for-developers", "title": "GitHub - bradtraversy/design-resources-for-developers: Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libraries, tools and much more · GitHub", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Design Resources for Developers",
+  "summary": "Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks, UI libraries, fonts, icons and tools.",
+  "description": "A long-running awesome-style directory of free design and UI resources in 33 sections: UI graphics, fonts, colors, icons, logos, stock photos, videos, vectors, mockups, HTML/CSS templates, CSS frameworks, methodologies and animations, JavaScript animation and chart libraries, UI component kits and libraries for React, Vue, Angular, Svelte and React Native, design systems, online design tools, extensions and AI graphic design tools. Each entry is a table row with a one-line description; contributions go through the contributing guidelines.",
+  "type": "directory",
+  "categories": ["components", "templates", "media"],
+  "elements": ["avatar", "chart", "background"],
+  "keywords": ["design resource", "ui resource", "free design resource", "stock photo", "stock video", "illustration", "mockup", "vector", "font", "icon", "color palette", "gradient", "pattern", "html template", "css framework", "css animation", "ui kit", "react component", "vue component", "design system", "style guide", "design tool", "figma", "chart library", "animation library", "awesome list"],
+  "contains": [
+    "33 sections from UI graphics and fonts to UI libraries and design tools",
+    "sections: fonts, colors, icons, logos, favicons, stock photos, videos, music, vectors, mockups",
+    "sections: HTML/CSS templates, CSS frameworks, methodologies, animations, JS chart libraries",
+    "sections: UI kits and React, Vue, Angular, Svelte and React Native UI libraries",
+    "sections: design systems, online design tools, downloadable software, design inspiration",
+    "also: image compression, Chrome/Firefox extensions, AI graphic design tools",
+    "each entry is a table row with a link and a one-line description",
+    "67.1k GitHub stars, 12.3k forks; MIT licensed; contributions via contributing guidelines"
+  ],
+  "formats": ["links"],
+  "stack": [],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/bradtraversy/design-resources-for-developers", "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}

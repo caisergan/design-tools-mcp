@@ -1,0 +1,96 @@
+{
+  "id": "mockupcloud-com",
+  "url": "https://mockupcloud.com",
+  "kind": "site",
+  "hints_hash": "5d03e310d817e64d",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:33:00Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://mockupcloud.com",
+      "title": "Premium & Free PSD Mockup Store",
+      "status": 200
+    },
+    {
+      "url": "https://www.mockupcloud.com/fonts",
+      "title": "All Fonts | Premium & Free PSD Mockup Store",
+      "status": 200
+    },
+    {
+      "url": "https://www.mockupcloud.com/license",
+      "title": "Licensing | Premium & Free PSD Mockup Store",
+      "status": 200
+    },
+    {
+      "url": "https://www.mockupcloud.com/showcase",
+      "title": "Made with Mockup Cloud",
+      "status": 200
+    },
+    {
+      "url": "https://www.mockupcloud.com/fonts/mono",
+      "title": "Mono Fonts | Premium & Free PSD Mockup Store",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "Mockup Cloud",
+  "summary": "Mockup marketplace with premium and free PSD mockups, scene creators, graphics and fonts for branding presentations.",
+  "description": "An online store of PSD mockups for branding, stationery, packaging, apparel, devices, editorial and signage: each product is a fully layered Photoshop file with smart objects, plus bundles, scene creators and an edit-online option. A free section offers individual mockups, and the site also sells fonts (serif, sans serif, mono, display, script) and effects and brushes; the Full Access bundle unlocks all products for a one-time $149.",
+  "type": "asset-library",
+  "categories": [
+    "media"
+  ],
+  "elements": [],
+  "keywords": [
+    "mockup",
+    "psd mockup",
+    "free mockup",
+    "device mockup",
+    "branding mockup",
+    "packaging mockup",
+    "stationery mockup",
+    "t-shirt mockup",
+    "scene creator",
+    "smart object",
+    "photoshop template",
+    "product mockup",
+    "billboard mockup",
+    "apparel mockup",
+    "font",
+    "display font",
+    "graphic asset",
+    "design asset",
+    "mockup template",
+    "studio scene"
+  ],
+  "contains": [
+    "3,000+ product pages measured; 9,945 sitemap URLs",
+    "products: branding & stationery, device, packaging, editorial, apparel, signs & billboards, scene creators",
+    "Full Access bundle: all products for $149, pay once, no subscription",
+    "free mockups section and a showcase of customer projects",
+    "fonts store: serif, sans serif, mono, display and script categories",
+    "graphics: effects and brushes",
+    "layered PSD files with smart objects, personal support and user guides",
+    "extended multi-use license; edit-online option for some products"
+  ],
+  "formats": [
+    "templates",
+    "font-files"
+  ],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {
+    "repo": null,
+    "docs": null,
+    "npm": null,
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.85
+}

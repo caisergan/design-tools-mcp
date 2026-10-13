@@ -88,6 +88,76 @@
       "categories": [
         "sections"
       ]
+    },
+    "airbnb-design": {
+      "name": "Airbnb Design",
+      "desc": "Former Airbnb design team site; airbnb.design now redirects to the Airbnb homepage and its articles are gone.",
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: airbnb.design redirects to the Airbnb homepage: the record describes the rental marketplace; name / desc say what the entry is now, category off dev-ai-tools"
+    },
+    "blog-bytebytego-com": {
+      "categories": [
+        "learning",
+        "dev-ai-tools"
+      ],
+      "type": "article",
+      "note": "brief 28 review: a system-design newsletter is reading, not a tool directory: learning first, type article"
+    },
+    "community-resource-library-vercel-app": {
+      "categories": [
+        "design-rules",
+        "dev-ai-tools"
+      ],
+      "note": "brief 28 review: a library of prompts, skills and evals for AI-assisted design: design-rules first"
+    },
+    "foundersdb-net": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: a database of SaaS revenue case studies is business reading, not design inspiration"
+    },
+    "gutenberg-org": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: public-domain ebook library is reading material, not a dev tool (type asset-library kept: book titles are not UI elements)"
+    },
+    "hvpandya-com-llm-design-systems": {
+      "categories": [
+        "learning",
+        "design-rules"
+      ],
+      "note": "brief 28 review: article on exposing a design system to coding agents: design-rules belongs next to learning"
+    },
+    "motionsites-ai": {
+      "type": "block-library",
+      "note": "brief 28 review: a prompt library of hero / section designs, not an installable agent skill: type block-library (as Jiro)"
+    },
+    "next-js-boilerplate-sage-nine-vercel-app": {
+      "name": "Next.js Boilerplate",
+      "desc": "Next.js starter with TypeScript, NextAuth.js, PostgreSQL (Prisma), Sentry, Tailwind CSS v4 and shadcn/ui; the live demo is behind a sign-in.",
+      "note": "brief 28 review: login-required record named \"unknown\": the entry shows the source's name and desc instead"
+    },
+    "openlibrary-org": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: open book catalog is reading material, not a dev tool"
+    },
+    "promiseajacob-vercel-app": {
+      "categories": [
+        "inspiration"
+      ],
+      "note": "brief 28 review: a developer portfolio, filed like the other portfolios shared from X (inspiration), not a dev tool"
+    },
+    "vibe-coding-visual-guide-vercel-app": {
+      "categories": [
+        "learning",
+        "design-rules"
+      ],
+      "note": "brief 28 review: a visual dictionary of UI component names with prompts, like NameThatUI: learning + design-rules, not a dev tool"
     }
   },
   "components": {

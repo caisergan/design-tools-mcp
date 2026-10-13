@@ -1,0 +1,39 @@
+{
+  "id": "tanstack-com",
+  "url": "https://tanstack.com",
+  "kind": "site",
+  "hints_hash": "c6db3cc884acc26d",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:13:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://tanstack.com/llms.txt", "title": "TanStack", "status": null},
+    {"url": "https://tanstack.com", "title": "TanStack | The open-source application stack for the web.", "status": 200},
+    {"url": "https://tanstack.com/showcase", "title": "Showcase | TanStack", "status": 200},
+    {"url": "https://tanstack.com/charts/latest", "title": "TanStack Charts", "status": 200}
+  ],
+  "status": "ok",
+  "name": "TanStack",
+  "summary": "Open-source TypeScript libraries for routing, data, tables, forms and charts, with 188 browsable chart examples.",
+  "description": "A set of headless, type-safe TypeScript libraries for building web apps: Router, Start, Query, DB, Store, AI, Table, Charts, Form, Virtual, Pacer, Hotkeys, Devtools, Config, CLI, Intent, Markdown and Highlight. Each product has its own docs with framework-specific guides (React, Vue, Svelte, Solid, Angular, Lit), per-product llms.txt files for agents, and the Charts docs include a gallery of 188 copyable chart examples, many styled with shadcn/ui.",
+  "type": "tool",
+  "categories": ["components", "dev-ai-tools"],
+  "elements": ["chart", "tooltip", "cursor", "slider", "map", "timeline", "calendar", "progress", "dashboard", "select", "table", "globe"],
+  "keywords": ["chart library", "react chart", "chart example", "data visualization", "data table", "react table", "headless table", "form library", "type-safe form", "data fetching", "caching", "router", "state management", "typescript", "npm package", "virtual list", "shadcn chart", "svg chart", "canvas chart", "open source", "server state", "code example"],
+  "contains": [
+    "188 chart examples to browse and copy, incl. shadcn-styled charts",
+    "18 open-source libraries: Router, Query, Table, Charts, Form, Virtual, AI and more",
+    "headless and framework-agnostic: React, Vue, Svelte, Solid, Angular, Lit",
+    "MIT licensed with no paid tiers; self-host anywhere",
+    "site figures: 129,538 GitHub stars, 18.4B npm downloads",
+    "per-product llms.txt files route agents to the smallest useful docs",
+    "showcase of apps built with the libraries, incl. Sentry, Bluesky, Claude.ai",
+    "application starter and prompt-driven intents"
+  ],
+  "formats": ["npm-package", "code", "docs", "cli", "templates"],
+  "stack": ["typescript", "javascript", "react", "vue", "svelte", "solid", "angular", "lit"],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.9
+}

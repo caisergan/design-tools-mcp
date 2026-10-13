@@ -1,0 +1,37 @@
+{
+  "id": "github-com-lllyasviel-fooocus",
+  "url": "https://github.com/lllyasviel/Fooocus",
+  "kind": "repo",
+  "hints_hash": "814e3cbb285dda5b",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/lllyasviel/Fooocus/blob/HEAD/readme.md", "title": "Fooocus", "status": null},
+    {"url": "https://github.com/lllyasviel/Fooocus", "title": "GitHub - lllyasviel/Fooocus: Focus on prompting and generating · GitHub", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Fooocus",
+  "summary": "Offline, open-source image generator built on Stable Diffusion XL that turns plain prompts into images on a 4GB Nvidia GPU.",
+  "description": "A local text-to-image application based on Gradio and Stable Diffusion XL, built so users only focus on prompts and images: a GPT-2 based prompt-processing engine and sampling improvements replace manual parameter tuning. Features include upscale or vary, inpaint and outpaint, image prompts, FaceSwap, Describe, styles, guidance, quality, negative prompts and aspect ratios, plus default, anime and realistic presets. Runs on Windows, Colab, Linux, Docker and Mac (MPS).",
+  "type": "app",
+  "categories": ["dev-ai-tools"],
+  "elements": ["prompt-input", "file-upload"],
+  "keywords": ["image generator", "text to image", "stable diffusion", "sdxl", "ai image", "offline", "local", "open source", "gpu", "vram", "inpaint", "outpaint", "upscale", "image prompt", "faceswap", "negative prompt", "wildcard", "gradio", "python", "docker", "colab", "anime preset", "realistic preset", "generative art"],
+  "contains": [
+    "offline, open source and free; Windows, Colab, Linux, Docker and Mac builds",
+    "runs on 4GB Nvidia VRAM and 8GB RAM minimum",
+    "based on Stable Diffusion XL; GPT-2 prompt engine, no parameter tuning",
+    "features: upscale or vary, inpaint/outpaint, image prompt, FaceSwap, Describe",
+    "styles, guidance, quality, negative prompt, aspect ratios, wildcards and hidden tricks",
+    "presets default, anime and realistic, switchable in the browser",
+    "models auto-download on first launch, including a 1.28GB inpaint patch",
+    "53.4k GitHub stars, 8.6k forks; GPL-3.0; in LTS with bug fixes only"
+  ],
+  "formats": ["app", "code", "docs"],
+  "stack": ["python", "pytorch", "gradio"],
+  "pricing": "free",
+  "license": "GPL-3.0",
+  "related": {"repo": "https://github.com/lllyasviel/Fooocus", "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.9
+}

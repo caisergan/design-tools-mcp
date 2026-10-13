@@ -1,0 +1,40 @@
+{
+  "id": "ui-arctis-sh",
+  "url": "https://ui.arctis.sh",
+  "kind": "site",
+  "hints_hash": "a317f918c08b8011",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://ui.arctis.sh", "title": "A clean start for your design system | arctis/ui", "status": null},
+    {"url": "https://ui.arctis.sh/docs", "title": "Introduction | arctis/ui", "status": null},
+    {"url": "https://ui.arctis.sh/blocks", "title": "Blocks | arctis/ui", "status": null},
+    {"url": "https://ui.arctis.sh/docs/components", "title": "Components | arctis/ui", "status": null},
+    {"url": "https://ui.arctis.sh/docs/installation", "title": "Installation | arctis/ui", "status": null},
+    {"url": "https://ui.arctis.sh/motion", "title": "Motion | arctis/ui", "status": 200}
+  ],
+  "status": "ok",
+  "name": "arctis/ui",
+  "summary": "Open-source React components, page blocks and motion primitives copied into your app with a CLI.",
+  "description": "An open-source React component set for building a design system: 57 components, 22 page blocks and 21 motion primitives. The CLI copies the pieces you need into your app (components/ui, components/blocks, components/motion) and installs their dependencies; colours and radii read from your CSS variables. Peer dependencies are React and React DOM 19, and the components target Tailwind CSS v4.",
+  "type": "component-library",
+  "categories": ["components", "motion"],
+  "elements": ["accordion", "alert", "avatar", "background", "badge", "banner", "bento-grid", "breadcrumbs", "button", "card", "carousel", "checkbox", "cta", "drawer", "dropdown", "empty-state", "faq", "features", "footer", "hero", "input", "kanban", "modal", "navbar", "otp-input", "popover", "pricing", "progress", "scroll-effect", "select", "slider", "stats", "switch", "table", "tabs", "team", "testimonials", "text-effect", "toast", "tooltip"],
+  "keywords": ["react", "react component", "component library", "copy paste component", "tailwind", "tailwind v4", "open source", "cli", "design system", "block library", "landing page block", "motion primitive", "animated component", "theme token", "css variable", "react 19", "npm package"],
+  "contains": [
+    "57 components, 22 page blocks and 21 motion primitives",
+    "CLI: npx @arctis-sh/ui add writes files to components/ui, components/blocks and lib",
+    "theming via CSS variables (--background, --foreground, --primary, --radius ...)",
+    "peer dependencies react and react-dom ^19; Tailwind CSS v4",
+    "blocks incl. hero, pricing, navbar, footer, FAQ, testimonials, kanban, onboarding, checkout",
+    "motion primitives incl. aurora, parallax, typing, scramble; aurora, mask and morph need ogl",
+    "npm package @arctis-sh/ui; source on GitHub"
+  ],
+  "formats": ["code", "cli", "docs"],
+  "stack": ["react", "tailwind", "ogl"],
+  "pricing": "free",
+  "license": "unknown",
+  "related": {"repo": null, "docs": "https://ui.arctis.sh/docs", "npm": "@arctis-sh/ui", "figma": null, "parent": null},
+  "confidence": 0.85
+}

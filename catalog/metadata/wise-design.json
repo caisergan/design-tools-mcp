@@ -1,0 +1,35 @@
+{
+  "id": "wise-design",
+  "url": "https://wise.design",
+  "kind": "site",
+  "hints_hash": "da4e11cb43ce6b6a",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://wise.design", "title": "Wise Design | Building a System for a Borderless World", "status": null},
+    {"url": "https://wise.design/components/card", "title": "Card", "status": null},
+    {"url": "https://wise.design/direction", "title": "Wise Design | Building a System for a Borderless World", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Wise Design",
+  "summary": "Wise's design system: brand foundations, components and patterns documented for product teams.",
+  "description": "The design system for Wise's products and brand: foundations (colour, typography, icons, illustration, motion, photography, tone of voice, logo) plus a library of documented UI components and patterns, from buttons, inputs and cards to tabs, date pickers and progress. Written for designers, engineers and product teams building with the system.",
+  "type": "design-system",
+  "categories": ["components", "design-rules"],
+  "elements": ["list", "input", "card", "button", "features", "checkbox", "tabs", "hero", "date-picker", "banner", "progress", "switch"],
+  "keywords": ["design system", "component library", "colour", "typography", "iconography", "illustration", "motion", "photography", "tone of voice", "brand guideline", "logo", "pattern", "date picker", "product design"],
+  "contains": [
+    "foundations: colour, typography, icons, illustration, motion, photography, tone of voice",
+    "components include date picker, progress, tabs, switch, button, avatar",
+    "brand resources: logo, flags, cards, product demos, tapestries",
+    "95 catalogued docs pages; sitemap lists 136 URLs",
+    "docs pages for designers, engineers and product teams"
+  ],
+  "formats": ["docs"],
+  "stack": [],
+  "pricing": "free",
+  "license": "unknown",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.7
+}

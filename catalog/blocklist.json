@@ -64,6 +64,258 @@
       "reason": "junk",
       "detail": "typo of unsplash.com (x-community, 1 mention): a parked domain whose page only redirects to /lander; unsplash-com is its own entry",
       "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://discord.gg/RTDWX3bRBb",
+      "domain": "discord.gg",
+      "scope": "url",
+      "name": "Discord invite (Aetron Workshop)",
+      "reason": "junk",
+      "detail": "not a design resource: a Discord server invite from an X post selling a Roblox UI pack (x-community); the invite page holds nothing to read",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://discord.gg/beWzMhTnpq",
+      "domain": "discord.gg",
+      "scope": "url",
+      "name": "Discord invite (The Roblox Place)",
+      "reason": "junk",
+      "detail": "not a design resource: a Discord server invite from an X post teasing a Roblox UI pack (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://discord.gg/qxzFp5TrRH",
+      "domain": "discord.gg",
+      "scope": "url",
+      "name": "Discord invite (The Roblox Place)",
+      "reason": "junk",
+      "detail": "not a design resource: a Discord server invite from an X post teasing a Roblox shop GUI (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://muse-6m9.pages.dev/jobs",
+      "domain": "muse-6m9.pages.dev",
+      "scope": "url",
+      "name": "momo.space jobs",
+      "reason": "junk",
+      "detail": "not a design resource: a job listing page (\"More jobs we found\", x-community); no answer on 2026-10-13",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://get.boringmarketing.com/saasplaybook",
+      "domain": "get.boringmarketing.com",
+      "scope": "url",
+      "name": "SaaS playbook",
+      "reason": "junk",
+      "detail": "not a design resource: an AI-written SaaS marketing / lead-generation playbook landing page (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://business.adobe.com/blog/adobe-experience-manager-journey-optimizer-claude-design",
+      "domain": "business.adobe.com",
+      "scope": "url",
+      "name": "Adobe blog post",
+      "reason": "junk",
+      "detail": "not a design resource: an Adobe enterprise-marketing blog post about Experience Manager / Journey Optimizer (x-community, no source text)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/tssovi/grokking-the-object-oriented-design-interview",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "tssovi/grokking-the-object-oriented-design-interview",
+      "reason": "junk",
+      "detail": "not a design resource: object-oriented software design interview prep (x-community label \"Grokking OOD Interview\")",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "Dammy-The-Traveller/BANKING-WALLET-SYSTEM",
+      "reason": "junk",
+      "detail": "not a design resource: a personal Java banking-wallet exercise with no README, 0 stars (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/features/copilot",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "features/copilot",
+      "reason": "junk",
+      "detail": "not a repo and not a design resource: GitHub's Copilot product page, read as a repo named features/copilot (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://app.testedrecruits.com/posting/16680",
+      "domain": "app.testedrecruits.com",
+      "scope": "url",
+      "name": "Coalition Technologies Jobs & Careers",
+      "reason": "junk",
+      "detail": "not a design resource: a job posting on a hiring app (Coalition Technologies remote office assistants, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://app.testedrecruits.com/posting/16681",
+      "domain": "app.testedrecruits.com",
+      "scope": "url",
+      "name": "Coalition Technologies Jobs & Careers",
+      "reason": "junk",
+      "detail": "not a design resource: a job posting on a hiring app (Coalition Technologies front-end developers, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://app.testedrecruits.com/posting/16685",
+      "domain": "app.testedrecruits.com",
+      "scope": "url",
+      "name": "Coalition Technologies Jobs & Careers",
+      "reason": "junk",
+      "detail": "not a design resource: a job posting on a hiring app (Coalition Technologies UI/UX designers, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://app.testedrecruits.com/posting/16686",
+      "domain": "app.testedrecruits.com",
+      "scope": "url",
+      "name": "Coalition Technologies Jobs & Careers",
+      "reason": "junk",
+      "detail": "not a design resource: a job posting on a hiring app (Coalition Technologies social media manager, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://axiom.trade/t/0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23/@uhfr?chain=robinhood",
+      "domain": "axiom.trade",
+      "scope": "url",
+      "name": "Axiom",
+      "reason": "junk",
+      "detail": "not a design resource: a crypto token trading-terminal page (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://basedbot.app/token/robinhood/0x05bf2a8334c6ca2739ff113380fc6d876f1f9f23",
+      "domain": "basedbot.app",
+      "scope": "url",
+      "name": "BasedBot",
+      "reason": "junk",
+      "detail": "not a design resource: a crypto token trading-terminal page for the same token (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/imran.uxi",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "Imran",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking profile for a sales call (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/imran.uxi/30min?user=imran.uxi",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "Get Your Free Strategy Session",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking page for a sales call (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/maazh/discovery",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "Introduction Call",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking page for an intro call (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/adarsh-goldar/secret",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "Quick Discovery Call",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking page for a discovery call (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/instantly/intro",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "Intro Call with Instantly Studio",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking page for an intro call (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://cal.com/amena-s/15min?overlayCalendar=true&layout=mobile",
+      "domain": "cal.com",
+      "scope": "url",
+      "name": "15 Min Meeting",
+      "reason": "junk",
+      "detail": "not a design resource: a Cal.com booking page for a 15-minute meeting (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://contra.com/payment-link/4anc9dQ8-cyclorama-inside-out-gallery",
+      "domain": "contra.com",
+      "scope": "url",
+      "name": "Cyclorama - Inside out Gallery (Single user License)",
+      "reason": "junk",
+      "detail": "not a design resource: a checkout (payment link) page for the Cyclorama Framer component, which has its own entry cyclorama-framer-ai (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://instantfind.me/danieldesignzz",
+      "domain": "instantfind.me",
+      "scope": "url",
+      "name": "Daniel Allison - Product Designer",
+      "reason": "junk",
+      "detail": "not a design resource: a job-seeker's profile link posted in a hiring thread (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://megmcclain.com",
+      "domain": "megmcclain.com",
+      "scope": "url",
+      "name": "Meg McClain Voiceover",
+      "reason": "junk",
+      "detail": "not a design resource: a voice actor's demo-reel site posted as a casting reply (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://rdltechnologies.co.uk/gallery",
+      "domain": "rdltechnologies.co.uk",
+      "scope": "url",
+      "name": "RDL Technologies Gallery",
+      "reason": "junk",
+      "detail": "not a design resource: the photo gallery of a CNC machine shop (\"components\" = machined parts, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://servocity.com/motion-components/rotary-motion/gears/worm-gears",
+      "domain": "servocity.com",
+      "scope": "url",
+      "name": "Worm Gears (ServoCity)",
+      "reason": "junk",
+      "detail": "not a design resource: a robotics store's worm-gear product listing (\"motion components\" = hardware, x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://support.claude.com/en/articles/13456702-claude-code-claude-cowork-and-claude-design-guest-passes",
+      "domain": "support.claude.com",
+      "scope": "url",
+      "name": "Claude Code, Claude Cowork, and Claude Design guest passes",
+      "reason": "junk",
+      "detail": "not a design resource: a help-center article about subscription guest passes / free trials (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://themousist.co.za",
+      "domain": "themousist.co.za",
+      "scope": "url",
+      "name": "themousist.co.za",
+      "reason": "junk",
+      "detail": "not a design resource: the placeholder page of a creative-services studio, posted as a services ad (x-community)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
     }
   ]
 }

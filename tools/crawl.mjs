@@ -4,6 +4,7 @@
 //   bun tools/crawl.mjs --id <id>[,<id>…] [--force]     these entries
 //   bun tools/crawl.mjs --queue [--limit n] [--force]   the entries in catalog/metadata/_queue.json (tools/metadata-queue.mjs)
 //   bun tools/crawl.mjs --pilot [--force]               the fixed list catalog/metadata/pilot.json
+//   … [--dead]                                          crawl dead-marked entries too (the mark can be wrong)
 //   … [--report]                                        print the size / status table of the digests that exist, fetch nothing
 //   bun tools/crawl.mjs --page <url>                     one page as digest JSON on stdout (the extraction agent's way to
 //                                                        read more of a site: same robots, pacing and disabled-host rules)
@@ -15,7 +16,7 @@
 // already knows (items, probe flags) — then plain HTTP through tools/registry-urls.mjs createFetcher (≤ 2 req/s per
 // host, robots.txt, a host stopped after 3× 403/429) and the Scrapling backend for hosts catalog/scrapling-hosts.json
 // enables. Hosts it lists as disabled are never fetched. No headless browser: a JS-only, walled or login page ends
-// `status: "blocked"` with its reason. Dead entries (reach.reason dead / repo-gone) are skipped and listed.
+// `status: "blocked"` with its reason. Dead entries (reach.reason dead / repo-gone) are skipped and listed, unless --dead.
 //
 // Sites: llms.txt excerpt + homepage + up to 4 pages (docs, components, pricing, about, license) chosen from llms.txt
 // links, the homepage nav / links and the corpus sitemap. Repos: README / SKILL.md (corpus, else raw.githubusercontent.com).
@@ -713,6 +714,17 @@ function printReport(rep) {
   for (const r of rep.rows.filter((r) => r.status !== "ok")) console.log(`  ${r.status.padEnd(8)} ${r.id} — ${r.reason}`);
 }
 
+/**
+ * Which of `ids` to crawl. Dead entries (reach dead / repo-gone) are skipped unless `dead`: a mark can be wrong — the
+ * sweep reads a repo whose README is not README.md at its root as repo-gone. Entries with a digest are kept unless `force`.
+ * → { todo, dead (skipped), kept }
+ */
+export function crawlTargets(ids, byId, { force = false, dead = false, hasDigest = (id) => existsSync(digestFile(id)) } = {}) {
+  const skipped = dead ? [] : ids.filter((id) => isDead(byId.get(id)));
+  const todo = ids.filter((id) => !skipped.includes(id) && (force || !hasDigest(id)));
+  return { todo, dead: skipped, kept: ids.length - skipped.length - todo.length };
+}
+
 async function main(argv) {
   const arg = (k) => {
     const i = argv.indexOf(k);
@@ -739,7 +751,7 @@ async function main(argv) {
     ids = q.items.map((i) => i.id);
     if (arg("--limit")) ids = ids.slice(0, Number(arg("--limit")));
   } else {
-    console.error("usage: bun tools/crawl.mjs --id <id>[,…] | --queue [--limit n] | --pilot   [--force] [--report]");
+    console.error("usage: bun tools/crawl.mjs --id <id>[,…] | --queue [--limit n] | --pilot   [--force] [--dead] [--report]");
     process.exit(2);
   }
   const unknown = ids.filter((id) => !byId.has(id));
@@ -747,10 +759,8 @@ async function main(argv) {
   ids = ids.filter((id) => byId.has(id));
   if (argv.includes("--report")) return printReport(digestReport(ids));
 
-  const dead = ids.filter((id) => isDead(byId.get(id)));
-  const todo = ids.filter((id) => !isDead(byId.get(id)) && (force || !existsSync(digestFile(id))));
-  const kept = ids.length - dead.length - todo.length;
-  console.log(`crawl: ${todo.length} to crawl · ${kept} have a digest (--force redoes them) · ${dead.length} dead, skipped`);
+  const { todo, dead, kept } = crawlTargets(ids, byId, { force, dead: argv.includes("--dead") });
+  console.log(`crawl: ${todo.length} to crawl · ${kept} have a digest (--force redoes them) · ${dead.length} dead, skipped${dead.length ? " (--dead crawls them)" : ""}`);
   if (dead.length) console.log(`  dead: ${dead.join(", ")}`);
   const fetcher = createFetcher();
   const hosts = loadHosts();
