@@ -13,7 +13,8 @@
 // by a blind judge too (tools/eval/judge-2026-10-12-b21.json), and so were brief 23's rendered/gallery items
 // (tools/eval/judge-2026-10-12-b23.json), and brief 23b's batch items (tools/eval/judge-2026-10-13-b23b.json), and the new site entries brief 28's records
 // brought into the judged top 5s (tools/eval/judge-2026-10-13-b28.json); brief 27's agent-skill docs items and newly readable repos
-// (tools/eval/judge-2026-10-13-b27.json).
+// (tools/eval/judge-2026-10-13-b27.json); brief 29's per-registry round robin and access relabels
+// (tools/eval/judge-2026-10-13-b29.json).
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { readFileSync } from "node:fs";
@@ -24,7 +25,7 @@ const TOP = 5;
 const QUERIES = JSON.parse(readFileSync(join(ROOT, "tools", "eval", "queries.json"), "utf8"));
 const evalFile = (f) => JSON.parse(readFileSync(join(ROOT, "tools", "eval", f), "utf8"));
 const JUDGED = [...evalFile("judged-queries.json"), ...evalFile("judged-queries-19b.json")];
-const GRADES = new Map(["judge-2026-10-12-b19.json", "judge-2026-10-12-b19b.json", "judge-2026-10-12-b21.json", "judge-2026-10-12-b23.json", "judge-2026-10-13-b23b.json", "judge-2026-10-13-b28.json", "judge-2026-10-13-b27.json"].flatMap(evalFile).map((j) => [`${j.q}\t${j.id}`, j.grade]));
+const GRADES = new Map(["judge-2026-10-12-b19.json", "judge-2026-10-12-b19b.json", "judge-2026-10-12-b21.json", "judge-2026-10-12-b23.json", "judge-2026-10-13-b23b.json", "judge-2026-10-13-b28.json", "judge-2026-10-13-b27.json", "judge-2026-10-13-b29.json"].flatMap(evalFile).map((j) => [`${j.q}\t${j.id}`, j.grade]));
 const ITEMS = loadJSON(FILE.catalog).items;
 
 const normUrl = (u) => String(u).toLowerCase().replace(/\/+$/, "");
@@ -68,7 +69,7 @@ function hitsOf(text) {
   for (const line of text.split("\n")) {
     if (!line.startsWith("- ")) continue;
     const name = line.slice(2).split(" — ")[0];
-    const id = /· id:(\S+)/.exec(line)?.[1];
+    const id = /· id:([^\s,]+)/.exec(line)?.[1]; // a hit of same-name variants lists `id:<first>, …-02, …-03`
     const url = (line.match(/https?:\/\/[^\s`]+/g) || []).map(normUrl).find((u) => idByUrl.has(u));
     hits.push({ name, id: id || (url ? idByUrl.get(url) : null) });
     if (hits.length >= TOP) break;

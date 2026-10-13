@@ -199,10 +199,11 @@ export function llmsUrls(text, origin) {
 
 /**
  * May the server fetch `url` for an entry whose own url is `origin`? Only https on the default port, a public host
- * name, and either the entry's own site (with or without www.) or a url its llms.txt lists (`listed`, from
- * llmsUrls). Returns null when allowed, else why not. Redirect targets go through the same check.
+ * name, and either the entry's own site (with or without www.), a host in `sites` (the host of an item's own recorded
+ * url, brief 29: ui.beste.co's items live on beste.dev) or a url its llms.txt lists (`listed`, from llmsUrls).
+ * Returns null when allowed, else why not. Redirect targets go through the same check.
  */
-export function followProblem(url, { origin, listed = new Set() } = {}) {
+export function followProblem(url, { origin, listed = new Set(), sites = [] } = {}) {
   let u;
   try {
     u = new URL(url);
@@ -221,8 +222,148 @@ export function followProblem(url, { origin, listed = new Set() } = {}) {
     /* no own site: only listed urls */
   }
   if (own && site(u.hostname) === site(own.hostname)) return null;
+  if (sites.some((h) => site(h) === site(u.hostname))) return null;
   if (listed.has(listedKey(u.href))) return null;
   return `${u.host} is not the entry's site${own ? ` (${own.host})` : ""} and the url is not listed in its llms.txt`;
+}
+
+// ---------------------------------------------------------------- guarded fetches (get_content follow_url, item pages)
+
+/** Read at most `max` bytes of a response body; `cut` says whether there was more. */
+export async function readCapped(res, max) {
+  const reader = res.body?.getReader();
+  if (!reader) return { text: "", cut: false };
+  const chunks = [];
+  let size = 0;
+  let cut = false;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (size >= max) {
+      cut = size > max;
+      await reader.cancel().catch(() => {});
+      break;
+    }
+  }
+  const bytes = Buffer.concat(chunks.map((c) => Buffer.from(c))).subarray(0, max);
+  return { text: new TextDecoder("utf-8").decode(bytes), cut };
+}
+
+// The Accept of a follow_url fetch: a docs site that serves markdown sends it; heroui answers 404 to it while its html page
+// is 200, so a 404 / 406 to the markdown Accept is asked once more as html (brief 29).
+export const MARKDOWN_ACCEPT = "text/markdown, text/plain;q=0.9, text/html;q=0.8, */*;q=0.1";
+export const HTML_ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
+
+/** A follow_url fetch that is refused or failed; the message is the agent's (tools/mcp.mjs turns it into its tool error). */
+export class FetchRefusal extends Error {}
+
+/**
+ * GET one url under the follow_url rules (followProblem for every hop, the host's addresses checked against private ranges,
+ * `max` body bytes, `timeout` for the whole exchange) → { url, status, type, text, cut }. A non-2xx answer throws, or with
+ * `anyStatus` comes back with its status and no text. Throws a FetchRefusal named `label`. `fetchImpl` / `lookupImpl` are
+ * seams (tests stub them).
+ */
+export async function guardedFetch(url, rule, { max = 2_000_000, timeout = 15_000, redirects = 5, markdown = true, label = "follow_url", anyStatus = false, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", fetchImpl = fetch, lookupImpl } = {}) {
+  const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
+  const signal = AbortSignal.timeout(timeout);
+  let current = url;
+  let accept = markdown ? MARKDOWN_ACCEPT : HTML_ACCEPT;
+  for (let hop = 0; hop <= redirects; hop++) {
+    const problem = followProblem(current, rule);
+    if (problem) throw new FetchRefusal(`${label} refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
+    const host = new URL(current).hostname;
+    const addrs = await lookup(host, { all: true }).catch(() => []);
+    if (!addrs.length) throw new FetchRefusal(`${label}: ${host} does not resolve.`);
+    if (addrs.some((a) => isPrivateAddress(a.address))) throw new FetchRefusal(`${label} refused: ${host} resolves to a private address.`);
+    let res;
+    try {
+      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept }, signal });
+    } catch (e) {
+      throw new FetchRefusal(`${label}: ${current} -> ${e?.name === "TimeoutError" ? `no answer within ${timeout / 1000} s` : "network error"}.`);
+    }
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {}); // an undrained body holds the connection the next hop needs
+      const location = res.headers.get("location");
+      if (!location) throw new FetchRefusal(`${label}: ${current} -> HTTP ${res.status} without a location.`);
+      const from = new URL(current);
+      const to = new URL(location, current);
+      // a site that moved (termcn.vercel.app/docs/x → www.termcn.dev/docs/x): the same path on another host joins the
+      // allowed sites; the https, port, public-host and private-address checks still run on it
+      if (to.host !== from.host && to.pathname === from.pathname && to.search === from.search) rule = { ...rule, sites: [...(rule.sites || []), to.hostname] };
+      current = to.href;
+      continue;
+    }
+    if ((res.status === 404 || res.status === 406) && accept === MARKDOWN_ACCEPT) {
+      await res.body?.cancel().catch(() => {});
+      accept = HTML_ACCEPT; // once: the same url as a browser asks for it, not a hop
+      hop--;
+      continue;
+    }
+    const type = res.headers.get("content-type") || "";
+    const refuse = async (why) => {
+      await res.body?.cancel().catch(() => {});
+      throw new FetchRefusal(`${label}: ${current} ${why}.`);
+    };
+    if (!res.ok && anyStatus) {
+      await res.body?.cancel().catch(() => {});
+      return { url: current, status: res.status, type, text: "", cut: false };
+    }
+    if (!res.ok) await refuse(`-> HTTP ${res.status}${isGatedResponse(res.status) ? " (login/licence)" : ""}`);
+    if (type && !/^(text\/|application\/(json|xml|xhtml\+xml|markdown|x-markdown)\b)/i.test(type)) await refuse(`is ${type.split(";")[0]}, not text`);
+    const { text, cut } = await readCapped(res, max).catch(() => {
+      throw new FetchRefusal(`${label}: ${current} -> the body did not arrive within ${timeout / 1000} s.`);
+    });
+    return { url: current, status: res.status, type, text, cut };
+  }
+  throw new FetchRefusal(`${label}: more than ${redirects} redirects from ${url}.`);
+}
+
+
+// ---------------------------------------------------------------- page heads (brief 29)
+
+const HEAD_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeHtml = (s) =>
+  String(s || "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] !== "#") return HEAD_ENTITIES[e.toLowerCase()] ?? m;
+    const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+const tagAttrs = (tag) => {
+  const out = {};
+  for (const m of tag.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) out[m[1].toLowerCase()] = decodeHtml(m[3] ?? m[4] ?? m[5] ?? "");
+  return out;
+};
+const HEAD_IMAGE = ["og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src"];
+
+/**
+ * What a page's <head> says about it: { title, description, image } (image: og:image, else twitter:image, as an absolute
+ * http(s) url), each null when missing. Reads the first <meta> of each name; `base` resolves a relative image url.
+ */
+export function headMeta(html, base) {
+  const meta = {};
+  for (const m of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
+    const a = tagAttrs(m[0]);
+    const key = (a.property || a.name || "").toLowerCase();
+    if (key && typeof a.content === "string" && a.content.trim() && !(key in meta)) meta[key] = a.content.replace(/\s+/g, " ").trim();
+  }
+  const title = decodeHtml(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(String(html || ""))?.[1] || "").replace(/\s+/g, " ").trim() || meta["og:title"] || meta["twitter:title"] || null;
+  const description = meta.description || meta["og:description"] || meta["twitter:description"] || null;
+  let image = null;
+  for (const k of HEAD_IMAGE) {
+    if (!meta[k]) continue;
+    try {
+      const u = new URL(meta[k], base);
+      if (/^https?:$/.test(u.protocol)) {
+        image = u.href;
+        break;
+      }
+    } catch {
+      /* not a url: try the next tag */
+    }
+  }
+  return { title, description, image };
 }
 
 // ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)
@@ -231,6 +372,8 @@ export function followProblem(url, { origin, listed = new Set() } = {}) {
 export const PREVIEW_MAX_BYTES = 300_000;
 export const PREVIEW_TIMEOUT = 10_000;
 const EMBED_TYPES = /^image\/(png|jpeg|gif|webp)$/i;
+// only what can be embedded: a CDN that negotiates (framerusercontent, imagedelivery, vimeocdn) sent avif to `image/avif` first
+const EMBED_ACCEPT = "image/webp,image/png,image/jpeg,image/gif;q=0.9,image/*;q=0.5";
 
 /** May a preview image url be fetched? https on the default port, no credentials, a public host name. null = yes, else why not. */
 export function imageUrlProblem(url) {
@@ -278,7 +421,7 @@ export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5
     if (addrs.some((a) => isPrivateAddress(a.address))) return { problem: `${host} resolves to a private address` };
     let res;
     try {
-      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept: "image/avif,image/webp,image/png,image/*;q=0.8" }, signal });
+      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept: EMBED_ACCEPT }, signal });
     } catch (e) {
       return { problem: e?.name === "TimeoutError" || e?.name === "AbortError" ? `no answer within ${PREVIEW_TIMEOUT / 1000} s` : "network error" };
     }

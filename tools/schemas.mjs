@@ -38,9 +38,13 @@ export const ResourceHit = obj({
   matched: Matched,
 });
 
-/** A component, gallery example or docs page mapped inside an entry. */
+/**
+ * A component, gallery example or docs page mapped inside an entry. `same`: the ids of its registry's same-name variants
+ * (itself first) shown as one hit; `also`: same-name hits in other registries, ≤ 8, `also_more` the rest.
+ */
 export const ComponentHit = obj({
   id: str,
+  same: strs,
   name: str,
   registry: str,
   host: str,
@@ -53,10 +57,11 @@ export const ComponentHit = obj({
   kinds: strs,
   stacks: strs,
   also: strs,
+  also_more: int,
   matched: Matched,
 });
 
-/** One line of list_pages: a mapped page (name, url, id for code items) or a raw sitemap url. */
+/** One line of list_pages: a mapped page (name, url, id) or a raw sitemap url (no id). */
 export const PageHit = obj({ name: nstr, url: nstr, id: nstr, access: nenum(ACCESS), kinds: strs });
 
 /** get_resource for a catalog entry. */

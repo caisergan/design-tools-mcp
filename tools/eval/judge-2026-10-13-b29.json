@@ -1,0 +1,50 @@
+[
+  {
+    "q": "renk geçişi",
+    "id": "animate-ui-com/primitives-effects-shine",
+    "grade": 0,
+    "reason": "Light sweep shine effect, not a color gradient resource",
+    "round": "b29",
+    "line": "Shine (animate-ui.com) — An animated light sweep effect with configurable timing, colors, and… · id:animate-ui-com/primitives-effects-shine · code · https://animate-ui.com/docs/primitives/effects/shine"
+  },
+  {
+    "q": "renk paleti oluşturucu",
+    "id": "animate-ui-com/primitives-effects-shine",
+    "grade": 0,
+    "reason": "Shine animation effect, not a color palette generator",
+    "round": "b29",
+    "line": "Shine (animate-ui.com) — An animated light sweep effect with configurable timing, colors, and… · id:animate-ui-com/primitives-effects-shine · code · https://animate-ui.com/docs/primitives/effects/shine"
+  },
+  {
+    "q": "ark ui",
+    "id": "moduix-dev/avatar",
+    "grade": 1,
+    "reason": "Single Ark UI-based component from third-party site, not Ark UI itself",
+    "round": "b29",
+    "line": "Avatar (moduix.dev) — A compact representation of a user or entity with Ark UI-managed imag… · id:moduix-dev/avatar · https://moduix.dev/docs/avatar · also in: ui-persian-labs-ir/avatar, base-ui-com/avatar, www-franken-ui-dev/avatar +4 more"
+  },
+  {
+    "q": "lotiefiles",
+    "id": "posts-design/lottiefiles-discomorphism-app-icon-graphic-2026-05-19",
+    "grade": 1,
+    "reason": "Post about a LottieFiles icon graphic, not LottieFiles itself",
+    "round": "b29",
+    "line": "Lottiefiles Discomorphism App Icon Graphic 2026 05 19 (posts.design) · id:posts-design/lottiefiles-discomorphism-app-icon-graphic-2026-05-19 · https://posts.design/lottiefiles-discomorphism-app-icon-graphic-2026-05-19"
+  },
+  {
+    "q": "collapsible sidebar navigation",
+    "id": "ui-flexnative-com/collapsible-05",
+    "grade": 2,
+    "reason": "Collapsible sidebar navigation group component with code",
+    "round": "b29",
+    "line": "Sidebar nav group (ui.flexnative.com) — Collapsible navigation sections with sub-items and a rotating chevron. · id:ui-flexnative-com/collapsible-05 · code · https://ui.flexnative.com/patterns/collapsible · kinds: collapsible, nested"
+  },
+  {
+    "q": "range slider",
+    "id": "beui-dev/range-slider",
+    "grade": 2,
+    "reason": "Dedicated range slider component with code",
+    "round": "b29",
+    "line": "Range Slider Range Slider (beui.dev) — Tick dots, and a vertical-bar thumb that bounces as it lands on each… · id:beui-dev/range-slider · code · https://beui.dev/components/motion/range-slider"
+  }
+]
