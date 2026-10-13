@@ -2,6 +2,7 @@
 .build/
 harvest/
 catalog/search-index.json
+catalog/search-index.descriptions.json
 catalog/items/
 catalog/corpus/
 __pycache__/
