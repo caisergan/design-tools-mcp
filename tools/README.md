@@ -18,7 +18,18 @@ The server reads `catalog/catalog.json` and `catalog/search-index.json` (and `ca
 exists). A rebuild reaches a running server without a restart: it checks the files' mtimes when a request arrives (at
 most every 3 s) and swaps in the new catalog once they have settled.
 
-`catalog/corpus/` (downloaded llms.txt files, registries, sitemaps) and `catalog/items/` are not in the repo. Without
+The index (`bun tools/index.mjs`, the rebuild's last step; schema 7) holds the BM25 postings of every entry and item and
+the item records the answers print: id, name, url, access, tags, install url. It is packed: records are grouped by
+entry, and a url, install url or name that the entry's other items show to be a fixed prefix + the item id + a fixed
+suffix (or the title-cased id) is left out and rebuilt at load; the build checks that every group comes back exactly,
+else that group stays plain. 24 MB for 215k items (budget 40 MB, MCP-PLAN decision 10); `loadIndex()` ~330 ms.
+Item descriptions are not in it: `catalog/search-index.descriptions.json` (5.5 MB) holds them in ~4 kB chunks, and
+the server reads only the chunks of the items an answer prints (the last 256 are cached). Their words are in the
+postings, so ranking never reads them. Both files are written together and carry one stamp; an index whose side
+file is missing or from another build counts as missing (the server builds one in memory at start, or keeps its
+loaded catalog on a reload).
+
+`catalog/corpus/` (downloaded llms.txt files, registries, sitemaps), `catalog/items/` and the index files are not in the repo. Without
 the corpus the item layer is empty and code-reading tools fall back to the network; the network steps below fill it.
 
 ## Tools

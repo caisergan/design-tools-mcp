@@ -1,7 +1,7 @@
 // Ranked search over catalog entries and their items (MCP-PLAN 3.5–3.6). No dependencies, no network.
 // buildIndex() turns catalog entries + items into BM25 postings (written by tools/index.mjs to
 // catalog/search-index.json); createSearch() answers queries against it with taxonomy query expansion.
-import { existsSync, statSync } from "node:fs";
+import { existsSync, statSync, openSync, readSync, closeSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { FILE, loadJSON } from "./lib.mjs";
 import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii } from "./tag.mjs";
@@ -9,7 +9,7 @@ import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii } from "./tag.mjs";
 export const INDEX_FILE = FILE.catalog.replace(/catalog\.json$/, "search-index.json");
 /** Fingerprint of the catalog entries an index was built from: content, not file times (a checkout or clone resets those). */
 export const catalogFingerprint = (entries) => createHash("sha1").update(JSON.stringify(entries)).digest("hex").slice(0, 16);
-export const INDEX_SCHEMA = 6; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19)
+export const INDEX_SCHEMA = 7; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25)
 
 // ---------------------------------------------------------------- tokens
 
@@ -195,12 +195,16 @@ export function buildIndex(entries, items) {
 }
 
 // ---------------------------------------------------------------- on-disk form
-// The file keeps the 40 MB budget (MCP-PLAN decision 10): item records are grouped by parent (the id loses its "<parent>/" prefix,
-// urls their shared origin, and fields equal to the group's most common value are left out), keys are short,
-// and each posting list is one string of base-36 numbers with delta-coded doc ids. unpackIndex() rebuilds
-// exactly what buildIndex() returned, so search never sees the difference.
-const PACK_KEYS = [["id", "i"], ["name", "n"], ["access", "a"], ["granularity", "g"], ["from", "f"], ["auto", "au"], ["slug", "s"], ["url", "u"], ["type", "t"], ["install_url", "iu"], ["stacks", "st"], ["examples", "ex"], ["local", "l"], ["description", "d"], ["elements", "e"], ["variants", "v"], ["names", "ns"]];
-const LONG_KEY = Object.fromEntries(PACK_KEYS.map(([k, short]) => [short, k]));
+// The file keeps the 40 MB budget (MCP-PLAN decision 10; brief 25 brought it from 45 to 24 MB). Item records are grouped
+// by parent: the id loses its "<parent>/" prefix, urls their shared origin, and fields equal to the group's most common
+// value are left out. A group can also derive fields (`derive`): a url or install url that is a fixed prefix + the item's
+// id suffix, slug or registry name + a fixed suffix, and a name that is the title-cased id suffix (or the suffix itself)
+// are left out of every record they fit. Keys are short. Each posting list is one string of self-delimiting digits
+// (POSTING_DIGITS) with delta-coded doc ids, decoded to an Int32Array at load. Item descriptions are not in the file: a
+// side file (descriptionsFile) holds them and the server reads, a chunk at a time, only those of the items an answer
+// prints; their words are in the postings like every other field. unpackIndex() rebuilds exactly what buildIndex()
+// returned, descriptions aside, and packIndex() checks that per group: a group that does not round-trip keeps the plain form.
+const PACK_KEYS = [["id", "i"], ["name", "n"], ["access", "a"], ["granularity", "g"], ["from", "f"], ["auto", "au"], ["slug", "s"], ["url", "u"], ["type", "t"], ["install_url", "iu"], ["stacks", "st"], ["examples", "ex"], ["local", "l"], ["elements", "e"], ["variants", "v"], ["names", "ns"]];
 const GROUP_DEFAULTS = ["access", "granularity", "from", "type"];
 const mostCommon = (vals) => {
   const n = new Map();
@@ -209,6 +213,269 @@ const mostCommon = (vals) => {
 };
 const originOf = (url) => /^https?:\/\/[^/]+/.exec(url || "")?.[0] || null;
 
+// What a derived field is built from: the id suffix, the slug, the first registry name.
+const DERIVE_FROM = { i: (r, parent) => r.id.slice(parent.length + 1), s: (r) => r.slug, ns: (r) => r.names?.[0] };
+// "radio-group" → "Radio Group", from char codes: a string grown a char at a time stays a rope of every piece (150 MB for
+// 157k names) and split/map/join takes twice as long. Only a-z are capitalised; packIndex() checks every name it leaves out.
+function titleCase(suffix) {
+  const codes = new Array(suffix.length);
+  for (let k = 0, start = true; k < suffix.length; k++) {
+    const c = suffix.charCodeAt(k);
+    codes[k] = c === 45 ? 32 : start && c >= 97 && c <= 122 ? c - 32 : c;
+    start = c === 45;
+  }
+  return String.fromCharCode(...codes);
+}
+const NAME_RULES = { title: titleCase, id: (suffix) => suffix };
+const DERIVED_URLS = ["url", "install_url"];
+const expand = ([pre, from, post], r, parent) => {
+  const v = DERIVE_FROM[from](r, parent);
+  return typeof v === "string" && v ? pre + v + post : undefined;
+};
+
+/** The group's most common `prefix + <id suffix | slug | registry name> + suffix` form of one url field, or undefined. */
+function urlTemplate(recs, parent, k) {
+  const n = new Map();
+  for (const r of recs) {
+    const v = r[k];
+    if (typeof v !== "string") continue;
+    for (const from of Object.keys(DERIVE_FROM)) {
+      const part = DERIVE_FROM[from](r, parent);
+      const at = typeof part === "string" && part ? v.lastIndexOf(part) : -1;
+      if (at < 0) continue;
+      const key = JSON.stringify([v.slice(0, at), from, v.slice(at + part.length)]);
+      n.set(key, (n.get(key) || 0) + 1);
+    }
+  }
+  const [best, count] = [...n].sort((a, b) => b[1] - a[1])[0] || [];
+  return count > 1 ? JSON.parse(best) : undefined;
+}
+
+function nameRule(recs, parent) {
+  const n = new Map();
+  for (const r of recs) for (const [rule, f] of Object.entries(NAME_RULES)) if (r.name === f(DERIVE_FROM.i(r, parent))) n.set(rule, (n.get(rule) || 0) + 1);
+  const [best, count] = [...n].sort((a, b) => b[1] - a[1])[0] || [];
+  return count > 1 ? best : undefined;
+}
+
+function packGroup(parent, items, derive) {
+  const origin = mostCommon(items.map((r) => originOf(r.url)));
+  const defaults = Object.fromEntries(GROUP_DEFAULTS.map((k) => [k, mostCommon(items.map((r) => r[k]))]).filter(([, v]) => v !== undefined));
+  const recs = items.map((r) => {
+    const o = {};
+    for (const [k, short] of PACK_KEYS) {
+      let v = r[k];
+      if (v === undefined) continue;
+      if (k === "id") v = v.slice(parent.length + 1);
+      else if (k === "name" && derive.name && v === NAME_RULES[derive.name](DERIVE_FROM.i(r, parent))) continue;
+      else if (DERIVED_URLS.includes(k) && derive[k] && v === expand(derive[k], r, parent)) continue;
+      else if (k === "slug" && r.id === `${parent}/${v}`) v = 1; // same as the id's suffix
+      else if (k === "url" && origin && v.startsWith(origin + "/")) v = v.slice(origin.length);
+      else if (k in defaults && defaults[k] === v) continue;
+      o[short] = v;
+    }
+    for (const k of Object.keys(defaults)) if (r[k] === undefined) o["-" + k] = 1; // a default the record does not have
+    for (const k of DERIVED_URLS) if (derive[k] && r[k] === undefined) o["-" + k] = 1; // nor a derived url
+    return o;
+  });
+  return [parent, origin, defaults, recs, derive];
+}
+
+// What a derived url is built from, read from a packed record (the slug may be 1: the id suffix).
+const PACKED_FROM = { i: (o) => o.i, s: (o) => (o.s === 1 ? o.i : o.s), ns: (o) => o.ns?.[0] };
+const UNPACK_KEYS = PACK_KEYS.slice(1).map(([k, short]) => [k, short, "-" + k]); // the id is built first
+
+function unpackGroup([parent, origin, defaults, recs, derive = {}], out = []) {
+  // the keys a record can have without storing them: group defaults and derived fields
+  const implicit = UNPACK_KEYS.map(([k]) => k in defaults || (k === "name" ? Boolean(derive.name) : Boolean(derive[k])));
+  for (const o of recs) {
+    // Every record gets its keys in PACK_KEYS order, stored, group default or derived alike: one object shape for the
+    // server's loops over items. Defaults and derived keys appended last made search_components' p95 +16 % (brief 25).
+    const r = { id: `${parent}/${o.i}`, parent };
+    for (let n = 0; n < UNPACK_KEYS.length; n++) {
+      const [k, short, absent] = UNPACK_KEYS[n];
+      let v = o[short];
+      if (v === undefined) {
+        if (!implicit[n] || o[absent]) continue; // absent: a default or derived url the record does not have
+        if (k in defaults) v = defaults[k];
+        else if (k === "name") v = NAME_RULES[derive.name](o.i);
+        else {
+          const [pre, from, post] = derive[k];
+          const part = PACKED_FROM[from](o);
+          v = typeof part === "string" && part ? pre + part + post : undefined;
+        }
+        if (v === undefined) continue;
+      } else if (k === "url" && origin && v.startsWith("/")) v = origin + v;
+      else if (k === "slug" && v === 1) v = o.i;
+      r[k] = v;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+const sameRecord = (a, b) => {
+  const ka = Object.keys(a).filter((k) => a[k] !== undefined);
+  return ka.length === Object.keys(b).filter((k) => b[k] !== undefined).length && ka.every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+};
+
+// Posting numbers in self-delimiting digits: JSON-safe ASCII ('#' … '~' without the backslash), the last digit of a
+// number from the first 64, the digits before it from the other 27 (base 27). No separators: 8.7 MB instead of 14.7 MB
+// of base-36 numbers and commas (brief 25).
+const POSTING_DIGITS = Array.from({ length: 0x7f - 0x23 }, (_, k) => String.fromCharCode(0x23 + k)).filter((c) => c !== "\\").join("");
+const LAST = 64;
+const MORE = POSTING_DIGITS.length - LAST;
+const DIGIT_VALUE = new Int16Array(128).fill(-1);
+for (let k = 0; k < POSTING_DIGITS.length; k++) DIGIT_VALUE[POSTING_DIGITS.charCodeAt(k)] = k;
+
+function encodeNumber(v) {
+  let s = POSTING_DIGITS[v % LAST];
+  for (v = Math.floor(v / LAST); v > 0; v = Math.floor(v / MORE)) s = POSTING_DIGITS[LAST + (v % MORE)] + s;
+  return s;
+}
+
+export function encodePostings(p) {
+  let s = "";
+  for (let k = 0, last = 0; k < p.length; k += 3) {
+    s += encodeNumber(p[k] - last) + encodeNumber(p[k + 1]) + encodeNumber(p[k + 2]);
+    last = p[k];
+  }
+  return s;
+}
+
+/** One posting list → Int32Array [doc, tf×100, mask, …] (half the memory of a JS array of the same numbers). */
+export function decodePostings(s) {
+  let n = 0;
+  for (let k = 0; k < s.length; k++) if (DIGIT_VALUE[s.charCodeAt(k)] < LAST) n++;
+  const nums = new Int32Array(n);
+  for (let k = 0, j = 0, acc = 0, last = 0; k < s.length; k++) {
+    const d = DIGIT_VALUE[s.charCodeAt(k)];
+    if (d >= LAST) acc = acc * MORE + d - LAST;
+    else {
+      const v = acc * LAST + d;
+      nums[j] = j % 3 ? v : (last += v); // doc ids are delta-coded
+      j++;
+      acc = 0;
+    }
+  }
+  return nums;
+}
+
+// ---------------------------------------------------------------- item descriptions (side file)
+// `<index>.descriptions.json`: {"stamp": …, "chunks": [[stamp, {<id suffix>: description, …}], …]}. A chunk holds ~4 kB
+// of one group's descriptions (ids in sort order); the index keeps, per group, each chunk's first id suffix and its byte
+// range, so one description costs one small read (~25 µs) and the reader caches the last DESC_CACHE chunks. Every chunk
+// carries the stamp: a side file written by a newer build is never read as this index's descriptions.
+const DESC_CHUNK = 4_000;
+const DESC_CACHE = 256;
+export const descriptionsFile = (indexFile) => indexFile.replace(/\.json$/, "") + ".descriptions.json";
+
+function packDescriptions(items) {
+  const byGroup = new Map();
+  for (const r of items) {
+    if (!r.description) continue;
+    if (!byGroup.has(r.parent)) byGroup.set(r.parent, []);
+    byGroup.get(r.parent).push([r.id.slice(r.parent.length + 1), r.description]);
+  }
+  for (const list of byGroup.values()) list.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const stamp = createHash("sha1").update(JSON.stringify([...byGroup])).digest("hex").slice(0, 16);
+  const head = `{"stamp":"${stamp}","chunks":[`;
+  const parts = [head];
+  let at = Buffer.byteLength(head);
+  const groups = {};
+  for (const [parent, list] of byGroup) {
+    groups[parent] = [];
+    for (let k = 0; k < list.length; ) {
+      const chunk = {};
+      let size = 0;
+      const first = list[k][0];
+      for (; k < list.length && (size === 0 || size < DESC_CHUNK); k++) {
+        chunk[list[k][0]] = list[k][1];
+        size += Buffer.byteLength(list[k][0]) + Buffer.byteLength(list[k][1]) + 6;
+      }
+      const text = (parts.length > 1 ? "," : "") + JSON.stringify([stamp, chunk]);
+      const start = at + (parts.length > 1 ? 1 : 0);
+      const length = Buffer.byteLength(text) - (parts.length > 1 ? 1 : 0);
+      groups[parent].push([first, start, length]);
+      parts.push(text);
+      at += Buffer.byteLength(text);
+    }
+  }
+  parts.push("]}");
+  return { table: { stamp, groups }, text: parts.join("") };
+}
+
+/** The stamp a side file starts with, or null when it is missing or not one. */
+function descriptionsStamp(file) {
+  let fd;
+  try {
+    fd = openSync(file, "r");
+    const buf = Buffer.alloc(64);
+    const n = readSync(fd, buf, 0, 64, 0);
+    return /^\{"stamp":"([0-9a-f]+)"/.exec(buf.toString("utf8", 0, n))?.[1] ?? null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+/**
+ * → { get(item): its description (clipped as itemRecord clips it) or null, close() }, read from the side file a chunk at
+ * a time. The file is opened on the first read and kept open until close() (a close costs more than the read itself);
+ * the server closes it when a reload replaces the state. A file rewritten since is caught by the chunk's stamp.
+ */
+export function descriptionReader(table, file, { cache = DESC_CACHE, log = console.error } = {}) {
+  const chunks = new Map(); // `<parent>#<n>` → { suffix: description }, least recently used first
+  let fd = null;
+  let warned = false;
+  const read = (start, length) => {
+    try {
+      fd ??= openSync(file, "r");
+      const buf = Buffer.alloc(length);
+      readSync(fd, buf, 0, length, start);
+      const [stamp, chunk] = JSON.parse(buf.toString("utf8"));
+      if (stamp !== table.stamp) throw new Error("written by another build");
+      return chunk;
+    } catch (e) {
+      if (!warned) log(`design-resources: item descriptions unavailable — ${file}: ${e.message}`);
+      warned = true;
+      return null;
+    }
+  };
+  const get = (item) => {
+    const list = table.groups[item.parent];
+    if (!list) return null;
+    const suffix = item.id.slice(item.parent.length + 1);
+    // the last chunk whose first id is ≤ this one (binary search: 21st.dev has hundreds of chunks)
+    let lo = 0;
+    let hi = list.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (list[mid][0] <= suffix) lo = mid + 1;
+      else hi = mid;
+    }
+    const n = lo - 1;
+    if (n < 0) return null;
+    const key = `${item.parent}#${n}`;
+    let chunk = chunks.get(key);
+    if (chunk) chunks.delete(key);
+    else {
+      chunk = read(list[n][1], list[n][2]);
+      if (!chunk) return null;
+      if (chunks.size >= cache) chunks.delete(chunks.keys().next().value);
+    }
+    chunks.set(key, chunk);
+    return Object.hasOwn(chunk, suffix) ? chunk[suffix] : null;
+  };
+  const close = () => {
+    if (fd !== null) closeSync(fd);
+    fd = null;
+  };
+  return { get, close };
+}
+
+/** → { index: the packed index (JSON-ready), descriptions: the side file's text }. */
 export function packIndex(idx) {
   const groups = [];
   for (const r of idx.items) {
@@ -217,83 +484,50 @@ export function packIndex(idx) {
     else groups.push({ parent: r.parent, items: [r] });
   }
   const items = groups.map(({ parent, items }) => {
-    const origin = mostCommon(items.map((r) => originOf(r.url)));
-    const defaults = Object.fromEntries(GROUP_DEFAULTS.map((k) => [k, mostCommon(items.map((r) => r[k]))]).filter(([, v]) => v !== undefined));
-    const recs = items.map((r) => {
-      const o = {};
-      for (const [k, short] of PACK_KEYS) {
-        let v = r[k];
-        if (v === undefined) continue;
-        if (k === "id") v = v.slice(parent.length + 1);
-        else if (k === "slug" && r.id === `${parent}/${v}`) v = 1; // same as the id's suffix
-        else if (k === "url" && origin && v.startsWith(origin + "/")) v = v.slice(origin.length);
-        else if (k in defaults && defaults[k] === v) continue;
-        o[short] = v;
-      }
-      for (const k of Object.keys(defaults)) if (r[k] === undefined) o["-" + k] = 1; // a default the record does not have
-      return o;
-    });
-    return [parent, origin, defaults, recs];
+    const recs = items.map(({ description, ...r }) => r);
+    const derive = {};
+    for (const k of DERIVED_URLS) {
+      const t = urlTemplate(recs, parent, k);
+      if (t) derive[k] = t;
+    }
+    const rule = nameRule(recs, parent);
+    if (rule) derive.name = rule;
+    const packed = packGroup(parent, recs, derive);
+    if (!Object.keys(derive).length) return packed;
+    // exactness: a group whose records do not all come back as they went in keeps the plain form
+    const back = unpackGroup(JSON.parse(JSON.stringify(packed)));
+    return back.every((r, n) => sameRecord(r, recs[n])) ? packed : packGroup(parent, recs, {});
   });
   const postings = {};
-  for (const [t, p] of Object.entries(idx.postings)) {
-    const out = [];
-    for (let k = 0, last = 0; k < p.length; k += 3) {
-      out.push((p[k] - last).toString(36), p[k + 1].toString(36), p[k + 2].toString(36));
-      last = p[k];
-    }
-    postings[t] = out.join(",");
-  }
-  return { ...idx, packed: 1, items, postings };
+  for (const [t, p] of Object.entries(idx.postings)) postings[t] = encodePostings(p);
+  const { table, text } = packDescriptions(idx.items);
+  return { index: { ...idx, packed: 1, items, postings, descriptions: table }, descriptions: text };
+}
+
+/** Writes the packed index and its descriptions side file (the side file first: the index is what a reload waits for). */
+export function writeIndexFiles(idx, file = INDEX_FILE) {
+  const { index, descriptions } = packIndex(idx);
+  writeFileSync(descriptionsFile(file), descriptions);
+  writeFileSync(file, JSON.stringify(index));
+  return { bytes: statSync(file).size, descriptionBytes: statSync(descriptionsFile(file)).size };
 }
 
 export function unpackIndex(idx) {
   if (!idx?.packed) return idx;
   const items = [];
-  for (const [parent, origin, defaults, recs] of idx.items) {
-    const dkeys = Object.keys(defaults);
-    for (const o of recs) {
-      const r = { id: `${parent}/${o.i}`, parent };
-      for (const short in o) {
-        const k = LONG_KEY[short];
-        if (!k || k === "id") continue;
-        let v = o[short];
-        if (k === "url" && origin && v.startsWith("/")) v = origin + v;
-        else if (k === "slug" && v === 1) v = o.i;
-        r[k] = v;
-      }
-      for (const k of dkeys) if (r[k] === undefined && !o["-" + k]) r[k] = defaults[k];
-      items.push(r);
-    }
-  }
-  // Posting lists are decoded on first use: a query touches a few dozen of the ~24k terms, so startup
-  // stays as fast as with the unpacked file. P[t] and Object.keys(P) are all createSearch() needs.
-  const raw = idx.postings;
-  const decoded = new Map();
-  const decode = (str) => {
-    const nums = str.split(",").map((x) => parseInt(x, 36));
-    for (let k = 0, last = 0; k < nums.length; k += 3) last = nums[k] += last;
-    return nums;
-  };
-  const postings = new Proxy(raw, {
-    get(target, t) {
-      if (typeof t !== "string" || !Object.hasOwn(target, t)) return undefined;
-      let p = decoded.get(t);
-      if (!p) decoded.set(t, (p = decode(target[t])));
-      return p;
-    },
-    getOwnPropertyDescriptor(target, t) {
-      const d = Reflect.getOwnPropertyDescriptor(target, t);
-      return d && { ...d, value: this.get(target, t) };
-    },
-  });
-  const { packed, ...rest } = idx;
+  for (const g of idx.items) unpackGroup(g, items);
+  // Every posting list is decoded at load (~75 ms, ~40 MB for 1.9M postings). Decoding a term on its first use instead
+  // put that cost on the first queries after a start (search_components' p95 +10 % over the eval queries, brief 25).
+  const postings = {};
+  for (const t in idx.postings) postings[t] = decodePostings(idx.postings[t]);
+  const { packed, descriptions, ...rest } = idx; // the descriptions table is loadIndex()'s (its reader)
   return { ...rest, items, postings };
 }
 
 /**
- * The prebuilt index when it was built from these catalog entries, else null (the caller builds one in memory).
- * An index without a fingerprint (written before it had one) falls back to "newer than catalog.json".
+ * The prebuilt index when it was built from these catalog entries and its descriptions side file is the one written
+ * with it, else null (the caller builds one in memory). An index without a fingerprint (written before it had one)
+ * falls back to "newer than catalog.json". The index carries `describe`, the lazy description reader.
  */
 export function loadIndex(entries = null, { file = INDEX_FILE, catalogFile = FILE.catalog } = {}) {
   if (!existsSync(file)) return null;
@@ -302,7 +536,9 @@ export function loadIndex(entries = null, { file = INDEX_FILE, catalogFile = FIL
   if (entries && idx.catalog) {
     if (idx.catalog !== catalogFingerprint(entries)) return null;
   } else if (statSync(file).mtimeMs < statSync(catalogFile).mtimeMs) return null;
-  return unpackIndex(idx);
+  const side = descriptionsFile(file);
+  if (!idx.descriptions || descriptionsStamp(side) !== idx.descriptions.stamp) return null;
+  return { ...unpackIndex(idx), describe: descriptionReader(idx.descriptions, side) };
 }
 
 // ---------------------------------------------------------------- query
@@ -364,6 +600,9 @@ export function createSearch(entries, index) {
   const mapped = new Set(items.map((i) => i.parent));
   const PHRASES = phraseTable();
   const vocab = Object.keys(P).filter((t) => !t.includes(":"));
+  // a loaded index reads item descriptions lazily (loadIndex); one built in memory has them on its items
+  const description = index.describe?.get || ((i) => i.description || null);
+  const close = () => index.describe?.close();
   const idf = (t) => {
     const p = P[t];
     if (!p) return 0;
@@ -716,5 +955,5 @@ export function createSearch(entries, index) {
     return ranked;
   }
 
-  return { analyse, rank, isItem, itemOf, entryOf, entries, items, N, E, entryElements: index.entry_elements };
+  return { analyse, rank, isItem, itemOf, entryOf, description, close, entries, items, N, E, entryElements: index.entry_elements };
 }
