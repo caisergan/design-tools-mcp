@@ -71,7 +71,7 @@
 - **Chart.js** — Open-source JavaScript charting library drawing 8 animated, responsive chart types on HTML5 canvas. · https://chartjs.org `unreadable:no-endpoint`
 - **componentful.com** · https://componentful.com `unreadable:no-endpoint`
 - **Cult UI** — Free MIT-licensed shadcn/ui component library: 154 animated React components plus blocks, templat… · https://www.cult-ui.com `registry:307 llms-full`
-- **Design Resources for Developers** — Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks,… · https://github.com/bradtraversy/design-resources-for-developers `repo unreadable:repo-gone`
+- **Design Resources for Developers** — Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks,… · https://github.com/bradtraversy/design-resources-for-developers `repo`
 - **Design Systems Surf** — Database of real design systems and component references, plus guides, articles and paid products. · https://designsystems.surf `unreadable:no-endpoint`
 - **Free Shadcn UI Components** — Catalog of 1241+ free shadcn/ui components and React examples for Tailwind CSS, browsable by cate… · https://reui.io/components `registry:1963 (some gated) llms-full`
 - **Its Hover Icons** — Animated icons that copy-paste into an app or install one by one with the shadcn CLI. · https://itshover.com/icons `registry:263`
@@ -225,7 +225,7 @@
 - **LocalMode UI** — Local-first registry of 107 AI UI components and 36 blocks that run models entirely in the browse… · https://localmode.ai `registry:147 llms-full`
 - **LogoDraw** — SwiftUI component that animates a logo: it traces the outline like a pen, then reveals the fill —… · https://github.com/RhuanCruz/swiftui-logo-draw `repo`
 - **Lukacho UI** — Animated React UI components for landing pages: dropdowns, tabs, charts, pricing, cursors, backgr… · https://ui.lukacho.com/components `unreadable:no-endpoint`
-- **Maily** — Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted o… · https://github.com/arikchakma/maily.to `repo unreadable:repo-gone`
+- **Maily** — Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted o… · https://github.com/arikchakma/maily.to `repo`
 - **make-interfaces-feel-better** — Agent skill with design engineering principles for polished interfaces: micro-interactions, motio… · https://ui-skills.com/skills/jakubkrehel/make-interfaces-feel-better `llms.txt`
 - **manfromexistence/ui** — Copy-paste React UI kit: components, sidebar and auth blocks, icons, animations and themes built… · https://github.com/manfromexistence/ui `repo`
 - **Manifest UI** — shadcn/ui blocks for building ChatGPT Apps and MCP Apps: 32 components for cards, forms, chat, pa… · https://ui.manifest.build `registry:32`
@@ -238,7 +238,7 @@
 - **Motiq** — Free registry of 86 animated React components and 8 workflow blocks for product UIs, installed as… · https://github.com/RMahammad/motiq `registry:100 repo`
 - **mrdoge-ui** — Open-source React components for sports apps: match cards, odds selectors, bet slips, timelines a… · https://github.com/mrdogeco/docs `registry:26 repo`
 - **Multi Select** — Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo h… · https://platejs.org/docs/multi-select `registry:324 llms-full`
-- **multi-selection-with-add-remove** — React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a h… · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:repo-gone`
+- **multi-selection-with-add-remove** — React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a h… · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:no-endpoint`
 - **MVPBlocks** — Copy-paste UI blocks and templates for Next.js, React and Tailwind CSS, free under the BSD 3-Clau… · https://blocks.mvp-subha.me `llms-full`
 - **MynaUI** — Tailwind CSS and shadcn/ui UI kit: 346 React components plus a matching Figma kit and open-source… · https://mynaui.com `registry:346 llms.txt`
 - **nativecn-ui** — Copy-paste React Native components for Expo with NativeWind, CSS variables and built-in dark mode. · https://github.com/Mobilecn-UI/nativecn-ui `repo`
@@ -820,11 +820,11 @@
 - **Reicon** — Open-source icon library with 2,700+ handcrafted SVG icons in Outline and Filled weights, free un… · https://reicon.dev `llms-full`
 - **Slim Icons** — Free open-source icon library of 200 slim-style icons, shipped as React components from npm with… · https://slimicons.com `unreadable:no-endpoint`
 - **CoreUI Icons** — Open-source icon set of 1,500+ icons in SVG, PNG and webfont formats, with React, Vue and Angular… · https://github.com/coreui/coreui-icons `repo`
-- **Famicons** — Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS, Android… · https://github.com/familyjs/famicons `repo unreadable:repo-gone`
+- **Famicons** — Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS, Android… · https://github.com/familyjs/famicons `repo`
 - **heroicons-animated** — Open-source set of 316 animated Heroicons for React, built with Motion and installable icon by ic… · https://heroicons-animated.vercel.app `registry:316 llms.txt`
 - **lucide-animated** — Open-source collection of 467 animated React icons built on Lucide and powered by Motion, install… · https://icons.pqoqubbw.dev `registry:468 llms-full`
 - **React Icons** — React SVG icon components for 30+ popular icon packs, imported per icon so only the icons used ar… · https://github.com/react-icons/react-icons `repo`
-- **Stash Icons** — Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone… · https://github.com/stash-ui/icons `repo unreadable:repo-gone`
+- **Stash Icons** — Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone… · https://github.com/stash-ui/icons `repo`
 
 ## Color & effects · `color-effects` (48)
 

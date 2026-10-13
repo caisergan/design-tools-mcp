@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T14:28:34.152Z",
+  "generated_at": "2026-10-13T14:37:45.662Z",
   "sources": [
     {
       "id": "curated",
@@ -23,7 +23,7 @@
   "stats": {
     "items": 2660,
     "pruned": 35,
-    "unreadable": 1286,
+    "unreadable": 1279,
     "repos": 577,
     "registries": 323,
     "llms_txt": 732,
@@ -14009,15 +14009,19 @@
         "curated"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/familyjs/famicons/HEAD/readme.md",
+          "status": 200,
+          "bytes": 1665
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "about": "Famicons is an MIT-licensed icon set of 1,300 icons built for Family Framework, shipped as a web component that loads each icon's SVG on demand. Icons come in filled, outline and sharp variants (logo icons filled only) with Material Design and iOS versions, size, colour and stroke-width controls, and per-platform md/ios attributes.",
@@ -14246,15 +14250,19 @@
         "curated"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/stash-ui/icons/HEAD/readme.md",
+          "status": 200,
+          "bytes": 785
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "about": "High-quality 24x24 SVG icons as React and TypeScript code, designed by the Pingback team (Rachel Andrade, Pedro Ladeira and Tiago Gerken). The five style variations — Duotone, Light, Regular, Solid and Editor — are installed separately (for example @stash-ui/duotone-icons, documented for yarn and npm) and used by adding the SVG icon to your application. The repo is a lerna monorepo with one package per style, accompanied by a website at stash-ui.com and Figma and Discord links.",
@@ -30642,7 +30650,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "dead"
     },
@@ -30663,15 +30671,19 @@
         "awesome-lists"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/arikchakma/maily.to/HEAD/readme.md",
+          "status": 200,
+          "bytes": 1569
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "about": "A browser editor for writing emails with blocks instead of HTML tables: logo, buttons and variants, variables, text formatting, image, alignment, divider, spacer, footer, inline code, link cards, section, columns, repeat and show-if conditions, with more being added. Use the hosted editor at maily.to or self-host the pnpm monorepo (apps/web plus packages, Supabase auth for Google and GitHub). MIT licensed.",
@@ -31546,9 +31558,9 @@
       },
       "reach": {
         "ok": false,
-        "reason": "repo-gone",
+        "reason": "no-endpoint",
         "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "about": "A small Next.js demo of multi-selection functionality: a Fruit Selector lists items that are added to and removed from a Selected Fruits list with buttons, with a highlighter on the selectable items. The repo is a TypeScript shadcn project (components.json, registry folder, Tailwind config) and ships a live demo on Vercel. No README and no stated license.",
@@ -81116,15 +81128,19 @@
       ],
       "elements_from": "metadata",
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/bradtraversy/design-resources-for-developers/HEAD/readme.md",
+          "status": 200,
+          "bytes": 55861
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -93290,7 +93306,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 451",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "missing"
     },
@@ -105431,7 +105447,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -134194,15 +134210,19 @@
         "x-community"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/lllyasviel/Fooocus/HEAD/readme.md",
+          "status": 200,
+          "bytes": 11131
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "elements": [
@@ -150909,15 +150929,19 @@
       ],
       "elements_from": "metadata",
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/HEAD/readme.md",
+          "status": 200,
+          "bytes": 4767
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -151272,15 +151296,19 @@
         "x-community"
       ],
       "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/reduxjs/redux-toolkit/HEAD/packages/toolkit/README.md",
+          "status": 200,
+          "bytes": 3417
+        },
         "preview": {
           "none": "generated GitHub card"
         }
       },
       "reach": {
-        "ok": false,
-        "reason": "repo-gone",
-        "detail": "home -> 200",
-        "checked_at": "2026-10-13T10:19:41.833Z"
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [
@@ -152215,7 +152243,7 @@
         "ok": false,
         "reason": "repo-gone",
         "detail": "home -> 404",
-        "checked_at": "2026-10-13T10:21:29.485Z"
+        "checked_at": "2026-10-13T14:34:36.803Z"
       },
       "metadata": "ok",
       "keywords": [

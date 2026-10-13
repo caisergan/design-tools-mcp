@@ -1,0 +1,210 @@
+[
+ {
+  "q": "landing page inspiration",
+  "id": "github-com-mengto-skills/build-daily-inspiration-sites",
+  "grade": 0,
+  "reason": "Builds sites from a capture; not a landing page inspiration gallery.",
+  "round": "b27",
+  "line": "build-daily-inspiration-sites (MengTo/Skills) — Turn a completed daily UI inspiration capture into exactly five origi… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/codex/build-daily-inspiration-sites/SKILL.md · matched: landing page (description), inspiration (name)"
+ },
+ {
+  "q": "aceternity ui components",
+  "id": "github-com-secondsky-claude-skills/aceternity-ui",
+  "grade": 1,
+  "reason": "Third-party agent skill wrapping Aceternity UI, not the official components.",
+  "round": "b27",
+  "line": "aceternity-ui (secondsky/claude-skills) — 100+ animated React components (Aceternity UI) for Next.js with Tailw… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/aceternity-ui/skills/aceternity-ui/SKILL.md · matched: components (description), aceternity (name), ui (name)"
+ },
+ {
+  "q": "globe",
+  "id": "github-com-mengto-skills/globe-gl",
+  "grade": 2,
+  "reason": "Guide dedicated to implementing 3D globes with globe.gl.",
+  "round": "b27",
+  "line": "globe-gl (MengTo/Skills) — Use when implementing globe.gl (Globe.GL) for 3D globe data visualiza… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/web-design/globe-gl/SKILL.md · matched: globe (name)"
+ },
+ {
+  "q": "gsap animation",
+  "id": "github-com-mengto-skills/gsap",
+  "grade": 1,
+  "reason": "Third-party skill on GSAP animations, not official GSAP resource.",
+  "round": "b27",
+  "line": "gsap (MengTo/Skills) — Use when you need to add or debug professional web animations with GS… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/web-design/gsap/SKILL.md · matched: animation (description), gsap (name)"
+ },
+ {
+  "q": "agent skills for design",
+  "id": "github-com-mahimailabs-voice-ai-skills/voice-agent-review",
+  "grade": 0,
+  "reason": "Voice agent code review checklist, not design skills.",
+  "round": "b27",
+  "line": "voice-agent-review (mahimailabs/voice-ai-skills) — Review a voice agent codebase or design against a 40-item checklist a… · https://github.com/mahimailabs/voice-ai-skills/blob/38a4fedffc59a2302e5d510966932ab8dfab77cb/skills/voice-agent-review/SKILL.md · matched: agent (name), skills (description), design (description)"
+ },
+ {
+  "q": "animasyon",
+  "id": "github-com-lottiefiles-motion-design-skill/motion-design",
+  "grade": 1,
+  "reason": "Motion design principles skill; related to animation but not a library.",
+  "round": "b27",
+  "line": "motion-design (LottieFiles/motion-design-skill) — Applies motion design principles to create emotionally-driven, techni… · https://github.com/LottieFiles/motion-design-skill/blob/f9a8a041b85185ee4881b3471d3415e939aac772/skills/motion-design/SKILL.md · matched: animasyon (name)"
+ },
+ {
+  "q": "bölüm galerisi",
+  "id": "github-com-alirezarezvani-claude-skills/landing-page-generator",
+  "grade": 0,
+  "reason": "Landing page generator, not a section gallery.",
+  "round": "b27",
+  "line": "landing-page-generator (alirezarezvani/claude-skills) — Generates high-converting landing pages as complete Next.js/React (TS… · https://github.com/alirezarezvani/claude-skills/blob/19392f7a08264ed00486a251f5b2098321771f94/product-team/skills/landing-page-generator/SKILL.md · matched: bölüm galerisi (name)"
+ },
+ {
+  "q": "how saas companies present their plans and prices",
+  "id": "github-com-cbrock84-headcount/cloud-administration",
+  "grade": 0,
+  "reason": "Cloud administration skill, unrelated to pricing pages.",
+  "round": "b27",
+  "line": "cloud-administration (cbrock84/headcount) — Administers the cloud the company runs on rather than the one it sell… · https://github.com/cbrock84/headcount/blob/98d1c17d480f606060102a781f9a8601690685f7/plugins/it-operations/skills/cloud-administration/SKILL.md · matched: plans (description), saas (description), companies (description)"
+ },
+ {
+  "q": "stop my ai generated ui from looking generic",
+  "id": "github-com-mengto-skills/no-ai-design-slop",
+  "grade": 2,
+  "reason": "Directly prevents generic AI-generated design defaults.",
+  "round": "b27",
+  "line": "no-ai-design-slop (MengTo/Skills) — Prevent and remove generic AI-generated design defaults, incoherent v… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/ui/no-ai-design-slop/SKILL.md · matched: ai (name), generated (description), ui (description), generic (description)"
+ },
+ {
+  "q": "stop my ai generated ui from looking generic",
+  "id": "github-com-mengto-skills/audit-ai-design-slop",
+  "grade": 2,
+  "reason": "Audits designs for AI slop; directly addresses generic AI UI.",
+  "round": "b27",
+  "line": "audit-ai-design-slop (MengTo/Skills) — Audit websites, apps, screenshots, mockups, and design code for harmf… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/ui/audit-ai-design-slop/SKILL.md · matched: ai (name), generated (description), ui (description), generic (description)"
+ },
+ {
+  "q": "newsletter email design examples",
+  "id": "github-com-arikchakma-maily-to",
+  "grade": 1,
+  "reason": "Email editor with pre-designed components, not newsletter design examples.",
+  "round": "b27",
+  "line": "Maily — Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components,… · https://github.com/arikchakma/maily.to `repo` · matched: newsletter (keywords), email (description), design (description)"
+ },
+ {
+  "q": "svg icon set",
+  "id": "github-com-familyjs-famicons",
+  "grade": 2,
+  "reason": "Open-source SVG icon set with 1,300 icons.",
+  "round": "b27",
+  "line": "Famicons — Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS,… · https://github.com/familyjs/famicons `repo` · matched: icon set (description), svg (about)"
+ },
+ {
+  "q": "vue component library",
+  "id": "github-com-secondsky-claude-skills/maz-ui",
+  "grade": 1,
+  "reason": "Agent skill about a Vue library, not the library itself.",
+  "round": "b27",
+  "line": "maz-ui (secondsky/claude-skills) — Maz-UI v4 - Modern Vue & Nuxt component library with 50+ standalone c… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/maz-ui/skills/maz-ui/SKILL.md · matched: component library (description), vue (description)"
+ },
+ {
+  "q": "logo ideas for my company",
+  "id": "github-com-mengto-skills/company-logos",
+  "grade": 0,
+  "reason": "Using existing brand logos as icons, not logo ideas.",
+  "round": "b27",
+  "line": "company-logos (MengTo/Skills) — Use Iconify Simple Icons logos (64x64) instead of text logos. · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/web-design/company-logos/SKILL.md · matched: logo (name), company (name)"
+ },
+ {
+  "q": "learn ui design fundamentals",
+  "id": "github-com-bergside-typeui/fundamentals",
+  "grade": 2,
+  "reason": "Covers universal UI/UX design principles and fundamentals.",
+  "round": "b27",
+  "line": "typeui-fundamentals (bergside/typeui) — Universal UI/UX design principles covering visual hierarchy, interact… · https://github.com/bergside/typeui/blob/2a977f1f6616ae8a5ea84a478ca35601c67f4322/skills/fundamentals/SKILL.md · matched: ui (description), design (description), fundamentals (name)"
+ },
+ {
+  "q": "learn ui design fundamentals",
+  "id": "github-com-bitjaru-styleseed/ss-learn",
+  "grade": 0,
+  "reason": "Captures design lessons locally; not for learning fundamentals.",
+  "round": "b27",
+  "line": "ss-learn (bitjaru/styleseed) — Capture a human-approved UI design lesson as a privacy-minimized loca… · https://github.com/bitjaru/styleseed/blob/5c54252fea30f587a06da960aac84a2693d5abd3/extensions/learning/skills/ss-learn/SKILL.md · matched: learn (name), ui (description), design (description)"
+ },
+ {
+  "q": "guidelines for writing ui microcopy",
+  "id": "github-com-secondsky-claude-skills/woocommerce-copy-guidelines",
+  "grade": 1,
+  "reason": "UI copy guidelines, but specific to WooCommerce.",
+  "round": "b27",
+  "line": "woocommerce-copy-guidelines (secondsky/claude-skills) — Guidelines for UI text and copy in WooCommerce. Use when writing user… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/woocommerce-copy-guidelines/skills/woocommerce-copy-guidelines/SKILL.md · matched: guidelines (name), writing (description), ui (description)"
+ },
+ {
+  "q": "guidelines for writing ui microcopy",
+  "id": "github-com-vercel-labs-agent-skills/writing-guidelines",
+  "grade": 1,
+  "reason": "General prose/docs writing guidelines, not UI microcopy specifically.",
+  "round": "b27",
+  "line": "writing-guidelines (vercel-labs/agent-skills) — Review docs/prose for Writing Guidelines compliance. Use when asked t… · https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/writing-guidelines/SKILL.md · matched: guidelines (name), writing (name)"
+ },
+ {
+  "q": "check color contrast for accessibility",
+  "id": "github-com-alirezarezvani-claude-skills/a11y-audit",
+  "grade": 1,
+  "reason": "Broad accessibility audit; contrast checking is only a part.",
+  "round": "b27",
+  "line": "a11y-audit (alirezarezvani/claude-skills) — Accessibility audit skill for scanning, fixing, and verifying WCAG 2.… · https://github.com/alirezarezvani/claude-skills/blob/19392f7a08264ed00486a251f5b2098321771f94/engineering-team/a11y-audit/skills/a11y-audit/SKILL.md · matched: accessibility (description), color (description), check (description), contrast (description)"
+ },
+ {
+  "q": "shadcn ui",
+  "id": "github-com-secondsky-claude-skills/shadcn-vue",
+  "grade": 1,
+  "reason": "Skill for shadcn-vue port, not official shadcn/ui.",
+  "round": "b27",
+  "line": "shadcn-vue (secondsky/claude-skills) — shadcn-vue for Vue/Nuxt with Reka UI components and Tailwind. Use for… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/shadcn-vue/skills/shadcn-vue/SKILL.md · matched: shadcn ui (name)"
+ },
+ {
+  "q": "framer motion",
+  "id": "github-com-secondsky-claude-skills/motion",
+  "grade": 1,
+  "reason": "Third-party skill about Motion, not official Framer Motion resource.",
+  "round": "b27",
+  "line": "motion (secondsky/claude-skills) — Motion (Framer Motion) React animation library. Use for drag-and-drop… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/motion/skills/motion/SKILL.md · also in: mobbin-com · matched: motion (name), framer (description)"
+ },
+ {
+  "q": "aceternity",
+  "id": "github-com-secondsky-claude-skills/aceternity-ui",
+  "grade": 1,
+  "reason": "Third-party agent skill about Aceternity UI, not the official site.",
+  "round": "b27",
+  "line": "aceternity-ui (secondsky/claude-skills) — 100+ animated React components (Aceternity UI) for Next.js with Tailw… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/aceternity-ui/skills/aceternity-ui/SKILL.md · matched: aceternity (name)"
+ },
+ {
+  "q": "shadcn/ui",
+  "id": "github-com-secondsky-claude-skills/shadcn-vue",
+  "grade": 1,
+  "reason": "Skill for shadcn-vue port, not official shadcn/ui.",
+  "round": "b27",
+  "line": "shadcn-vue (secondsky/claude-skills) — shadcn-vue for Vue/Nuxt with Reka UI components and Tailwind. Use for… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/shadcn-vue/skills/shadcn-vue/SKILL.md · matched: shadcn ui (name)"
+ },
+ {
+  "q": "awwwards",
+  "id": "github-com-mengto-skills/build-awwwards-quality-sites",
+  "grade": 1,
+  "reason": "Skill for building Awwwards-quality sites, not Awwwards itself.",
+  "round": "b27",
+  "line": "build-awwwards-quality-sites (MengTo/Skills) — Art-direct and implement distinctive, motion-rich marketing, editoria… · https://github.com/MengTo/Skills/blob/83a47fee32f0b6349bff1fede99257a5ef03dc93/agent-skills/web-design/build-awwwards-quality-sites/SKILL.md · matched: awwwards (name)"
+ },
+ {
+  "q": "aceternty ui",
+  "id": "github-com-secondsky-claude-skills/aceternity-ui",
+  "grade": 1,
+  "reason": "Third-party agent skill about Aceternity UI, not the official site.",
+  "round": "b27",
+  "line": "aceternity-ui (secondsky/claude-skills) — 100+ animated React components (Aceternity UI) for Next.js with Tailw… · https://github.com/secondsky/claude-skills/blob/88378361314f558fb719aec0af9fd898ab36f0b2/plugins/aceternity-ui/skills/aceternity-ui/SKILL.md · matched: aceternty (name), ui (name)"
+ },
+ {
+  "q": "headless ui",
+  "id": "github-com-jeffallan-claude-skills/shopify-expert",
+  "grade": 0,
+  "reason": "Shopify theme skill, unrelated to Headless UI library.",
+  "round": "b27",
+  "line": "shopify-expert (jeffallan/claude-skills) — Builds and debugs Shopify themes (.liquid files, theme.json, sections… · https://github.com/jeffallan/claude-skills/blob/1be15d8064f88fc25216442406d40add8fd23b53/skills/shopify-expert/SKILL.md · matched: headless (description), ui (description)"
+ }
+]
