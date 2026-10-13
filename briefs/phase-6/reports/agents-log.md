@@ -113,3 +113,8 @@ Still running: none. u21 closed (worktree removed, branch kept).
 Still running: none. Phase 6 (6.1–6.7) done.
 
 2026-10-13 (session 21ea315a): Phase 8 (ready for use) — loose ends of Phase 6 split in two briefs, launched in parallel, both Claude Code Opus 5.5 high: 27 code (README discovery, agent-skill docs items, record type in the asset gate; `briefs/phase-8/27-loose-ends-code.md`) and 28 data (58 missing records, `_review.md` 386, gaps queue 53; `briefs/phase-8/28-loose-ends-data.md`). Reports go to `briefs/phase-8/reports/`.
+2026-10-13: after the coordinator's audit (Claude Code shows structuredContent, not the text: no code/doc text reached the model), briefs 29 (ready for agents) and 30 (page metadata, Part 1 crawl only) launched, both Claude Code Opus 5.5 high.
+| u27 | 27 code loose ends: README discovery, agent-skill docs items, record type in the asset gate | `phase8/loose-ends-code` | running | 2026-10-13 | |
+| u28 | 28 data loose ends: 58 missing records, `_review.md` 386, gaps queue 53 | `phase8/loose-ends-data` | running | 2026-10-13 | |
+| u29 | 29 ready for agents: text answers, items by id, example previews, access check, search diversity, e2e | `phase8/ready-for-agents` | running | 2026-10-13 | |
+| u30 | 30 page metadata: head crawl of 171,801 url-only items (Part 1), integration after the merges (Part 2) | `phase8/page-metadata` | running | 2026-10-13 | |
