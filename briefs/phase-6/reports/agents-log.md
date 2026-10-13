@@ -111,3 +111,5 @@ Still running: none. u21 closed (worktree removed, branch kept).
 2026-10-13: after 25, coordinator raised unsection.com and posts.design max_items 3,000 → 5,000 (items 217,917, index 24.3 MB, eval unchanged; 1 new hit graded blind).
 
 Still running: none. Phase 6 (6.1–6.7) done.
+
+2026-10-13 (session 21ea315a): Phase 8 (ready for use) — loose ends of Phase 6 split in two briefs, launched in parallel, both Claude Code Opus 5.5 high: 27 code (README discovery, agent-skill docs items, record type in the asset gate; `briefs/phase-8/27-loose-ends-code.md`) and 28 data (58 missing records, `_review.md` 386, gaps queue 53; `briefs/phase-8/28-loose-ends-data.md`). Reports go to `briefs/phase-8/reports/`.
