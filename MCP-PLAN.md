@@ -1265,6 +1265,9 @@ Merge order: 27 → 28 → 29 (29 merges main after 27: both edit `get_content`)
   the remaining failure is navbar.gallery's `.avif` previews (no embeddable format without a transcoder).
 - 414 tests; eval headline 1.000 / 0.888, descriptive 1.000 / 0.870, judged 0.978/0.812/0.751 · 0.892/0.771/0.763 ·
   1.000/1.000/0.878 · 0.971/0.881/0.891, 0 unjudged; index 24.5 MB + 5.7 MB descriptions, `loadIndex()` 299–331 ms.
+- **Coordinator, after 29:** `GITHUB_TOKEN=… FETCH_CONCURRENCY=2 bun tools/fetch.mjs --repos` (587 files): repo READMEs in the
+  corpus **57 → 573**, so `get_content` on a repo answers offline in ~1–4 ms instead of a raw.githubusercontent.com read; rebuild
+  and eval unchanged; effective unreadable 1,083 (`prune.mjs --report`).
 - **Open after 29:** ui.aceternity.com's 277 `code` items were never access-checked (no probe registry record; its
   `navbar-mega` block answers 401); `.avif` and > 300 kB previews need a transcoder (macOS `sips` is on the owner's machine);
   repo items are not found by their repo's words ("toast svelte" misses shadcn-svelte's items); `search_components` with
