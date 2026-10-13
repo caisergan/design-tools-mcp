@@ -9,7 +9,7 @@ import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii } from "./tag.mjs";
 export const INDEX_FILE = FILE.catalog.replace(/catalog\.json$/, "search-index.json");
 /** Fingerprint of the catalog entries an index was built from: content, not file times (a checkout or clone resets those). */
 export const catalogFingerprint = (entries) => createHash("sha1").update(JSON.stringify(entries)).digest("hex").slice(0, 16);
-export const INDEX_SCHEMA = 7; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25)
+export const INDEX_SCHEMA = 8; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25) · 8: page images in the side file, `preview` flag (brief 30)
 
 // ---------------------------------------------------------------- tokens
 
@@ -49,13 +49,23 @@ const STOP = new Set(
 // Phase 2B record fields: `keywords` holds a record's keywords, stack, formats and pricing; `contains` its content facts
 // (the about field's weight). Entries without a record leave both empty.
 // `listed` holds the elements a record lists but its entry is not about (see entryFields); `matched` shows it as element.
-export const FIELDS = ["name", "element", "variant", "description", "labels", "about", "category", "domain", "keywords", "contains", "listed"];
-const W = { name: 3, element: 3, variant: 2, description: 2, labels: 2, about: 1, category: 1, domain: 1, keywords: 3, contains: 1, listed: 0.5 };
+// `page`: an item description taken from its page's <head> (brief 30), apart from the descriptions sources give. Its bit stays
+// low: an item posting's mask is one posting digit up to 63, and 127k items match through it (bit 11 cost 5 MB).
+export const FIELDS = ["name", "element", "variant", "description", "page", "labels", "about", "category", "domain", "keywords", "contains", "listed"];
+const W = { name: 3, element: 3, variant: 2, description: 2, labels: 2, about: 1, category: 1, domain: 1, keywords: 3, contains: 1, listed: 0.5, page: 1 };
 // Fields of a record-backed entry that do not count towards its length: its keywords and content facts are dense lists and
 // its description is written to be complete, not a longer page. Counted, an entry with a record loses to the same entry
 // without one (navbar-gallery 17.7 → 14.3 on "navbar", magicui 35.7 → 30.0 on "magic ui components").
 const UNCOUNTED = new Set(["keywords", "contains", "about"]);
 const ITEM_DESC_WEIGHT = 1; // item descriptions are long and generic: they count less than an entry's one-liner
+// Page descriptions (brief 30, ~127k items) weigh half an item description: a gallery's marketing line about one example
+// ("A real footer section design from …") otherwise outranks the gallery or component a query asks for (tuned on the
+// tuning splits: weight 1 lost "brand mark ideas for a new startup" from the headline; 0.5 and 0.25 keep it, 0.5 has the
+// better tuning MRR — brief 30 report). They do not count towards a term's document frequency (pageFreeDf): 127k pages
+// saying "design", "font" or "template" would otherwise lower those words' idf for every entry and item named with them
+// (designmd.app left the design-rules answer, Google Fonts the fonts one).
+const PAGE_WEIGHT = 0.5;
+const PAGE_BIT = 1 << FIELDS.indexOf("page");
 
 const K1 = 1.2;
 const B = 0.75;
@@ -113,7 +123,8 @@ function itemFields(i, parent) {
     name: [...tokens(i.name), ...(i.slug ? tokens(i.slug) : [])],
     element: els.map(elTerm),
     variant: Object.entries(i.variants || {}).flatMap(([el, vs]) => vs.map((v) => vaTerm(el, v))),
-    description: tokens(i.description),
+    description: i.desc_from === "page" ? [] : tokens(i.description),
+    page: i.desc_from === "page" ? tokens(i.description) : [],
     // the parent's domain without its TLD ("magicui.design" → magicui): its name can be a page title
     // ("… shadcn/ui theme generator") and its TLD a query word ("design") that every item would inherit.
     // The registry type (ui, block, example) is a filter, not text.
@@ -128,6 +139,11 @@ function itemRecord(i) {
   if (i.auto) r.auto = true;
   for (const k of ["slug", "url", "type", "install_url", "stacks", "examples", "local"]) if (i[k] !== undefined) r[k] = i[k];
   if (i.description) r.description = clipText(i.description, 200);
+  // the page's og image (brief 30): the url lives in the side file with the description, the record only says there is one
+  if (i.image) {
+    r.preview = true;
+    r.image = i.image;
+  }
   if (i.elements?.length) r.elements = i.elements;
   if (i.variants && Object.keys(i.variants).length) r.variants = i.variants;
   if (i.names && (i.names.length > 1 || i.names[0] !== (i.slug || i.name))) r.names = i.names;
@@ -153,7 +169,7 @@ export function buildIndex(entries, items) {
   // An item's description does not count towards its length: a documented component should not lose to an undocumented one.
   // Nor do a record-backed entry's keywords, contains and description (UNCOUNTED).
   const docLen = ({ kind, fields, rec }) =>
-    Object.entries(fields).reduce((n, [f, toks]) => n + ((f === "description" && kind === 1) || (rec && UNCOUNTED.has(f)) ? 0 : toks.length * W[f]), 0);
+    Object.entries(fields).reduce((n, [f, toks]) => n + (((f === "description" || f === "page") && kind === 1) || (rec && UNCOUNTED.has(f)) ? 0 : toks.length * W[f]), 0);
   const lens = docs.map(docLen);
   const avgLen = [0, 1].map((k) => {
     const l = lens.filter((_, d) => docs[d].kind === k);
@@ -164,7 +180,7 @@ export function buildIndex(entries, items) {
     const norm = 1 - B + B * (lens[doc] / avgLen[kind]);
     for (const [f, toks] of Object.entries(fields)) {
       if (!toks.length) continue;
-      const w = f === "description" && kind === 1 ? ITEM_DESC_WEIGHT : W[f];
+      const w = f === "description" && kind === 1 ? ITEM_DESC_WEIGHT : f === "page" ? PAGE_WEIGHT : W[f];
       const bit = 1 << FIELDS.indexOf(f);
       const counts = new Map();
       for (const t of toks) counts.set(t, (counts.get(t) || 0) + 1);
@@ -204,8 +220,8 @@ export function buildIndex(entries, items) {
 // side file (descriptionsFile) holds them and the server reads, a chunk at a time, only those of the items an answer
 // prints; their words are in the postings like every other field. unpackIndex() rebuilds exactly what buildIndex()
 // returned, descriptions aside, and packIndex() checks that per group: a group that does not round-trip keeps the plain form.
-const PACK_KEYS = [["id", "i"], ["name", "n"], ["access", "a"], ["granularity", "g"], ["from", "f"], ["auto", "au"], ["slug", "s"], ["url", "u"], ["type", "t"], ["install_url", "iu"], ["stacks", "st"], ["examples", "ex"], ["local", "l"], ["elements", "e"], ["variants", "v"], ["names", "ns"]];
-const GROUP_DEFAULTS = ["access", "granularity", "from", "type"];
+const PACK_KEYS = [["id", "i"], ["name", "n"], ["access", "a"], ["granularity", "g"], ["from", "f"], ["auto", "au"], ["slug", "s"], ["url", "u"], ["type", "t"], ["install_url", "iu"], ["stacks", "st"], ["examples", "ex"], ["local", "l"], ["elements", "e"], ["variants", "v"], ["names", "ns"], ["preview", "pv"]];
+const GROUP_DEFAULTS = ["access", "granularity", "from", "type", "preview"];
 const mostCommon = (vals) => {
   const n = new Map();
   for (const v of vals) if (v !== undefined) n.set(v, (n.get(v) || 0) + 1);
@@ -362,7 +378,8 @@ export function decodePostings(s) {
 }
 
 // ---------------------------------------------------------------- item descriptions (side file)
-// `<index>.descriptions.json`: {"stamp": …, "chunks": [[stamp, {<id suffix>: description, …}], …]}. A chunk holds ~4 kB
+// `<index>.descriptions.json`: {"stamp": …, "chunks": [[stamp, {<id suffix>: description | [description, image url], …}], …]}
+// (an item with a page image, brief 30, has the pair; its description may be ""). A chunk holds ~4 kB
 // of one group's descriptions (ids in sort order); the index keeps, per group, each chunk's first id suffix and its byte
 // range, so one description costs one small read (~25 µs) and the reader caches the last DESC_CACHE chunks. Every chunk
 // carries the stamp: a side file written by a newer build is never read as this index's descriptions.
@@ -373,9 +390,9 @@ export const descriptionsFile = (indexFile) => indexFile.replace(/\.json$/, "") 
 function packDescriptions(items) {
   const byGroup = new Map();
   for (const r of items) {
-    if (!r.description) continue;
+    if (!r.description && !r.image) continue;
     if (!byGroup.has(r.parent)) byGroup.set(r.parent, []);
-    byGroup.get(r.parent).push([r.id.slice(r.parent.length + 1), r.description]);
+    byGroup.get(r.parent).push([r.id.slice(r.parent.length + 1), r.image ? [r.description || "", r.image] : r.description]);
   }
   for (const list of byGroup.values()) list.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const stamp = createHash("sha1").update(JSON.stringify([...byGroup])).digest("hex").slice(0, 16);
@@ -391,7 +408,7 @@ function packDescriptions(items) {
       const first = list[k][0];
       for (; k < list.length && (size === 0 || size < DESC_CHUNK); k++) {
         chunk[list[k][0]] = list[k][1];
-        size += Buffer.byteLength(list[k][0]) + Buffer.byteLength(list[k][1]) + 6;
+        size += Buffer.byteLength(list[k][0]) + Buffer.byteLength(JSON.stringify(list[k][1])) + 4;
       }
       const text = (parts.length > 1 ? "," : "") + JSON.stringify([stamp, chunk]);
       const start = at + (parts.length > 1 ? 1 : 0);
@@ -421,7 +438,8 @@ function descriptionsStamp(file) {
 }
 
 /**
- * → { get(item): its description (clipped as itemRecord clips it) or null, close() }, read from the side file a chunk at
+ * → { get(item): its description (clipped as itemRecord clips it) or null, image(item): its page image url or null, close() },
+ * read from the side file a chunk at
  * a time. The file is opened on the first read and kept open until close() (a close costs more than the read itself);
  * the server closes it when a reload replaces the state. A file rewritten since is caught by the chunk's stamp.
  */
@@ -443,7 +461,7 @@ export function descriptionReader(table, file, { cache = DESC_CACHE, log = conso
       return null;
     }
   };
-  const get = (item) => {
+  const lookup = (item) => {
     const list = table.groups[item.parent];
     if (!list) return null;
     const suffix = item.id.slice(item.parent.length + 1);
@@ -468,11 +486,20 @@ export function descriptionReader(table, file, { cache = DESC_CACHE, log = conso
     chunks.set(key, chunk);
     return Object.hasOwn(chunk, suffix) ? chunk[suffix] : null;
   };
+  const get = (item) => {
+    const v = lookup(item);
+    return Array.isArray(v) ? v[0] || null : v;
+  };
+  const image = (item) => {
+    if (!item.preview) return null; // the record says whether the side file holds one: no read for the rest
+    const v = lookup(item);
+    return Array.isArray(v) ? v[1] || null : null;
+  };
   const close = () => {
     if (fd !== null) closeSync(fd);
     fd = null;
   };
-  return { get, close };
+  return { get, image, close };
 }
 
 /** → { index: the packed index (JSON-ready), descriptions: the side file's text }. */
@@ -484,7 +511,7 @@ export function packIndex(idx) {
     else groups.push({ parent: r.parent, items: [r] });
   }
   const items = groups.map(({ parent, items }) => {
-    const recs = items.map(({ description, ...r }) => r);
+    const recs = items.map(({ description, image, ...r }) => r);
     const derive = {};
     for (const k of DERIVED_URLS) {
       const t = urlTemplate(recs, parent, k);
@@ -602,11 +629,25 @@ export function createSearch(entries, index) {
   const vocab = Object.keys(P).filter((t) => !t.includes(":"));
   // a loaded index reads item descriptions lazily (loadIndex); one built in memory has them on its items
   const description = index.describe?.get || ((i) => i.description || null);
+  const image = index.describe?.image || ((i) => i.image || null);
   const close = () => index.describe?.close();
+  // document frequency without the docs that hold the term only in a page description (PAGE_WEIGHT note); a term no other
+  // field has keeps its full count. Counted once per term and kept.
+  const dfs = new Map();
+  const pageFreeDf = (t, p) => {
+    let df = dfs.get(t);
+    if (df === undefined) {
+      df = 0;
+      for (let k = 2; k < p.length; k += 3) if (p[k] & ~PAGE_BIT) df++;
+      if (!df) df = p.length / 3;
+      dfs.set(t, df);
+    }
+    return df;
+  };
   const idf = (t) => {
     const p = P[t];
     if (!p) return 0;
-    const df = p.length / 3;
+    const df = pageFreeDf(t, p);
     return Math.log(1 + (N - df + 0.5) / (df + 0.5));
   };
   const isItem = (d) => d >= E;
@@ -740,7 +781,13 @@ export function createSearch(entries, index) {
     return termCache.get(t);
   };
 
-  const fieldNames = (mask) => FIELDS.filter((_, i) => mask & (1 << i)).map((f) => (f === "listed" ? "element" : f));
+  // the field names of a posting mask ("listed" shows as element, "page" as description), made once per mask value
+  const maskNames = new Map();
+  const fieldNames = (mask) => {
+    let names = maskNames.get(mask);
+    if (!names) maskNames.set(mask, (names = [...new Set(FIELDS.filter((_, i) => mask & (1 << i)).map((f) => (f === "listed" ? "element" : f === "page" ? "description" : f)))]));
+    return names;
+  };
 
   // Prior: small, capped. Readable entries and items with code first; no popularity.
   // Items an auto pattern wrote (`auto: true`, tools/sitemap-items.mjs) are one of hundreds of
@@ -955,5 +1002,5 @@ export function createSearch(entries, index) {
     return ranked;
   }
 
-  return { analyse, rank, isItem, itemOf, entryOf, description, close, entries, items, N, E, entryElements: index.entry_elements };
+  return { analyse, rank, isItem, itemOf, entryOf, description, image, close, entries, items, N, E, entryElements: index.entry_elements };
 }

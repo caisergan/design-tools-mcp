@@ -29,15 +29,18 @@
 // Resume: a url with a final record is not fetched again (`--refresh-days N`: unless older than N days). Final: an HTTP
 // answer of 200 or 300–499 other than 403 / 408 / 425 / 429, not a wall, or a robots.txt refusal. Everything else (timeouts, network errors, stopped
 // hosts, walls, 403/429/5xx) is stored with its reason and tried again by the next run.
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { FILE, pool } from "./lib.mjs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { pool } from "./lib.mjs";
 import { loadItems } from "./items.mjs";
 import { metaOf, attrs, decodeEntities, disabledHost } from "./crawl.mjs";
 import { politeFetcher, ogImageOf } from "./probe.mjs";
 import { ACCEPT } from "./registry-urls.mjs";
 import { UA, isChallenge } from "./sitemaps.mjs";
 import { loadHosts, scraplingClient } from "./scrapling-backend.mjs";
+import { hostKey, pageMetaFile, loadPageMeta } from "./page-info.mjs";
+
+export { hostKey, pageMetaFile, loadPageMeta };
 
 export const HEAD_LIMIT = 64 * 1024;
 // Hosts whose head tags sit past 64 KB (inline CSS / JS first): fonts.google.com ~197 KB, siteofsites.co ~256 KB,
@@ -55,11 +58,8 @@ const SAVE_EVERY = 200; // records between two cache writes of one host
 const ROBOTS_LIMIT = 512 * 1024;
 const RETRY_STATUS = new Set([403, 408, 425, 429]);
 const SKIP_HOSTS = new Set(["github.com"]);
-const SITES = join(FILE.corpus, "sites");
 const CLIP = { title: 300, description: 600, lang: 20, image: 1000 };
 
-export const hostKey = (url) => new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-export const pageMetaFile = (host) => join(SITES, host, "page-meta.json");
 const pageUrl = (url) => url.replace(/#.*$/, "");
 
 // ---------------------------------------------------------------- head parsing (pure)
@@ -218,7 +218,8 @@ export function spread(urls, n) {
 }
 
 /**
- * The urls to read, per host (www-less): items with a url and no description, sitemap items first; a url once.
+ * The urls to read, per host (www-less): items with a url and no description of their own (one an earlier run's page gave
+ * them, `desc_from: "page"`, counts as none), sitemap items first; a url once.
  * → { byHost: Map(host → urls[]), skipped: { described, no_url, github, disabled } }
  */
 export function pageTargets(items, { hosts = new Map(), only = null } = {}) {
@@ -231,7 +232,7 @@ export function pageTargets(items, { hosts = new Map(), only = null } = {}) {
       skipped.no_url++;
       continue;
     }
-    if (i.description) {
+    if (i.description && i.desc_from !== "page") {
       skipped.described++;
       continue;
     }
@@ -287,19 +288,6 @@ export function hostRow(host, urls, pages = {}) {
 }
 
 // ---------------------------------------------------------------- cache
-
-/** `pages` (url → record) of one host's cache; a broken file warns and counts as empty. */
-export function loadPageMeta(host, { file = pageMetaFile(host), warn = console.error } = {}) {
-  if (!existsSync(file)) return {};
-  try {
-    const pages = JSON.parse(readFileSync(file, "utf8"))?.pages;
-    if (!pages || typeof pages !== "object" || Array.isArray(pages)) throw new Error("no pages object");
-    return pages;
-  } catch (e) {
-    warn(`warn: ${file.replace(/^.*catalog\/corpus\//, "corpus/")}: ${e.message} — starting over`);
-    return {};
-  }
-}
 
 /** One record per line, written to a temp file and renamed: a run killed mid-write leaves the old cache. */
 export function savePageMeta(host, pages, { file = pageMetaFile(host) } = {}) {

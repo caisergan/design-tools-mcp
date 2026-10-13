@@ -172,6 +172,43 @@ test("an index built in memory answers descriptions from its items", () => {
   expect(S.description(S.items[3])).toBeNull();
 });
 
+test("page images (brief 30): in the side file with the description, a preview flag in the record, read only when flagged", () => {
+  const pageItems = [
+    { ...items[0], id: "a/x", description: "Mega menu with columns", desc_from: "page", image: "https://cdn.test/x.png" },
+    { ...items[0], id: "a/y", name: "Plain", image: "https://cdn.test/y.webp" }, // an image, no description
+    { ...items[0], id: "a/z", name: "Bare" },
+  ];
+  const { file, catalogFile } = files(buildIndex(entries, pageItems));
+  const loaded = loadIndex(entries, { file, catalogFile });
+  const S = createSearch(entries, loaded);
+  const [x, y, z] = loaded.items;
+  expect([x.preview, y.preview, z.preview]).toEqual([true, true, undefined]);
+  expect(x.image).toBeUndefined(); // the url is not in the hot index
+  expect([S.image(x), S.image(y), S.image(z)]).toEqual(["https://cdn.test/x.png", "https://cdn.test/y.webp", null]);
+  expect([S.description(x), S.description(y), S.description(z)]).toEqual(["Mega menu with columns", null, null]);
+  const side = JSON.parse(readFileSync(descriptionsFile(file), "utf8"));
+  expect(side.chunks[0][1]).toEqual({ x: ["Mega menu with columns", "https://cdn.test/x.png"], y: ["", "https://cdn.test/y.webp"] });
+  // built in memory: the same answers from the items
+  const M = createSearch(entries, buildIndex(entries, pageItems));
+  expect([M.image(M.items[0]), M.image(M.items[2])]).toEqual(["https://cdn.test/x.png", null]);
+});
+
+test("page descriptions (brief 30) match as descriptions but do not lower other docs' idf the way source descriptions do", () => {
+  const es = [site("rules", { name: "Design Rules", desc: "design rules for agents" }), site("other", { name: "Other kit", desc: "components" })];
+  const filler = (over) => Array.from({ length: 60 }, (_, n) => ({ id: `other/p${n}`, parent: "other", name: `Page ${n}`, url: `https://other.test/p${n}`, elements: [], variants: {}, access: "page", granularity: "example", from: "sitemap", description: `a design example number ${n}`, ...over }));
+  const score = (its) => {
+    const S = createSearch(es, buildIndex(es, its));
+    const r = S.rank("design").ranked;
+    return { entry: r.find((h) => S.entryOf(h.d).id === "rules" && !S.isItem(h.d)), S, r };
+  };
+  const page = score(filler({ desc_from: "page" }));
+  const source = score(filler({}));
+  expect(page.entry.score).toBeGreaterThan(source.entry.score);
+  // a page item still matches, and says its word hit the description
+  const hit = page.r.find((h) => page.S.isItem(h.d));
+  expect(hit.matched).toEqual([["design", "description"]]);
+});
+
 // ---------------------------------------------------------------- Phase 2B: record fields, hint elements
 
 const site = (id, over = {}) => ({ id, name: id, url: `https://${id}.test`, domain: `${id}.test`, kind: "site", categories: ["components"], desc: "", ...over });

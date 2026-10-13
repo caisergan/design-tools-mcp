@@ -178,12 +178,13 @@ test("pageTargets: url and no description, sitemap items first, github.com and d
     { id: "s/b", from: "sitemap", url: "https://lib.example/page#b" },
     { id: "s/c", from: "sitemap", url: "https://lib.example/page#c" },
     { id: "s/d", from: "sitemap", url: "https://lib.example/d", description: "has one" },
+    { id: "s/e", from: "sitemap", url: "https://lib.example/e", description: "from its page", desc_from: "page" }, // still read on a refresh
     { id: "t/x", from: "repo-tree", url: "https://github.com/o/r/blob/sha/x.tsx" },
     { id: "w/x", from: "sitemap", url: "https://walled.example/x" },
     { id: "n/x", from: "registry" },
   ];
   const { byHost, skipped } = pageTargets(items, { hosts });
-  expect([...byHost]).toEqual([["lib.example", ["https://lib.example/examples/a", "https://lib.example/page", "https://www.lib.example/docs/a"]]]);
+  expect([...byHost]).toEqual([["lib.example", ["https://lib.example/examples/a", "https://lib.example/page", "https://lib.example/e", "https://www.lib.example/docs/a"]]]);
   expect(skipped).toEqual({ described: 1, no_url: 1, github: 1, disabled: 1 });
   expect(pageTargets(items, { hosts, only: new Set(["other.example"]) }).byHost.size).toBe(0);
 });

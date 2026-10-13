@@ -58,11 +58,12 @@ export const ComponentHit = obj({
   stacks: strs,
   also: strs,
   also_more: int,
+  preview: bool, // its page names an image of it (brief 30): get_resource include_preview shows it
   matched: Matched,
 });
 
-/** One line of list_pages: a mapped page (name, url, id) or a raw sitemap url (no id). */
-export const PageHit = obj({ name: nstr, url: nstr, id: nstr, access: nenum(ACCESS), kinds: strs });
+/** One line of list_pages: a mapped page (name, url, id, its page's image) or a raw sitemap url (no id). */
+export const PageHit = obj({ name: nstr, url: nstr, id: nstr, access: nenum(ACCESS), kinds: strs, image: nstr });
 
 /** get_resource for a catalog entry. */
 export const Resource = obj({
@@ -119,6 +120,7 @@ export const Component = obj({
   local: bool,
   install_url: nstr,
   install_command: nstr,
+  image: nstr, // the og image its page names (brief 30); include_preview embeds it
 });
 
 /** get_component: what the source is, where it comes from, and which window of it the text holds. */

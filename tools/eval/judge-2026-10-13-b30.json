@@ -1,0 +1,1442 @@
+[
+  {
+    "q": "footer gallery",
+    "id": "landingfolio-com/footer",
+    "grade": 2,
+    "reason": "Curated gallery of real footer components",
+    "round": "b30",
+    "line": "Footer (landingfolio.com) — Browse real Footer components, curated by Landingfolio from the sites… · id:landingfolio-com/footer · https://landingfolio.com/components/footer · also in: daisyui-com/footer, component-gallery/footer, figcomponents-com/footer +17 more · matched: footer (name), gallery (description)"
+  },
+  {
+    "q": "css hover effects",
+    "id": "motionsites-org/pulse-hover-effect",
+    "grade": 1,
+    "reason": "Single hover effect, not a collection of CSS hover effects",
+    "round": "b30",
+    "line": "Pulse Hover Effect (motionsites.org) — Pulse Hover Effect. Hover.css 2D transform effect. On hover or focus,… · id:motionsites-org/pulse-hover-effect · https://motionsites.org/prompts/pulse-hover-effect · preview · matched: hover effects (name), css (description)"
+  },
+  {
+    "q": "3d illustrations for a landing page",
+    "id": "saaslandingpage-com/solo",
+    "grade": 1,
+    "reason": "Landing kit that includes 3D illustrations; broader than asked",
+    "round": "b30",
+    "line": "Solo (saaslandingpage.com) — Solo is a landing page kit that includes design files, beautiful 3D i… · id:saaslandingpage-com/solo · https://saaslandingpage.com/templates/solo · preview · also in: landing-gallery/solo · matched: 3 d (description), landing page (description), illustrations (description)"
+  },
+  {
+    "q": "3d illustrations for a landing page",
+    "id": "wannathis-one/inflatable-abstract-3d-illustrations",
+    "grade": 2,
+    "reason": "Set of 3D illustrations usable on landing pages",
+    "round": "b30",
+    "line": "Inflatable Abstract 3d Illustrations (wannathis.one) — Meet stylish set of inflatable objects designed to make your projects… · id:wannathis-one/inflatable-abstract-3d-illustrations · https://wannathis.one/products/inflatable-abstract-3d-illustrations · preview · matched: 3 d (name), landing page (description), illustrations (name)"
+  },
+  {
+    "q": "put my app screenshot inside an iphone frame",
+    "id": "www-cult-ui-com/apple-iphone-17-pro",
+    "grade": 2,
+    "reason": "iPhone device mockup component to frame screenshots",
+    "round": "b30",
+    "line": "Apple Iphone 17 Pro (cult-ui.com) — iPhone 17 Pro device mockup for React and shadcn/ui with Dynamic Isla… · id:www-cult-ui-com/apple-iphone-17-pro · https://www.cult-ui.com/docs/components/apple-iphone-17-pro · preview · matched: app (description), screenshot (description), iphone (name), frame (description)"
+  },
+  {
+    "q": "gsap animation",
+    "id": "saaslandingpage-com/gsap",
+    "grade": 1,
+    "reason": "Listing about GSAP, not the official site",
+    "round": "b30",
+    "line": "Gsap (saaslandingpage.com) — GSAP is an industry leader JavaScript animation library that lets dev… · id:saaslandingpage-com/gsap · https://saaslandingpage.com/gsap · preview · also in: a1-gallery/gsap, neuform-ai/gsap, awwwards-com/gsap +2 more · matched: animation (description), gsap (name)"
+  },
+  {
+    "q": "a gallery of real website footers",
+    "id": "sectionmaster-com/diffusion-studio-footer-7",
+    "grade": 1,
+    "reason": "Single real footer, not a gallery",
+    "round": "b30",
+    "line": "Diffusion Studio Footer 7 (sectionmaster.com) — A real footer section design from diffusion.studio, from sectionmaste… · id:sectionmaster-com/diffusion-studio-footer-7 · https://www.sectionmaster.com/sections/diffusion-studio-footer-7 · preview · matched: footers (name), gallery (description), real (description), website (description)"
+  },
+  {
+    "q": "a gallery of real website footers",
+    "id": "sectionmaster-com/aave-com-footer-6",
+    "grade": 1,
+    "reason": "Single real footer, not a gallery",
+    "round": "b30",
+    "line": "Aave Com Footer 6 (sectionmaster.com) — A real footer section design from aave.com, from sectionmaster's cura… · id:sectionmaster-com/aave-com-footer-6 · https://www.sectionmaster.com/sections/aave-com-footer-6 · preview · matched: footers (name), gallery (description), real (description), website (description)"
+  },
+  {
+    "q": "toast notification",
+    "id": "opensourceui-in/toast-notification",
+    "grade": 2,
+    "reason": "Toast notification component",
+    "round": "b30",
+    "line": "Toast Notification (opensourceui.in) — Light snackbar with check icon — message, undo action, slides up on d… · id:opensourceui-in/toast-notification · https://opensourceui.in/components/toast-notification · also in: mobbin-com/toast-notification-mobile-ui-elements, animated-component-library-vercel-app/toast-notification · matched: toast (name), notification (name)"
+  },
+  {
+    "q": "bileşen kütüphanesi",
+    "id": "madewithreactjs-com/pipecat-voice-ui-kit",
+    "grade": 1,
+    "reason": "Listing page about a niche voice component kit",
+    "round": "b30",
+    "line": "Pipecat Voice Ui Kit (madewithreactjs.com) — Pipecat Voice UI Kit - Voice App Components · id:madewithreactjs-com/pipecat-voice-ui-kit · https://madewithreactjs.com/pipecat-voice-ui-kit · preview · matched: bileşen (name)"
+  },
+  {
+    "q": "breadcrumbs",
+    "id": "daisyui-com/breadcrumbs",
+    "grade": 2,
+    "reason": "Breadcrumbs component examples",
+    "round": "b30",
+    "line": "Breadcrumbs (daisyui.com) — Tailwind Breadcrumbs examples: Breadcrumbs helps users to navigate th… · id:daisyui-com/breadcrumbs · https://daisyui.com/components/breadcrumbs · preview · also in: heroui-com/breadcrumbs, hyperui-dev/breadcrumbs, landingfolio-com/breadcrumbs +16 more · matched: breadcrumbs (name)"
+  },
+  {
+    "q": "stop my ai generated ui from looking generic",
+    "id": "ui-beste-co/chat5",
+    "grade": 0,
+    "reason": "Chat streaming component, unrelated to avoiding generic AI UI",
+    "round": "b30",
+    "line": "Chat5 (ui.beste.co) — Simulated streaming AI response with word-by-word typewriter animatio… · id:ui-beste-co/chat5 · https://beste.dev/block/chat5 · preview · matched: stop (description), ai (description), generated (description), ui (domain)"
+  },
+  {
+    "q": "aceternity",
+    "id": "webpo-space/acebuilder",
+    "grade": 1,
+    "reason": "Third-party builder on top of Aceternity, not Aceternity itself",
+    "round": "b30",
+    "line": "Acebuilder (webpo.space) — Acebuilder is an AI-powered landing page builder built on top of Acet… · id:webpo-space/acebuilder · https://webpo.space/best-app-gallery/acebuilder · matched: aceternity (description)"
+  },
+  {
+    "q": "testimonials section",
+    "id": "kage-design/turso-testimonials",
+    "grade": 1,
+    "reason": "Named testimonials but described as feature section",
+    "round": "b30",
+    "line": "Turso Testimonials (kage.design) — A dark, bordered feature section pairs a concise product value propos… · id:kage-design/turso-testimonials · https://kage.design/component/turso-testimonials · preview · matched: testimonials (name), section (description)"
+  },
+  {
+    "q": "yazı tipi",
+    "id": "hoverstat-es/nonpareille-type-foundry",
+    "grade": 1,
+    "reason": "Feature about a type foundry website, not fonts directly",
+    "round": "b30",
+    "line": "Nonpareille Type Foundry (hoverstat.es) — Often websites for type foundries will have an app-like feel, but thi… · id:hoverstat-es/nonpareille-type-foundry · https://www.hoverstat.es/features/nonpareille-type-foundry · preview · matched: yazı tipi (name)"
+  },
+  {
+    "q": "range slider",
+    "id": "recent-design/wt4nuxb-timeframe-slider",
+    "grade": 2,
+    "reason": "Range slider interface example",
+    "round": "b30",
+    "line": "Wt4nuxb Timeframe Slider (recent.design) — A clean date range slider interface shows preset date ranges and chan… · id:recent-design/wt4nuxb-timeframe-slider · https://recent.design/i/wt4nuxb-timeframe-slider · preview · matched: slider (name), range (description)"
+  },
+  {
+    "q": "range slider",
+    "id": "ui-halaska-com/slider",
+    "grade": 2,
+    "reason": "Range slider component",
+    "round": "b30",
+    "line": "Slider (ui.halaska.com) — Picks a number in a range. Slider is a native range input with a valu… · id:ui-halaska-com/slider · https://ui.halaska.com/components/slider · also in: shoogle-dev/slider, aqua-duca-dev/slider, boardui-com/slider +39 more · matched: slider (name), range (description)"
+  },
+  {
+    "q": "stepper",
+    "id": "creative-tim-com-twcomponents/stepper",
+    "grade": 2,
+    "reason": "Stepper component examples",
+    "round": "b30",
+    "line": "Stepper (creative-tim.com) — AI Ready Stepper examples for v0, Lovable or Replit. They are built w… · id:creative-tim-com-twcomponents/stepper · https://www.creative-tim.com/ui/docs/components/stepper · also in: bencho-dev/stepper, coss-com/stepper, flowbite-com/stepper +22 more · matched: stepper (name)"
+  },
+  {
+    "q": "free fonts",
+    "id": "dafont-com",
+    "grade": 2,
+    "reason": "Large archive of free fonts",
+    "round": "b30",
+    "line": "DaFont — Archive of 101,338 freely downloadable fonts, browsable by theme, new, top chart, author… · https://dafont.com · id:dafont-com `pages:3000` · matched: fonts (name), free (about)"
+  },
+  {
+    "q": "footer inspiration",
+    "id": "landingfolio-com/footer",
+    "grade": 2,
+    "reason": "Curated footer examples for inspiration",
+    "round": "b30",
+    "line": "Footer (landingfolio.com) — Browse real Footer components, curated by Landingfolio from the sites… · id:landingfolio-com/footer · https://landingfolio.com/components/footer · also in: daisyui-com/footer, component-gallery/footer, figcomponents-com/footer +17 more · matched: footer (name), inspiration (description)"
+  },
+  {
+    "q": "drag and drop file upload",
+    "id": "ui-beste-co/file-drop",
+    "grade": 2,
+    "reason": "Drag and drop file dropzone component",
+    "round": "b30",
+    "line": "File Drop (ui.beste.co) — A dropzone with its file list: drag files over and the zone lifts whi… · id:ui-beste-co/file-drop · https://beste.dev/component/file-drop · preview · matched: file upload (name), drag (description), drop (name)"
+  },
+  {
+    "q": "modal dialog with form",
+    "id": "retroui-dev/dialog",
+    "grade": 2,
+    "reason": "Modal dialog component for quick forms",
+    "round": "b30",
+    "line": "dialog (retroui.dev) — A modal window for confirmations, quick forms, and destructive-action… · id:retroui-dev/dialog · code · https://neobrutalism.com/docs/components/dialog · also in: hextaui-com/dialog, www-ui-layouts-com/dialog, ds-interlace-tools/dialog +24 more · matched: modal (element), dialog (name), form (description)"
+  },
+  {
+    "q": "modal dialog with form",
+    "id": "ui-halaska-com/dialog",
+    "grade": 2,
+    "reason": "Dialog component including FormDialog",
+    "round": "b30",
+    "line": "Dialog (ui.halaska.com) — A modal window over the page. Dialog holds plain content, FormDialog… · id:ui-halaska-com/dialog · https://ui.halaska.com/components/dialog · also in: reui-io/dialog, bearnie-dev/dialog, moduix-dev/dialog +37 more · matched: modal (element), dialog (name), form (description)"
+  },
+  {
+    "q": "navbar",
+    "id": "creative-tim-com-twcomponents/navbar",
+    "grade": 2,
+    "reason": "Navbar component examples",
+    "round": "b30",
+    "line": "Navbar (creative-tim.com) — AI Ready Navbar examples for v0, Lovable or Replit. They are built wi… · id:creative-tim-com-twcomponents/navbar · https://www.creative-tim.com/ui/docs/components/navbar · also in: daisyui-com/navbar, coss-com/navbar, flowbite-com/navbar +8 more · matched: navbar (name)"
+  },
+  {
+    "q": "navbar",
+    "id": "navbar-design/factory",
+    "grade": 2,
+    "reason": "Navbar design example",
+    "round": "b30",
+    "line": "Factory — Navbar (navbar.design) — A clean & minimal monotype navbar with a large dropdown. sticky & dro… · id:navbar-design/factory · https://navbar.design/navbars/factory · preview · also in: navbar-gallery/factory · matched: navbar (name)"
+  },
+  {
+    "q": "kanban board",
+    "id": "mobbin-com/kanban-board-web-screens",
+    "grade": 2,
+    "reason": "Kanban board screen designs",
+    "round": "b30",
+    "line": "Kanban Board (mobbin.com) — Discover 99+ best website designs for Kanban Board screen pattern. Ge… · id:mobbin-com/kanban-board-web-screens · https://mobbin.com/explore/web/screens/kanban-board · also in: reui-io/kanban-board, www-cult-ui-com/kanban-board, ui-spectrumhq-in/kanban +1 more · matched: kanban (name), board (name)"
+  },
+  {
+    "q": "aceternty ui",
+    "id": "webpo-space/acebuilder",
+    "grade": 1,
+    "reason": "Third-party builder on Aceternity, not Aceternity UI",
+    "round": "b30",
+    "line": "Acebuilder (webpo.space) — Acebuilder is an AI-powered landing page builder built on top of Acet… · id:webpo-space/acebuilder · https://webpo.space/best-app-gallery/acebuilder · matched: aceternty (description), ui (description)"
+  },
+  {
+    "q": "accessible react primitives without styles",
+    "id": "astryx-atmeta-com/usecontainerreveal",
+    "grade": 1,
+    "reason": "Single headless primitive, not a primitives library",
+    "round": "b30",
+    "line": "UseContainerReveal (astryx.atmeta.com) — A headless hover/focus reveal primitive. Gives a container a scoped t… · id:astryx-atmeta-com/usecontainerreveal · https://astryx.atmeta.com/components/useContainerReveal · matched: accessible (description), react (description), primitives (description), styles (description)"
+  },
+  {
+    "q": "shadcn ui",
+    "id": "madewithreactjs-com/shadcn-ui-kit",
+    "grade": 1,
+    "reason": "Third-party shadcn kit listing, not shadcn/ui itself",
+    "round": "b30",
+    "line": "Shadcn Ui Kit (madewithreactjs.com) — Shadcn UI Kit - Collection of UI Building Blocks · id:madewithreactjs-com/shadcn-ui-kit · https://madewithreactjs.com/shadcn-ui-kit · preview · matched: shadcn ui (name)"
+  },
+  {
+    "q": "icon library",
+    "id": "icon-museum/albums-music-library-player",
+    "grade": 0,
+    "reason": "App icon for a music app, not an icon library",
+    "round": "b30",
+    "line": "Albums Music Library Player (icon.museum) — Explore the app icon design for Albums: Music Library Player. View ic… · id:icon-museum/albums-music-library-player · https://icon.museum/apps/albums-music-library-player · preview · matched: icon library (name)"
+  },
+  {
+    "q": "icon library",
+    "id": "thebase-design/icons-library-for-figma",
+    "grade": 2,
+    "reason": "Icon library for Figma",
+    "round": "b30",
+    "line": "Icons Library For Figma (thebase.design) — Download this free icons library for Figma and enhance your design pr… · id:thebase-design/icons-library-for-figma · https://thebase.design/asset/icons-library-for-figma · preview · matched: icon library (name)"
+  },
+  {
+    "q": "lapa ninja",
+    "id": "madewithvuejs-com/snippets-ninja",
+    "grade": 0,
+    "reason": "Snippets manager, unrelated to Lapa Ninja",
+    "round": "b30",
+    "line": "Snippets Ninja (madewithvuejs.com) — Snippets Ninja - Code Snippets Manager · id:madewithvuejs-com/snippets-ninja · https://madewithvuejs.com/snippets-ninja · preview · matched: ninja (name)"
+  },
+  {
+    "q": "tooltip",
+    "id": "daisyui-com/tooltip",
+    "grade": 2,
+    "reason": "Tooltip component examples",
+    "round": "b30",
+    "line": "Tooltip (daisyui.com) — Tailwind Tooltip examples: Tooltip can be used to show a message when… · id:daisyui-com/tooltip · https://daisyui.com/components/tooltip · preview · also in: aqua-duca-dev/tooltip, ui-kitze-io/tooltip, annnimate-com/tooltip +50 more · matched: tooltip (name)"
+  },
+  {
+    "q": "tooltip",
+    "id": "ui-aceternity-com/animated-tooltip",
+    "grade": 2,
+    "reason": "Animated tooltip component",
+    "round": "b30",
+    "line": "animated-tooltip (ui.aceternity.com) — A cool tooltip that reveals on hover, follows mouse pointer · id:ui-aceternity-com/animated-tooltip · code · https://ui.aceternity.com/components/animated-tooltip · preview · also in: www-vengenceui-com/animated-tooltip, smoothui-dev/animated-tooltip, github-com-johuniq-jolyui/animated-tooltip +2 more · matched: tooltip (name)"
+  },
+  {
+    "q": "typewriter text effect",
+    "id": "60fps-design/grug-intro-text-type-animation",
+    "grade": 2,
+    "reason": "Typewriter text reveal animation example",
+    "round": "b30",
+    "line": "Grug Intro Text Type Animation (60fps.design) — Handwritten-style typewriter text reveal with background color transi… · id:60fps-design/grug-intro-text-type-animation · https://60fps.design/shots/grug-intro-text-type-animation · matched: text effect (name), typewriter (description)"
+  },
+  {
+    "q": "typewriter text effect",
+    "id": "ui-aceternity-com/typewriter-effect",
+    "grade": 2,
+    "reason": "Typewriter text effect component",
+    "round": "b30",
+    "line": "typewriter-effect (ui.aceternity.com) — A typewriter text animation for React and Next.js with a blinking cur… · id:ui-aceternity-com/typewriter-effect · code · https://ui.aceternity.com/components/typewriter-effect · preview · matched: text effect (name), typewriter (name)"
+  },
+  {
+    "q": "typewriter and glitch text animations",
+    "id": "reactbits-dev-get-started-index",
+    "grade": 1,
+    "reason": "Broad React Bits index; text effects only a part",
+    "round": "b30",
+    "line": "React Bits Components — Index of React Bits' free animated React components — text effects, backgrounds, cards an… · https://reactbits.dev/get-started/index · id:reactbits-dev-get-started-index `registry:820 llms.txt` · matched: text animations (element), typewriter (keywords)"
+  },
+  {
+    "q": "learn ui design fundamentals",
+    "id": "webzooo-com/intro-to-web-design",
+    "grade": 2,
+    "reason": "Course teaching web design fundamentals",
+    "round": "b30",
+    "line": "Intro To Web Design (webzooo.com) — An online learning course that teaches web design fundamentals throug… · id:webzooo-com/intro-to-web-design · https://webzooo.com/site/intro-to-web-design · preview · also in: purelanding-page/intro-to-web-design · matched: learn (description), design (name), fundamentals (description)"
+  },
+  {
+    "q": "footer",
+    "id": "daisyui-com/footer",
+    "grade": 2,
+    "reason": "Footer component examples",
+    "round": "b30",
+    "line": "Footer (daisyui.com) — Tailwind Footer examples: Footer can contain logo, copyright notice,… · id:daisyui-com/footer · https://daisyui.com/components/footer · preview · also in: component-gallery/footer, figcomponents-com/footer, flowbite-com/footer +17 more · matched: footer (name)"
+  },
+  {
+    "q": "simge seti",
+    "id": "webpo-space/all-svg-icons",
+    "grade": 1,
+    "reason": "Listing page about an SVG icon library",
+    "round": "b30",
+    "line": "All Svg Icons (webpo.space) — All SVG Icons is a free online library of SVG icons for designers and… · id:webpo-space/all-svg-icons · https://webpo.space/best-app-gallery/all-svg-icons · matched: simge (name)"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/ai-instructions",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library",
+    "round": "b30",
+    "line": "Ai Instructions (cult-ui.com) — Composable React components for shadcn/ui to search, toggle, and crea… · id:www-cult-ui-com/ai-instructions · https://www.cult-ui.com/docs/components/ai-instructions · preview · matched: cult (domain), ui (description)"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/apple-keyboard",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library",
+    "round": "b30",
+    "line": "Apple Keyboard (cult-ui.com) — Apple Magic Keyboard illustration for React and shadcn/ui with labele… · id:www-cult-ui-com/apple-keyboard · https://www.cult-ui.com/docs/components/apple-keyboard · preview · matched: cult (domain), ui (description)"
+  },
+  {
+    "q": "pricing table",
+    "id": "graygrids-com/pricing-tables",
+    "grade": 2,
+    "reason": "Pricing table components",
+    "round": "b30",
+    "line": "Pricing Tables (graygrids.com) — Pricing Tables are also important pages and they need to present all… · id:graygrids-com/pricing-tables · https://graygrids.com/components/bootstrap/pricing-tables · preview · also in: tailgrids-com/pricing-tables, preline-co/pricing-tables · matched: pricing (name), table (name)"
+  },
+  {
+    "q": "pricing table",
+    "id": "kage-design/intellagents-pricing-table",
+    "grade": 2,
+    "reason": "Pricing table component",
+    "round": "b30",
+    "line": "Intellagents Pricing Table (kage.design) — A four-tier pricing table uses a simple monthly/annual switch, a high… · id:kage-design/intellagents-pricing-table · https://kage.design/component/intellagents-pricing-table · preview · matched: pricing (name), table (name)"
+  },
+  {
+    "q": "dark mode toggle",
+    "id": "microinteractionsui-com/theme-toggle",
+    "grade": 2,
+    "reason": "Animated theme toggle components",
+    "round": "b30",
+    "line": "Theme Toggle (microinteractionsui.com) — A collection of beautiful animated theme toggle components built with… · id:microinteractionsui-com/theme-toggle · https://www.microinteractionsui.com/theme-toggle · also in: boardui-com/theme-toggle, beui-saura3h-xyz/theme-toggle, iconiqui-com/theme-toggle +2 more · matched: toggle (name), dark mode (name)"
+  },
+  {
+    "q": "spline",
+    "id": "fonts-google-com/spline-sans",
+    "grade": 0,
+    "reason": "Spline Sans font, not the Spline 3D tool",
+    "round": "b30",
+    "line": "Spline+Sans (fonts.google.com) — Spline Sans is a grotesque sans serif typeface family, purpose-built… · id:fonts-google-com/spline-sans · https://fonts.google.com/specimen/Spline+Sans · also in: fontpair-co/spline-sans · matched: spline (name)"
+  },
+  {
+    "q": "bölüm galerisi",
+    "id": "kage-design/intercom-landing-page",
+    "grade": 1,
+    "reason": "Single landing page design, not a section gallery",
+    "round": "b30",
+    "line": "Intercom (kage.design) — A long editorial landing page on warm off-white with a serif/sans mix… · id:kage-design/intercom-landing-page · https://kage.design/designs/intercom-landing-page · preview · matched: bölüm galerisi (description)"
+  },
+  {
+    "q": "phosphor icons",
+    "id": "madewithvuejs-com/phosphor-icons-vue",
+    "grade": 1,
+    "reason": "Vue wrapper listing for Phosphor, not official",
+    "round": "b30",
+    "line": "Phosphor Icons Vue (madewithvuejs.com) — Phosphor Icons Vue - Icon Set · id:madewithvuejs-com/phosphor-icons-vue · https://madewithvuejs.com/phosphor-icons-vue · preview · matched: icons (name), phosphor (name)"
+  },
+  {
+    "q": "copy paste animated react components with tailwind and framer motion",
+    "id": "github-com-ibelick-motion-primitives",
+    "grade": 2,
+    "reason": "Animated React components with Motion and Tailwind",
+    "round": "b30",
+    "line": "Motion-Primitives — Open-source UI kit of animated React components built with Motion and Tailwind CSS. · https://github.com/ibelick/motion-primitives · id:github-com-ibelick-motion-primitives `repo pages:33` · matched: components (description), animated (description), motion (name), copy (about), paste (about), react (description), tailwind (description), framer (keywords)"
+  },
+  {
+    "q": "shimmer text",
+    "id": "transitions-dev/shimmer-text",
+    "grade": 2,
+    "reason": "Shimmer text effect",
+    "round": "b30",
+    "line": "Shimmer Text (transitions.dev) — Shimmer text: Masked gradient sweep across text. Copy-paste CSS and R… · id:transitions-dev/shimmer-text · https://transitions.dev/transitions/shimmer-text · matched: shimmer text (name)"
+  },
+  {
+    "q": "noise texture background",
+    "id": "ui-aceternity-com/noise-background",
+    "grade": 2,
+    "reason": "Background with noise texture",
+    "round": "b30",
+    "line": "noise-background (ui.aceternity.com) — A dynamic background effect with animated gradients, noise texture, a… · id:ui-aceternity-com/noise-background · code · https://ui.aceternity.com/components/noise-background · preview · matched: background (name), noise (name), texture (description)"
+  },
+  {
+    "q": "how saas companies present their plans and prices",
+    "id": "webpo-space/meteroid-website-landing-page",
+    "grade": 0,
+    "reason": "Billing platform landing page, not pricing presentation examples",
+    "round": "b30",
+    "line": "Meteroid Website Landing Page (webpo.space) — Meteroid is an open-source billing and pricing infrastructure platfor… · id:webpo-space/meteroid-website-landing-page · https://webpo.space/template/meteroid-website-landing-page · matched: plans (description), saas (description), companies (description), present (description)"
+  },
+  {
+    "q": "how saas companies present their plans and prices",
+    "id": "creative-tim-com-twcomponents/billing-information-01",
+    "grade": 0,
+    "reason": "Billing info block, not pricing plan presentation",
+    "round": "b30",
+    "line": "Billing Information 01 (creative-tim.com) — Easily manage billing contacts and information associated with differ… · id:creative-tim-com-twcomponents/billing-information-01 · https://www.creative-tim.com/ui/block/billing-information-01 · matched: plans (name), saas (description), companies (description)"
+  },
+  {
+    "q": "how other apps design their onboarding screens",
+    "id": "webpo-space/appllama",
+    "grade": 1,
+    "reason": "Listing about an app design research platform",
+    "round": "b30",
+    "line": "Appllama (webpo.space) — Appllama is an app design research platform for studying how successf… · id:webpo-space/appllama · https://webpo.space/best-app-gallery/appllama · matched: apps (description), design (description), onboarding (description), screens (description)"
+  },
+  {
+    "q": "how other apps design their onboarding screens",
+    "id": "mobbin-com/other-content-mobile-screens",
+    "grade": 0,
+    "reason": "Mobbin screens for other content, not onboarding",
+    "round": "b30",
+    "line": "Other Content Mobile Screens (mobbin.com) — Discover 9,200+ best mobile app designs for Other Content screen patt… · id:mobbin-com/other-content-mobile-screens · https://mobbin.com/explore/mobile/screens/other-content · matched: other (name), apps (description), design (description), screens (name)"
+  },
+  {
+    "q": "pagination component",
+    "id": "component-gallery/pagination",
+    "grade": 2,
+    "reason": "Pagination component reference",
+    "round": "b30",
+    "line": "Pagination (component.gallery) — Pagination is the process of splitting information over multiple page… · id:component-gallery/pagination · https://component.gallery/components/pagination · preview · also in: figcomponents-com/pagination, daisyui-com/pagination, reui-io/pagination +44 more · matched: pagination (name), component (description)"
+  },
+  {
+    "q": "pagination component",
+    "id": "animatereactnative-com/masked-pagination",
+    "grade": 2,
+    "reason": "Animated pagination component",
+    "round": "b30",
+    "line": "Masked Pagination (animatereactnative.com) — A reusable and animated pagination component for React Native, perfec… · id:animatereactnative-com/masked-pagination · https://www.animatereactnative.com/post/masked-pagination · preview · matched: pagination (name), component (description)"
+  },
+  {
+    "q": "fiyatlandırma tablosu",
+    "id": "graygrids-com/pricing-tables",
+    "grade": 2,
+    "reason": "Pricing table components",
+    "round": "b30",
+    "line": "Pricing Tables (graygrids.com) — Pricing Tables are also important pages and they need to present all… · id:graygrids-com/pricing-tables · https://graygrids.com/components/bootstrap/pricing-tables · preview · also in: tailgrids-com/pricing-tables, preline-co/pricing-tables · matched: fiyatlandırma (name)"
+  },
+  {
+    "q": "fiyatlandırma tablosu",
+    "id": "kage-design/intellagents-pricing-table",
+    "grade": 2,
+    "reason": "Pricing table component",
+    "round": "b30",
+    "line": "Intellagents Pricing Table (kage.design) — A four-tier pricing table uses a simple monthly/annual switch, a high… · id:kage-design/intellagents-pricing-table · https://kage.design/component/intellagents-pricing-table · preview · matched: fiyatlandırma (name)"
+  },
+  {
+    "q": "skill that stops coding agents from making generic ai looking ui",
+    "id": "skills-sh-ayghri-i-have-adhd",
+    "grade": 0,
+    "reason": "ADHD output skill, unrelated to UI design",
+    "round": "b30",
+    "line": "i-have-adhd — Agent skill that stops coding assistants from burying the answer: ten ADHD-friendly outpu… · https://skills.sh/ayghri/i-have-adhd · id:skills-sh-ayghri-i-have-adhd `registry:50 unreadable:no-endpoint` · matched: agents (element), skill (description), stops (description), coding (description), ai (category)"
+  },
+  {
+    "q": "free vector illustrations for a website",
+    "id": "freebiesui-com/free-60-illustrations-pack",
+    "grade": 2,
+    "reason": "Free vector illustrations pack",
+    "round": "b30",
+    "line": "Free 60 Illustrations Pack (freebiesui.com) — FREE 60 illustrations Pack are set of modern-looking vectors that are… · id:freebiesui-com/free-60-illustrations-pack · https://freebiesui.com/sketch-freebies/free-60-illustrations-pack · preview · matched: illustrations (name), free (name), vector (description), website (description)"
+  },
+  {
+    "q": "free vector illustrations for a website",
+    "id": "freebiesui-com/20-free-workflow-illustrations",
+    "grade": 2,
+    "reason": "Free vector illustrations pack",
+    "round": "b30",
+    "line": "20 Free Workflow Illustrations (freebiesui.com) — 20 Free Workflow Illustrations are set of modern-looking vectors that… · id:freebiesui-com/20-free-workflow-illustrations · https://freebiesui.com/sketch-freebies/20-free-workflow-illustrations · preview · matched: illustrations (name), free (name), vector (description), website (description)"
+  },
+  {
+    "q": "free vector illustrations for a website",
+    "id": "undraw-co-illustrations",
+    "grade": 2,
+    "reason": "Free SVG illustrations for websites",
+    "round": "b30",
+    "line": "unDraw Illustrations — Gallery of open-source SVG illustrations for websites and apps, recolorable on the fly to… · https://undraw.co/illustrations · id:undraw-co-illustrations `unreadable:no-endpoint` · matched: illustrations (name), free (about), vector (keywords), website (description)"
+  },
+  {
+    "q": "hero section gallery",
+    "id": "originkit-dev/hero-16",
+    "grade": 1,
+    "reason": "Single hero section, not a gallery",
+    "round": "b30",
+    "line": "Hero 16 (originkit.dev) — Hero 16 is a ready-made Next.js and Tailwind hero section for landing… · id:originkit-dev/hero-16 · https://www.originkit.dev/sections/hero-16 · preview · also in: creative-tim-com-twcomponents/hero-16, frameblox-com/hero-16, ui-watermelon-sh/hero-16 · matched: hero (name), section gallery (description)"
+  },
+  {
+    "q": "hero section gallery",
+    "id": "sectionmaster-com/rig-ai-hero-1",
+    "grade": 1,
+    "reason": "Single hero section, not a gallery",
+    "round": "b30",
+    "line": "Rig Ai Hero 1 (sectionmaster.com) — A real hero section design from rig.ai, from sectionmaster's curated… · id:sectionmaster-com/rig-ai-hero-1 · https://www.sectionmaster.com/sections/rig-ai-hero-1 · preview · matched: hero (name), section gallery (description)"
+  },
+  {
+    "q": "3d icons",
+    "id": "craftwork-design",
+    "grade": 1,
+    "reason": "Broad marketplace; 3D icons only a small part",
+    "round": "b30",
+    "line": "Craftwork — Marketplace of 3,300+ design packs and 40,000+ assets: illustrations, mockups, icon sets,… · https://craftwork.design · id:craftwork-design `llms.txt pages:3000` · matched: 3 d (description), icons (description)"
+  },
+  {
+    "q": "3d icons",
+    "id": "opensourceui-in/3d-icon-button",
+    "grade": 0,
+    "reason": "3D-styled icon button, not 3D icons",
+    "round": "b30",
+    "line": "3d Icon Button (opensourceui.in) — Square 3D icon button — pass any icon as children and a required labe… · id:opensourceui-in/3d-icon-button · https://opensourceui.in/components/3d-icon-button · matched: 3 d (name), icons (name)"
+  },
+  {
+    "q": "heroicons",
+    "id": "thebase-design/heroicons",
+    "grade": 1,
+    "reason": "Third-party download page for Heroicons",
+    "round": "b30",
+    "line": "Heroicons (thebase.design) — Download Heroicons for free. A collection of handcrafted SVG icons fo… · id:thebase-design/heroicons · https://thebase.design/asset/heroicons · preview · also in: iconbuddy-app/heroicons · matched: heroicons (name)"
+  },
+  {
+    "q": "sidebar",
+    "id": "beui-dev-components-motion-bounce-sidebar",
+    "grade": 2,
+    "reason": "Sidebar navigation component",
+    "round": "b30",
+    "line": "Bounce Sidebar — Vertical React sidebar navigation whose active dot springs between items along a curved p… · https://beui.dev/components/motion/bounce-sidebar · id:beui-dev-components-motion-bounce-sidebar `registry:143 llms.txt` · matched: sidebar (name)"
+  },
+  {
+    "q": "sidebar",
+    "id": "interfaceingame-com/stellaris-sidebar",
+    "grade": 1,
+    "reason": "Video game sidebar screenshot, different medium",
+    "round": "b30",
+    "line": "Stellaris Sidebar (interfaceingame.com) — Sidebar screenshot of Stellaris video game interface. · id:interfaceingame-com/stellaris-sidebar · https://interfaceingame.com/screenshots/stellaris-sidebar · preview · matched: sidebar (name)"
+  },
+  {
+    "q": "templates for framer websites",
+    "id": "framer-com/aurum-template",
+    "grade": 2,
+    "reason": "Framer website template",
+    "round": "b30",
+    "line": "Aurum Template (framer.com) — A Finance SaaS website template — Aurum template is a premium Agency… · id:framer-com/aurum-template · https://www.framer.com/marketplace/templates/aurum-template · preview · matched: templates (name), framer (description), websites (description)"
+  },
+  {
+    "q": "templates for framer websites",
+    "id": "framer-com/accountants-template",
+    "grade": 2,
+    "reason": "Framer website template",
+    "round": "b30",
+    "line": "Accountants Template (framer.com) — Website template for accountants — accountants template is a premium… · id:framer-com/accountants-template · https://www.framer.com/marketplace/templates/accountants-template · preview · matched: templates (name), framer (description), websites (description)"
+  },
+  {
+    "q": "design rules for agents",
+    "id": "skills-sh-nutlope-hallmark",
+    "grade": 2,
+    "reason": "Design skill for coding agents",
+    "round": "b30",
+    "line": "Hallmark — Design skill for AI coding agents that builds, audits and redesigns UI without the AI-gen… · https://skills.sh/Nutlope/hallmark · id:skills-sh-nutlope-hallmark `registry:50 unreadable:no-endpoint` · matched: agents (element), design rules (description)"
+  },
+  {
+    "q": "design rules for agents",
+    "id": "skills-sh-leonxlnx-taste-skill",
+    "grade": 2,
+    "reason": "Design rules skill for agents",
+    "round": "b30",
+    "line": "Taste Skill — Agent skills that upgrade AI-built frontends: layout, typography, motion and spacing rule… · https://skills.sh/Leonxlnx/taste-skill · id:skills-sh-leonxlnx-taste-skill `registry:50 unreadable:no-endpoint` · matched: agents (element), design rules (description)"
+  },
+  {
+    "q": "design rules for agents",
+    "id": "skills-sh-google-labs-code-design-md",
+    "grade": 2,
+    "reason": "Design system spec for coding agents",
+    "round": "b30",
+    "line": "DESIGN.md — Format spec and CLI for describing a design system to coding agents: YAML tokens plus mar… · https://skills.sh/google-labs-code/design.md · id:skills-sh-google-labs-code-design-md `registry:50 unreadable:no-endpoint` · matched: agents (element), design rules (name)"
+  },
+  {
+    "q": "design rules for agents",
+    "id": "skills-sh-pbakaus-impeccable",
+    "grade": 2,
+    "reason": "Design guidance and rules for agents",
+    "round": "b30",
+    "line": "Impeccable — Design guidance for AI coding agents: one skill, 24 commands and 59 detector rules for fr… · https://skills.sh/pbakaus/impeccable · id:skills-sh-pbakaus-impeccable `registry:50 unreadable:no-endpoint` · matched: agents (element), design rules (description)"
+  },
+  {
+    "q": "chakra ui",
+    "id": "namethatui-com/steps",
+    "grade": 0,
+    "reason": "Steps naming page, not Chakra UI",
+    "round": "b30",
+    "line": "Steps (namethatui.com) — “the numbered circles showing step 1 2 3 at checkout” is called Steps… · id:namethatui-com/steps · https://namethatui.com/web/steps · preview · matched: chakra (description), ui (description)"
+  },
+  {
+    "q": "file upload",
+    "id": "ui-beste-co/file-drop",
+    "grade": 2,
+    "reason": "File upload dropzone component",
+    "round": "b30",
+    "line": "File Drop (ui.beste.co) — A dropzone with its file list: drag files over and the zone lifts whi… · id:ui-beste-co/file-drop · https://beste.dev/component/file-drop · preview · matched: file upload (name)"
+  },
+  {
+    "q": "navbar design",
+    "id": "graygrids-com/navbars",
+    "grade": 2,
+    "reason": "Navbar components",
+    "round": "b30",
+    "line": "Navbars (graygrids.com) — Navigation bars must be designed with the intention of helping users… · id:graygrids-com/navbars · https://graygrids.com/components/bootstrap/navbars · preview · also in: tailgrids-com/navbars, merakiui-com/navbars · matched: navbar (name), design (description)"
+  },
+  {
+    "q": "navbar design",
+    "id": "navbar-design/factory",
+    "grade": 2,
+    "reason": "Navbar design example",
+    "round": "b30",
+    "line": "Factory — Navbar (navbar.design) — A clean & minimal monotype navbar with a large dropdown. sticky & dro… · id:navbar-design/factory · https://navbar.design/navbars/factory · preview · also in: navbar-gallery/factory · matched: navbar (name), design (description)"
+  },
+  {
+    "q": "navbar design",
+    "id": "www-vengenceui-com/notch-navbar",
+    "grade": 2,
+    "reason": "Navbar component design",
+    "round": "b30",
+    "line": "notch-navbar (vengenceui.com) — Responsive navbar with a sleek cutout notch design. Preview the compo… · id:www-vengenceui-com/notch-navbar · code · https://www.vengenceui.com/components/notch-navbar · matched: navbar (name), design (description)"
+  },
+  {
+    "q": "marquee",
+    "id": "eldoraui-site/marquee",
+    "grade": 2,
+    "reason": "Marquee component",
+    "round": "b30",
+    "line": "marquee (eldoraui.site) — A performant, customizable marquee (scrolling text/content) component. · id:eldoraui-site/marquee · code · https://eldoraui.site/docs/components/marquee · also in: uibeats-com/marquee, beui-dev/marquee, magicui-design/marquee +16 more · matched: marquee (name)"
+  },
+  {
+    "q": "marquee",
+    "id": "lunarui-dev",
+    "grade": 1,
+    "reason": "Broad component library including marquees",
+    "round": "b30",
+    "line": "Lunar UI — Copy-paste Tailwind CSS components for React and Vue: animated headlines, marquees, spotl… · https://lunarui.dev · id:lunarui-dev `pages:21` · matched: marquee (element)"
+  },
+  {
+    "q": "marquee",
+    "id": "neuform-ai/marquee-loop",
+    "grade": 2,
+    "reason": "Marquee loop prompt skill",
+    "round": "b30",
+    "line": "Marquee Loop (neuform.ai) — Copy the Marquee prompt skill for AI HTML landing pages: Apply seamle… · id:neuform-ai/marquee-loop · https://neuform.ai/skill/marquee-loop · preview · matched: marquee (name)"
+  },
+  {
+    "q": "svg icon set",
+    "id": "iconbuddy-app/subway",
+    "grade": 2,
+    "reason": "SVG icon set",
+    "round": "b30",
+    "line": "Subway (iconbuddy.app) — Download 306 free SVG icons from Subway Icon Set. Search, customize c… · id:iconbuddy-app/subway · https://iconbuddy.com/subway · matched: icon set (description), svg (description)"
+  },
+  {
+    "q": "globe",
+    "id": "neuform-ai/globe-particles",
+    "grade": 2,
+    "reason": "Globe effect skill",
+    "round": "b30",
+    "line": "Globe Particles (neuform.ai) — Copy the Globe Particles prompt skill for AI HTML landing pages: a 3D… · id:neuform-ai/globe-particles · https://neuform.ai/skill/globe-particles · preview · matched: globe (name)"
+  },
+  {
+    "q": "globe",
+    "id": "originkit-dev/globe",
+    "grade": 2,
+    "reason": "Interactive globe component",
+    "round": "b30",
+    "line": "Globe (originkit.dev) — An interactive three.js globe built from Natural Earth land data: dot… · id:originkit-dev/globe · https://www.originkit.dev/components/globe · preview · also in: blocks-mvp-subha-me/globe, www-cult-ui-com/globe, lunarui-dev/globe-feature-blocks +3 more · matched: globe (name)"
+  },
+  {
+    "q": "mega menu navbar",
+    "id": "flowbite-com/mega-menu",
+    "grade": 2,
+    "reason": "Mega menu component inside navbar",
+    "round": "b30",
+    "line": "Mega Menu (flowbite.com) — Use the mega menu component as a full-width dropdown inside the navba… · id:flowbite-com/mega-menu · https://flowbite.com/docs/components/mega-menu · kinds: mega-menu · also in: figcomponents-com/mega-menu, annnimate-com/mega-menu, tailgrids-com/mega-menu +2 more · matched: navbar (element), mega menu (name)"
+  },
+  {
+    "q": "design system examples",
+    "id": "freebiesui-com/simple-design-system",
+    "grade": 1,
+    "reason": "Single design system kit, not examples collection",
+    "round": "b30",
+    "line": "Simple Design System (freebiesui.com) — Free official UI kit by Figma with 400+ components, dark/light mode,… · id:freebiesui-com/simple-design-system · https://freebiesui.com/figma-freebies/simple-design-system · preview · matched: design system (name), examples (description)"
+  },
+  {
+    "q": "cta inspiration",
+    "id": "cta-gallery/eternalblue",
+    "grade": 1,
+    "reason": "Single CTA design, not broad inspiration",
+    "round": "b30",
+    "line": "Eternalblue — CTA (cta.gallery) — Get inspired by Eternalblue's Call-to-Action design – a beautifully c… · id:cta-gallery/eternalblue · https://www.cta.gallery/cta/eternalblue · preview · matched: cta (name), inspiration (description)"
+  },
+  {
+    "q": "agent skills for design",
+    "id": "skills-sh-nutlope-hallmark",
+    "grade": 2,
+    "reason": "Design skill for agents",
+    "round": "b30",
+    "line": "Hallmark — Design skill for AI coding agents that builds, audits and redesigns UI without the AI-gen… · https://skills.sh/Nutlope/hallmark · id:skills-sh-nutlope-hallmark `registry:50 unreadable:no-endpoint` · matched: agent (element), skills (description), design (description)"
+  },
+  {
+    "q": "agent skills for design",
+    "id": "skills-sh-pbakaus-impeccable",
+    "grade": 2,
+    "reason": "Design guidance skill for agents",
+    "round": "b30",
+    "line": "Impeccable — Design guidance for AI coding agents: one skill, 24 commands and 59 detector rules for fr… · https://skills.sh/pbakaus/impeccable · id:skills-sh-pbakaus-impeccable `registry:50 unreadable:no-endpoint` · matched: agent (element), skills (description), design (description)"
+  },
+  {
+    "q": "agent skills for design",
+    "id": "skills-sh-leonxlnx-taste-skill",
+    "grade": 2,
+    "reason": "Design skills for agents",
+    "round": "b30",
+    "line": "Taste Skill — Agent skills that upgrade AI-built frontends: layout, typography, motion and spacing rule… · https://skills.sh/Leonxlnx/taste-skill · id:skills-sh-leonxlnx-taste-skill `registry:50 unreadable:no-endpoint` · matched: agent (element), skills (name), design (about)"
+  },
+  {
+    "q": "micro interactions",
+    "id": "ui-aceternity-com/file-upload",
+    "grade": 1,
+    "reason": "File upload with micro-interactions; narrow",
+    "round": "b30",
+    "line": "file-upload (ui.aceternity.com) — A minimal file upload form with background grid, drag and drop, and m… · id:ui-aceternity-com/file-upload · code · https://ui.aceternity.com/components/file-upload · preview · matched: micro interactions (description)"
+  },
+  {
+    "q": "kart bileşeni",
+    "id": "reactbits-dev/profilecard",
+    "grade": 2,
+    "reason": "Card component",
+    "round": "b30",
+    "line": "ProfileCard (reactbits.dev) — Animated profile card glare with 3D hover effect. · id:reactbits-dev/profilecard · code · https://reactbits.dev/components/profile-card · stacks: js-css, js-tw, ts-css, ts-tw · also in: uiable-com/profile-card, shadcncraft-com-components-filter-free/profile-card, www-8bitcn-com/profile-card +2 more · matched: kart (name)"
+  },
+  {
+    "q": "components for an ai chat interface",
+    "id": "shadcn-chatbot-kit-vercel-app/chat-message",
+    "grade": 2,
+    "reason": "Chat message component for AI chat",
+    "round": "b30",
+    "line": "chat-message (shadcn-chatbot-kit.vercel.app) — A customizable message bubble component for chat interfaces with supp… · id:shadcn-chatbot-kit-vercel-app/chat-message · code · https://shadcn-chatbot-kit.vercel.app/docs/components/chat-message · also in: simple-ai-dev/chat-message, 21st-dev/asanshay-chat-message, fluid-functionalism-vercel-app/chat-message · matched: chat (name), components (description), ai (description), interface (description)"
+  },
+  {
+    "q": "bouncy spring animations for buttons",
+    "id": "60fps-design/queue-subscribe-button-animation",
+    "grade": 2,
+    "reason": "Bouncy spring button animation",
+    "round": "b30",
+    "line": "Queue Subscribe Button Animation (60fps.design) — A bouncy, spring-loaded toggle animation for a podcast subscription b… · id:60fps-design/queue-subscribe-button-animation · https://60fps.design/shots/queue-subscribe-button-animation · matched: buttons (name), spring animations (name)"
+  },
+  {
+    "q": "bouncy spring animations for buttons",
+    "id": "jiro-build/button-glow-button",
+    "grade": 1,
+    "reason": "Animated button but magnetic hover, not spring",
+    "round": "b30",
+    "line": "Button Glow Button (jiro.build) — A premium glassmorphic pill button with magnetic hover effects and pi… · id:jiro-build/button-glow-button · https://jiro.build/components/button/glow-button · preview · matched: buttons (name), spring animations (description)"
+  },
+  {
+    "q": "yükleme animasyonu",
+    "id": "webpo-space/loading-ui",
+    "grade": 1,
+    "reason": "Listing about loading indicators collection",
+    "round": "b30",
+    "line": "Loading Ui (webpo.space) — Loading UI is a free and open-source collection of loading indicators… · id:webpo-space/loading-ui · https://webpo.space/best-app-gallery/loading-ui · matched: yükleme animasyonu (name)"
+  },
+  {
+    "q": "coolors palette",
+    "id": "godly-design/coolors",
+    "grade": 1,
+    "reason": "Listing about Coolors, not Coolors itself",
+    "round": "b30",
+    "line": "Coolors (godly.design) — Create & browse color palettes · id:godly-design/coolors · https://godly.design/app/coolors · matched: palette (description), coolors (name)"
+  },
+  {
+    "q": "magic ui components",
+    "id": "animation-svelte-vercel-app",
+    "grade": 1,
+    "reason": "Svelte ports of Magic UI, not Magic UI",
+    "round": "b30",
+    "line": "Svelte Animation Components — Animated Svelte 5 component library: free ports of Magic UI, Aceternity UI and Luxe compo… · https://animation-svelte.vercel.app · id:animation-svelte-vercel-app `pages:85` · matched: components (name), magic (description), ui (description)"
+  },
+  {
+    "q": "animasyon",
+    "id": "github-com-greensock-gsap",
+    "grade": 2,
+    "reason": "Major animation library",
+    "round": "b30",
+    "line": "GSAP — Framework-agnostic JavaScript animation library for CSS, SVG, canvas, WebGL and more. · https://github.com/greensock/gsap · id:github-com-greensock-gsap `repo` · matched: animasyon (description)"
+  },
+  {
+    "q": "visual theme editor for shadcn ui",
+    "id": "github-com-type-zero-labs-ouroboros-ui",
+    "grade": 0,
+    "reason": "Rust port of shadcn, not a theme editor",
+    "round": "b30",
+    "line": "ouroboros-ui — Token-first Rust/egui port of the shadcn/ui design language, with 60+ components and buil… · https://github.com/Type-zero-labs/ouroboros-ui · id:github-com-type-zero-labs-ouroboros-ui `repo` · matched: shadcn ui (name), theme (keywords), editor (about)"
+  },
+  {
+    "q": "grainy gradient backgrounds",
+    "id": "grainient-supply-freebies",
+    "grade": 2,
+    "reason": "Grainy gradient backgrounds",
+    "round": "b30",
+    "line": "Freebies — Grainient — Free gradients, grainy textures and AI-generated backgrounds from Grainient's collections. · https://grainient.supply/freebies · id:grainient-supply-freebies `unreadable:no-endpoint` · matched: backgrounds (element), gradient (description), grainy (description)"
+  },
+  {
+    "q": "figma ui kit free",
+    "id": "thebase-design/gaametiime-free-ui-kit-for-figma",
+    "grade": 2,
+    "reason": "Free Figma UI kit",
+    "round": "b30",
+    "line": "Gaametiime Free Ui Kit For Figma (thebase.design) — Download the Gaametiime Free UI Kit for Figma. A free UI kit for your… · id:thebase-design/gaametiime-free-ui-kit-for-figma · https://thebase.design/asset/gaametiime-free-ui-kit-for-figma · preview · matched: ui kit (name), figma (name), free (name)"
+  },
+  {
+    "q": "newsletter email design examples",
+    "id": "h1gallery-com",
+    "grade": 0,
+    "reason": "Headline gallery, not email designs",
+    "round": "b30",
+    "line": "H1 Gallery — Gallery of marketing headlines (H1s) from live websites, with a weekly email roundup of n… · https://h1gallery.com · id:h1gallery-com `pages:240` · matched: newsletter (keywords), email (description), examples (contains)"
+  },
+  {
+    "q": "tabler icons",
+    "id": "iconbuddy-app/tabler",
+    "grade": 1,
+    "reason": "Third-party mirror of Tabler icons",
+    "round": "b30",
+    "line": "Tabler (iconbuddy.app) — Download 5963 free SVG icons from Tabler Icons. Search, customize col… · id:iconbuddy-app/tabler · https://iconbuddy.com/tabler · matched: icons (description), tabler (name)"
+  },
+  {
+    "q": "real app screens for mobile onboarding flows",
+    "id": "uiland-design",
+    "grade": 2,
+    "reason": "Real app screens and flows library",
+    "round": "b30",
+    "line": "Uiland — Library of 200,000+ screenshots and flow videos from 877 real apps and web products, sear… · https://uiland.design · id:uiland-design `llms.txt pages:640` · matched: real (description), app (description), screens (about), mobile (about), onboarding (keywords), flows (description)"
+  },
+  {
+    "q": "real app screens for mobile onboarding flows",
+    "id": "mobbin-com-mcp",
+    "grade": 1,
+    "reason": "MCP server for app screens, different medium",
+    "round": "b30",
+    "line": "Mobbin MCP — Design MCP server that lets AI agents search 600,000+ real app screens and UI patterns fr… · https://mobbin.com/mcp · id:mobbin-com-mcp `llms-full mcp` · matched: real (description), app (description), screens (description), mobile (keywords), onboarding (about), flows (about)"
+  },
+  {
+    "q": "21st.dev react components",
+    "id": "madewithreactjs-com/21stdev",
+    "grade": 1,
+    "reason": "Listing about 21st.dev, not the site",
+    "round": "b30",
+    "line": "21stdev (madewithreactjs.com) — 21st.dev - Collection of React UI Components · id:madewithreactjs-com/21stdev · https://madewithreactjs.com/21stdev · preview · matched: components (description), 21 (name), st (description), dev (description), react (description)"
+  },
+  {
+    "q": "21st.dev react components",
+    "id": "jahed-21st-dev/peak-mountain",
+    "grade": 1,
+    "reason": "Single 21st.dev component, not a collection",
+    "round": "b30",
+    "line": "Peak Mountain (jahed.21st.dev) — Animated (ripple) ASCII art in the Dots style, made with the 21st.dev… · id:jahed-21st-dev/peak-mountain · https://jahed.21st.dev/components/peak-mountain · preview · matched: components (description), 21 (description), st (description), dev (description), react (description)"
+  },
+  {
+    "q": "21st.dev react components",
+    "id": "jahed-21st-dev",
+    "grade": 1,
+    "reason": "One author's components on 21st.dev, narrower",
+    "round": "b30",
+    "line": "Hossain Jahed's UI components — 66 Material Design 3 and motion-focused React components by Hossain Jahed, published on 2… · https://jahed.21st.dev · id:jahed-21st-dev `llms.txt skill pages:63` · matched: components (name), 21 (description), st (description), dev (description), react (description)"
+  },
+  {
+    "q": "gezinme çubuğu",
+    "id": "mobbin-com/nav-bar-sites-sections",
+    "grade": 2,
+    "reason": "Navbar section designs",
+    "round": "b30",
+    "line": "Nav Bar (mobbin.com) — Discover the best website designs for Nav Bar sections. Get inspired… · id:mobbin-com/nav-bar-sites-sections · https://mobbin.com/explore/sites/sections/nav-bar · also in: ogblocks-dev/navbar, creative-tim-com-twcomponents/navbar, daisyui-com/navbar +8 more · matched: gezinme çubuğu (name)"
+  },
+  {
+    "q": "shadcn/ui",
+    "id": "madewithreactjs-com/shadcn-ui-kit",
+    "grade": 1,
+    "reason": "Third-party shadcn kit listing, not shadcn/ui",
+    "round": "b30",
+    "line": "Shadcn Ui Kit (madewithreactjs.com) — Shadcn UI Kit - Collection of UI Building Blocks · id:madewithreactjs-com/shadcn-ui-kit · https://madewithreactjs.com/shadcn-ui-kit · preview · matched: shadcn ui (name)"
+  },
+  {
+    "q": "carousel",
+    "id": "daisyui-com/carousel",
+    "grade": 2,
+    "reason": "Carousel component examples",
+    "round": "b30",
+    "line": "Carousel (daisyui.com) — Tailwind Carousel examples: Carousel show images or content in a scro… · id:daisyui-com/carousel · https://daisyui.com/components/carousel · preview · also in: tailgrids-com/carousel, creative-tim-com-twcomponents/carousel, basecn-dev/carousel +34 more · matched: carousel (name)"
+  },
+  {
+    "q": "frosted glass card effect",
+    "id": "svgator-com/animated-glass-card-slide-in-and-out-effects",
+    "grade": 1,
+    "reason": "Frosted glass card as SVG animation template",
+    "round": "b30",
+    "line": "Animated Glass Card Slide In And Out Effects (svgator.com) — Slides a frosted glass card in and out with soft, layered depth. Use… · id:svgator-com/animated-glass-card-slide-in-and-out-effects · https://www.svgator.com/animation-templates/ui-elements/animated-glass-card-slide-in-and-out-effects · preview · matched: card (name), frosted glass (name), effect (name)"
+  },
+  {
+    "q": "animated gradient background",
+    "id": "ui-aceternity-com/background-gradient-animation",
+    "grade": 2,
+    "reason": "Animated gradient background component",
+    "round": "b30",
+    "line": "background-gradient-animation (ui.aceternity.com) — Add a smooth animated gradient background to any React or Next.js pag… · id:ui-aceternity-com/background-gradient-animation · code · https://ui.aceternity.com/components/background-gradient-animation · preview · also in: ds-interlace-tools/background-gradient-animation · matched: background (name), animated (name), gradient (name)"
+  },
+  {
+    "q": "landing page templates nextjs",
+    "id": "shoogle-dev/nextjs-template",
+    "grade": 2,
+    "reason": "Next.js templates collection",
+    "round": "b30",
+    "line": "Nextjs Template (shoogle.dev) — Explore free & premium Next.js templates built with React, Tailwind C… · id:shoogle-dev/nextjs-template · https://shoogle.dev/shadcn-components/nextjs-template · matched: landing page (description), templates (name), nextjs (name)"
+  },
+  {
+    "q": "buton animasyonu",
+    "id": "hyperui-dev/button-groups",
+    "grade": 0,
+    "reason": "Button groups, not button animations",
+    "round": "b30",
+    "line": "Button Groups (hyperui.dev) — Responsive button group components for web applications, dashboards,… · id:hyperui-dev/button-groups · https://hyperui.dev/components/application/button-groups · also in: untitledui-com/button-groups · matched: buton (name)"
+  },
+  {
+    "q": "buton animasyonu",
+    "id": "uiverse-io/cybwebali-unlucky-insect-96",
+    "grade": 1,
+    "reason": "Single button design, animation unclear",
+    "round": "b30",
+    "line": "CYBWEBALI Unlucky Insect 96 (uiverse.io) — This Button was posted by CYBWEBALI. Tagged with: neumorphism, icon,… · id:uiverse-io/cybwebali-unlucky-insect-96 · https://uiverse.io/CYBWEBALI/unlucky-insect-96 · preview · matched: buton (element)"
+  },
+  {
+    "q": "mantine",
+    "id": "mantine-dev/box",
+    "grade": 1,
+    "reason": "Single Mantine component page, not Mantine overall",
+    "round": "b30",
+    "line": "Box (mantine.dev) — Base component for all Mantine components · id:mantine-dev/box · https://mantine.dev/core/box · matched: mantine (description)"
+  },
+  {
+    "q": "smooth scrolling library",
+    "id": "zepa-design/report-zepa",
+    "grade": 0,
+    "reason": "Chart card component, not smooth scrolling library",
+    "round": "b30",
+    "line": "Report Zepa (zepa.design) — Stacked area report card — three series drawn as smooth gradient area… · id:zepa-design/report-zepa · https://zepa.design/components/report-zepa · matched: smooth (description), scrolling (description), library (description)"
+  },
+  {
+    "q": "spinner while data loads",
+    "id": "animatereactnative-com/wallpaper-animated-carousel-react-native-reanimated",
+    "grade": 0,
+    "reason": "Wallpaper carousel, unrelated to loading spinners",
+    "round": "b30",
+    "line": "Wallpaper Animated Carousel React Native Reanimated (animatereactnative.com) — This code is creating a **React Native** app that displays a collecti… · id:animatereactnative-com/wallpaper-animated-carousel-react-native-reanimated · https://www.animatereactnative.com/post/wallpaper-animated-carousel-react-native-reanimated · preview · matched: spinner (description), while (description), data (description), loads (description)"
+  },
+  {
+    "q": "spinner while data loads",
+    "id": "retroui-dev/skeleton",
+    "grade": 1,
+    "reason": "Skeleton loader, not a spinner",
+    "round": "b30",
+    "line": "skeleton (retroui.dev) — A pulsing placeholder block for cards, avatars, and tables while data… · id:retroui-dev/skeleton · code · https://neobrutalism.com/docs/components/skeleton · also in: ui-shadcn-com/skeleton, ds-interlace-tools/skeleton, 21st-dev/sean0205-skeleton +29 more · matched: spinner (element), while (description), data (description), loads (description)"
+  },
+  {
+    "q": "what to show when a list has no items",
+    "id": "ui-arctis-sh/empty",
+    "grade": 2,
+    "reason": "Empty state component for lists",
+    "round": "b30",
+    "line": "Empty (ui.arctis.sh) — Empty-state layout for lists, first-run screens, and errors. · id:ui-arctis-sh/empty · https://ui.arctis.sh/docs/components/empty · also in: basecn-dev/empty, basecoatui-com/empty, bearnie-dev/empty +11 more · matched: no items (element), list (description)"
+  },
+  {
+    "q": "daisy ui",
+    "id": "threeui-com/tag-daisies",
+    "grade": 0,
+    "reason": "Daisies tag on ThreeUI, unrelated",
+    "round": "b30",
+    "line": "Tag Daisies (threeui.com) — Explore 1 ThreeUI components, templates, backgrounds, and interactive… · id:threeui-com/tag-daisies · https://threeui.com/browse/tag/daisies · preview · matched: daisy (name), ui (description)"
+  },
+  {
+    "q": "daisy ui",
+    "id": "madewithvuejs-com/nuxtwind-daisy",
+    "grade": 1,
+    "reason": "Starter template using DaisyUI, not DaisyUI itself",
+    "round": "b30",
+    "line": "Nuxtwind Daisy (madewithvuejs.com) — Nuxtwind Daisy - Starter Template with Nuxt 3, Tailwind CSS & DaisyUI · id:madewithvuejs-com/nuxtwind-daisy · https://madewithvuejs.com/nuxtwind-daisy · preview · matched: daisy (name), ui (description)"
+  },
+  {
+    "q": "webgl threejs website inspiration",
+    "id": "awwwards-com-awwwards-collections",
+    "grade": 1,
+    "reason": "Broad Awwwards collections; WebGL only a part",
+    "round": "b30",
+    "line": "Awwwards Collections — 99 themed collections of websites curated by the Awwwards account, from loading animation… · https://awwwards.com/awwwards/collections · id:awwwards-com-awwwards-collections `llms.txt` · matched: inspiration (category), webgl (keywords), website (description)"
+  },
+  {
+    "q": "animated icons for buttons",
+    "id": "animatereactnative-com/habit-button-animation",
+    "grade": 1,
+    "reason": "Button animation in React Native, not icon set",
+    "round": "b30",
+    "line": "Habit Button Animation (animatereactnative.com) — Using React Native Gesture Handler for the long press interaction, La… · id:animatereactnative-com/habit-button-animation · https://www.animatereactnative.com/post/habit-button-animation · preview · matched: buttons (name), animated (name), icons (description)"
+  },
+  {
+    "q": "animated icons for buttons",
+    "id": "jiro-build/button-swap-button",
+    "grade": 1,
+    "reason": "Button with icon animation, single item",
+    "round": "b30",
+    "line": "Button Swap Button (jiro.build) — An interactive button with swapping pill and icon animation. On hover… · id:jiro-build/button-swap-button · https://jiro.build/components/button/swap-button · preview · matched: buttons (name), animated (description), icons (description)"
+  },
+  {
+    "q": "renk paleti",
+    "id": "shaders-paper-design",
+    "grade": 0,
+    "reason": "Shader library, not color palettes",
+    "round": "b30",
+    "line": "Paper Shaders — Ultra-fast zero-dependency shader library for React and GLSL: animated backgrounds, image… · https://shaders.paper.design · id:shaders-paper-design `llms-full pages:30` · matched: renk paleti (description)"
+  },
+  {
+    "q": "animated button",
+    "id": "futureui-studio",
+    "grade": 1,
+    "reason": "Broad animated component library",
+    "round": "b30",
+    "line": "Future UI — Animated React component library: carousels, cards, bento grids, WebGL backgrounds, effec… · https://futureui.studio · id:futureui-studio `pages:51` · matched: button (element), animated (description)"
+  },
+  {
+    "q": "animated button",
+    "id": "animatereactnative-com/more-button-animation",
+    "grade": 2,
+    "reason": "Animated button example",
+    "round": "b30",
+    "line": "More Button Animation (animatereactnative.com) — React Native Animations - More button animation · id:animatereactnative-com/more-button-animation · https://www.animatereactnative.com/post/more-button-animation · preview · matched: button (name), animated (name)"
+  },
+  {
+    "q": "pricing table with monthly yearly toggle",
+    "id": "ui-beste-co/pricing6",
+    "grade": 2,
+    "reason": "Pricing table with monthly/yearly toggle",
+    "round": "b30",
+    "line": "Pricing6 (ui.beste.co) — Three-tier pricing table with monthly/yearly billing toggle and popul… · id:ui-beste-co/pricing6 · https://beste.dev/block/pricing6 · preview · also in: library-relume-io-figma-kits/pricing-6 · matched: pricing (name), toggle (description), table (description), monthly (description), yearly (description)"
+  },
+  {
+    "q": "pricing table with monthly yearly toggle",
+    "id": "kage-design/copilot-money-pricing-table",
+    "grade": 1,
+    "reason": "Pricing table without stated billing toggle",
+    "round": "b30",
+    "line": "Copilot Money Pricing Table (kage.design) — A centered pricing heading introduces two contrasting cards: a low-fr… · id:kage-design/copilot-money-pricing-table · https://kage.design/component/copilot-money-pricing-table · preview · matched: pricing (name), toggle (description), table (name), monthly (description), yearly (description)"
+  },
+  {
+    "q": "radix ui",
+    "id": "shadcnadmin-com/separator",
+    "grade": 1,
+    "reason": "Radix-style separator in other library, not Radix",
+    "round": "b30",
+    "line": "Separator (shadcnadmin.com) — Visually or semantically separates content. All separator styles appl… · id:shadcnadmin-com/separator · https://shadcnadmin.com/components/separator · also in: shadcn-obra-studio-products-obra-shadcn-ui-pro/separator, reui-io/separator · matched: radix ui (description)"
+  },
+  {
+    "q": "aceternity ui components",
+    "id": "webpo-space/acebuilder",
+    "grade": 1,
+    "reason": "Third-party builder on Aceternity, not components",
+    "round": "b30",
+    "line": "Acebuilder (webpo.space) — Acebuilder is an AI-powered landing page builder built on top of Acet… · id:webpo-space/acebuilder · https://webpo.space/best-app-gallery/acebuilder · matched: components (description), aceternity (description), ui (description)"
+  },
+  {
+    "q": "accordion",
+    "id": "creative-tim-com-twcomponents/accordion",
+    "grade": 2,
+    "reason": "Accordion component examples",
+    "round": "b30",
+    "line": "Accordion (creative-tim.com) — AI Ready Accordion examples for v0, Lovable or Replit. They are built… · id:creative-tim-com-twcomponents/accordion · https://www.creative-tim.com/ui/docs/components/accordion · also in: ui-kitze-io/accordion, annnimate-com/accordion, component-gallery/accordion +57 more · matched: accordion (name)"
+  },
+  {
+    "q": "animated charts for react",
+    "id": "reactvibe-com",
+    "grade": 1,
+    "reason": "Broad motion library; charts only a part",
+    "round": "b30",
+    "line": "React Vibe — Motion-first React components, UI blocks and dashboard systems built with Framer Motion a… · https://reactvibe.com · id:reactvibe-com `pages:67` · matched: charts (about), animated (category), react (name)"
+  },
+  {
+    "q": "brand mark ideas for a new startup",
+    "id": "brandlogo-co/airlift",
+    "grade": 1,
+    "reason": "Single brand logo example",
+    "round": "b30",
+    "line": "Airlift (brandlogo.co) — Brand logo for Airlift. A team that lives for relentless curiosity —… · id:brandlogo-co/airlift · https://brandlogo.co/logo/agencies/airlift · matched: brand mark (description), ideas (description), new (description)"
+  },
+  {
+    "q": "brand mark ideas for a new startup",
+    "id": "fontsinuse-com/smashkoenig-79470",
+    "grade": 1,
+    "reason": "Single brand identity font use",
+    "round": "b30",
+    "line": "Smashkoenig (fontsinuse.com) — There’s an old new food spot for smashburgers in Hamburg: Smashkönig.… · id:fontsinuse-com/smashkoenig-79470 · https://fontsinuse.com/uses/79470/smashkoenig · preview · matched: brand mark (description), new (description)"
+  },
+  {
+    "q": "copy paste tailwind components",
+    "id": "luxeui-com-ui-dropdown-menu",
+    "grade": 1,
+    "reason": "Single page of copy-paste Tailwind library",
+    "round": "b30",
+    "line": "Luxe: Dropdown Menu — Dropdown menu component page from Luxe, a copy-and-paste React and Tailwind component lib… · https://luxeui.com/ui/dropdown-menu · id:luxeui-com-ui-dropdown-menu `pages:17` · matched: components (description), copy (description), paste (description), tailwind (description)"
+  },
+  {
+    "q": "radix primitives",
+    "id": "shadcnadmin-com/field",
+    "grade": 0,
+    "reason": "Field component, not Radix primitives",
+    "round": "b30",
+    "line": "Field (shadcnadmin.com) — A field is a form control that allows the user to enter a value. Each… · id:shadcnadmin-com/field · https://shadcnadmin.com/components/field · also in: bearnie-dev/field, shadcn-obra-studio-products-obra-shadcn-ui-pro/field, reui-io/field · matched: radix (description), primitives (description)"
+  },
+  {
+    "q": "mobile app design inspiration",
+    "id": "purelanding-page/maneken",
+    "grade": 1,
+    "reason": "Single site inspiration, not mobile app gallery",
+    "round": "b30",
+    "line": "Maneken (purelanding.page) — Discover Maneken's homepage design inspiration across Mobile App, Web… · id:purelanding-page/maneken · https://purelanding.page/inspirations/maneken · preview · also in: webzooo-com/maneken · matched: inspiration (description), mobile (description), app (description), design (description)"
+  },
+  {
+    "q": "faq section",
+    "id": "kage-design/cal-faq",
+    "grade": 2,
+    "reason": "FAQ section component",
+    "round": "b30",
+    "line": "Cal Faq (kage.design) — A spacious FAQ section opener that uses a compact pill label and over… · id:kage-design/cal-faq · https://kage.design/component/cal-faq · preview · matched: faq (name), section (description)"
+  },
+  {
+    "q": "data table",
+    "id": "kage-design/posthog-table",
+    "grade": 1,
+    "reason": "Pricing reference table, not general data table",
+    "round": "b30",
+    "line": "Posthog Table (kage.design) — A compact pricing reference table turns a dense usage-based pricing e… · id:kage-design/posthog-table · https://kage.design/component/posthog-table · preview · matched: table (name), data (description)"
+  },
+  {
+    "q": "data table",
+    "id": "aicss-dev/data-table",
+    "grade": 2,
+    "reason": "Data table component",
+    "round": "b30",
+    "line": "Data Table (aicss.dev) — A tidy data table for structured comparisons and results. A copy-past… · id:aicss-dev/data-table · https://www.aicss.dev/components/data-table · preview · also in: boardui-com/data-table, basecn-dev/data-table, shadcnadmin-com/data-table +23 more · matched: table (name), data (name)"
+  },
+  {
+    "q": "godly",
+    "id": "godly-design/scandiwest",
+    "grade": 1,
+    "reason": "Single Godly template page, not Godly itself",
+    "round": "b30",
+    "line": "Scandiwest (godly.design) — Scandiwest — Framer Template Inspiration on Godly · id:godly-design/scandiwest · https://godly.design/templates/scandiwest · matched: godly (description)"
+  },
+  {
+    "q": "godly",
+    "id": "godly-design/reset",
+    "grade": 1,
+    "reason": "Single Godly template page, not Godly itself",
+    "round": "b30",
+    "line": "Reset (godly.design) — Reset - Framer template | Wellness Studio | Holistic Health & Balance… · id:godly-design/reset · https://godly.design/templates/reset · matched: godly (description)"
+  },
+  {
+    "q": "copy paste tailwind components",
+    "id": "merakiui-com/cookies",
+    "grade": 2,
+    "reason": "Dedicated copy-paste Tailwind cookies component page.",
+    "round": "b30",
+    "line": "Cookies (merakiui.com) — Ready to use Tailwind CSS Cookies Components, copy-paste HTML compone… · id:merakiui-com/cookies · https://merakiui.com/components/application-ui/cookies · matched: components (description), copy (description), paste (description), tailwind (description)"
+  },
+  {
+    "q": "copy paste tailwind components",
+    "id": "merakiui-com/blog",
+    "grade": 2,
+    "reason": "Dedicated copy-paste Tailwind blog component page.",
+    "round": "b30",
+    "line": "Blog (merakiui.com) — Ready to use Tailwind CSS Blog Components, copy-paste HTML components… · id:merakiui-com/blog · https://merakiui.com/components/marketing/blog · also in: buouui-com/blog, ui-watermelon-sh/blog, figcomponents-com/blog +2 more · matched: components (description), copy (description), paste (description), tailwind (description)"
+  },
+  {
+    "q": "landing page gallery",
+    "id": "kage-design/xem-landing-page",
+    "grade": 1,
+    "reason": "Single landing page example; a gallery of them was asked.",
+    "round": "b30",
+    "line": "Xem (kage.design) — A long editorial landing page that mixes a warm cream base with full-… · id:kage-design/xem-landing-page · https://kage.design/designs/xem-landing-page · preview · matched: landing page (description), gallery (description)"
+  },
+  {
+    "q": "saas website inspiration",
+    "id": "purelanding-page/syntro-webflow-saas-website-template",
+    "grade": 2,
+    "reason": "SaaS website template inspiration page for SaaS design.",
+    "round": "b30",
+    "line": "Syntro Webflow Saas Website Template (purelanding.page) — Discover Syntro - Webflow SaaS Website Template's homepage design ins… · id:purelanding-page/syntro-webflow-saas-website-template · https://purelanding.page/inspirations/syntro-webflow-saas-website-template · preview · matched: inspiration (description), saas (name), website (name)"
+  },
+  {
+    "q": "saas website inspiration",
+    "id": "godly-design/receivio",
+    "grade": 2,
+    "reason": "B2B SaaS website template inspiration for SaaS design.",
+    "round": "b30",
+    "line": "Receivio (godly.design) — Receivio® - B2B SaaS website template for automation and workflow sof… · id:godly-design/receivio · https://godly.design/templates/receivio · matched: inspiration (description), saas (description), website (description)"
+  },
+  {
+    "q": "animated gradient background",
+    "id": "jahed-21st-dev/noisy-gradient-backgrounds",
+    "grade": 2,
+    "reason": "Animated gradient background React component, directly on point.",
+    "round": "b30",
+    "line": "Noisy Gradient Backgrounds (jahed.21st.dev) — A versatile React component for creating stunning, animated gradient… · id:jahed-21st-dev/noisy-gradient-backgrounds · https://jahed.21st.dev/components/noisy-gradient-backgrounds · preview · matched: background (name), animated (description), gradient (name)"
+  },
+  {
+    "q": "yükleme animasyonu",
+    "id": "uiverse-io/adnannaim-big-bear-12",
+    "grade": 2,
+    "reason": "Loader animation component, matching a loading animation.",
+    "round": "b30",
+    "line": "Adnannaim Big Bear 12 (uiverse.io) — This Loader was posted by adnannaim. Tagged with: loader, 3d loader,… · id:uiverse-io/adnannaim-big-bear-12 · https://uiverse.io/adnannaim/big-bear-12 · preview · matched: yükleme animasyonu (element)"
+  },
+  {
+    "q": "figma",
+    "id": "saaslandingpage-com/figma",
+    "grade": 1,
+    "reason": "Third-party landing page about Figma, not Figma itself.",
+    "round": "b30",
+    "line": "Figma (saaslandingpage.com) — Figma is a web application for interface design. The feature set of F… · id:saaslandingpage-com/figma · https://saaslandingpage.com/figma · preview · also in: appshot-gallery/figma, landings-dev/figma, ogimage-gallery/figma +3 more · matched: figma (name)"
+  },
+  {
+    "q": "put my app screenshot inside an iphone frame",
+    "id": "appshot-gallery/kudos-put-your-cards-to-work",
+    "grade": 1,
+    "reason": "App Store screenshot showcase; no device frame tool offered.",
+    "round": "b30",
+    "line": "Kudos Put Your Cards To Work (appshot.gallery) — See the Kudos: Put Your Cards to Work app screenshots for App Store O… · id:appshot-gallery/kudos-put-your-cards-to-work · https://www.appshot.gallery/app/kudos-put-your-cards-to-work · preview · matched: put (name), app (description), screenshot (description)"
+  },
+  {
+    "q": "floating dock",
+    "id": "webpo-space/liqoria",
+    "grade": 0,
+    "reason": "Native macOS music player; unrelated to floating dock UI.",
+    "round": "b30",
+    "line": "Liqoria (webpo.space) — Liqoria is a native macOS music player designed to bring multiple mus… · id:webpo-space/liqoria · https://webpo.space/best-app-gallery/liqoria · matched: floating dock (description), floating dock (description), floating (description), dock (description)"
+  },
+  {
+    "q": "bölüm galerisi",
+    "id": "kage-design/clerk-landing-page",
+    "grade": 1,
+    "reason": "Single landing page with sections; a section gallery was asked.",
+    "round": "b30",
+    "line": "Clerk (kage.design) — A highly structured developer-facing landing page alternates bright w… · id:kage-design/clerk-landing-page · https://kage.design/designs/clerk-landing-page · preview · matched: bölüm galerisi (description)"
+  },
+  {
+    "q": "range slider",
+    "id": "daisyui-com/range",
+    "grade": 2,
+    "reason": "Dedicated range slider component examples page.",
+    "round": "b30",
+    "line": "Range (daisyui.com) — Tailwind Range slider examples: Range slider is used to select a valu… · id:daisyui-com/range · https://daisyui.com/components/range · preview · also in: figcomponents-com/range, flowbite-com/range · matched: slider (element), range (name)"
+  },
+  {
+    "q": "svg icon set",
+    "id": "nucleoapp-com/core-icons",
+    "grade": 2,
+    "reason": "Large SVG icon set, directly answers the icon set need.",
+    "round": "b30",
+    "line": "Core Icons (nucleoapp.com) — The ultimate icon set, containing 18000+ responsive and easy-to-custo… · id:nucleoapp-com/core-icons · https://nucleoapp.com/core-icons · preview · matched: icon set (name), svg (description)"
+  },
+  {
+    "q": "renk paleti oluşturucu",
+    "id": "pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects",
+    "grade": 0,
+    "reason": "Photoshop neon text effect; not a color palette generator.",
+    "round": "b30",
+    "line": "Psd Neon Text Effect Photoshop (pixeden.com) — A realistic photoshop neon text effect that transforms any text and s… · id:pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects · https://www.pixeden.com/photoshop-text-effects/psd-neon-text-effect-photoshop · preview · matched: renk paleti (name)"
+  },
+  {
+    "q": "renk paleti",
+    "id": "pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects",
+    "grade": 0,
+    "reason": "Photoshop neon text effect; not a color palette resource.",
+    "round": "b30",
+    "line": "Psd Neon Text Effect Photoshop (pixeden.com) — A realistic photoshop neon text effect that transforms any text and s… · id:pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects · https://www.pixeden.com/photoshop-text-effects/psd-neon-text-effect-photoshop · preview · matched: renk paleti (name)"
+  },
+  {
+    "q": "font foundry",
+    "id": "abduzeedo-com/atf-manarola-font-arkitype-foundry",
+    "grade": 1,
+    "reason": "Single font from a foundry, not a font foundry listing.",
+    "round": "b30",
+    "line": "Atf Manarola Font Arkitype Foundry (abduzeedo.com) — ATF Manarola font is a bold display typeface by Arkitype Foundry, bui… · id:abduzeedo-com/atf-manarola-font-arkitype-foundry · https://abduzeedo.com/atf-manarola-font-arkitype-foundry · preview · matched: font (name), foundry (name)"
+  },
+  {
+    "q": "lucide icons",
+    "id": "iconbuddy-app/lucide",
+    "grade": 1,
+    "reason": "Third-party Lucide icons wrapper site, not the official Lucide.",
+    "round": "b30",
+    "line": "Lucide (iconbuddy.app) — Download 1637 free SVG icons from Lucide. Search, customize colors an… · id:iconbuddy-app/lucide · https://iconbuddy.com/lucide · matched: icons (description), lucide (name)"
+  },
+  {
+    "q": "free fonts",
+    "id": "freebiesui-com/koliko-free-font",
+    "grade": 1,
+    "reason": "Single free font, narrower than a free fonts collection.",
+    "round": "b30",
+    "line": "Koliko Free Font (freebiesui.com) — Kolikö by Fontfirma is a new free type family with latin and Cyrillic… · id:freebiesui-com/koliko-free-font · https://freebiesui.com/free-fonts/koliko-free-font · preview · matched: fonts (name), free (name)"
+  },
+  {
+    "q": "agent skills for design",
+    "id": "abduzeedo-com/ai-agent-orchestration-new-design-skill",
+    "grade": 1,
+    "reason": "Article about AI design agent skills, not a skill resource.",
+    "round": "b30",
+    "line": "Ai Agent Orchestration New Design Skill (abduzeedo.com) — AI agent orchestration is now the designer’s core skill. Shipping thr… · id:abduzeedo-com/ai-agent-orchestration-new-design-skill · https://abduzeedo.com/ai-agent-orchestration-new-design-skill · preview · matched: agent (name), skills (name), design (name)"
+  },
+  {
+    "q": "renk geçişi",
+    "id": "pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects",
+    "grade": 0,
+    "reason": "Neon text effect Photoshop asset; unrelated to color gradients.",
+    "round": "b30",
+    "line": "Psd Neon Text Effect Photoshop (pixeden.com) — A realistic photoshop neon text effect that transforms any text and s… · id:pixeden-com/psd-neon-text-effect-photoshop-photoshop-text-effects · https://www.pixeden.com/photoshop-text-effects/psd-neon-text-effect-photoshop · preview · matched: renk (name)"
+  },
+  {
+    "q": "design system examples",
+    "id": "neuform-ai/technical-framed-grid-design-system-tzckhr",
+    "grade": 1,
+    "reason": "One design system prompt skill; examples of design systems were asked.",
+    "round": "b30",
+    "line": "Technical Framed Grid Design System Tzckhr (neuform.ai) — Copy the Technical Framed Grid Design System prompt skill for AI HTML… · id:neuform-ai/technical-framed-grid-design-system-tzckhr · https://neuform.ai/skill/technical-framed-grid-design-system-tzckhr · preview · matched: design system (name), examples (description)"
+  },
+  {
+    "q": "font pairing",
+    "id": "maxibestof-one",
+    "grade": 1,
+    "reason": "Broad website design gallery that lists fonts; font pairing only partly.",
+    "round": "b30",
+    "line": "MaxiBestOf — Gallery of real website designs, the sections they are built from, and the fonts they use… · https://maxibestof.one · id:maxibestof-one `llms.txt` · matched: font (description), pairing (about)"
+  },
+  {
+    "q": "animasyon",
+    "id": "brandlogo-co/motion-one",
+    "grade": 0,
+    "reason": "Brand logo page for an animation library; not animation resource.",
+    "round": "b30",
+    "line": "Motion One (brandlogo.co) — Brand logo for Motion One. A new animation library, built on the Web… · id:brandlogo-co/motion-one · https://brandlogo.co/logo/tech/motion-one · matched: animasyon (name)"
+  },
+  {
+    "q": "pricing table",
+    "id": "kage-design/intercom-pricing-table",
+    "grade": 2,
+    "reason": "Dedicated pricing table component, matches the query directly.",
+    "round": "b30",
+    "line": "Intercom Pricing Table (kage.design) — A centered pricing heading leads into one prominent pricing card with… · id:kage-design/intercom-pricing-table · https://kage.design/component/intercom-pricing-table · preview · matched: pricing (name), table (name)"
+  },
+  {
+    "q": "navbar",
+    "id": "daisyui-com/navbar",
+    "grade": 2,
+    "reason": "Dedicated navbar component page, matches the query directly.",
+    "round": "b30",
+    "line": "Navbar (daisyui.com) — Tailwind Navbar examples: Navbar is used to show a navigation bar on… · id:daisyui-com/navbar · https://daisyui.com/components/navbar · preview · also in: creative-tim-com-twcomponents/navbar, pro-beui-dev/navbar, coss-com/navbar +8 more · matched: navbar (name)"
+  },
+  {
+    "q": "how saas companies present their plans and prices",
+    "id": "shadcn-ui-blocks-vercel-app/modern-saas-pricing-sections-two-plans",
+    "grade": 1,
+    "reason": "Single two-card pricing layout; narrower than how SaaS companies present plans generally.",
+    "round": "b30",
+    "line": "Two Plans (shadcn-ui-blocks.vercel.app) — Two large plan cards side by side, a light free tier and an inverted… · id:shadcn-ui-blocks-vercel-app/modern-saas-pricing-sections-two-plans · code needs a licence · https://www.shadcn-ui-blocks.com/blocks/modern-saas/pricing-sections/two-plans · kinds: cards · matched: plans (name), saas (name)"
+  },
+  {
+    "q": "buton animasyonu",
+    "id": "uiverse-io/talhabangyal-hungry-parrot-32",
+    "grade": 1,
+    "reason": "A button example, but its text does not show any animation.",
+    "round": "b30",
+    "line": "Talhabangyal Hungry Parrot 32 (uiverse.io) — This Button was posted by talhabangyal. Tagged with: neumorphism, ico… · id:uiverse-io/talhabangyal-hungry-parrot-32 · https://uiverse.io/talhabangyal/hungry-parrot-32 · preview · matched: buton (element)"
+  },
+  {
+    "q": "renk paleti",
+    "id": "animate-ui-com/primitives-effects-shine",
+    "grade": 0,
+    "reason": "Animated light sweep effect; unrelated to colour palettes.",
+    "round": "b30",
+    "line": "Shine (animate-ui.com) — An animated light sweep effect with configurable timing, colors, and… · id:animate-ui-com/primitives-effects-shine · code · https://animate-ui.com/docs/primitives/effects/shine · matched: renk paleti (name)"
+  },
+  {
+    "q": "spinner while data loads",
+    "id": "sheafui-dev/skeleton",
+    "grade": 1,
+    "reason": "Skeleton loading placeholders help loading states but are not a spinner.",
+    "round": "b30",
+    "line": "Skeleton (sheafui.dev) — The Skeleton component provides loading placeholders that mimic the s… · id:sheafui-dev/skeleton · https://sheafui.dev/docs/components/skeleton · also in: astryx-atmeta-com/skeleton, tailgrids-com/skeleton, basecn-dev/skeleton +34 more · matched: spinner (element), while (description), data (description), loads (description)"
+  },
+  {
+    "q": "3d icons",
+    "id": "craftwork-design/3d-bakery-icons",
+    "grade": 2,
+    "reason": "3D icon pack, themed on bakery; matches the 3D icons request.",
+    "round": "b30",
+    "line": "3d Bakery Icons (craftwork.design) · id:craftwork-design/3d-bakery-icons · https://craftwork.design/product/3d-bakery-icons · matched: 3 d (name), icons (name)"
+  },
+  {
+    "q": "grainy gradient backgrounds",
+    "id": "freebiesui-com/free-grainy-textured-gradient",
+    "grade": 2,
+    "reason": "Free grainy textured gradient background, exactly what was asked.",
+    "round": "b30",
+    "line": "Free Grainy Textured Gradient (freebiesui.com) — Free grainy textured gradient — ideal for backgrounds, posters, and d… · id:freebiesui-com/free-grainy-textured-gradient · https://freebiesui.com/misc-freebies/free-grainy-textured-gradient · preview · matched: backgrounds (description), gradient (name), grainy (name)"
+  }
+]

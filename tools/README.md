@@ -24,14 +24,16 @@ The server reads `catalog/catalog.json` and `catalog/search-index.json` (and `ca
 exists). A rebuild reaches a running server without a restart: it checks the files' mtimes when a request arrives (at
 most every 3 s) and swaps in the new catalog once they have settled.
 
-The index (`bun tools/index.mjs`, the rebuild's last step; schema 7) holds the BM25 postings of every entry and item and
+The index (`bun tools/index.mjs`, the rebuild's last step; schema 8) holds the BM25 postings of every entry and item and
 the item records the answers print: id, name, url, access, tags, install url. It is packed: records are grouped by
 entry, and a url, install url or name that the entry's other items show to be a fixed prefix + the item id + a fixed
 suffix (or the title-cased id) is left out and rebuilt at load; the build checks that every group comes back exactly,
-else that group stays plain. 24 MB for 215k items (budget 40 MB, MCP-PLAN decision 10); `loadIndex()` ~330 ms.
-Item descriptions are not in it: `catalog/search-index.descriptions.json` (5.5 MB) holds them in ~4 kB chunks, and
-the server reads only the chunks of the items an answer prints (the last 256 are cached). Their words are in the
-postings, so ranking never reads them. Both files are written together and carry one stamp; an index whose side
+else that group stays plain. 33.6 MB for 217k items (budget 40 MB, MCP-PLAN decision 10); `loadIndex()` ~400 ms.
+Item descriptions and page images are not in it: `catalog/search-index.descriptions.json` (39 MB) holds them in ~4 kB
+chunks, and the server reads only the chunks of the items an answer prints (the last 256 are cached); a record carries
+only a `preview` flag. Description words are in the postings, so ranking never reads them; a description taken from the
+item's page (`desc_from: "page"`, brief 30) is its own field at half an item description's weight, left out of document
+frequencies so 127k page texts do not lower other docs' idf. Both files are written together and carry one stamp; an index whose side
 file is missing or from another build counts as missing (the server builds one in memory at start, or keeps its
 loaded catalog on a reload).
 
@@ -44,7 +46,7 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | --- | --- |
 | `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. In each group no registry takes a second slot before the others had one; a registry's same-name variants are one line (`Navbars ×4 (bundui.io) · id:bundui-io/navbars-01, …-02 …`). ≤ 3 KB. |
 | `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. Filters that together match nothing relax to the closest set that matches (stack, then access, variant, element, registry; the query words stay), and the answer's first line says what was dropped and how many match without it. |
-| `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url; its raw sitemap urls when it has no pattern. An element / variant the site has no page of relaxes the same way (variant, then element). |
+| `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url (the header counts those with a stored preview image); its raw sitemap urls when it has no pattern. An element / variant the site has no page of relaxes the same way (variant, then element). |
 | `get_resource` | One site, repo or item (id or url): categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB; an avif / heic image or a bigger one is converted to a jpeg ≤ 1280 px wide when `sips` (macOS) or ImageMagick's `magick` is on PATH, see below), or, for an entry without one, its local screenshot (no network). For an item (a gallery example) it reads the item page's `<head>` (≤ 64 kB, the follow_url rules, robots.txt, ≤ 1 request/s per host, never a disabled host) and embeds its og:image / twitter:image, plus the page's title and description when the item has none; results are cached per process. |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md, or one skill of an agent-skill repo (a skill item id): an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. A repo without a corpus copy is read live once, at the file the probe or its cached tree names (its README whatever the file is called). Any other item id (or url) reads the item's own page: a docs page, page or gallery example (its recorded url is allowed even off the entry's site); a component id points to `get_component`. A 404/406 to the markdown Accept is asked once more as html; a JS-only page answers with what its `<head>` says. |
@@ -173,6 +175,18 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    `bun tools/metadata-check.mjs` validates the records and writes `catalog/metadata/_review.md`; review decisions
    (`--decide keep|fix|open --id … --note …`) go to `catalog/metadata/_reviewed.json` and hold until the record changes
    (`catalog/metadata/RUN.md` step 5).
+10. Page metadata (brief 30): `bun tools/page-meta.mjs` reads the `<head>` of every item page that has no description
+   (≈ 171k urls on ≈ 310 hosts; github.com and disabled hosts left out) → `corpus/sites/<host>/page-meta.json`: status,
+   final url, title, meta / og description, og image, lang. Same politeness as step 1 (robots.txt, ≤ 2 req/s and one
+   request at a time per host, 3× 403/429 stops a host, never a disabled host), plus: a bot wall (challenge page, AWS WAF
+   / Cloudflare challenge header) is recorded and stops its host after 8 unusable answers in a row, never bypassed.
+   Resumable; `--only`, `--max N`, `--refresh-days N`, `--retry-cut` (heads cut before any tag, after raising
+   `HEAD_LIMITS`), `--plan`, `--report` (per-host table, no network). A full run took ~4.5 h (the big galleries answer in
+   1–2 s). The rebuild (`tools/page-info.mjs`) gives each url-only item its page's description unless it is boilerplate
+   (the same text on 3+ pages of the host, the site's own line, the title again, < 4 words; the site name is cut from the
+   end; else the title when it says more than the item name), its og image unless site-wide, drops items whose page
+   answers 404 / 410 (a host over 20 % dead keeps them and is reported for a pattern review), and tags an untagged item
+   from its description's head noun where that is safe.
 
 ## Tests and eval
 

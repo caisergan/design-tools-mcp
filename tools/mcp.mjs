@@ -266,7 +266,25 @@ function elementFacets(ranked, el) {
   return { code, gated, page, gallery, res, regs: regs.size, kinds: kindList };
 }
 
-const nameKey = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const ASCII = /^[\x00-\x7f]*$/;
+// the ASCII regex where it gives the same key (every catalog name but a few): the Unicode one costs most of collapse()
+const nameKey = (s) => {
+  const t = String(s || "").toLowerCase();
+  return ASCII.test(t) ? t.replace(/[^a-z0-9]+/g, "") : t.replace(/[^\p{L}\p{N}]+/gu, "");
+};
+// An item's two collapse keys, made once per item (a query for common words ranks 40k items; brief 30's page words
+// made such lists 45 % longer). Items are replaced on a reload, so the old keys go with them.
+const collapseKeys = new WeakMap();
+function keysOf(i) {
+  let k = collapseKeys.get(i);
+  if (!k) {
+    const g = itemGroup(i);
+    const n = nameKey(i.name);
+    k = [`${g}|${i.parent}|${n}`, `${g}|${i.slug ? nameKey(i.slug) : n}|${(i.elements || []).join(",")}`];
+    collapseKeys.set(i, k);
+  }
+  return k;
+}
 /**
  * Same-name variants of one registry (bundui "Navbars" -01, -02, -03) collapse into the best-ranked one, which keeps
  * their ids in `same`; same-name components across registries (button in 18 of them) collapse into the best-ranked one,
@@ -282,12 +300,12 @@ function collapse(ranked) {
       continue;
     }
     const i = S.itemOf(r.d);
-    const own = variants.get(`${itemGroup(i)}|${i.parent}|${nameKey(i.name)}`);
+    const [own_, key] = keysOf(i);
+    const own = variants.get(own_);
     if (own) {
       own.same.push(i.id);
       continue;
     }
-    const key = `${itemGroup(i)}|${nameKey(i.slug || i.name)}|${(i.elements || []).join(",")}`;
     const seen = first.get(key);
     if (seen) {
       if (!seen.parents.has(i.parent)) {
@@ -298,7 +316,7 @@ function collapse(ranked) {
     }
     const copy = { ...r, same: [i.id] };
     first.set(key, { r: copy, parents: new Set([i.parent]) });
-    variants.set(`${itemGroup(i)}|${i.parent}|${nameKey(i.name)}`, copy);
+    variants.set(own_, copy);
     out.push(copy);
   }
   return out;
@@ -391,6 +409,7 @@ function itemLine(i, r, tier = 0) {
   // every item with a page shows it: a component is opened as often as it is installed
   if (i.url && i.access !== "page") bits.push(i.url);
   if (kinds.length) bits.push(`kinds: ${kinds.slice(0, 3).join(", ")}`);
+  if (i.preview) bits.push("preview"); // its page names an image: get_resource include_preview shows it
   if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
   if (r.also) bits.push(`also in: ${r.also.slice(0, ALSO_TEXT).join(", ")}${r.also.length > ALSO_TEXT ? ` +${r.also.length - ALSO_TEXT} more` : ""}`);
   return bits.join(" · ") + (t.matched ? matchedText(r.matched) : "");
@@ -432,6 +451,7 @@ const componentHit = (i, r) => ({
   stacks: i.stacks || [],
   also: (r?.also || []).slice(0, ALSO_MAX),
   also_more: Math.max(0, (r?.also?.length || 0) - ALSO_MAX),
+  preview: Boolean(i.preview),
   matched: matchedData(r?.matched),
 });
 
@@ -652,6 +672,7 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
       if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
       // every item with a page shows it, code items too: the page is where a person sees the component
       if (i.url) bits.push(i.url);
+      if (i.preview) bits.push("preview");
       return bits.join(" · ") + matchedText(r.matched);
     });
   const next = [`get_component("<id>") returns code for code items · get_content("<id>") reads a page item`];
@@ -737,16 +758,19 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
       kinds: fc ? kindData(fc.kinds.slice(0, 8)) : [],
       next_offset: ranked.length > from + page.length ? from + page.length : null,
     });
+    const withPreview = page.filter((r) => S.itemOf(r.d).preview).length;
     const lines = page.map((r) => {
       const i = S.itemOf(r.d);
       const itemKinds = variantList(i);
       const code = i.access === "code" || i.access === "gated";
-      data.pages.push({ name: i.name, url: i.url || null, id: i.id, access: i.access, kinds: itemKinds });
+      const image = S.image(i);
+      data.pages.push({ name: i.name, url: i.url || null, id: i.id, access: i.access, kinds: itemKinds, image });
       // every line carries its id: get_component opens a code id, get_content reads a page id, get_resource previews it
       const bits = [`- ${i.name}`, `id:${i.id}`];
       if (code) bits.push(i.access);
       if (i.url) bits.push(i.url);
       if (itemKinds.length) bits.push(itemKinds.join(", "));
+      // the image url stays in the structured answer and get_resource (CDN urls run to 300 chars; ≤ 2.5 KB for 20 lines)
       return bits.join(" · ");
     });
     const next = [];
@@ -755,7 +779,7 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
     if (page.some((r) => isExamplePage(S.itemOf(r.d)))) next.push(`get_resource("<id>", include_preview: true) shows an example`);
     if (ranked.length > from + page.length) next.push(`more: offset=${from + page.length}`);
     const said = relaxed ? [relaxedLine(`page of ${host}`, { ...(String(query).trim() ? { query } : {}), ...asked }, relaxed)] : [];
-    return answer([...said, `# ${host} · ${ranked.length} pages${kinds}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
+    return answer([...said, `# ${host} · ${ranked.length} pages${kinds}${withPreview ? ` · ${withPreview}/${page.length} with a preview` : ""}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
   }
   // A skip file (catalog/patterns/<domain>.json) is a human verdict that this site has no UI pages:
   // say why instead of dumping its sitemap. It judges the host's own pages, so it says nothing about a repo
@@ -783,7 +807,7 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
   next.push("open a url in a browser");
   Object.assign(data, {
     matches: hits.length,
-    pages: page.map((url) => ({ name: null, url, id: null, access: null, kinds: [] })),
+    pages: page.map((url) => ({ name: null, url, id: null, access: null, kinds: [], image: null })),
     next_offset: hits.length > from + page.length ? from + page.length : null,
   });
   return answer([...head, ...page.map((u) => `- ${u}`), `→ ${next.join(" · ")}`].join("\n"), data);
@@ -883,12 +907,14 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
     `parent: ${entry.id} (${entry.url})`,
   ];
   const description = S.description(i);
+  const image = S.image(i);
   if (description) lines.push(`description: ${description}`);
   if (i.elements?.length) lines.push(`elements: ${i.elements.join(", ")}`);
   const kinds = Object.entries(i.variants || {}).map(([el, vs]) => `${el}: ${vs.join(", ")}`);
   if (kinds.length) lines.push(`kinds: ${kinds.join(" · ")}`);
   if (i.type) lines.push(`type: ${i.type}`);
   if (i.url) lines.push(`url: ${i.url}`);
+  if (image) lines.push(`image: ${image}`);
   if (i.stacks?.length) lines.push(entry.kind === "repo" ? `stack: ${i.stacks.join(", ")}` : `stacks: ${i.stacks.join(", ")} (get_component stack param)`);
   if (i.examples?.length) lines.push(`examples: ${i.examples.slice(0, 5).join(", ")}`);
   if (i.access === "code") {
@@ -917,6 +943,7 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
     local: Boolean(i.local),
     install_url: i.install_url || null,
     install_command: i.install_url ? installCommand([i.install_url]) : null,
+    image,
   };
   const link = i.url ? pageLink(i.url, i.name) : i.install_url ? jsonLink(i.install_url, i.name) : null;
   return answer(lines.join("\n"), { resource: null, component }, link ? [link] : []);
@@ -1183,14 +1210,21 @@ const headCache = new Map(); // item url → Promise<{ head, image url, note }>
 const imageCache = new Map(); // image url → Promise<previewImage result>
 
 /** An item's page head → { head: {title, description, image} | null, note } (the note says what happened). */
+/** Why an item's page may not be read (a disabled host, the follow_url rules), or null. Its stored image obeys it too. */
+function pageRefusal(item, entry) {
+  const off = disabledHost(item.url);
+  if (off) return `preview not fetched: ${off} is disabled (owner decision) — open ${item.url}`;
+  const problem = followProblem(item.url, pageRule(item, entry));
+  return problem ? `preview not fetched: ${problem} — open ${item.url}` : null;
+}
+const pageRule = (item, entry) => ({ origin: entry.url, listed: new Set([listedKey(item.url)]), sites: [new URL(item.url).hostname] });
+
 function itemHead(item, entry) {
   return cached(headCache, HEAD_CACHE_MAX, item.url, async () => {
-    const off = disabledHost(item.url);
-    if (off) return { head: null, note: `preview not fetched: ${off} is disabled (owner decision) — open ${item.url}` };
+    const refused = pageRefusal(item, entry);
+    if (refused) return { head: null, note: refused };
     const u = new URL(item.url);
-    const rule = { origin: entry.url, listed: new Set([listedKey(item.url)]), sites: [u.hostname] };
-    const problem = followProblem(item.url, rule);
-    if (problem) return { head: null, note: `preview not fetched: ${problem} — open ${item.url}` };
+    const rule = pageRule(item, entry);
     const rules = await robotsRules(u, rule);
     if (!rules) return { head: null, note: `preview not fetched: ${u.host}/robots.txt could not be read — open ${item.url}` };
     if (!robotsAllows(rules, u.pathname + u.search)) return { head: null, note: `preview not fetched: robots.txt disallows ${u.pathname} — open ${item.url}` };
@@ -1206,9 +1240,20 @@ function itemHead(item, entry) {
   });
 }
 
-/** include_preview for an item: its page's og:image as an MCP image item (else its url), and what the page head says. */
+/**
+ * include_preview for an item: its page's og:image as an MCP image item (else its url), and what the page head says. The
+ * image the page crawl stored (tools/page-meta.mjs, brief 30) comes first: no head read when it embeds; the live head read
+ * is for items without one, or whose stored image does not embed (gone, too big, a format nothing converts).
+ */
 async function itemPreview(item, entry) {
   if (!item.url) return { head: null, note: "no preview: this item has no page url" };
+  const stored = S.image(item);
+  // a page the server may not read (a disabled host, http …) shows nothing, not even what the crawl stored: itemHead says why
+  if (stored && !pageRefusal(item, entry) && !disabledHost(stored)) {
+    const img = await previewImage(stored);
+    if (img.image) return { head: null, ...img, note: `${img.note} — the page's og:image ${stored} (stored by the page crawl)` };
+    // not embeddable or gone: the live head below says what the page names today (the same image is cached, not refetched)
+  }
   const { head, note } = await itemHead(item, entry);
   if (!head?.image) return { head, note };
   const off = disabledHost(head.image);
