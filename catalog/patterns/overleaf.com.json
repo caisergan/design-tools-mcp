@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: Overleaf is an online LaTeX editor (queue type says gallery) and the only item-shaped URLs are /latex/templates/<template-name>/<12-char id> — the final slug segment is an opaque id (e.g. /latex/templates/eusset-conference-submission/khppkvydkqvx, /latex/templates/universita-degli-studi-di-bari-aldo-moro-thesis-template/zwjssxcfhrny), so item names would be ids; /latex/templates/tagged/<tag> (academic-journal, cv, thesis …) are tag listings. robots.txt has no Sitemap line, /sitemap.xml does not exist, and the templates themselves are typeset documents (CVs, journals, posters), not UI or visual-design examples, 2026-10-12",
+  "status": "hand"
+}

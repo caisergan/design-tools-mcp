@@ -1,0 +1,6 @@
+{
+  "match": "/charts/catalog/charts/{name}",
+  "granularity": "example",
+  "status": "hand",
+  "note": "TanStack Charts: the charting library in the TanStack family. Its catalog is a gallery of one page per chart example — /charts/catalog/charts/01-line-gaps/, /charts/catalog/charts/bar-vertical-sorted/ … (188 in the sitemap that is already in the queue) — so the item is one chart example. TanStack's remaining 6,500 sitemap urls are the API reference of 20+ libraries (/query, /table, /router, /db, /ai, /form …: guides, functions, interfaces, type-aliases) and their ~7 framework mirrors — developer documentation, not design resources — and /charts/catalog/collections/<name> is a collection listing, so neither is matched. Only the charts catalog is mapped because it is the one visual gallery."
+}

@@ -1,0 +1,7 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "JwhnLwnnwn's itch.io profile: a small shop of pixel-art asset packs, one page per pack at the profile root — /pixel-art-food-icons-asset-pack, /pixel-art-bows-animated-ui-asset-pack. itch.io has no per-profile sitemap (its /sitemap.xml covers the whole host), so the profile page is the url source; it lists the packs in plain HTML and the rendered page adds none. itch.io chrome links (itch.io marketing, login) are on the parent host, not this subdomain."
+}

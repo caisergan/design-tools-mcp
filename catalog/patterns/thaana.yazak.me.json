@@ -1,0 +1,8 @@
+{
+  "match": ["/docs/components/{name}", "/docs/blocks/{name}", "/docs/patterns/{name}"],
+  "urls_from": ["/docs"],
+  "render": true,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Thaana is a Dhivehi-first shadcn/ui registry: /docs/components/<name> is one component's docs page with its RTL/LTR examples (/docs/components/input), /docs/blocks/<name> one block (/docs/blocks/customer-management) and /docs/patterns/<name> one pattern (/docs/patterns/mixed-content) — 23 pages. The site is a client-rendered shell (2 kB plain, no links; /sitemap.xml serves the app shell, not a sitemap) and the rendered /docs sidebar lists all 29 doc links, so render + urls_from. /docs/introduction and /docs/installation are excluded by the templates."
+}

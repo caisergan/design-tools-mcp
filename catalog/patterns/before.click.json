@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the 385 app pages exist only as one route with a query — /explore?app=<slug> (the rendered homepage lists them; /explore?app=0xcal, ?app=1goodthing, …) — and the item matcher ignores queries, so all 385 collapse into the single url /explore. No sitemap (/sitemap.xml 404, robots.txt declares none), plain HTML is a 55 kB linkless shell, 2026-10-12.",
+  "status": "hand"
+}

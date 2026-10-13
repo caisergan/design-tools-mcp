@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the 67 Tailwind block previews are drawn client-side in one SPA page — the served shell is 3 kB and both plain and rendered the page has 0 links and 0 sections, so no block has a url of its own",
+  "status": "hand"
+}

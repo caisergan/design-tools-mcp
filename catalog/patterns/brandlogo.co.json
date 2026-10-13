@@ -1,0 +1,7 @@
+{
+  "match": ["/logo/tech/{name}", "/logo/misc/{name}", "/logo/retail/{name}", "/logo/agencies/{name}"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "BrandLogo is a logo gallery: /logo/<industry>/<brand> is one logo page with the mark and its variants (/logo/tech/15five/). 776 urls in the sitemap (tech 348, misc 193, retail 119, agencies 116), under the cap; the four industry templates are listed instead of a wildcard so /tags/<tag> listings and the 1-segment pages cannot match. Brand names, so tag_names false."
+}

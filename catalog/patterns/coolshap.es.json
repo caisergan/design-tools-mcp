@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: coolshapes is 100+ grainy SVG shapes shown inline on one page; plain and rendered the only same-host hrefs are / and #usage, the shapes are downloadable files from the repo, and demo.coolshap.es is a separate sandbox. No per-shape urls",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: all 99 CSS buttons live in one server-rendered grid on the root page (each is a <button data-key=…> that opens a copy modal) — no per-button URL or section id, and plain or rendered the page links nothing on its own host (2026-10-12)",
+  "status": "hand"
+}

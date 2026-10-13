@@ -1,0 +1,7 @@
+{
+  "match": "/product/{name}",
+  "max_items": 3000,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Craftwork, a marketplace of fonts, UI kits, mockups and 3D assets: /product/<name> is one product page ('Kolten – Font' = /product/kolten, 'Archscale – Architecture Design Website UI'). The 20 780-URL sitemap has 3 750 /product/* pages, over the 3 000 per-site cap, so max_items keeps the first 3 000 in sitemap order. Left out over the cap: the curated showcase families /curated/section/* (4 382 sections of real sites, e.g. /curated/section/posthog-1185 = 'Posthog Contacts Section'), /curated/interface/* (3 797), /curated/website/* (2 901), /curated/branding/* (1 000) and the 1 618 single-asset pages /asset/* (one icon or illustration each). A candidate for a raised cap, or for a second pattern on the object-named /curated/section/* family (67% element-tagged)."
+}

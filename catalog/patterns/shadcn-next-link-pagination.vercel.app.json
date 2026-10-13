@@ -1,0 +1,4 @@
+{
+  "skip": "one-component demo: 'Shadcn Link Pagination' demonstrates a single pagination component — every link on the page is a query-param copy of the same demo (/, /?page=2, /?page=50, /?page=100 and a 'Next' control), with no second page and no other component",
+  "status": "hand"
+}

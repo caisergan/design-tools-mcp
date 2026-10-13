@@ -1,0 +1,7 @@
+{
+  "match": ["/website/{name}", "/experiment/{name}"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "mesh3d — a gallery of React/Three.js websites and 3D experiments. One item is one showcased project with a live preview: /website/<project> is a site by a studio or maker (425, e.g. /website/prasoon-s-portfolio = \"Prasoon's Portfolio - React Website\") and /experiment/<name> is one interactive 3D demo (116, e.g. /experiment/dithering-shader-demo = \"Dithering Shader Demo - React Experiment\"). Sitemap fetched 2026-10-12. /makers/<name> (311) are creator profiles and /blog/<name> (19) posts — left out. Names are project/effect names, not UI elements, so tag_names false."
+}

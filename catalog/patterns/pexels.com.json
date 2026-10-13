@@ -1,0 +1,4 @@
+{
+  "skip": "walled: curl gets Cloudflare's 'Just a moment...' challenge (HTTP 403) on https://www.pexels.com/sitemap.xml and https://pexels.com/sitemap.xml (301 → www, then the challenge, 2026-10-12); no challenge is ever passed",
+  "status": "hand"
+}

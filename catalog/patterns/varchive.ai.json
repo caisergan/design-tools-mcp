@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: Varchive is an AI app/tool directory with a news feed. Plain and rendered /apps, /tools, / only link the five site pages (/, /apps, /tools, /rss, /submit); the product cards are not links to item pages (rendered /apps shows a products grid plus a 'Load More' control that adds 0 links) and the 10 rendered homepage links are /post/<name> AI-news posts. No per-item design pages to map, 2026-10-12",
+  "status": "hand"
+}

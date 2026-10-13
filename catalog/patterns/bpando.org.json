@@ -1,0 +1,7 @@
+{
+  "match": ["/logos/{name}", "/{n}/{n}/{n}/{name}"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "BP&O (Branding, Packaging and Opinion) is a design blog: one item is one case-study post about a real branding/packaging project — /logos/build/ ('New Logo for Build', its newer logo series, 176 urls) and the date-pathed archive /2018/11/19/packaging-unfolded/ ('New Packaging for Unfolded by Commission', 2,098 urls). 2,274 items, under the cap. Project names, so tag_names false; a handful of archive entries are 'best of <month>' round-ups. /typeface/<family> (296, fonts in use), /collections/<topic> (19), /colour/<name> (15), /author/<name> (18) and the 1,210 single-segment root topics (/print-production/) are left out."
+}

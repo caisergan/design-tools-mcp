@@ -1,0 +1,9 @@
+{
+  "match": "/components/react/{*}/{name}",
+  "render": true,
+  "scroll": { "max": 10 },
+  "urls_from": ["/components"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Lunar UI: Tailwind/React components in kind folders; /components/react/<kind>/<name> is one component page with preview and code (/components/react/feature-blocks/sparkles, /components/react/navigation/fluid-tabs). No sitemap (/sitemap.xml 404s); the served HTML of /components is a 24 kB shell with no links, the rendered page lists 21 component pages across buttons, feature-blocks, navigation, patterns, scroll-animations and text-animation (the homepage's server-rendered HTML shows only 13 of them, so the rendered index is the source; scrolling adds nothing after the first round)."
+}

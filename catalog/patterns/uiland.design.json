@@ -1,0 +1,6 @@
+{
+  "match": ["/flows/{name}", "/components/{name}", "/screens/type/{name}"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Uiland — UI design inspiration from real products (Next.js, www.uiland.design). Item = one named example library page: /flows/<flow> ('About Me Flow UI Design Inspiration & Examples', 476), /components/<component> ('Alert-box UI Component Examples', 69), /screens/type/<type> ('Widgets Screen Type', 101) — 646 items, names are UI words so name tagging stays on. Left out on purpose: the 39,416 /screens/<site>/screens/<uuid> and 5,306 /web/screens/<site>/screens/<uuid> screen pages (uuid-leaf, names would be uuids), the /screens/search/… type+category permutations (39k, same screens re-listed), the 148 /colors/<name>/<hex> colour permutations and /blog (79). Sitemap fetched 2026-10-12 with --only (it was missing in the queue) and truncated at the 50,000-URL cap."
+}

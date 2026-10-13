@@ -1,0 +1,8 @@
+{
+  "match": "/{name}",
+  "exclude": ["/blog"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Deck.Gallery collects presentation decks: /<brand>-<what>-<year>/ is one deck, opened as a full-screen slide viewer (/a-year-in-data-2024/, /apple-event-product-summary-2023/, /linear-sales-deck-breakdown...). 244 deck urls in the sitemap, under the cap; /blog/<post>/ (96) and /blog are excluded-by-template/excluded. Deck names are brand names, so tag_names false. The sitemap also holds 13,785 /<deck>/slide/<n>-<title>/ pages — one slide each of the same 244 decks — left out as per-deck fragments over the 3,000 cap; they are the family to raise the cap for if wanted."
+}

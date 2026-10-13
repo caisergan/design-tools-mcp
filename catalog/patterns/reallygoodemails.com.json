@@ -1,0 +1,8 @@
+{
+  "match": "/emails/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 3000,
+  "status": "hand",
+  "note": "Really Good Emails — a gallery of real marketing emails, one item per email design: /emails/<slug> is one sent email ('Pink on the Slopes — 20% OFF Today … from Snowears'). The sitemap (fetched 2026-10-12) lists 20,750 emails — over the 3,000 per-site cap, so max_items keeps the first 3,000 in sitemap order (candidate for the 5,000 raise). Email subjects are campaign copy, not UI elements (tag_names false). Left out: /template/<slug> (2,056 RGE Studio email templates), /templates/<esp> (112 ESP collections), /categories (204), /designer (41), /school (219) and /esp-components, /seo-components, /drafts. One item page is title-only via curl; the design is behind a 'Desktop Email View'."
+}

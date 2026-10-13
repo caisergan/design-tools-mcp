@@ -1,0 +1,9 @@
+{
+  "match": "/docs/{name}",
+  "exclude": ["/docs/changelog", "/docs/examples", "/docs/faq", "/docs/installation"],
+  "urls_from": ["/docs"],
+  "source_domain": "www.mdxcn.dev",
+  "granularity": "page",
+  "status": "hand",
+  "note": "mdx-graphs.kshv.me 308-redirects to www.mdxcn.dev (checked 2026-10-12), where mdxcn documents its markdown-friendly components: /docs/<component> is one component's docs page (/docs/graph-bars = the 'bars' chart component, /docs/graph-flow, /docs/callout, /docs/terminal, /docs/comark). No sitemap on the redirecting host (/sitemap.xml 404s); the docs introduction page carries the plain-HTML sidebar with all 54 links. changelog, examples, faq and installation are not component pages. The graph-* family is one component each (43 of them)."
+}

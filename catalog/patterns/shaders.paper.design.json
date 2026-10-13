@@ -1,0 +1,7 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Paper Shaders: a library of animated shader effects; /<effect> is one shader page with its live preview and code (/paper-texture, /halftone-dots, /liquid-metal). No sitemap (/sitemap.xml 404s, /docs 404s); the homepage's plain HTML lists all 30 effect pages as root-level links."
+}

@@ -1,0 +1,7 @@
+{
+  "match": "/logo/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "LogoInspo is a logo-design inspiration gallery: /logo/<brand> is one logo design case (/logo/trace = 'Trace Logo Design — Branding Inspiration | LogoInspo'). 896 urls in the sitemap (which truncates at 50k — the site has more). Brand names, so tag_names false. The 48,435 /icons/<brand> pages are single-logo/glyph pages (single glyphs, left out); /logo-inspiration/<industry>, /mood/<mood>, /style/<style> are listings."
+}

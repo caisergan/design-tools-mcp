@@ -1,0 +1,8 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "exclude": ["/license"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "HTML5 UP: free responsive HTML5/CSS3 site templates, one page per template at the site root ('Massively', 'Story', 'Forty' …) — /massively, /story, /forty. No sitemap (404); the homepage lists all 42 templates in plain HTML, so urls_from [\"/\"] is the url source. /license is the only other root link and is excluded; the per-template /<name>/download pages (a second segment) stay unmatched."
+}

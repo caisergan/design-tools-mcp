@@ -1,0 +1,8 @@
+{
+  "match": "/editor/docs/{name}",
+  "exclude": ["/editor/docs/getting-started", "/editor/docs/upgrading-to-v2"],
+  "urls_from": ["/editor/docs/getting-started"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "MDXEditor: a rich-text markdown editor React component; /editor/docs/<feature> is one docs page of the editor's features (code-blocks, tables, images, theming, i18n, jsx, search-replace …). No sitemap (/sitemap.xml 404s); any docs page carries the sidebar with all 22 links in plain HTML. The first and last entries are left out as intro (getting-started) and upgrade note (upgrading-to-v2)."
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "landing only: chamjo.design is the marketing page for a UX inspiration app — plain 200 kB with 8 same-host links (/pricing, /terms-and-condition, /cdn-cgi/* email protection), rendered 4 links and only #benefit, #library and #faq sections. The inspiration library itself is inside the app and has no crawlable urls; no sitemap (robots.txt declares none), 2026-10-12.",
+  "status": "hand"
+}

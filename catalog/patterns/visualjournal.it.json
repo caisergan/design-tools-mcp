@@ -1,0 +1,8 @@
+{
+  "match": "/{name}",
+  "urls_from": ["/"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Visual Journal — branding / editorial / graphic design case studies ('Visual Journal – Branding, Editorial and Graphic Design'). One item is one brand identity project: the project slug sits at the site root (/chroma = 'CHROMA – Visual Journal', /j-museum, /tenzing-skincare). No sitemap (/sitemap.xml, /wp-sitemap.xml and /sitemap_index.xml all 404) and no archive or pagination (/archive 404, /page/2 302); the plain homepage links the 12 projects. Names are client/brand names, not UI elements (tag_names false)."
+}

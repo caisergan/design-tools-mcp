@@ -1,0 +1,4 @@
+{
+  "skip": "blocked: 401 — the Chromatic build answers every request (/, /sitemap.xml) with HTTP 401 and {\"loginUrl\":\"https://www.chromatic.com/login\"}; it is a private published Storybook behind a Chromatic login, not a challenge page, so nothing can be fetched or rendered (2026-10-12)",
+  "status": "hand"
+}

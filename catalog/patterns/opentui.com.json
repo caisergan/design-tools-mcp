@@ -1,0 +1,6 @@
+{
+  "match": "/docs/components/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "OpenTUI: a terminal-UI library (TypeScript + Zig). /docs/components/<name> is one component's docs page (/docs/components/ascii-font, /docs/components/diff). The sitemap (robots.txt → sitemap-index.xml, fetched 2026-10-12) has 194 urls; 20 are component pages. The rest are /docs/api (41), /docs/releases (31), /docs/reference (15), /docs/core-concepts (14), /docs/keymap, /docs/native … — API/concept/release docs, not components — plus /packages/<name>, third-party apps built on OpenTUI."
+}

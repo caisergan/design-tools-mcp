@@ -1,0 +1,4 @@
+{
+  "skip": "one-component library: a personal shadcn registry whose whole site is one component page (/components/data-command) and one hook page (/hooks/use-modal-control-query) — five links in total, served and rendered alike",
+  "status": "hand"
+}

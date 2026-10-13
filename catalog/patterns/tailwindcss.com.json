@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: the Tailwind CSS framework's docs and marketing site — the /docs/<utility> pages (/docs/display, /docs/flex …), /blog, /showcase and /partners document the framework, not components or examples; no sitemap (robots.txt 404s) and the served /docs response is a 15-byte redirect stub, so there is no item family.",
+  "status": "hand"
+}

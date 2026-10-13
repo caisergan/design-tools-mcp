@@ -1,0 +1,13 @@
+{
+  "match": "/docs/connectkit/{name}",
+  "exclude": [
+    "/docs/connectkit/getting-started",
+    "/docs/connectkit/try-it-out",
+    "/docs/connectkit/going-live",
+    "/docs/connectkit/migration-guide"
+  ],
+  "urls_from": ["/docs/connectkit"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "docs.family.co is the old docs host: it 301s to family.co/docs, so the /docs/connectkit page is fetched through the redirect. Family's ConnectKit is a React wallet-connection component library, and /docs/connectkit/<name> is one of its docs pages: component and theming pages (connect-button, avatar, theming, theme-builder, colors, fonts) plus the API reference and auth guides. No sitemap (/sitemap.xml 404s on the redirect target); the connectkit docs index carries the plain-HTML sidebar with all 23 links. getting-started, try-it-out, going-live and migration-guide are install/launch/upgrade pages. The Family Accounts section documents the wallet accounts app, not components."
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: CallToInspiration is one page per UI element (/logins, /popups, /empty-state, /cards-e-lists … 52 of them) and each page is a collection of screenshots with no per-screen url — the plain /logins page is 11 kB with 2 same-host links (/advertising, itself) and the rendered page adds none (2026-10-12). The pages themselves are collection listings, not items.",
+  "status": "hand"
+}

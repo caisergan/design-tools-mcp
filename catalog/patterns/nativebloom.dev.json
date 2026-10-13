@@ -1,0 +1,6 @@
+{
+  "match": "/blogs/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "Native Bloom — a React Native UI block catalog. One item is one component's reference page: /blogs/<component> (23 in sitemap, e.g. react-native-card = 'React Native card | Native Bloom', react-native-toast, react-native-tab-bar, react-native-shaders, expo-ui-native-primitives). The interactive blocks themselves are not pages (they are query URLs like /blocks?slug=shaped-image-shader and /blocks?category=components), so /blogs is the only linkable item family. /blogs?view=all lists fewer than the sitemap. Slugs name the UI element, so name tagging stays on. Left out: /, /blocks, /mcp, /for-authors, /privacy, /terms."
+}

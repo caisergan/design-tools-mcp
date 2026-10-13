@@ -1,0 +1,7 @@
+{
+  "match": "/asset/{name}",
+  "max_items": 3000,
+  "granularity": "page",
+  "status": "hand",
+  "note": "The Base, a free design-asset library: /asset/<name> is one free asset page — Figma/Adobe XD templates, UI kits, mockups, icon sets, fonts ('Startup Website Template for Figma — Free Template Download' = /asset/startup-website-template-for-figma, /asset/basecone-free-set-of-1-000-icons). 3 228 in the sitemap, over the 3 000 per-site cap, so max_items keeps the first 3 000 in sitemap order. /category/<name> (35) and /collections/<name> (10) are listings."
+}

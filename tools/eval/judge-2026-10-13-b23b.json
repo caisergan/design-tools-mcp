@@ -1,0 +1,354 @@
+[
+  {
+    "q": "testimonials section",
+    "id": "refframe-com/centered-testimonials-section",
+    "grade": 2,
+    "reason": "A testimonials section reference, exactly the element asked.",
+    "round": "b23b",
+    "line": "Centered Testimonials Section (refframe.com) · https://refframe.com/reference/centered-testimonials-section"
+  },
+  {
+    "q": "faq section",
+    "id": "refframe-com/sol-faq-section",
+    "grade": 2,
+    "reason": "An FAQ section reference, exactly the element asked.",
+    "round": "b23b",
+    "line": "Sol Faq Section (refframe.com) · https://refframe.com/reference/sol-faq-section"
+  },
+  {
+    "q": "tooltip",
+    "id": "recharts-org/tooltip",
+    "grade": 1,
+    "reason": "Chart-library tooltip API, not a general UI tooltip component.",
+    "round": "b23b",
+    "line": "Tooltip (recharts.org) · https://recharts.github.io/api/Tooltip"
+  },
+  {
+    "q": "carousel",
+    "id": "reactbits-dev/carousel",
+    "grade": 2,
+    "reason": "Carousel component with code, dedicated to the element.",
+    "round": "b23b",
+    "line": "Carousel (reactbits.dev) — Responsive carousel with touch gestures, looping and transitions. · code · https://www.reactbits.dev/components/carousel · stacks: js-css, js-tw, ts-css, ts-tw · also in: www-launchuicomponents-com, shadcn-io, tailark-com +23"
+  },
+  {
+    "q": "testimonial carousel",
+    "id": "refframe-com/customer-testimonials-carousel",
+    "grade": 2,
+    "reason": "Testimonials carousel reference, matches the variant asked.",
+    "round": "b23b",
+    "line": "Customer Testimonials Carousel (refframe.com) · https://refframe.com/reference/customer-testimonials-carousel · kinds: carousel"
+  },
+  {
+    "q": "landing page templates nextjs",
+    "id": "craftwork-design/paidin-free-nextjs-landing-page-template",
+    "grade": 2,
+    "reason": "Free Next.js landing page template, what was asked.",
+    "round": "b23b",
+    "line": "Paidin Free Nextjs Landing Page Template (craftwork.design) · https://craftwork.design/product/paidin-free-nextjs-landing-page-template-"
+  },
+  {
+    "q": "landing page templates nextjs",
+    "id": "craftwork-design/crypto-free-nextjs-landing-page-template",
+    "grade": 2,
+    "reason": "Free Next.js landing page template, what was asked.",
+    "round": "b23b",
+    "line": "Crypto Free Nextjs Landing Page Template (craftwork.design) · https://craftwork.design/product/crypto-free-nextjs-landing-page-template-"
+  },
+  {
+    "q": "vue component library",
+    "id": "madewithvuejs-com-vue-bits/syncfusion-vue-ui-components-library",
+    "grade": 2,
+    "reason": "A Vue UI component library (Syncfusion) entry.",
+    "round": "b23b",
+    "line": "Syncfusion Vue Ui Components Library (madewithvuejs.com) · https://madewithvuejs.com/syncfusion-vue-ui-components-library"
+  },
+  {
+    "q": "figma ui kit free",
+    "id": "craftwork-design/berry-free-figma-ui-kit",
+    "grade": 2,
+    "reason": "Free Figma UI kit, exactly what was asked.",
+    "round": "b23b",
+    "line": "Berry Free Figma Ui Kit (craftwork.design) · https://craftwork.design/product/berry-free-figma-ui-kit"
+  },
+  {
+    "q": "logo ideas for my company",
+    "id": "creative-tim-com-twcomponents/features-block-with-company-logo",
+    "grade": 0,
+    "reason": "Features block showing logos; no logo ideas or logo design help.",
+    "round": "b23b",
+    "line": "Features Block With Company Logo (creative-tim.com) · https://www.creative-tim.com/ui/block/features-block-with-company-logo"
+  },
+  {
+    "q": "templates for framer websites",
+    "id": "craftwork-design/agencyframe-framer-website-template",
+    "grade": 2,
+    "reason": "A Framer website template, matches the request.",
+    "round": "b23b",
+    "line": "Agencyframe Framer Website Template (craftwork.design) · https://craftwork.design/product/agencyframe---framer-website-template"
+  },
+  {
+    "q": "radix ui",
+    "id": "madewithreactjs-com-billing-sdk/radix-ui-primitives",
+    "grade": 1,
+    "reason": "Third-party directory listing about Radix UI, not its own site.",
+    "round": "b23b",
+    "line": "Radix Ui Primitives (madewithreactjs.com) · https://madewithreactjs.com/radix-ui-primitives"
+  },
+  {
+    "q": "coolors",
+    "id": "godly-design/coolors",
+    "grade": 1,
+    "reason": "Gallery entry about Coolors, not the Coolors tool itself.",
+    "round": "b23b",
+    "line": "Coolors (godly.design) · https://godly.design/app/coolors"
+  },
+  {
+    "q": "framer motion",
+    "id": "madewithreactjs-com-billing-sdk/framer-motion",
+    "grade": 1,
+    "reason": "Third-party directory listing about Framer Motion, not official site.",
+    "round": "b23b",
+    "line": "Framer Motion (madewithreactjs.com) · https://madewithreactjs.com/framer-motion"
+  },
+  {
+    "q": "react bits",
+    "id": "madewithreactjs-com-billing-sdk/react-bits",
+    "grade": 1,
+    "reason": "Third-party directory listing about React Bits, not official site.",
+    "round": "b23b",
+    "line": "React Bits (madewithreactjs.com) · https://madewithreactjs.com/react-bits"
+  },
+  {
+    "q": "heroicons",
+    "id": "iconbuddy-app/heroicons",
+    "grade": 1,
+    "reason": "Heroicons set on a third-party icon browser, not official site.",
+    "round": "b23b",
+    "line": "Heroicons (iconbuddy.app) · https://iconbuddy.com/heroicons · also in: thebase-design"
+  },
+  {
+    "q": "mantine",
+    "id": "madewithreactjs-com-billing-sdk/mantine",
+    "grade": 1,
+    "reason": "Third-party directory listing about Mantine, not official site.",
+    "round": "b23b",
+    "line": "Mantine (madewithreactjs.com) · https://madewithreactjs.com/mantine"
+  },
+  {
+    "q": "unicorn studio",
+    "id": "landing-gallery/unicorn-studio",
+    "grade": 1,
+    "reason": "Inspiration gallery entry of Unicorn Studio's site, not the tool.",
+    "round": "b23b",
+    "line": "Unicorn Studio (landing.gallery) · https://www.landing.gallery/websites/unicorn.studio · also in: webzooo-com"
+  },
+  {
+    "q": "buton animasyonu",
+    "id": "hextaui-com/button-group",
+    "grade": 0,
+    "reason": "Button group layout component, nothing about button animation.",
+    "round": "b23b",
+    "line": "Button Group (hextaui.com) — Groups multiple buttons in a row. · code · https://www.hextaui.com/components/button-group · also in: shadcn-io, uiable-com, thegridcn-com +14"
+  },
+  {
+    "q": "fiyatlandırma tablosu",
+    "id": "kage-design/subscrr-pricing-table",
+    "grade": 2,
+    "reason": "A pricing table component, matches the Turkish query.",
+    "round": "b23b",
+    "line": "Subscrr Pricing Table (kage.design) · https://kage.design/component/subscrr-pricing-table"
+  },
+  {
+    "q": "bileşen kütüphanesi",
+    "id": "thebase-design/components-free-ui-kit",
+    "grade": 2,
+    "reason": "Free components UI kit, a component library resource.",
+    "round": "b23b",
+    "line": "Components Free Ui Kit (thebase.design) · https://thebase.design/asset/components-free-ui-kit"
+  },
+  {
+    "q": "aceternity",
+    "id": "great-ui-com/aceternity-button",
+    "grade": 1,
+    "reason": "Single Aceternity button on a third-party site, not Aceternity itself.",
+    "round": "b23b",
+    "line": "Aceternity Button (great-ui.com) · https://great-ui.com/components/aceternity-button"
+  },
+  {
+    "q": "react-bits",
+    "id": "madewithreactjs-com-billing-sdk/react-bits",
+    "grade": 1,
+    "reason": "Third-party directory listing about React Bits, not official site.",
+    "round": "b23b",
+    "line": "React Bits (madewithreactjs.com) · https://madewithreactjs.com/react-bits"
+  },
+  {
+    "q": "radix primitives",
+    "id": "radix-ui-com/separator-primitives",
+    "grade": 1,
+    "reason": "Official Radix docs but only the single Separator primitive.",
+    "round": "b23b",
+    "line": "Separator Primitives (radix-ui.com) · https://radix-ui.com/primitives/docs/components/separator"
+  },
+  {
+    "q": "radix primitives",
+    "id": "madewithreactjs-com-billing-sdk/radix-ui-primitives",
+    "grade": 1,
+    "reason": "Third-party directory listing about Radix Primitives, not official.",
+    "round": "b23b",
+    "line": "Radix Ui Primitives (madewithreactjs.com) · https://madewithreactjs.com/radix-ui-primitives"
+  },
+  {
+    "q": "tailwind css",
+    "id": "landing-gallery/tailwind-css",
+    "grade": 1,
+    "reason": "Inspiration gallery entry of Tailwind's site, not Tailwind CSS docs.",
+    "round": "b23b",
+    "line": "Tailwind Css (landing.gallery) · https://www.landing.gallery/websites/tailwind-css · also in: saaslandingpage-com, a1-gallery"
+  },
+  {
+    "q": "godly",
+    "id": "godly-design/paradigmai",
+    "grade": 1,
+    "reason": "Single website entry inside Godly, not Godly itself.",
+    "round": "b23b",
+    "line": "Paradigmai (godly.design) · https://godly.design/website/paradigmai"
+  },
+  {
+    "q": "godly",
+    "id": "godly-design/gitnimble",
+    "grade": 1,
+    "reason": "Single website entry inside Godly, not Godly itself.",
+    "round": "b23b",
+    "line": "Gitnimble (godly.design) · https://godly.design/website/gitnimble"
+  },
+  {
+    "q": "heroicns",
+    "id": "startbootstrap-com/heroic-features",
+    "grade": 0,
+    "reason": "Bootstrap template unrelated to Heroicons icon set.",
+    "round": "b23b",
+    "line": "Heroic Features (startbootstrap.com) · https://startbootstrap.com/template/heroic-features"
+  },
+  {
+    "q": "headless ui",
+    "id": "madewithvuejs-com-vue-bits/headless-ui-vue",
+    "grade": 1,
+    "reason": "Directory listing about Headless UI Vue, not official site.",
+    "round": "b23b",
+    "line": "Headless Ui Vue (madewithvuejs.com) · https://madewithvuejs.com/headless-ui-vue"
+  },
+  {
+    "q": "chakra ui",
+    "id": "madewithvuejs-com-vue-bits/chakra-ui",
+    "grade": 1,
+    "reason": "Directory listing about Chakra UI (Vue), not official site.",
+    "round": "b23b",
+    "line": "Chakra Ui (madewithvuejs.com) · https://madewithvuejs.com/chakra-ui"
+  },
+  {
+    "q": "phosphor icons",
+    "id": "thebase-design/phosphor-icons-1-500-free-ui-icons",
+    "grade": 1,
+    "reason": "Phosphor icons on a third-party asset site, not official source.",
+    "round": "b23b",
+    "line": "Phosphor Icons 1 500 Free Ui Icons (thebase.design) · https://thebase.design/asset/phosphor-icons-1-500-free-ui-icons"
+  },
+  {
+    "q": "tabler icons",
+    "id": "thebase-design/tabler-free-icons",
+    "grade": 1,
+    "reason": "Tabler icons on a third-party asset site, not official source.",
+    "round": "b23b",
+    "line": "Tabler Free Icons (thebase.design) · https://thebase.design/asset/tabler-free-icons"
+  },
+  {
+    "q": "flowbite",
+    "id": "flowbite-com/clipboard",
+    "grade": 1,
+    "reason": "Official Flowbite docs but only the Clipboard component page.",
+    "round": "b23b",
+    "line": "Clipboard (flowbite.com) · https://flowbite.com/docs/components/clipboard"
+  },
+  {
+    "q": "flowbite",
+    "id": "iconbuddy-app/flowbite",
+    "grade": 1,
+    "reason": "Flowbite icons on a third-party icon browser, not Flowbite itself.",
+    "round": "b23b",
+    "line": "Flowbite (iconbuddy.app) · https://iconbuddy.com/flowbite"
+  },
+  {
+    "q": "flowbite",
+    "id": "madewithvuejs-com-vue-bits/flowbite-vue",
+    "grade": 1,
+    "reason": "Directory listing about Flowbite Vue, a related port.",
+    "round": "b23b",
+    "line": "Flowbite Vue (madewithvuejs.com) · https://madewithvuejs.com/flowbite-vue"
+  },
+  {
+    "q": "flowbite",
+    "id": "madewithreactjs-com-billing-sdk/flowbite-react",
+    "grade": 1,
+    "reason": "Directory listing about Flowbite React, a related port.",
+    "round": "b23b",
+    "line": "Flowbite React (madewithreactjs.com) · https://madewithreactjs.com/flowbite-react"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/lightboard",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library overview.",
+    "round": "b23b",
+    "line": "Lightboard (cult-ui.com) · https://www.cult-ui.com/docs/components/lightboard"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/expandable",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library overview.",
+    "round": "b23b",
+    "line": "Expandable (cult-ui.com) · https://www.cult-ui.com/docs/components/expandable"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/timer",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library overview.",
+    "round": "b23b",
+    "line": "Timer (cult-ui.com) · https://www.cult-ui.com/docs/components/timer"
+  },
+  {
+    "q": "cult ui",
+    "id": "www-cult-ui-com/onboarding",
+    "grade": 1,
+    "reason": "Single Cult UI component page, not the library overview.",
+    "round": "b23b",
+    "line": "Onboarding (cult-ui.com) · https://www.cult-ui.com/docs/components/onboarding · also in: ui-beste-co, ui-arctis-sh-motion"
+  },
+  {
+    "q": "lapa ninja",
+    "id": "landing-gallery/flow-ninja",
+    "grade": 0,
+    "reason": "Flow Ninja website entry, unrelated to Lapa Ninja.",
+    "round": "b23b",
+    "line": "Flow Ninja (landing.gallery) · https://www.landing.gallery/websites/flow-ninja"
+  },
+  {
+    "q": "lapa ninja",
+    "id": "polyhaven-com/lapa",
+    "grade": 0,
+    "reason": "Poly Haven 3D asset named Lapa, unrelated to Lapa Ninja.",
+    "round": "b23b",
+    "line": "Lapa (polyhaven.com) · https://polyhaven.com/a/lapa"
+  },
+  {
+    "q": "kart bileşeni",
+    "id": "refframe-com/red-square-profile-card",
+    "grade": 2,
+    "reason": "A profile card component reference, matches card component query.",
+    "round": "b23b",
+    "line": "Red Square Profile Card (refframe.com) · https://refframe.com/reference/red-square-profile-card"
+  }
+]

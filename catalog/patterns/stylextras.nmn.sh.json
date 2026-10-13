@@ -1,0 +1,7 @@
+{
+  "match": "/docs/components/{name}",
+  "urls_from": ["/docs"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "StyleXtras: a shadcn-style component registry documented like the shadcn docs; /docs/components/<name> is one component's docs page (/docs/components/accordion, /docs/components/date-picker). No sitemap (/sitemap.xml 404s); the /docs introduction page carries the plain-HTML sidebar with all 58 component links. /docs/get-started, /docs/learn, /docs/acknowledgements and the theming/dark-mode guide are not components."
+}

@@ -1,0 +1,6 @@
+{
+  "match": ["/glass", "/flags", "/brands"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Reicon (open-source icon library): one item per named pack — /glass (\"Free Glass Vector Icons\"), /flags (\"Free Country Flag SVG Icons\") and /brands (\"Free Social Media & Brand SVG Logos\"). The sitemap's other urls are the single-glyph /icons browser (the entry page), /docs/<framework> install docs and the project's own pages (/packages, /faq, /support, /terms, /privacy, /license), so they are not items."
+}

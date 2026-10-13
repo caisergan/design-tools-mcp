@@ -1,0 +1,4 @@
+{
+  "skip": "single glyphs: IconSax is one set (5,904 icons) browsed through 32 /category/<name> listings; the per-icon links in the served HTML are unrendered template strings (`/`/icon/${icon.name}/…`), so the only item family would be one glyph per page. No sitemap (robots.txt 200 without one).",
+  "status": "hand"
+}

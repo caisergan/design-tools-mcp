@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: pub.dev is the Dart/Flutter package registry (its sitemap.txt alone has 74,578 urls, mostly /documentation/<package>/ API pages and package pages for arbitrary libraries), not a UI or design site",
+  "status": "hand"
+}

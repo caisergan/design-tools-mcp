@@ -1,0 +1,9 @@
+{
+  "match": "/{name}",
+  "exclude": ["/about", "/get-featured", "/terms-service-and-privacy-policy"],
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 3000,
+  "status": "hand",
+  "note": "Abduzeedo is a design blog: one item is one inspiration post about a real project — /brand-identity-studio-arch-digbeth, /stylish-mooncake-gift-box-packaging-design, /editorial-design-top-corner-magazine. 5,307 root slugs are posts; the three non-post root pages (about, get-featured, terms-service-and-privacy-policy) are excluded. The whole family is 5,304 posts — over the 3,000 cap — so max_items keeps the first 3,000 in sitemap order. The sitemap (found via robots.txt, it was missing) also holds 24 /tags/<tag> listings and 14 id-only /node/<id> redirects, which the template does not match. Project names, so tag_names false."
+}
