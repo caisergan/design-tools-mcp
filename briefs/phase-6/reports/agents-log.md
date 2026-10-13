@@ -118,3 +118,5 @@ Still running: none. Phase 6 (6.1–6.7) done.
 | u28 | 28 data loose ends: 58 missing records, `_review.md` 386, gaps queue 53 | `phase8/loose-ends-data` | running | 2026-10-13 | |
 | u29 | 29 ready for agents: text answers, items by id, example previews, access check, search diversity, e2e | `phase8/ready-for-agents` | running | 2026-10-13 | |
 | u30 | 30 page metadata: head crawl of 171,801 url-only items (Part 1), integration after the merges (Part 2) | `phase8/page-metadata` | running | 2026-10-13 | |
+2026-10-13: the owner's rule — per-site probing and interpretation goes to DeepSeek, not Opus. Brief 28's part 3 (gaps queue) handed off mid-run: u28 committed 6 skips + 15 social rows + 1 junk (519c13b) and marked 31 rows on 18 domains `todo-deepseek`; batch 28b (`briefs/phase-8/28b-gaps-batch.md`, method of 23b) launched.
+| g28b | 28b gaps queue rows `todo-deepseek` (18 domains: designspells, typeui, thefwa, tailwindui, fontjoy, uxsnaps …) — omp deepseek-v4.1-flash, thinking max, Chrome session catalog-render-gaps | `phase8/gaps-deepseek` (from `phase8/loose-ends-data` @ 519c13b) | running | 2026-10-13 | |
