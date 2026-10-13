@@ -14,17 +14,29 @@
 //   bun tools/prune.mjs --category components           report one category (taxonomy id)
 //   bun tools/prune.mjs --apply                          write catalog/reachability.json + rebuild
 //   bun tools/prune.mjs --delete [--reasons dead,gated]  also drop them from the catalog
+//   bun tools/prune.mjs --report [--list]                no network: unreadable marks vs what an agent still meets
+//   bun tools/prune.mjs --apply --only <id>[,<id>…]      sweep and mark only these entries (the other marks stay)
 //
+// Requests go through tools/probe.mjs politeFetcher: hosts catalog/scrapling-hosts.json disables are never fetched (their
+// entries are marked bot-walled), robots.txt is read once per host, ≤ 2 requests/s per host, a host is stopped after
+// 3× 403/429 (it then counts as walled), and a url is fetched once per run (pages of one domain share their checks).
 // Marks are the default; --delete is the opt-in hammer. It writes catalog/blocklist.json,
 // which build.mjs honours, and it removes a domain wholesale only when every one of its
 // entries is unreadable.
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, loadJSON, saveJSON, pool, repoParts, resolveItemBase, isGatedResponse } from "./lib.mjs";
+import { FILE, loadJSON, saveJSON, pool, repoParts, itemBaseCandidates, isGatedResponse } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
+import { disabledHost } from "./crawl.mjs";
+import { loadHosts } from "./scrapling-backend.mjs";
+import { politeFetcher } from "./probe.mjs";
+import { ITEMS_DIR } from "./items.mjs";
 
 const UA = "Mozilla/5.0 (compatible; design-tools-mcp/1.0)";
 const TIMEOUT = 15_000;
+// only these answers are read in full (llms.txt, registry and item JSON, README / SKILL.md, robots.txt): a homepage
+// needs its status, and a run keeps every answer for the pages of the same domain
+const KEEP_BODY = /\.(txt|json|md)$/i;
 
 const corpusDir = (it) => {
   if (it.kind === "repo") {
@@ -34,7 +46,7 @@ const corpusDir = (it) => {
   return join(FILE.corpus, "sites", it.domain);
 };
 
-function corpusHit(it) {
+export function corpusHit(it) {
   const dir = corpusDir(it);
   if (!dir || !existsSync(dir)) return null;
   // registry.json alone is only a list of names — the source still has to come over the wire.
@@ -48,6 +60,7 @@ function corpusHit(it) {
   return null;
 }
 
+/** One GET → { status, ok, type, text, challenge } or { status: 0, ok: false, error }. */
 async function fetchText(url) {
   try {
     const res = await fetch(url, {
@@ -56,12 +69,35 @@ async function fetchText(url) {
       signal: AbortSignal.timeout(TIMEOUT),
     });
     const challenge = /challenge/i.test(res.headers.get("cf-mitigated") || "");
-    const body = await res.text().catch(() => "");
-    if (!res.ok) return { status: res.status, ok: false, challenge, body };
-    return { status: res.status, ok: true, body, contentType: res.headers.get("content-type") || "" };
+    const type = res.headers.get("content-type") || "";
+    let text = "";
+    if (KEEP_BODY.test(new URL(url).pathname)) {
+      // a body that never arrives is no answer, not an empty file
+      try {
+        text = await res.text();
+      } catch (e) {
+        return { status: 0, ok: false, error: `body: ${e.name === "TimeoutError" ? "timeout" : "network"}` };
+      }
+    } else await res.body?.cancel().catch(() => {});
+    return { status: res.status, ok: res.ok, challenge, type, text, finalUrl: res.url || url };
   } catch (e) {
     return { status: 0, ok: false, error: e.name === "TimeoutError" ? "timeout" : "network" };
   }
+}
+
+/**
+ * The sweep's fetch: politeFetcher over `get`. A url it did not fetch reads as an answer the old rules understand —
+ * a host stopped after 403/429s (or whose robots.txt answered 403/429/5xx) as that status, a network failure as 0 —
+ * and a refusal (robots.txt, a disabled host) as `refused`, which says nothing about the host.
+ */
+export function sweepFetcher({ get = fetchText, hosts, fetcher } = {}) {
+  const polite = politeFetcher(get, { ...(hosts ? { hosts } : {}), ...(fetcher ? { fetcher } : {}) });
+  return async (url) => {
+    const r = await polite(url);
+    if (r.refused) return { status: 0, ok: false, refused: r.refused, error: r.error };
+    if (r.stopped !== undefined) return { status: r.stopped, ok: false, challenge: r.stopped === 403, error: r.error };
+    return r;
+  };
 }
 
 const isHtml = (body, contentType = "") =>
@@ -70,16 +106,36 @@ const isHtml = (body, contentType = "") =>
 /** A wall, not a 404 page that merely mentions the word "unauthorized" in its HTML shell. */
 const looksGated = (r) => {
   if (r.status === 401) return true;
-  const json = /json/i.test(r.contentType || "") || /^\s*[{[]/.test(r.body || "");
-  return json && isGatedResponse(r.status, r.body);
+  const json = /json/i.test(r.type || "") || /^\s*[{[]/.test(r.text || "");
+  return json && isGatedResponse(r.status, r.text);
 };
 
+/** Where a registry's item JSON lives (lib.mjs resolveItemBase, through the sweep's fetch). */
+async function itemBase(get, indexUrl, first) {
+  for (const base of itemBaseCandidates(indexUrl)) {
+    const r = await get(`${base}/${encodeURIComponent(first)}.json`);
+    if (r.status === 401 || r.status === 403) return { base, gated: r.status };
+    if (!r.ok) {
+      if (looksGated(r)) return { base, gated: r.status };
+      continue;
+    }
+    if (!/json/i.test(r.type || "")) continue;
+    try {
+      return { base, data: JSON.parse(r.text) };
+    } catch {
+      /* try the next layout */
+    }
+  }
+  return null;
+}
+
 /** Registries publish items either inline in the index or as one JSON per item, behind an auth wall or not. */
-async function registryCheck(it) {
+async function registryCheck(it, get) {
   const p = it.probe || {};
   const reg = p.registry || p.registry_index || p.registry_root;
   if (!reg) return null;
-  const idx = await fetchText(reg.url);
+  const idx = await get(reg.url);
+  if (idx.refused) return { state: "unreadable", detail: `${reg.url} -> ${idx.error}` };
   if (!idx.ok)
     return {
       state: idx.challenge || idx.status === 403 ? "challenge" : looksGated(idx) ? "gated" : "dead",
@@ -87,7 +143,7 @@ async function registryCheck(it) {
     };
   let items;
   try {
-    const j = JSON.parse(idx.body);
+    const j = JSON.parse(idx.text);
     items = Array.isArray(j) ? j : j.items || [];
   } catch {
     return { state: "unreadable", detail: `${reg.url} -> not JSON` };
@@ -97,13 +153,13 @@ async function registryCheck(it) {
   if (inline) return { state: "ok", how: "registry inline", detail: `${items.length} items inline` };
   const first = items.find((c) => c?.name)?.name;
   if (!first) return { state: "empty", detail: `${reg.url} -> items carry no name` };
-  const found = await resolveItemBase(reg.url, first, { ua: UA, timeout: TIMEOUT });
+  const found = await itemBase(get, reg.url, first);
   if (found?.data) return { state: "ok", how: "registry item", detail: `${items.length} items, ${first}.json served` };
   if (found?.gated) return { state: "gated", detail: `${first}.json -> HTTP ${found.gated}` };
   return { state: "no-items", detail: `${items.length} items, no public item JSON (${first}.json)` };
 }
 
-async function llmsCheck(it) {
+async function llmsCheck(it, get) {
   const p = it.probe || {};
   const urls = [];
   for (const f of ["llms.txt", "llms-full.txt"]) {
@@ -115,135 +171,249 @@ async function llmsCheck(it) {
   let gated = false;
   let challenge = false;
   for (const url of urls) {
-    const r = await fetchText(url);
-    if (r.ok && r.body.trim() && !isHtml(r.body, r.contentType))
-      return { state: "ok", how: "llms.txt", detail: `${url} (${r.body.length} chars)` };
+    const r = await get(url);
+    if (r.ok && r.text.trim() && !isHtml(r.text, r.type))
+      return { state: "ok", how: "llms.txt", detail: `${url} (${r.text.length} chars)` };
     const wall = !r.ok && looksGated(r);
     if (r.challenge || (!r.ok && r.status === 403 && !wall)) challenge = true;
     if (wall) gated = true;
     detail.push(
-      `${url} -> ${r.ok ? (r.body.trim() ? "html" : "empty") : r.status || r.error}${wall ? " (login/licence)" : challenge && !r.ok ? " (bot challenge)" : ""}`,
+      `${url} -> ${r.ok ? (r.text.trim() ? "html" : "empty") : r.status || r.error}${wall ? " (login/licence)" : challenge && !r.ok ? " (bot challenge)" : ""}`,
     );
   }
   return { state: gated ? "gated" : challenge ? "challenge" : "no-llms", detail: detail.join("; ") };
 }
 
-async function verdict(it) {
+/**
+ * Can the MCP read this entry? `get` is the run's sweepFetcher; a disabled host is walled without a request. An
+ * "unreadable" answer the sweep could not fully check — robots.txt kept it from a url it needed, or the host answered
+ * but one check got no answer (a timeout, a network error, a 429) — is not a re-check: the entry's previous mark
+ * (`it.reach`) stands, returned with `kept: true`. A host that does not answer at all is still `dead`.
+ */
+export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } = {}) {
+  const refused = [];
+  const unanswered = [];
+  const watched = async (url) => {
+    const r = await get(url);
+    if (r.refused === "robots") refused.push(url);
+    else if (!r.refused && (r.status === 0 || r.status === 429)) unanswered.push(url);
+    return r;
+  };
+  const v = await check(it, watched, hosts);
+  if (v.reachable || !it.reach) return v;
+  const why = v.disabled
+    ? "host disabled in catalog/scrapling-hosts.json, never fetched"
+    : refused.length
+    ? `robots.txt disallows ${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1})` : ""}`
+    : unanswered.length && v.reason !== "dead"
+      ? `no answer from ${unanswered[0]}${unanswered.length > 1 ? ` (+${unanswered.length - 1})` : ""}`
+      : null;
+  if (!why) return v;
+  return {
+    reachable: it.reach.ok !== false,
+    ...(it.reach.ok === false ? { reason: it.reach.reason } : { how: it.reach.how }),
+    detail: `not re-checked: ${why}; previous mark kept`,
+    kept: true,
+  };
+}
+
+async function check(it, get, hosts) {
   const local = corpusHit(it);
   if (local) return { reachable: true, how: `corpus:${local}` };
+
+  const off = it.kind === "repo" ? null : disabledHost(it.url, hosts);
+  if (off) return { reachable: false, reason: "bot-walled", detail: `host disabled in catalog/scrapling-hosts.json (${off}) — not fetched`, disabled: true };
 
   const repo = it.kind === "repo" ? repoParts(it.url) : null;
   if (repo) {
     for (const f of ["SKILL.md", "README.md"]) {
       const url = `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/HEAD/${f}`;
-      const r = await fetchText(url);
-      if (r.ok && r.body.trim()) return { reachable: true, how: `repo:${f}` };
+      const r = await get(url);
+      if (r.ok && r.text.trim()) return { reachable: true, how: `repo:${f}` };
     }
   }
 
-  const reg = await registryCheck(it);
+  const reg = await registryCheck(it, get);
   if (reg?.state === "ok") return { reachable: true, how: reg.how, detail: reg.detail };
-  const llms = await llmsCheck(it);
+  const llms = await llmsCheck(it, get);
   if (llms.state === "ok") return { reachable: true, how: llms.how, detail: llms.detail };
 
   const gated = reg?.state === "gated" || llms.state === "gated";
   const challenge = reg?.state === "challenge" || llms.state === "challenge";
-  const home = await fetchText(it.kind === "repo" ? it.url : `https://${it.domain}/`);
-  const gone = home.status === 0 || home.status >= 500;
+  const home = await get(it.kind === "repo" ? it.url : `https://${it.domain}/`);
+  const gone = !home.refused && (home.status === 0 || home.status >= 500);
   const reason = gone ? "dead" : gated ? "gated" : challenge ? "bot-walled" : repo ? "repo-gone" : "no-endpoint";
   const detail = [`home -> ${home.status || home.error}`, reg?.detail, llms?.detail].filter(Boolean).join(" | ");
   return { reachable: false, reason, detail };
 }
 
-const argv = process.argv.slice(2);
-const DELETE = argv.includes("--delete");
-const APPLY = DELETE || argv.includes("--apply");
-const catIdx = argv.indexOf("--category");
-const CATEGORY = catIdx >= 0 ? argv[catIdx + 1] : null;
-const reasonsIdx = argv.indexOf("--reasons");
-const REASONS = reasonsIdx >= 0 ? argv[reasonsIdx + 1].split(",") : null;
+// ---------------------------------------------------------------- what an agent meets (no network)
 
-let items = loadItems();
-if (CATEGORY) items = items.filter((it) => it.categories.includes(CATEGORY));
-console.log(`sweeping ${items.length} entr${items.length === 1 ? "y" : "ies"}${CATEGORY ? ` in "${CATEGORY}"` : ""} …`);
-
-const results = await pool(items, 16, async (it) => ({ it, ...(await verdict(it)) }));
-
-const unreachable = results.filter((r) => !r.reachable);
-const reasons = {};
-for (const r of unreachable) (reasons[r.reason] ||= []).push(r);
-
-console.log(`\nreachable: ${results.length - unreachable.length} · unreachable: ${unreachable.length}`);
-const byCat = {};
-for (const r of unreachable) for (const c of r.it.categories) byCat[c] = (byCat[c] || 0) + 1;
-if (Object.keys(byCat).length) {
-  console.log("\n## unreachable by category");
-  for (const [c, n] of Object.entries(byCat).sort((a, b) => b[1] - a[1])) console.log(`   ${String(n).padStart(4)}  ${c}`);
-}
-for (const [reason, list] of Object.entries(reasons).sort((a, b) => b[1].length - a[1].length)) {
-  console.log(`\n## ${reason} (${list.length})`);
-  for (const r of list.slice(0, 400)) console.log(`   ${r.it.domain}\t${r.it.name}\t${(r.detail || "").slice(0, 150)}`);
-  if (list.length > 400) console.log(`   … +${list.length - 400} more`);
+/** Mapped items per entry id, from catalog/items/<id>.json (the build's item layer). */
+export function itemCounts(dir = ITEMS_DIR) {
+  const counts = new Map();
+  if (!existsSync(dir)) return counts;
+  for (const f of readdirSync(dir)) if (f.endsWith(".json")) counts.set(f.slice(0, -5), loadJSON(join(dir, f))?.count || 0);
+  return counts;
 }
 
-if (!APPLY) {
-  console.log("\ndry run — nothing written. --apply marks the entries, --delete also blocklists them");
-} else {
-  const checkedAt = new Date().toISOString();
-  // 1. marks: every swept entry records what the MCP can (not) get from it.
-  const prevMarks = loadJSON(FILE.reachability)?.items || {};
-  const marks = { ...prevMarks };
-  for (const r of results)
-    marks[r.it.url] = r.reachable
-      ? { ok: true, how: r.how, checked_at: checkedAt }
-      : { ok: false, reason: r.reason, detail: (r.detail || "").slice(0, 300), checked_at: checkedAt };
-  saveJSON(FILE.reachability, {
-    generated_at: checkedAt,
-    criteria:
-      "MCP reachability: corpus copy, repo README/SKILL on raw.githubusercontent.com, shadcn registry item JSON (or inline payload), llms.txt / llms-full.txt as text",
-    items: marks,
-  });
+const bump = (o, k) => (o[k] = (o[k] || 0) + 1);
 
-  // 2. optional removal: --delete turns the marks into a blocklist build.mjs honours.
-  let deleted = 0;
-  if (DELETE) {
-    const drop = unreachable.filter((r) => !REASONS || REASONS.includes(r.reason));
-    const droppedUrls = new Map(drop.map((r) => [r.it.url, r]));
-    // A domain only leaves wholesale when every one of its entries is unreachable; otherwise
-    // the surviving pages keep it in the catalog and only the dead URL goes.
-    const byDomain = new Map();
-    for (const it of items) byDomain.set(it.domain, [...(byDomain.get(it.domain) || []), it]);
-    const fresh = [];
-    for (const [domain, list] of byDomain) {
-      const hits = list.filter((it) => droppedUrls.has(it.url));
-      if (!hits.length) continue;
-      const whole = hits.length === list.length;
-      for (const r of whole ? [hits[0]] : hits)
-        fresh.push({
-          url: r.it.url,
-          domain,
-          scope: whole ? "domain" : "url",
-          name: r.it.name,
-          reason: r.reason,
-          detail: (r.detail || "").slice(0, 300),
-          checked_at: checkedAt,
-        });
+/**
+ * The unreadable marks against what an agent actually meets (MCP-PLAN 6.7). `marked`: reach says unreadable, by reason.
+ * Effective: marked, and no mapped items (search_resources then shows `pages:N`, not `unreadable:`) and no local corpus copy
+ * — by reason, origin (first source), kind and record type. `items(id)` → count, `local(entry)` → truthy when the corpus
+ * holds a copy.
+ */
+export function reachReport(entries, { items = () => 0, local = () => null } = {}) {
+  const marked = {};
+  const by = { reason: {}, origin: {}, kind: {}, type: {} };
+  const list = [];
+  let viaItems = 0;
+  let viaCorpus = 0;
+  for (const e of entries) {
+    if (!e.reach || e.reach.ok !== false) continue;
+    bump(marked, e.reach.reason);
+    if (items(e.id) > 0) {
+      viaItems++;
+      continue;
     }
-    const prev = loadJSON(FILE.blocklist)?.items || [];
-    const merged = new Map(prev.map((b) => [`${b.scope || "domain"}:${b.url}`, b]));
-    for (const f of fresh) merged.set(`${f.scope}:${f.url}`, f);
-    deleted = fresh.length;
-    saveJSON(FILE.blocklist, {
-      generated_at: checkedAt,
-      criteria: "same as reachability.json — entries listed here are removed by build.mjs",
-      items: [...merged.values()].sort((a, b) => a.domain.localeCompare(b.domain)),
-    });
+    if (local(e)) {
+      viaCorpus++;
+      continue;
+    }
+    list.push(e);
+    bump(by.reason, e.reach.reason);
+    bump(by.origin, e.origin);
+    bump(by.kind, e.kind);
+    bump(by.type, e.type || "(no record type)");
+  }
+  const unreadable = Object.values(marked).reduce((a, b) => a + b, 0);
+  return { entries: entries.length, unreadable, marked, viaItems, viaCorpus, effective: list.length, by, list };
+}
+
+/** `--report`: the marks in catalog.json against what an agent meets (catalog/items/, the corpus). No network. */
+function printReport(list) {
+  const entries = loadJSON(FILE.catalog)?.items || [];
+  const counts = itemCounts();
+  const r = reachReport(entries, { items: (id) => counts.get(id) || 0, local: corpusHit });
+  const fmt = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ");
+  console.log(`entries ${r.entries} · marked unreadable ${r.unreadable} (${fmt(r.marked)})`);
+  console.log(`  readable through mapped items ${r.viaItems} · through a local corpus copy ${r.viaCorpus}`);
+  console.log(`effective unreadable ${r.effective} (marked, no mapped items, no corpus copy)`);
+  for (const k of ["reason", "origin", "kind", "type"]) console.log(`  by ${k}: ${fmt(r.by[k])}`);
+  if (list) for (const e of r.list) console.log(`  ${e.reach.reason}\t${e.origin}\t${e.kind}\t${e.type || "-"}\t${e.id}\t${e.url}`);
+}
+
+if (import.meta.main) {
+  const argv = process.argv.slice(2);
+  const DELETE = argv.includes("--delete");
+  const APPLY = DELETE || argv.includes("--apply");
+  const catIdx = argv.indexOf("--category");
+  const CATEGORY = catIdx >= 0 ? argv[catIdx + 1] : null;
+  const reasonsIdx = argv.indexOf("--reasons");
+  const REASONS = reasonsIdx >= 0 ? argv[reasonsIdx + 1].split(",") : null;
+
+  if (argv.includes("--report")) {
+    printReport(argv.includes("--list"));
+    process.exit(0);
   }
 
-  const catalog = render(loadItems());
-  console.log(
-    `\nmarks: ${results.length} entries checked -> catalog/reachability.json (${unreachable.length} unreadable)\n` +
-      (DELETE ? `blocklist: ${deleted} entries dropped -> catalog/blocklist.json\n` : "") +
-      `catalog.json ${catalog.stats.items} items · unreadable ${catalog.stats.unreadable}${DELETE ? ` · pruned ${catalog.stats.pruned}` : ""} · ROUTER.md + llms.txt rebuilt`,
-  );
+  let items = loadItems();
+  if (CATEGORY) items = items.filter((it) => it.categories.includes(CATEGORY));
+  const onlyIdx = argv.indexOf("--only");
+  if (onlyIdx >= 0) {
+    const ids = new Set(argv[onlyIdx + 1].split(","));
+    items = items.filter((it) => ids.has(it.id));
+  }
+  console.log(`sweeping ${items.length} entr${items.length === 1 ? "y" : "ies"}${CATEGORY ? ` in "${CATEGORY}"` : ""} …`);
+
+  const hosts = loadHosts();
+  const get = sweepFetcher({ hosts });
+  const t0 = performance.now();
+  const results = await pool(items, 16, async (it) => ({ it, ...(await verdict(it, { get, hosts })) }));
+  console.log(`swept in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+
+  const unreachable = results.filter((r) => !r.reachable);
+  const reasons = {};
+  for (const r of unreachable) (reasons[r.reason] ||= []).push(r);
+
+  console.log(`\nreachable: ${results.length - unreachable.length} · unreachable: ${unreachable.length}`);
+  const kept = results.filter((r) => r.kept).length;
+  if (kept) console.log(`not re-checked (robots.txt, or a check without an answer on a host that answers), previous mark kept: ${kept}`);
+  const byCat = {};
+  for (const r of unreachable) for (const c of r.it.categories) byCat[c] = (byCat[c] || 0) + 1;
+  if (Object.keys(byCat).length) {
+    console.log("\n## unreachable by category");
+    for (const [c, n] of Object.entries(byCat).sort((a, b) => b[1] - a[1])) console.log(`   ${String(n).padStart(4)}  ${c}`);
+  }
+  for (const [reason, list] of Object.entries(reasons).sort((a, b) => b[1].length - a[1].length)) {
+    console.log(`\n## ${reason} (${list.length})`);
+    for (const r of list.slice(0, 400)) console.log(`   ${r.it.domain}\t${r.it.name}\t${(r.detail || "").slice(0, 150)}`);
+    if (list.length > 400) console.log(`   … +${list.length - 400} more`);
+  }
+
+  if (!APPLY) {
+    console.log("\ndry run — nothing written. --apply marks the entries, --delete also blocklists them");
+  } else {
+    const checkedAt = new Date().toISOString();
+    // 1. marks: every swept entry records what the MCP can (not) get from it.
+    const prevMarks = loadJSON(FILE.reachability)?.items || {};
+    const marks = { ...prevMarks };
+    for (const r of results)
+      marks[r.it.url] = r.kept
+        ? r.it.reach
+        : r.reachable
+        ? { ok: true, how: r.how, checked_at: checkedAt }
+        : { ok: false, reason: r.reason, detail: (r.detail || "").slice(0, 300), checked_at: checkedAt };
+    saveJSON(FILE.reachability, {
+      generated_at: checkedAt,
+      criteria:
+        "MCP reachability: corpus copy, repo README/SKILL on raw.githubusercontent.com, shadcn registry item JSON (or inline payload), llms.txt / llms-full.txt as text",
+      items: marks,
+    });
+
+    // 2. optional removal: --delete turns the marks into a blocklist build.mjs honours.
+    let deleted = 0;
+    if (DELETE) {
+      const drop = unreachable.filter((r) => !REASONS || REASONS.includes(r.reason));
+      const droppedUrls = new Map(drop.map((r) => [r.it.url, r]));
+      // A domain only leaves wholesale when every one of its entries is unreachable; otherwise
+      // the surviving pages keep it in the catalog and only the dead URL goes.
+      const byDomain = new Map();
+      for (const it of items) byDomain.set(it.domain, [...(byDomain.get(it.domain) || []), it]);
+      const fresh = [];
+      for (const [domain, list] of byDomain) {
+        const hits = list.filter((it) => droppedUrls.has(it.url));
+        if (!hits.length) continue;
+        const whole = hits.length === list.length;
+        for (const r of whole ? [hits[0]] : hits)
+          fresh.push({
+            url: r.it.url,
+            domain,
+            scope: whole ? "domain" : "url",
+            name: r.it.name,
+            reason: r.reason,
+            detail: (r.detail || "").slice(0, 300),
+            checked_at: checkedAt,
+          });
+      }
+      const prev = loadJSON(FILE.blocklist)?.items || [];
+      const merged = new Map(prev.map((b) => [`${b.scope || "domain"}:${b.url}`, b]));
+      for (const f of fresh) merged.set(`${f.scope}:${f.url}`, f);
+      deleted = fresh.length;
+      saveJSON(FILE.blocklist, {
+        generated_at: checkedAt,
+        criteria: "same as reachability.json — entries listed here are removed by build.mjs",
+        items: [...merged.values()].sort((a, b) => a.domain.localeCompare(b.domain)),
+      });
+    }
+
+    const catalog = render(loadItems());
+    console.log(
+      `\nmarks: ${results.length} entries checked -> catalog/reachability.json (${unreachable.length} unreadable)\n` +
+        (DELETE ? `blocklist: ${deleted} entries dropped -> catalog/blocklist.json\n` : "") +
+        `catalog.json ${catalog.stats.items} items · unreadable ${catalog.stats.unreadable}${DELETE ? ` · pruned ${catalog.stats.pruned}` : ""} · ROUTER.md + llms.txt rebuilt`,
+    );
+  }
 }

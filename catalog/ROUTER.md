@@ -17,15 +17,15 @@
 
 `catalog/corpus/` holds what was already downloaded — check `catalog/corpus/MANIFEST.md` (one line per file) before pulling anything from the network. `corpus/sites/<domain>/` = llms.txt, registry items, extracted component source; `corpus/repos/<owner>__<repo>/` = README.md / SKILL.md.
 
-> 1391 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
+> 1398 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
 
-## Components & UI kits · `components` (364)
+## Components & UI kits · `components` (365)
 
 - **The Component Gallery** — Reference of 60 interface components from 95 design systems, with 2,671 examples, names, markup a… · https://component.gallery `unreadable:no-endpoint`
 - **21st** — Community registry of 12,000+ React and Tailwind components, templates and themes, installable by… · https://21st.dev `llms.txt skill`
 - **React Bits** — Open-source library of 170+ animated React components, text animations, backgrounds and micro int… · https://reactbits.dev `registry:684 llms.txt`
-- **Aceternity UI** — Library of 112+ animated React components, 170 landing page blocks and 17 Next.js templates built… · https://ui.aceternity.com `registry:278 llms-full`
-- **beUI** — Open-source animated React and Next.js components built with Motion and Tailwind CSS, installed b… · https://beui.dev `registry:120 llms.txt`
+- **Aceternity UI** — Library of 112+ animated React components, 170 landing page blocks and 17 Next.js templates built… · https://ui.aceternity.com `registry:295 llms-full`
+- **beUI** — Open-source animated React and Next.js components built with Motion and Tailwind CSS, installed b… · https://beui.dev `registry:143 llms.txt`
 - **beUI Pro** — Paid library of motion-rich React components, animated blocks and full Next.js landing-page templ… · https://pro.beui.dev `llms-full`
 - **shadcn/ui** — Copy-paste React component collection and registry: 60+ accessible components, blocks, charts and… · https://ui.shadcn.com `registry:63 llms.txt`
 - **Beautiful UI** — 27 copy-paste components for AI-native interfaces: chat, thinking states, streamed text, approval… · https://beautifului.dev `registry:27`
@@ -35,11 +35,11 @@
 - **React Bits Pro** — Premium React and Next.js library: 230 animated components, 300 page blocks, 300 app UI blocks an… · https://pro.reactbits.dev `llms.txt`
 - **Amicro** — React library of micro-interaction, transition and card components, added with the shadcn CLI. · https://amicro.vercel.app `registry:6`
 - **Motion-Primitives** — Open-source React UI kit of 23 copy-paste animated components built with Motion and Tailwind CSS. · https://motion-primitives.com `unreadable:no-endpoint`
-- **Rare UI** — Registry of 24 animated React components — sidebars, drawers, an OTP input, a WebGL orb and more… · https://rareui.com `registry:21 llms.txt`
+- **Rare UI** — Registry of 24 animated React components — sidebars, drawers, an OTP input, a WebGL orb and more… · https://rareui.com `registry:26 llms.txt`
 - **shadcn/ui** — MIT-licensed React component collection added to projects as copy-paste code or shadcn CLI regist… · https://github.com/shadcn-ui/ui `repo`
 - **Great UI** — Fifty copy-paste React components with Tailwind CSS and Motion: transitions, text effects, cards… · https://great-ui.com `registry:49`
 - **AICSS** — Copy-paste UI components for AI agent conversations: thinking states, tool calls, streaming text,… · https://aicss.dev `llms.txt`
-- **coss ui** — 55 accessible React components built on Base UI, documented for developers and AI agents. · https://coss.com/ui `unreadable:no-endpoint`
+- **coss ui** — 55 accessible React components built on Base UI, documented for developers and AI agents. · https://coss.com/ui `llms-full`
 - **React Bits** — Open-source library of 200+ animated React components: text effects, backgrounds, UI pieces and m… · https://github.com/DavidHDev/react-bits `repo`
 - **CSS Button Library** — Library of 99 buttons with pure-CSS hover effects, free to copy as CSS or a coding-agent prompt. · https://animatedbuttons.colorion.co `unreadable:no-endpoint`
 - **Hover.dev** — Animated, copy-paste components and page templates for React and Tailwind CSS, built with Framer… · https://hover.dev `unreadable:no-endpoint`
@@ -48,11 +48,11 @@
 - **Fancy Components** — Copy-paste React components for playful text, cursor, physics and 3D effects. · https://fancycomponents.dev `registry:158 llms.txt`
 - **Flowbite** — Open-source Tailwind CSS component library with 56+ component types, Figma design files, SVG icon… · https://flowbite.com `unreadable:no-endpoint`
 - **Frameblox** — Framer UI kit with 1400+ sections and components, 130+ template pages and a drag-and-drop Framer… · https://frameblox.com `unreadable:no-endpoint`
-- **htmlrev.com** — HTML CSS Website Templates & Themes on HTMLrev · https://htmlrev.com `unreadable:no-endpoint`
+- **htmlrev.com** — HTML CSS Website Templates & Themes on HTMLrev · https://htmlrev.com `unreadable:bot-walled`
 - **Liquid metal** — React component that wraps a button, chip or icon in an animated WebGL liquid-metal ring. · https://metal.jakubantalik.com `unreadable:no-endpoint`
 - **Subscribe (ramofai.com)** — Get your FREE Guide · https://ramofai.com/subscribe `unreadable:no-endpoint`
 - **Beautiful UI** — 27 copy-paste components for AI-native interfaces: chat, thinking states, streamed text, approval… · https://beautiful-ui-five.vercel.app `registry:27`
-- **Bencho** — Library of interactive React UI blocks and micro-interactions, plus 82 UI sounds and a wall of 15… · https://bencho.dev `unreadable:no-endpoint`
+- **Bencho** — Library of interactive React UI blocks and micro-interactions, plus 82 UI sounds and a wall of 15… · https://bencho.dev `llms.txt`
 - **ColorKit** — Color Palettes, Gradients, Inspiration, and Color Tools · https://colorkit.co `unreadable:bot-walled`
 - **daisyUI** — Free Tailwind CSS component library: 68 CSS components, semantic color names, themes and no JavaS… · https://daisyui.com `llms.txt`
 - **free-css.com** — old but gold templates. · https://free-css.com `unreadable:dead`
@@ -66,36 +66,36 @@
 - **AlignUI Pro** — React and Tailwind UI kit with 100+ components, landing-page blocks and sector templates, plus a… · https://pro.alignui.com `unreadable:no-endpoint`
 - **Animated Illustrations · beUI Pro** — 30 animated React illustrations for feature cards, product sections, workflows and empty states. · https://pro.beui.dev/illustrations `llms-full`
 - **Astryx** — Open source React design system with 180+ components, themes, page templates and an agent-ready CLI. · https://astryx.atmeta.com `llms.txt`
-- **BagUi** — Open-source shadcn/ui registry of production-ready components, blocks and sections: navbars, hero… · https://github.com/anelkabag/bag-ui `registry:38 repo`
+- **BagUi** — Open-source shadcn/ui registry of production-ready components, blocks and sections: navbars, hero… · https://github.com/anelkabag/bag-ui `registry:41 repo`
 - **Base UI** — Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI. · https://base-ui.com `llms-full`
 - **bradtraversy/design-resources-for-developers** — Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libr… · https://github.com/bradtraversy/design-resources-for-developers `repo unreadable:repo-gone`
 - **Chart.js** — Open-source JavaScript charting library drawing 8 animated, responsive chart types on HTML5 canvas. · https://chartjs.org `unreadable:no-endpoint`
 - **componentful.com** · https://componentful.com `unreadable:no-endpoint`
-- **Cult UI** — Free MIT-licensed shadcn/ui component library: 154 animated React components plus blocks, templat… · https://www.cult-ui.com `unreadable:no-endpoint`
+- **Cult UI** — Free MIT-licensed shadcn/ui component library: 154 animated React components plus blocks, templat… · https://www.cult-ui.com `registry:307 llms-full`
 - **Design Systems Surf** — Database of real design systems and component references, plus guides, articles and paid products. · https://designsystems.surf `unreadable:no-endpoint`
-- **Free Shadcn UI Components** — Catalog of 1241+ free shadcn/ui components and React examples for Tailwind CSS, browsable by cate… · https://reui.io/components `registry:1728 (some gated) llms-full`
+- **Free Shadcn UI Components** — Catalog of 1241+ free shadcn/ui components and React examples for Tailwind CSS, browsable by cate… · https://reui.io/components `registry:1963 (some gated) llms-full`
 - **Its Hover Icons** — Animated icons that copy-paste into an app or install one by one with the shadcn CLI. · https://itshover.com/icons `registry:263`
 - **Magic UI** — Open-source React components with animated effects for landing pages, installed from a shadcn reg… · https://github.com/magicuidesign/magicui `registry:210 repo`
 - **Mcp (21st.dev)** — install mcp · https://21st.dev/api/mcp `llms.txt skill mcp`
-- **ObsidianUI** — Open-source React component library of animated components, blocks and landing page templates bui… · https://obsidianui.dev `registry:103 llms-full`
+- **ObsidianUI** — Open-source React component library of animated components, blocks and landing page templates bui… · https://obsidianui.dev `registry:74 llms-full`
 - **Spectrum UI** — Open-source React component and block library of 250+ animated, copy-paste parts with shadcn CLI… · https://ui.spectrumhq.in `registry:315 llms-full`
 - **UI Layouts** — Open-source React and Tailwind component library with 300+ copy-paste components, visual effects… · https://www.ui-layouts.com `registry:327 llms-full`
 - **Watermelon** — Design ecosystem for startups: an open-source React UI library plus a design studio, with mobile,… · https://watermelon.sh `unreadable:no-endpoint`
 - **12 Principles of Animation** — Interactive guide to the 12 principles of animation with demos for each principle, aimed at web m… · https://raphaelsalaja.com/library/12-principles-of-animation `unreadable:no-endpoint`
-- **AI Agent Components · beUI** — Animated open-source React components for AI agent interfaces: prompt input, messages, streaming… · https://beui.dev/components/agents `registry:124 llms.txt`
+- **AI Agent Components · beUI** — Animated open-source React components for AI agent interfaces: prompt input, messages, streaming… · https://beui.dev/components/agents `registry:143 llms.txt`
 - **basecn** — shadcn/ui components rebuilt on Base UI, installable from a namespaced registry or copy-paste. · https://basecn.dev `registry:56 llms.txt`
 - **Community UI Components for React & Next.js** — Directory of thousands of community-published React and Next.js components, blocks, shaders and h… · https://21st.dev/community/components `llms.txt skill`
-- **Componentry** — Animated React component library with editable source: text animations, scroll effects, hero back… · https://componentry.dev `registry:55 llms.txt`
+- **Componentry** — Animated React component library with editable source: text animations, scroll effects, hero back… · https://componentry.dev `registry:57 llms.txt`
 - **Components — LINE Design System** — 35 documented UI components from LINE's design system: buttons, tabs, badges, inputs, navbars, dr… · https://designsystem.line.me/LDSG/components `unreadable:bot-walled`
 - **coss ui** — Copy-paste React component library built on Base UI and Tailwind CSS; originui.com now redirects… · https://originui.com `unreadable:no-endpoint`
-- **CSS Design Awards** — Website Awards - Best Web Design Inspiration - CSS Awards · https://cssdesignawards.com `unreadable:no-endpoint`
+- **CSS Design Awards** — Website Awards - Best Web Design Inspiration - CSS Awards · https://cssdesignawards.com `unreadable:bot-walled`
 - **CSSnippets** — Collection of copy-paste UI snippets in HTML, React, CSS and Tailwind CSS: buttons, cards, forms,… · https://cssnippets.shefali.dev `unreadable:no-endpoint`
 - **DesignSystems.one** — Catalogue of 120 real-world design systems with breakdowns, an agent-readiness index and free tok… · https://designsystems.one `registry:4 llms-full`
 - **DialKit** — npm library that mounts live controls in a running app to tune motion, layout, color and animatio… · https://dialkit.dev `unreadable:no-endpoint`
 - **Eldora UI** — 150+ free animated React components and landing-page blocks: text effects, backgrounds, globes, c… · https://eldoraui.site `registry:115 llms-full`
 - **emil-design-eng** — Emil Kowalski's design-engineering skill for AI agents: UI polish, animation decisions, gestures,… · https://ui-skills.com/skills/emilkowalski/emil-design-eng `llms.txt`
 - **EvilCharts** — Animated, interactive chart components for shadcn/ui built on Recharts and Apache ECharts. · https://evilcharts.com `registry:279 llms-full skill`
-- **figcomponents.com** — Figma Components · https://figcomponents.com `unreadable:dead`
+- **figcomponents.com** — Figma Components · https://figcomponents.com `unreadable:no-endpoint`
 - **HeroUI** — Open-source React and React Native component library built on React Aria Components and Tailwind… · https://heroui.com `llms-full`
 - **Hyperiux Vault** — Author page on 21st for Hyperiux Vault: 54 free React and Next.js interaction-effect components,… · https://21st.dev/@hyperiux `llms.txt skill`
 - **HyperUI** — Free, open-source Tailwind CSS v4 components to copy and paste: marketing sections, application U… · https://hyperui.dev `unreadable:no-endpoint`
@@ -103,7 +103,7 @@
 - **KokonutUI** — Free open-source library of 100+ animated React and Tailwind CSS components, installable from a s… · https://kokonutui.com `registry:51 llms-full`
 - **Mantine** — React component library with 120+ components and 70+ hooks, plus form, dates and charts packages… · https://mantine.dev `llms-full`
 - **mapcn** — Copy-paste React map components and blocks built on MapLibre GL, installed with the shadcn CLI. · https://mapcn.dev `registry:9 llms.txt`
-- **MicroKit UI** — 49 free copy-paste microinteractions for React, CSS and Tailwind: animated buttons, hover effects… · https://microkit.co `registry:47 llms.txt`
+- **MicroKit UI** — 49 free copy-paste microinteractions for React, CSS and Tailwind: animated buttons, hover effects… · https://microkit.co `registry:49 llms-full`
 - **moumenlab** — React and Tailwind component lab with 12 copy-paste components, each with a live demo, a blueprin… · https://github.com/moumen-soliman/lab `repo`
 - **Opensource UI** — Free MIT-licensed React and Next.js library of 207+ copy-paste components, from forms and widgets… · https://opensourceui.in `llms.txt`
 - **OpenTUI** — Library for building terminal user interfaces in TypeScript, React or Solid on a native Zig rende… · https://opentui.com `unreadable:no-endpoint`
@@ -111,27 +111,27 @@
 - **Preline UI** — Open-source Tailwind CSS UI library: 1612 components and blocks, templates, plugins and a Figma d… · https://preline.co `unreadable:no-endpoint`
 - **Questionnaire** — A multi-step questionnaire component with single-choice, multiple-choice, freeform and skippable… · https://ui.shadcn.com/docs/components/base/questionnaire `registry:63 llms.txt`
 - **Radix UI** — Open-source React components: unstyled accessible primitives, a styled Themes library, a 15×15 ic… · https://radix-ui.com `unreadable:no-endpoint`
-- **Rare UI Components** — Index of 24 animated React components built with Tailwind and Motion, previewed on hover and inst… · https://rareui.com/components `registry:22 llms.txt`
+- **Rare UI Components** — Index of 24 animated React components built with Tailwind and Motion, previewed on hover and inst… · https://rareui.com/components `registry:26 llms.txt`
 - **React Bits Components** — Index of React Bits' free animated React components — text effects, backgrounds, cards and micro-… · https://reactbits.dev/get-started/index `registry:820 llms.txt`
 - **React Bits Pro Roadmap** — Public roadmap of React Bits Pro: what shipped and what is planned across components, blocks, tem… · https://pro.reactbits.dev/roadmap `llms.txt`
 - **React Flow** — MIT-licensed React library for building node-based UIs: flowcharts, diagrams, workflow and no-cod… · https://reactflow.dev `llms-full`
 - **React Hook Form** — React form library with easy validation, tiny size and no dependencies; works with native HTML in… · https://react-hook-form.com `unreadable:no-endpoint`
-- **React UI Components** — Free copy-paste React and Next.js components and blocks: heroes, backgrounds, text effects, cards… · https://ui.aceternity.com/components `registry:282 llms-full`
+- **React UI Components** — Free copy-paste React and Next.js components and blocks: heroes, backgrounds, text effects, cards… · https://ui.aceternity.com/components `registry:295 llms-full`
 - **Registry Directory** — Directory of community registries for shadcn/ui components and blocks, built into the shadcn CLI. · https://ui.shadcn.com/docs/directory `registry:63 llms.txt`
 - **scroll-fade** — shadcn/ui utility that adds a fade effect to the edges of a scroll container. · https://ui.shadcn.com/docs/utils/scroll-fade `registry:63 llms.txt`
-- **Shadcn UI Kit** — Shadcn/ui kit of admin dashboards, 555 blocks, components, illustrations and Next.js templates, i… · https://shadcnuikit.com `registry:936`
+- **Shadcn UI Kit** — Shadcn/ui kit of admin dashboards, 555 blocks, components, illustrations and Next.js templates, i… · https://shadcnuikit.com `registry:1228 llms-full`
 - **shadcn/ui Create** — Project customizer that builds your own version of shadcn/ui: pick component library, icons, base… · https://ui.shadcn.com/create `registry:63 llms.txt`
 - **ShadcnSpace** — Free and Pro shadcn/ui blocks, components, dashboard layouts and templates for React and Next.js. · https://shadcnspace.com `registry:893 llms.txt`
 - **Simply Buttons** — Specimen lab of live button styles, loaders and states, searchable by name, type or motion, with… · https://simply-buttons.vercel.app `unreadable:no-endpoint`
-- **Svelte Animations** — Animated Svelte 5 component library: 50+ free, open-source effects ported from Magic UI, Spell UI… · https://sv-animations.vercel.app `registry:67`
+- **Svelte Animations** — Animated Svelte 5 component library: 50+ free, open-source effects ported from Magic UI, Spell UI… · https://sv-animations.vercel.app `registry:68`
 - **ThreeUI** — Component library of copy-ready Three.js and WebGL components, animated sections and landing page… · https://threeui.com `unreadable:no-endpoint`
 - **ThreeUI Community** — Open-source Three.js component catalog for React: 3D components, WebGL backgrounds, hero sections… · https://github.com/MengTo/threeui `repo`
 - **Toast** — Unstyled React toast component from Base UI with stacked, anchored, promise and undo toasts. · https://base-ui.com/react/components/toast `llms-full`
 - **TW Components** — Free community repository of 3,000+ copy-paste Tailwind CSS components and templates, tagged by t… · https://tailwindcomponents.com `unreadable:no-endpoint`
 - **UI TripleD** — shadcn/ui and Base UI blocks, motion components and full pages with a Landing Builder, Background… · https://github.com/moumen-soliman/uitripled `repo`
-- **Untitled UI** — Figma UI kit, React component library and icon library for designing and building websites and apps. · https://untitledui.com
-- **VantaUI** — React and Next.js UI library of components, blocks, templates and Figma files, served as a shadcn… · https://vantaui.com `unreadable:no-endpoint`
-- **Watermelon UI** — Open-source React UI platform: components, animated pieces, pre-built blocks, dashboards and temp… · https://ui.watermelon.sh `registry:778 llms.txt`
+- **Untitled UI** — Figma UI kit, React component library and icon library for designing and building websites and apps. · https://untitledui.com `llms.txt`
+- **VantaUI** — React and Next.js UI library of components, blocks, templates and Figma files, served as a shadcn… · https://vantaui.com `llms-full`
+- **Watermelon UI** — Open-source React UI platform: components, animated pieces, pre-built blocks, dashboards and temp… · https://ui.watermelon.sh `registry:1178 llms.txt`
 - **Wensity UI** — React and Next.js component library with animated components, section blocks, templates and a CLI… · https://ui.wensity.com `registry:92 llms-full`
 - **@pierre/diffs** — Open-source library for rendering code diffs on the web, built on Shiki with React and vanilla JS… · https://diffs.com `llms-full`
 - **@pierre/trees** — Open-source file tree rendering library for the web, built for extreme performance on trees of te… · https://trees.software `llms-full`
@@ -139,7 +139,7 @@
 - **8StarLabs UI** — Custom shadcn/ui registry of niche React components: timeline, status monitor, transport badge, f… · https://ui.8starlabs.com `registry:76 llms-full`
 - **AdaptTable** — Headless data table for React and Angular with adapters for Mantine, MUI, Chakra, Ant Design, Rad… · https://github.com/orwa-mahmoud/adapttable `repo`
 - **Agent Elements** — Open-source shadcn registry of 25 React components for agent UIs: chat shell, tool call cards, st… · https://agent-elements.21st.dev `registry:25 llms-full`
-- **Agents UI** — Open-source React + shadcn library for LiveKit voice agents: audio visualizers, control bar, chat… · https://livekit.io/ui `llms.txt`
+- **Agents UI** — Open-source React + shadcn library for LiveKit voice agents: audio visualizers, control bar, chat… · https://livekit.io/ui `llms.txt skill`
 - **Animated Header** — Scroll-aware animated header component for Next.js, built with Tailwind CSS, shadcn/ui and Motion… · https://github.com/mehrdadrafiee/animated-header `repo`
 - **Animated Tabs** — Animated tab component for Next.js built with Tailwind CSS, shadcn/ui and Motion, with smooth ani… · https://github.com/mehrdadrafiee/animated-tabs `repo`
 - **approvals-ui** — shadcn registry of React Flow components for approval workflows: quorum gates, thresholds, policy… · https://approvals-ui.vercel.app `registry:6`
@@ -155,7 +155,7 @@
 - **billui** — Open-source billing UI components for React and shadcn/ui: plan cards, invoice cards, payment met… · https://github.com/commet-labs/billui `repo`
 - **blocks** — Free registry of shadcn/ui blocks for React apps: AI chat, dialogs, stats, tables, login, onboard… · https://github.com/ephraimduncan/blocks `repo`
 - **Bundui** — Tailwind CSS and shadcn/ui component library plus 98 prebuilt blocks for marketing, ecommerce, da… · https://bundui.io `registry:217`
-- **BuouUI** — Tailwind CSS UI library of 100+ animated React components, landing page sections and Next.js temp… · https://buouui.com `unreadable:no-endpoint`
+- **BuouUI** — Tailwind CSS UI library of 100+ animated React components, landing page sections and Next.js temp… · https://buouui.com `llms.txt`
 - **Calendar Date Picker Component** — Calendar date picker component for Next.js projects, designed with shadcn/ui and Radix UI. · https://github.com/sersavan/shadcn-calendar-component `repo`
 - **Calendar Scheduler** — Multi-timezone calendar scheduler for React with month, week, day and agenda views, availability… · https://github.com/gluer-space/calendar `registry:1 repo`
 - **CalendarCN** — Open-source Notion Calendar-inspired calendar component for React with week view, dark mode and m… · https://github.com/vmnog/calendarcn `repo`
@@ -165,7 +165,7 @@
 - **Clerk Elements shadcn/ui Examples (deprecated)** — Deprecated Clerk docs examples composing Clerk Elements with shadcn/ui to build custom sign-in, s… · https://clerk.com/docs/elements/examples/shadcn-ui `registry:12 llms-full skill`
 - **clerk-shadcn-theme** — CSS theme that syncs Clerk's prebuilt components with shadcn/ui styles, with an optional dark mod… · https://github.com/stormynight9/clerk-shadcn-theme `repo`
 - **Componentry** — Animated React UI components — text effects, hero backgrounds, cursor and scroll effects — instal… · https://github.com/harshjdhv/componentry `repo`
-- **Components – Chánh Đại** — 42 copy-paste React components for shadcn/ui: carousels, text effects, menus, testimonials and mo… · https://chanhdai.com/components `registry:67 llms-full`
+- **Components – Chánh Đại** — 42 copy-paste React components for shadcn/ui: carousels, text effects, menus, testimonials and mo… · https://chanhdai.com/components `registry:69 llms-full`
 - **country-state-dropdown** — Country and state dropdown component built with Next.js, Tailwind CSS, shadcn/ui and Zustand. · https://github.com/Jayprecode/country-state-dropdown `repo`
 - **Creatorem UI** — React components that complement shadcn/ui: tour, stepper, quick form, QR code, liquid motion. · https://github.com/creatorem/ui `repo`
 - **Credenza** — Responsive modal for shadcn/ui: a dialog on desktop, a drawer on mobile. · https://github.com/redpangilinan/credenza `registry:1 repo`
@@ -189,11 +189,11 @@
 - **File Vault** — File upload component for React with a Cloudinary upload helper, demoed in a small Next.js app. · https://github.com/ManishBisht777/file-vault `repo`
 - **fixing-accessibility** — Agent skill that audits and fixes HTML accessibility: accessible names, keyboard access, focus, c… · https://ui-skills.com/skills/ibelick/fixing-accessibility `llms.txt`
 - **flightcn** — Flight visualization components for React with prebuilt map blocks, installed from a shadcn regis… · https://flightcn.yencheng.dev `registry:13`
-- **Fluid Functionalism** — Open-source shadcn/ui-compatible components with spring physics and proximity hover, in Radix or… · https://fluid-functionalism.vercel.app `registry:70`
+- **Fluid Functionalism** — Open-source shadcn/ui-compatible components with spring physics and proximity hover, in Radix or… · https://fluid-functionalism.vercel.app `registry:80 llms-full`
 - **Flutter ShadcnUI** — Flutter port of shadcn/ui with 38 shipped widgets, from accordion and dialog to table, tabs and t… · https://github.com/nank1ro/shadcn-ui `repo`
 - **Formcn** — Shadcn form builder: design single or multi-step forms with Zod validation and install the genera… · https://ui.indie-starter.dev/form-builder `unreadable:no-endpoint`
 - **Forui** — Flutter UI widget library inspired by shadcn/ui, with themes, localization, a CLI and a visual th… · https://forui.dev `unreadable:no-endpoint`
-- **framecn** — Video components for React built on Editframe, distributed as shadcn registry items for building… · https://github.com/shadcn-labs/framecn `registry:101 repo`
+- **framecn** — Video components for React built on Editframe, distributed as shadcn registry items for building… · https://github.com/shadcn-labs/framecn `registry:148 repo`
 - **Franken UI** — HTML-first UI component library built on UIkit 3: 60+ copy-paste components, premade pages and a… · https://www.franken-ui.dev `unreadable:no-endpoint`
 - **Full Calendar** — Feature-rich React calendar installable from a shadcn registry, with day, week, month, year and a… · https://github.com/yassir-jeraidi/full-calendar `registry:6 repo`
 - **glasscn-ui** — shadcn/ui component library with glassmorphism variants, extra components and Tailwind theming, p… · https://github.com/itsjavi/glasscn-ui `repo`
@@ -205,7 +205,7 @@
 - **Grid** — An opinionated 12-column grid system for React and Tailwind with type-safe responsive span, gap a… · https://teul.joohyun.dev `unreadable:no-endpoint`
 - **guarahooks** — Copy-paste React hooks library with 50+ hooks, docs and a CLI installer, free and open source. · https://github.com/h3rmel/guarahooks `repo`
 - **Halaska UI** — Single-file React UI kit for AI products: shadcn/ui-parity components plus AI UX patterns and exa… · https://ui.halaska.com `llms.txt`
-- **HextaUI** — React components, hooks and AI blocks for shadcn/ui, built on Base UI with the hard states handled. · https://hextaui.com `registry:139 llms.txt`
+- **HextaUI** — React components, hooks and AI blocks for shadcn/ui, built on Base UI with the hard states handled. · https://hextaui.com `registry:758 llms-full`
 - **Icon Picker** — Icon picker component for React that searches and picks from the Lucide icon set. · https://icon-picker.alan-courtois.fr `unreadable:no-endpoint`
 - **Image Crop Field** — React image upload and crop field built on shadcn/ui, wrapping react-easy-crop and react-image-crop. · https://github.com/JsCodeDevlopment/upload-crop-image `repo`
 - **image-upload-shadcn** — Next.js image upload demo with shadcn/ui that uploads images directly to Cloudinary. · https://github.com/kushagrasarathe/image-upload-shadcn `repo`
@@ -229,7 +229,7 @@
 - **make-interfaces-feel-better** — Agent skill with design engineering principles for polished interfaces: micro-interactions, motio… · https://ui-skills.com/skills/jakubkrehel/make-interfaces-feel-better `llms.txt`
 - **manfromexistence/ui** — Copy-paste React UI kit: components, sidebar and auth blocks, icons, animations and themes built… · https://github.com/manfromexistence/ui `repo`
 - **Manifest UI** — shadcn/ui blocks for building ChatGPT Apps and MCP Apps: 32 components for cards, forms, chat, pa… · https://ui.manifest.build `registry:32`
-- **marmo-ui** — React components for Applications combined with MCP Server · https://github.com/mahmoudilyan/marmoui `repo`
+- **marmo-ui** — React components for Applications combined with MCP Server · https://github.com/mahmoudilyan/marmoui `repo unreadable:repo-gone`
 - **Matsu-theme for shadcn/ui** — Ghibli-inspired theme for shadcn/ui with a watercolor palette, custom fonts and themed component… · https://matsu-theme.vercel.app `unreadable:no-endpoint`
 - **mindmapcn** — Mind map component for React and shadcn/ui projects, built on Mind Elixir with theme-aware stylin… · https://github.com/SSShooter/mindmapcn `registry:1 repo`
 - **Minimal Tiptap Editor** — Rich text editor component for shadcn/ui built on Tiptap, with a configurable toolbar and image u… · https://github.com/Aslam97/shadcn-minimal-tiptap `repo`
@@ -240,7 +240,7 @@
 - **Multi Select** — Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo h… · https://platejs.org/docs/multi-select `registry:324 llms-full`
 - **multi-selection** — Managing multi-selection functionality with highlighter. · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:repo-gone`
 - **MVPBlocks** — Copy-paste UI blocks and templates for Next.js, React and Tailwind CSS, free under the BSD 3-Clau… · https://blocks.mvp-subha.me `llms-full`
-- **MynaUI** — Tailwind CSS and shadcn/ui UI kit: 346 React components plus a matching Figma kit and open-source… · https://mynaui.com `registry:346`
+- **MynaUI** — Tailwind CSS and shadcn/ui UI kit: 346 React components plus a matching Figma kit and open-source… · https://mynaui.com `registry:346 llms.txt`
 - **nativecn-ui** — Copy-paste React Native components for Expo with NativeWind, CSS variables and built-in dark mode. · https://github.com/Mobilecn-UI/nativecn-ui `repo`
 - **NeoBrutalism** — Neobrutalist React UI library with 57 components, 158 blocks, templates, a theme builder and a Fi… · https://retroui.dev `registry:54 llms.txt`
 - **Neobrutalism components** — Neobrutalism-styled React component library on shadcn/ui and Base UI — 64 components, charts and… · https://github.com/ekmas/neobrutalism-components `registry:111 repo`
@@ -251,7 +251,7 @@
 - **Niko Table** — Shadcn-compatible React data table registry built on TanStack Table, installed piece by piece. · https://niko-table.com `registry:34 llms.txt`
 - **Novel** — Notion-style WYSIWYG editor for React with AI-powered autocompletions, built on Tiptap. · https://github.com/steven-tey/novel `repo`
 - **Nyxb UI** — Archived component library combining shadcn/ui and MagicUI: 150+ free React components with Tailw… · https://github.com/nyxb-ui/ui `repo`
-- **ogimagecn** — Open Graph image components and blocks for React, rendered to PNG with Satori through next/og. · https://github.com/shadcn-labs/ogimagecn `registry:22 repo`
+- **ogimagecn** — Open Graph image components and blocks for React, rendered to PNG with Satori through next/og. · https://github.com/shadcn-labs/ogimagecn `registry:28 repo`
 - **Onborda** — Lightweight onboarding and product tour flow for Next.js, animated with Framer Motion and styled… · https://github.com/uixmat/onborda `repo`
 - **OTF Components** — Catalog of 109 cross-platform UI components (90 web, 19 React Native) with live previews; free SD… · https://otf-kit.dev/components `llms.txt`
 - **ouroboros-ui** — Token-first Rust/egui port of the shadcn/ui design language, with 60+ components and build-enforc… · https://github.com/Type-zero-labs/ouroboros-ui `repo`
@@ -262,11 +262,12 @@
 - **Pittaya UI** — Open-source React component library built with TypeScript, Tailwind CSS, shadcn/ui and Radix UI. · https://github.com/pittaya-ui/ui-kit `repo`
 - **Planner** — Copy-in React scheduling component with day/week/month/year views, resource management and drag-a… · https://github.com/UretzkyZvi/planner `repo`
 - **Plate** — Open-source React rich-text editor framework: headless slate plugins, Radix primitives and shadcn… · https://github.com/udecode/plate `repo`
+- **Plate** — Rich-text editor framework for React, with a shadcn registry of editor components and plugins. · https://platejs.org `registry:324 llms-full`
 - **ProgressButton** — React button component that shows manual or automatic progress with success and error states, bui… · https://github.com/tomredman/ProgressButton `repo`
 - **React Confirm Dialog** — Promise-based confirm dialog for React, built on Radix Alert Dialog and styled with Tailwind CSS v4. · https://github.com/Aslam97/react-confirm-dialog `repo`
 - **React Event Calendar** — Event calendar component for React with day, week, month and agenda views, built on shadcn/ui. · https://shadcn-event-calendar.vercel.app `unreadable:no-endpoint`
 - **React Fancy Switch** — Animated, accessible switch and segmented control component for React, shipped as @omit/react-fan… · https://github.com/Aslam97/react-fancy-switch `repo`
-- **React Highlight Popover** — Headless React component that shows a popover when text is selected, with placement and collision… · https://react-highlight-popover.omsimos.com `unreadable:no-endpoint`
+- **React Highlight Popover** — Headless React component that shows a popover when text is selected, with placement and collision… · https://react-highlight-popover.omsimos.com `llms-full`
 - **React Native Reusables** — React Native port of shadcn/ui for Expo, styled with NativeWind or Uniwind and distributed as ope… · https://github.com/mrzachnugent/react-native-reusables `repo`
 - **React PDF Flipbook Viewer** — React and Next.js PDF viewer that renders a document as an interactive flipbook with zoom, pan, f… · https://github.com/mohitkumawat310/react-pdf-flipbook-viewer `repo`
 - **React Vibe** — Motion-first React components, UI blocks and dashboard systems built with Framer Motion and Tailw… · https://reactvibe.com `unreadable:no-endpoint`
@@ -276,7 +277,7 @@
 - **react-select with shadcn/ui** — Gist of a react-select wrapper restyled with shadcn/ui class names, plus custom option and indica… · https://gist.github.com/ilkou/7bf2dbd42a7faf70053b43034fc4b5a4 `llms-full`
 - **React/ShadCN Calendar** — Full calendar component for React apps and dashboards with day, week and month views, event dialo… · https://github.com/charlietlamb/calendar `repo`
 - **Recursive dnd-kit Kanban Board Example** — Next.js Kanban board example that generates its drag-and-drop columns recursively, built with @dn… · https://github.com/mehrdadrafiee/recursive-dnd-kanban-board `repo`
-- **ReUI** — Shadcn registry with 1,241 free React and Tailwind component examples, 636 pro blocks, 667 icons,… · https://reui.io `registry:1728 (some gated) llms-full`
+- **ReUI** — Shadcn registry with 1,241 free React and Tailwind component examples, 636 pro blocks, 667 icons,… · https://reui.io `registry:1963 (some gated) llms-full`
 - **Rivelle** — Open-source shadcn registry of 55 React primitives, 11 motion effects and 8 blocks that installs… · https://github.com/w3cproject/rivelle-ui `registry:83 repo`
 - **SaladUI** — Phoenix LiveView component library inspired by shadcn/ui, usable as a package or copied in as edi… · https://github.com/bluzky/salad_ui `repo`
 - **SCIFICN/UI** — Retro sci-fi React component library with phosphor-terminal styling, copy-paste components and th… · https://github.com/baxy5/scificn-ui `repo`
@@ -295,7 +296,7 @@
 - **Shadcn Hooks** — Collection of 58 TypeScript-first React hooks built in the shadcn style, installed via the shadcn… · https://shadcn-hooks.com `registry:58 llms-full`
 - **Shadcn Linear Combobox** — A shadcn/ui recreation of the combobox Linear uses to set a task's priority. · https://github.com/damianricobelli/shadcn-linear-combobox `repo`
 - **Shadcn Link Pagination** — Demo of shadcn pagination navigating with Next.js links and URL search params, with page-size opt… · https://shadcn-next-link-pagination.vercel.app `unreadable:no-endpoint`
-- **shadcn map** — A map component for shadcn/ui built on Leaflet and React Leaflet, with 32 usage examples. · https://shadcn-map.vercel.app `registry:32`
+- **shadcn map** — A map component for shadcn/ui built on Leaflet and React Leaflet, with 32 usage examples. · https://shadcn-map.vercel.app `registry:33`
 - **Shadcn MultiSelect** — Searchable multi-select component for shadcn/ui React projects with grouped options and keyboard… · https://github.com/sersavan/shadcn-multi-select-component `repo`
 - **Shadcn Number Scrubber** — Draggable numeric input for React that adjusts its value by dragging horizontally, styled for sha… · https://github.com/camwebby/shadcn-react-number-scrubber `repo`
 - **Shadcn Packaged** — npm package that exports all shadcn/ui components, hooks and utils with TypeScript declarations,… · https://github.com/anuoua/shadcn-packaged `repo`
@@ -321,7 +322,7 @@
 - **shadcn-solid** — Community SolidJS port of shadcn/ui: copy-paste components built on Kobalte UI, with docs and a CLI. · https://github.com/hngngn/shadcn-solid `repo`
 - **shadcn-stacked-progress-bar** — Composable stacked progress bar for shadcn/ui that shows multiple statuses in one track, with leg… · https://github.com/JoachimBrasier/shadcn-stacked-progress-bar `registry:1 repo`
 - **shadcn-svelte** — Community Svelte port of shadcn/ui: copy-paste components built with Bits UI and Tailwind CSS. · https://github.com/huntabyte/shadcn-svelte `repo`
-- **shadcn-templ** — Go and templ port of shadcn/ui, distributed as copy-paste code through a CLI and shadcn-format re… · https://github.com/axadrn/shadcn-templ `registry:83 repo`
+- **shadcn-templ** — Go and templ port of shadcn/ui, distributed as copy-paste code through a CLI and shadcn-format re… · https://github.com/axadrn/shadcn-templ `registry:94 repo`
 - **shadcn-ui expansions** — 14 extra shadcn/ui components: multiple selector, loading button, infinite scroll, datetime picke… · https://github.com/hsuanyi-chou/shadcn-ui-expansions `repo`
 - **shadcn-ui-storybook (fellipeutaka)** — All shadcn/ui components registered in the storybook by fellipeutaka. · https://fellipeutaka-ui.vercel.app/?path=/docs/components-accordion--docs `unreadable:no-endpoint`
 - **shadcn-ui-templates** — Free & Premium templates collection. · https://shadcnui-templates.com `unreadable:dead`
@@ -333,18 +334,18 @@
 - **shadcn/ui on Rails** — Ruby port of shadcn/ui: 32 copy-paste components for Rails, installed via a gem or by hand. · https://github.com/aviflombaum/shadcn-rails `repo`
 - **shadcn/ui Resizable Sidebar** — Drag-to-resize shadcn/ui sidebar with persisted width, rail-click collapse and Cmd/Ctrl+B toggle. · https://github.com/lumpinif/drag-to-resize-sidebar `repo`
 - **shadcn/ui sidebar** — Retractable Next.js sidebar for shadcn/ui with mini and wide states, collapsible submenus and a m… · https://github.com/salimi-my/shadcn-ui-sidebar `repo`
-- **shadcncraft** — Component library page of shadcncraft, filtered to the free shadcn/ui components and blocks for R… · https://shadcncraft.com/components?filter=free `registry:268 llms-full`
+- **shadcncraft** — Component library page of shadcncraft, filtered to the free shadcn/ui components and blocks for R… · https://shadcncraft.com/components?filter=free `registry:300 llms-full`
 - **Shadcnexamples** — Library of 83 ready-to-use shadcn/ui blocks and examples in React, Vue and Svelte. · https://shadcnexamples.com `registry:70`
 - **ShadUI** — Avalonia UI library for .NET inspired by shadcn/ui, with themes, dialogs, toasts and a composable… · https://github.com/accntech/shad-ui `repo`
 - **shuip** — Docs for shuip, business-ready React form and dialog components built on shadcn/ui for Next.js apps. · https://shuip.plvo.dev/docs `registry:53`
 - **siddz-ui** — Ten free copy-paste React components with Tailwind CSS: text effects, command palette, tabs, marq… · https://siddz.com/components `unreadable:no-endpoint`
 - **Simple Image Uploader** — Copy-paste image uploader form component for React, built on shadcn/ui with zod, react-dropzone a… · https://simple-image-uploader-bice.vercel.app `unreadable:no-endpoint`
-- **simple-ai** — Shadcn registry of agent chat examples — a complete chat page plus chat input, tool and work-fold… · https://simple-ai.dev `registry:77`
+- **simple-ai** — Shadcn registry of agent chat examples — a complete chat page plus chat input, tool and work-fold… · https://simple-ai.dev `registry:6 llms-full`
 - **SimpleKit** — Responsive connect-wallet and account component for React built on Wagmi and shadcn/ui. · https://github.com/vaunblu/SimpleKit `repo`
 - **SolanAuth** — Responsive Solana wallet sign-in and account modal for Next.js, built on @solana/web3.js with Nex… · https://solanauth.vercel.app `unreadable:no-endpoint`
 - **Sortable** — Headless sortable component built with shadcn/ui, Radix UI and dnd-kit, for lists, forms and tables. · https://github.com/sadmann7/sortable `repo`
 - **spartan** — Angular port of shadcn/ui: 55+ accessible headless primitives plus copy-paste styled components,… · https://github.com/goetzrobin/spartan `repo`
-- **Spectrum UI** — Copy-paste library of 250+ animated React components, blocks and templates built on shadcn/ui and… · https://github.com/arihantcodes/spectrum-ui `registry:290 repo`
+- **Spectrum UI** — Copy-paste library of 250+ animated React components, blocks and templates built on shadcn/ui and… · https://github.com/arihantcodes/spectrum-ui `registry:315 repo`
 - **stackzero/commerce-ui** — Copy-paste e-commerce components, blocks and examples for React, Next.js, Tailwind CSS and shadcn… · https://github.com/stackzero-labs/ui `repo`
 - **Stateful Button for shadcn/ui** — shadcn/ui button component with spinner and progress modes that shows idle, loading, success and… · https://github.com/nanyx95/Stateful-Button-React `registry:1 repo`
 - **Stepperize** — Type-safe React toolkit for step-by-step workflows: stepper state, navigation and unstyled primit… · https://github.com/damianricobelli/stepperize `repo`
@@ -357,7 +358,7 @@
 - **Svelte QBlocks** — Free shadcn-svelte blocks for Svelte 5: accordions, alert dialogs, avatars, banners, buttons, inp… · https://sv-particles.vercel.app `unreadable:no-endpoint`
 - **swiftcn-ui** — Copy-paste SwiftUI component library inspired by shadcn/ui, with light and dark themes. · https://github.com/Mobilecn-UI/swiftcn-ui `repo`
 - **Sysinfocus simple/ui** — Blazor component library inspired by shadcn/ui, with 70+ components and a live example page for e… · https://sysinfocus.github.io/shadcn-inspired `unreadable:no-endpoint`
-- **tablecn** — Data table and data grid components for shadcn/ui with server-side sorting, filtering, pagination… · https://github.com/sadmann7/shadcn-table `registry:13 repo`
+- **tablecn** — Data table and data grid components for shadcn/ui with server-side sorting, filtering, pagination… · https://github.com/sadmann7/shadcn-table `registry:15 repo`
 - **TableCraft** — Drizzle ORM table engine plus a React data table component on TanStack Table and shadcn/ui; colum… · https://github.com/jacksonkasi1/TableCraft `repo`
 - **tanstack-ui-table** — Enhanced React data table component built with shadcn/ui and @tanstack/react-table: sorting, filt… · https://github.com/drefahl/tanstack-ui-table `repo`
 - **termcn** — 344 copy-paste terminal UI components for React, built on Ink and OpenTUI and installed through a… · https://termcn.vercel.app `registry:344 llms-full`
@@ -376,10 +377,10 @@
 - **ui.inference.sh** — shadcn registry of React components for AI agents and chatbots: agent chat, A2UI widgets, tool ap… · https://ui.inference.sh `registry:14`
 - **UIAble** — Shadcn-based UI system with 779+ components, 393+ blocks, 6 templates and 3 admin dashboards for… · https://uiable.com `registry:829`
 - **UIAble** — Open-source React component library and block set extending shadcn/ui with a vivid design system,… · https://github.com/codedthemes/uiable `registry:? repo`
-- **useLayouts** — Free animated React components and micro-interactions built with Framer Motion and Tailwind CSS,… · https://uselayouts.com `registry:26`
+- **useLayouts** — Free animated React components and micro-interactions built with Framer Motion and Tailwind CSS,… · https://uselayouts.com `registry:64`
 - **useModalControlQuery** — Hook that opens and closes shadcn modal components through URL query params. · https://shadcn.davidsling.in/hooks/use-modal-control-query `unreadable:no-endpoint`
-- **Vaul** — Drawer component for React, published on npm as vaul, with a docs and demo site at vaul.emilkowal… · https://vaul.emilkowal.ski `unreadable:no-endpoint`
-- **Vengeance UI** — Animated React component library for landing pages and marketing sites, distributed as shadcn reg… · https://www.vengenceui.com `registry:132`
+- **Vaul** — Drawer component for React, published on npm as vaul, with a docs and demo site at vaul.emilkowal… · https://vaul.emilkowal.ski `unreadable:dead`
+- **Vengeance UI** — Animated React component library for landing pages and marketing sites, distributed as shadcn reg… · https://www.vengenceui.com `registry:134`
 - **Vyoma UI** — React component library built on shadcn/ui with animated components, AI chat inputs, text animati… · https://vyomaui.design `unreadable:no-endpoint`
 - **w3-kit** — React component library of 27 web3 UI components and 12 primitives for wallets, DeFi, NFTs and tr… · https://github.com/w3-kit/ui `registry:29 repo`
 - **warcraftcn** — Copy-paste UI components styled after the classic Warcraft III RTS interface. · https://www.warcraftcn.com `registry:16 llms-full`
@@ -396,7 +397,7 @@
 - **Jiro** — Library of 1,200+ website section and full-page template designs, each with a copy-paste prompt f… · https://jiro.build `unreadable:no-endpoint`
 - **Unsection** — Gallery of website sections from real sites — heroes, pricing, testimonials, navbars and more, br… · https://unsection.com `unreadable:no-endpoint`
 - **MotionSites** — Prompt library for AI website builders: hero and page-section prompts, animated backgrounds, grad… · https://motionsites.ai `llms.txt`
-- **Gridddy** — Curated gallery of 42 pre-footer call-to-action sections from real websites, collected for design… · https://gridddy.framer.website `unreadable:no-endpoint`
+- **Gridddy** — Curated gallery of 42 pre-footer call-to-action sections from real websites, collected for design… · https://gridddy.framer.website `unreadable:dead`
 - **VibePrompt** — Library of 286 UI section prompts with Tailwind CSS code, grouped into 15 section categories. · https://vibeprompts.dev `unreadable:no-endpoint`
 - **Shadcn Studio** — Shadcn/ui blocks, components and templates: 1000+ blocks, 1000+ components with Base UI and Radix… · https://shadcnstudio.com `llms.txt`
 - **Shadcnblocks** — Paid shadcn/ui library of 2,150 page blocks and 2,151 components, with templates, themes, Figma a… · https://www.shadcnblocks.com `registry:4171 (some gated) unreadable:gated`
@@ -410,7 +411,7 @@
 - **Pricing Page made with Shadcn UI** — Customizable shadcn/ui pricing page section for Next.js 14 with three plans, a monthly/yearly tog… · https://github.com/m4nute/pricing-page-shadcn `repo`
 - **SaaS Blocks Kit** — 10 production-ready SaaS landing page sections built with Next.js 15, shadcn/ui and Tailwind CSS… · https://github.com/SekmenAhmet/saas-blocks-kit `repo`
 - **Shadcn Pricing Page** — Responsive pricing section for Next.js with monthly/yearly toggle, tiered cards and animated pric… · https://github.com/aymanch-03/shadcn-pricing-page `repo`
-- **Shadcn UI Blocks** — Catalog of 3,913 shadcn/ui blocks plus templates, 99 Open Graph image templates, a page Designer… · https://shadcn-ui-blocks.vercel.app `registry:4002 (some gated) llms-full`
+- **Shadcn UI Blocks** — Catalog of 3,913 shadcn/ui blocks plus templates, 99 Open Graph image templates, a page Designer… · https://shadcn-ui-blocks.vercel.app `registry:4017 (some gated) llms-full`
 - **shadcn/ui Blocks** — Official shadcn/ui building blocks: dashboard, sidebar, login and signup layouts to copy into Rea… · https://ui.shadcn.com/blocks `registry:63 llms.txt`
 - **Shadcnship** — Shadcn/ui block registry with 60+ responsive landing-page and SaaS blocks for Next.js. · https://github.com/arnaudvolp/shadcnship `registry:69 repo`
 - **ShadcnStore** — Marketplace of 269 shadcn/ui blocks across 39 sections, with premium Next.js templates and a Figm… · https://shadcnstore.com `registry:274 llms.txt`
@@ -419,9 +420,9 @@
 
 ## Inspiration & galleries · `inspiration` (125)
 
-- **Rebrand Gallery** — Curated gallery of 700+ rebrand projects with reveal videos, bentos and shots, tagged by typeface… · https://rebrand.gallery `unreadable:no-endpoint`
+- **Rebrand Gallery** — Curated gallery of 700+ rebrand projects with reveal videos, bentos and shots, tagged by typeface… · https://rebrand.gallery `llms-full`
 - **Curated** — Gallery of hand-picked live websites and landing-page sections, filterable by industry, style and… · https://curated.design `unreadable:no-endpoint`
-- **saaspo.com** — Best SaaS Website Designs · https://saaspo.com `unreadable:no-endpoint`
+- **saaspo.com** — Best SaaS Website Designs · https://saaspo.com `unreadable:bot-walled`
 - **Mobbin** — Searchable library of 621,500 screens, flows and sections from real mobile and web apps. · https://mobbin.com `llms-full`
 - **landing.love** — Gallery of 2,150+ landing page and website designs, each captured as a full-page video recording… · https://landing.love `llms.txt`
 - **Recent** — Curated design inspiration gallery of 1,100+ websites, app screenshots, OG images, app icons and… · https://recent.design `unreadable:no-endpoint`
@@ -440,7 +441,7 @@
 - **uxsnaps.com** — Breakdowns · https://uxsnaps.com `unreadable:no-endpoint`
 - **Cosmos** — Visual inspiration and moodboarding app: save images and links, search by color and get AI captions. · https://cosmos.so `llms.txt`
 - **Visual Journal** — Blog curating branding, editorial and graphic design projects from studios around the world. · https://visualjournal.it `unreadable:no-endpoint`
-- **loadmo.re** — Curated archive of distinctive, experimental mobile websites, browsable by tags like 3D, editoria… · https://loadmo.re `unreadable:no-endpoint`
+- **loadmo.re** — Curated archive of distinctive, experimental mobile websites, browsable by tags like 3D, editoria… · https://loadmo.re `unreadable:dead`
 - **Page Flows** — Library of 100,000+ app screens and 20,000+ recorded user flows from real products, annotated ste… · https://pageflows.com `unreadable:no-endpoint`
 - **SaaSFrame** — UX & UI Design Examples Library for SaaS Websites and Interfaces · https://saasframe.io `unreadable:no-endpoint`
 - **Siteinspire** — Web design inspiration gallery with over 10,000 hand-curated websites, organised by style, type a… · https://siteinspire.com `llms-full`
@@ -453,7 +454,7 @@
 - **Logo System** — Free logo inspiration gallery: 1,300+ logos, wordmarks, symbols and 100+ animated logos, with AI… · https://logosystem.co `llms.txt`
 - **OGimage.gallery** — Gallery of 844 hand-picked Open Graph images from real websites, browsable by industry category a… · https://ogimage.gallery `unreadable:no-endpoint`
 - **Pinterest** — Pinterest · https://pinterest.com `unreadable:no-endpoint`
-- **prettyfolio.com** — Result Toto Macau 2026: Data Macau Pools - Pengeluaran Macau Hari Ini - Angka Keluaran Live Draw… · https://prettyfolio.com `unreadable:no-endpoint`
+- **prettyfolio.com** — Result Toto Macau 2026: Data Macau Pools - Pengeluaran Macau Hari Ini - Angka Keluaran Live Draw… · https://prettyfolio.com `unreadable:dead`
 - **BP&O** — Blog reviewing logo, brand identity and packaging design, with browsable archives of logos, poste… · https://bpando.org `llms.txt`
 - **brandarchive.xyz** · https://brandarchive.xyz `unreadable:no-endpoint`
 - **dribbble.com** — 🔹Dribbble UI Space · https://dribbble.com `unreadable:no-endpoint`
@@ -474,7 +475,7 @@
 - **H1 Gallery** — Gallery of marketing headlines (H1s) from live websites, with a weekly email roundup of new picks. · https://h1gallery.com `unreadable:no-endpoint`
 - **Landing.Gallery** — Curated library of 1,800+ real landing-page screenshots with desktop and mobile views. · https://landing.gallery `llms.txt`
 - **Landingfolio** — Landing page design inspiration plus a section and component library for Tailwind, Webflow and Fi… · https://landingfolio.com `unreadable:no-endpoint`
-- **Uiland** — Library of 200,000+ screenshots and flow videos from 877 real apps and web products, searchable b… · https://uiland.design
+- **Uiland** — Library of 200,000+ screenshots and flow videos from 877 real apps and web products, searchable b… · https://uiland.design `llms.txt`
 - **Admire The Web** — Gallery of 2,982 curated website designs with category and colour filters, updated daily. · https://admiretheweb.com `unreadable:no-endpoint`
 - **Components** — Index of interface component types with definitions, alternate names and counts of design-system… · https://component.gallery/components `unreadable:no-endpoint`
 - **Layers** — Community showcase where designers post their work, with a designer directory and a design job bo… · https://layers.to `unreadable:no-endpoint`
@@ -496,7 +497,7 @@
 - **Umanmade** — Curated directory of human-made design and code: websites, UI, motion, 3D, branding and illustrat… · https://umanmade.com `unreadable:no-endpoint`
 - **Varchive** — AI news digest biased toward design, plus a gallery of AI-assisted work and a list of tools for b… · https://varchive.ai `unreadable:no-endpoint`
 - **Webpo** — Curated archive of 511 real website designs with screenshots, filterable by stack, category and s… · https://webpo.space `unreadable:no-endpoint`
-- **websitevice.com** — Website Examples for Design Inspiration on Websitevice · https://websitevice.com `unreadable:no-endpoint`
+- **websitevice.com** — Website Examples for Design Inspiration on Websitevice · https://websitevice.com `unreadable:bot-walled`
 - **Annual Report Archive** — Searchable archive of 3,002 vintage corporate annual report covers from 1945–2023, also served as… · https://annualreport.gallery `llms.txt`
 - **appshots.design** — Ios/Android/ Web App Inspiration · https://appshots.design `unreadable:no-endpoint`
 - **before** — Gallery of App Store screenshot designs, onboarding flows, paywalls and icons from iPhone and Mac… · https://before.click `unreadable:no-endpoint`
@@ -510,7 +511,7 @@
 - **Gallereee** — Curated gallery of portfolio websites from indie creatives and studios, filterable by portfolio t… · https://gallereee.com `llms.txt`
 - **Landings** — Screenshot gallery of 385+ landing page examples from leading companies, browsable by stack and c… · https://landings.dev `unreadable:no-endpoint`
 - **Mobbin** — Design reference library of real app and website screenshots: browse screens, flows, animations a… · https://mobbin.design `llms-full`
-- **MotionVault** — Multilingual gallery of UI, motion, branding and product design work from creators on X, browsabl… · https://design-on-x.com `unreadable:no-endpoint`
+- **MotionVault** — Multilingual gallery of UI, motion, branding and product design work from creators on X, browsabl… · https://design-on-x.com `llms-full`
 - **Really Good Emails** — Gallery of 19,000+ curated real-brand emails plus free HTML email templates and an email design t… · https://reallygoodemails.com `llms.txt`
 - **Save.design** — Website design inspiration gallery with tech-stack detection, plus a workspace to save and organi… · https://save.design `unreadable:no-endpoint`
 - **ScreensDesign** — Gallery of App Store screenshots from top iOS apps for marketing and design inspiration. · https://scrnshts.club `unreadable:no-endpoint`
@@ -520,7 +521,7 @@
 - **Uiinspoo** — Curated gallery of UI design screenshots and motion UI, browsable by 222 categories and by designer. · https://uiinspoo.com `llms-full`
 - **Anish Shobith P S** — Portfolio site of a software developer: projects with stack tags, blog, resume and a signable gue… · https://anishshobithps.com `llms.txt`
 - **Apiary Studio — Honeycomb Navigation** — Site navigation concept where a honeycomb of hexagonal cells replaces the menu bar; move across t… · https://miaai-lab.github.io/Fable-5.1-100-HTML-Files/044-honeycomb-hex-nav.html `unreadable:no-endpoint`
-- **Awwwards Collections** — 99 themed collections of websites curated by the Awwwards account, from loading animations to foo… · https://awwwards.com/awwwards/colle `llms.txt`
+- **Awwwards Collections** — 99 themed collections of websites curated by the Awwwards account, from loading animations to foo… · https://awwwards.com/awwwards/collections `llms.txt`
 - **birobirobiro** — Personal portfolio of front-end developer and content creator João Inácio, with projects, setup,… · https://birobirobiro.dev `unreadable:no-endpoint`
 - **Built by Designers** — Showcase of 149 apps, tools, websites and experiments designed and shipped by designers. · https://builtbydesigners.com `unreadable:no-endpoint`
 - **Devfolios** — Community gallery of developer portfolios from around the web, browsable for design inspiration. · https://devfolios-one.vercel.app `unreadable:no-endpoint`
@@ -545,7 +546,7 @@
 - **swajp** — Portfolio of a Czech full stack developer: a project case study, featured projects, about and blog. · https://swajp.me `unreadable:no-endpoint`
 - **Windows 11** — In-browser recreation of the Windows 11 desktop: lock screen, desktop and draggable, resizable ap… · https://win11.oimmi.com `unreadable:no-endpoint`
 
-## Templates & boilerplates · `templates` (93)
+## Templates & boilerplates · `templates` (94)
 
 - **Scrolltide** — Library of 117 scroll-driven landing page templates with the AI prompts and source code that buil… · https://scrolltide.co `unreadable:no-endpoint`
 - **GetLayers AI** — Prompt-first library of web assets: 49 templates, 114 3D WebGL scenes, 78 backgrounds, 10 animate… · https://getlayers.ai `llms.txt`
@@ -570,7 +571,7 @@
 - **create-next-shadcn-kit** — CLI that scaffolds a Next.js app with shadcn/ui, Tailwind, Redux or Zustand and Husky pre-commit… · https://github.com/NikunjSonigara/create-next-shadcn-kit `repo`
 - **create-react-shadcn-kit** — CLI that scaffolds a Vite + React app with shadcn/ui, Tailwind v4, optional Redux or Zustand and… · https://github.com/NikunjSonigara/create-react-shadcn-kit `repo`
 - **create-tauri-react** — Tauri desktop app template with Vite, React, TypeScript, Tailwind and shadcn/ui; Biome and Husky… · https://github.com/mrlightful/create-tauri-core `repo`
-- **CRM Dashboard** — Live demo of a CRM admin dashboard from Shadcn UI Kit: customer relationships, sales pipelines an… · https://shadcnuikit.com/dashboard/crm `registry:936`
+- **CRM Dashboard** — Live demo of a CRM admin dashboard from Shadcn UI Kit: customer relationships, sales pipelines an… · https://shadcnuikit.com/dashboard/crm `registry:1228 llms-full`
 - **CustomEcom Admin Dashboard** — Open-source ecommerce admin dashboard template built with Next.js, shadcn/ui and Tailwind CSS. · https://github.com/S5SAJID/custom-ecom `repo`
 - **Design Portfolio** — Designer portfolio template: an installable Next.js PWA with SSR and a Gmail-powered contact form. · https://github.com/suraj-xd/design-portfolio `repo`
 - **Design System Starter** — Turborepo monorepo starter for a design system: shared shadcn/ui React package, Storybook worksho… · https://github.com/arevalolance/design-system-template `repo`
@@ -637,11 +638,12 @@
 - **Turborepo starter NextJS with Shadcn/UI & Tailwind CSS** — Turborepo starter with Next.js, shadcn/ui and Tailwind CSS pre-configured for shared UI component… · https://github.com/henriqpohl/turborepo-shadcn-ui-tailwindcss `repo`
 - **Two powerful new ways to customize your surveys** — generate a survey theme from any URL or import an existing shadcn/ui theme. · https://youropinion.is/news/202505-match-my-style `llms.txt`
 - **unknown** — unknown · https://next-js-boilerplate-sage-nine.vercel.app `unreadable:no-endpoint`
-- **Waitly** — Free open-source Next.js waitlist page template with an email capture form, dark mode and shadcn/… · https://shadcnuikit.com/template/waitly-free-waitlist-template `registry:936`
+- **Waitly** — Free open-source Next.js waitlist page template with an email capture form, dark mode and shadcn/… · https://shadcnuikit.com/template/waitly-free-waitlist-template `registry:1228 llms-full`
 - **WordPress Plugin Boilerplate** — WordPress plugin boilerplate with a React + shadcn/ui frontend, PHP backend, Laravel-style ORM an… · https://github.com/prappo/wordpress-plugin-boilerplate `repo`
 - **Workflow Example with React Flows, Next.js & Shadcn** — Sample interactive workflow builder with draggable nodes and flow validation, built with React Fl… · https://github.com/nobruf/shadcn-next-workflows `repo`
+- **ZippyStarter** — Starter templates, components and a theme generator for shadcn/ui, served as a shadcn registry. · https://zippystarter.com `registry:77`
 
-## Motion & animation · `motion` (44)
+## Motion & animation · `motion` (45)
 
 - **60fps** — Library of 2,100+ interaction and motion references from real mobile and web apps, with storyboar… · https://60fps.design `llms.txt`
 - **Transitions.dev** — Library of 43+ crafted UI transitions with copy-ready code, plus a motion skill and motion-fixing… · https://transitions.dev `unreadable:no-endpoint`
@@ -651,40 +653,41 @@
 - **Anime.js** — All-in-one JavaScript animation engine: one API for DOM, SVG and CSS animations, timelines, scrol… · https://animejs.com `unreadable:no-endpoint`
 - **Liquid Gooey** — Liquid effect library for React where touching pieces merge like goo and morph like jelly while t… · https://gooey.jakubantalik.com `unreadable:no-endpoint`
 - **LottieFiles** — Library of 800,000+ free and premium Lottie animations plus browser tools to create, edit, test a… · https://lottiefiles.com `llms.txt`
-- **Motion** — Animation library for JavaScript, React and Vue with full docs and 470+ copy-paste animation exam… · https://motion.dev `llms.txt`
+- **Motion** — Animation library for JavaScript, React and Vue with full docs and 470+ copy-paste animation exam… · https://motion.dev `llms-full`
 - **Border beam** — Animated rainbow glow that rides the border of any card, button or input; installable as the bord… · https://beam.jakubantalik.com `unreadable:no-endpoint`
 - **CSS Text Effects** — Library of 114 pure-CSS text effects with copyable code, live previews and AI prompts. · https://text-effects.colorion.co `unreadable:no-endpoint`
 - **Explore | OpenShaders** — Gallery of all 3,191 usernames claimed before OpenShaders launches, each rendered as its own one-… · https://openshaders.com/explore `unreadable:no-endpoint`
 - **Mobile App Animation: 12 Patterns Every Designer Should Study** — Blog article walking through 12 mobile app animation patterns, from launch screens and onboarding… · https://svgator.com/blog/ui-animation-mobile-apps-android-ios `unreadable:no-endpoint`
-- **SmoothUI** — 198 animated React components and 34 page blocks for shadcn/ui, installed via the shadcn CLI. · https://smoothui.dev `registry:178 llms-full`
+- **SmoothUI** — 198 animated React components and 34 page blocks for shadcn/ui, installed via the shadcn CLI. · https://smoothui.dev `registry:246 llms-full`
+- **SVGator** — Online SVG animation maker with a library of animation templates: UI elements, icons, logos and a… · https://svgator.com `unreadable:no-endpoint`
 - **animos** — Ready-made motion templates that turn images or videos into design showcase videos, exported as M… · https://animos.app `unreadable:no-endpoint`
 - **Annnimate** — Paid library of 115 GSAP motion components for React, Vue and HTML, each shipped on real brand wo… · https://annnimate.com `llms-full`
 - **bloub** — Animated SVG avatar that morphs between 14 states, with shape, colour and expression controls and… · https://bloub.vercel.app `unreadable:no-endpoint`
 - **CSS Loader Library** — 99 pure-CSS loading spinners you click to copy, each with a ready-made prompt for a coding agent. · https://cssloaders.colorion.co `unreadable:no-endpoint`
 - **Libraries.dev** — Seven React UI effect libraries (Beam, Orb, Avatars, Gooey, Metal, Image, Voice) installed from n… · https://libraries.dev `unreadable:no-endpoint`
-- **MicroInteractions UI** — Library of animated React components — tabs, button, input, toggle, stepper, navbar — built with… · https://microinteractionsui.com `unreadable:no-endpoint`
+- **MicroInteractions UI** — Library of animated React components — tabs, button, input, toggle, stepper, navbar — built with… · https://microinteractionsui.com `registry:22`
 - **Mono charts (Amicro)** — Premium React Micro-transitions & Interaction Components · https://amicro.vercel.app/mono-charts `registry:169`
 - **Shader Gradient** — Customizable 3D moving shader gradients for React, Vue, Framer and Figma, driven by props or pres… · https://shadergradient.co `unreadable:no-endpoint`
 - **404 Animation Library** — 42 ready-to-copy 404 page animations built with pure CSS, each with copy-paste code or an AI prompt. · https://404.colorion.co `unreadable:no-endpoint`
 - **Animista** — Browser playground of 662 ready-made CSS animations you tweak and download as CSS code. · https://animista.net `unreadable:no-endpoint`
-- **beUI** — Copy-paste animated React components built with Motion and Tailwind CSS, distributed through the… · https://beui.saura3h.xyz `registry:124 llms.txt`
+- **beUI** — Copy-paste animated React components built with Motion and Tailwind CSS, distributed through the… · https://beui.saura3h.xyz `registry:143 llms.txt`
 - **HyperFrames** — Open-source framework that renders HTML, CSS and seekable animations into deterministic MP4 videos. · https://github.com/heygen-com/hyperframes `repo`
 - **Jitter** — Browser-based motion design tool: animate designs or AI-generated effects and export video, GIF o… · https://jitter.video `unreadable:no-endpoint`
 - **Liquid Orb Editor** — Real-time WebGPU liquid-glass orb editor with 13 animated presets and Web/SwiftUI code export. · https://lersent001.github.io/orb `unreadable:no-endpoint`
 - **Paper Shaders** — Ultra-fast zero-dependency shader library for React and GLSL: animated backgrounds, image filters… · https://shaders.paper.design `llms-full`
 - **Raylight** — Browser studio for making product launch and demo videos from screenshots: design shots on a canv… · https://raylight.app `unreadable:no-endpoint`
 - **Storyboards** — 67 step-by-step storyboards breaking down iOS app animations and interactions, tagged by gesture,… · https://60fps.design/storyboards `llms.txt`
-- **TheMicro** — TheMicro · https://the-micro.vercel.app `unreadable:no-endpoint`
+- **TheMicro** — TheMicro · https://the-micro.vercel.app `unreadable:dead`
 - **Animata** — 156+ animated React components — text effects, backgrounds, cards, buttons, widgets — to copy or… · https://animata.design `llms-full`
 - **Animate UI** — Open-source distribution of animated React components, primitives and icons, installed with the s… · https://animate-ui.com `registry:580`
 - **Atelier UI** — Motion and React Three Fiber component system for React and Next.js: WebGL galleries, cursors, sc… · https://github.com/whatisjery/atelier-ui `repo`
 - **MotionVariants** — Collection of handmade Framer Motion animation variants for React and Next.js projects. · https://github.com/chrisabdo/motionvariants `repo`
 - **Oil Motion** — Agent skill that turns an interaction idea into web animation assets — video, sprite atlas, timel… · https://github.com/oil-oil/oil-motion `skill repo`
-- **Prompt Motion** — Gallery of motion videos made with Claude Opus 5.5, each shown with the prompt or skill that prod… · https://prompt-motion.com
-- **remocn** — shadcn registry of Remotion components — animations, transitions, shaders and app-screen sims for… · https://remocn.dev `registry:313 llms-full`
+- **Prompt Motion** — Gallery of motion videos made with Claude Opus 5.5, each shown with the prompt or skill that prod… · https://prompt-motion.com `unreadable:no-endpoint`
+- **remocn** — shadcn registry of Remotion components — animations, transitions, shaders and app-screen sims for… · https://remocn.dev `registry:400 llms-full`
 - **slidytabs** — DOM-level utility that animates shadcn Tabs with a sliding indicator, plus slider and range-slide… · https://slidytabs.dev `unreadable:no-endpoint`
-- **snapcn** — Shadcn registry of Remotion components for React video: text animations, captions, device frames… · https://snapcn.dev `registry:59 llms-full`
-- **Sora UI** — Copy-paste animated React components for shadcn/ui, built with Motion, GSAP and Tailwind CSS. · https://ui.soralabs.io.vn `registry:133 llms-full`
+- **snapcn** — Shadcn registry of Remotion components for React video: text animations, captions, device frames… · https://snapcn.dev `registry:50 llms-full`
+- **Sora UI** — Copy-paste animated React components for shadcn/ui, built with Motion, GSAP and Tailwind CSS. · https://ui.soralabs.io.vn `registry:68 llms-full`
 - **tailwindcss-motion** — Tailwind CSS plugin that animates any element with simple utility classes and presets instead of… · https://rombo.co/tailwind `unreadable:no-endpoint`
 - **Torph** — Dependency-free text morphing component for React, Vue, Svelte and vanilla JS that animates text… · https://torph.lochie.me `unreadable:no-endpoint`
 
@@ -697,7 +700,7 @@
 - **typeui.sh** — extract straight from a live site · https://typeui.sh `unreadable:no-endpoint`
 - **UI Playbook** — Documented collection of 10 common UI components with functionality, best practices, accessibilit… · https://uiplaybook.dev `unreadable:no-endpoint`
 - **Design Patterns Catalogue** — Catalogue of 67 design patterns for building trusted services, from sign-in and consent to respon… · https://catalogue.projectsbyif.com `unreadable:no-endpoint`
-- **DESIGNMD** — Extracts a DESIGN.md from any website, following Google's open DESIGN.md standard. · https://design-md.hyperbrowser.ai `unreadable:no-endpoint`
+- **DESIGNMD** — Extracts a DESIGN.md from any website, following Google's open DESIGN.md standard. · https://design-md.hyperbrowser.ai `unreadable:dead`
 - **UI Skills** — Curated catalog of 349 installable agent skills for design engineering: accessibility, motion, UI… · https://ui-skills.com `llms.txt`
 - **Design.md Store** — Library of 51+ free DESIGN.md design-system files (YAML tokens + usage rules) for AI coding assis… · https://designmd-store.com `llms.txt`
 - **@shadcn/lint** — Agent-first linter that enforces Tailwind design system rules and hands coding agents fixes from… · https://github.com/shadcn-ui/lint `repo`
@@ -707,35 +710,35 @@
 - **Design System Checklist** — Open-source checklist site for planning, building and growing a design system. · https://designsystemchecklist.com `unreadable:no-endpoint`
 - **DESIGN.md Generator** — Free tool that reads a website URL and writes a DESIGN.md with its colours, typography, spacing a… · https://sokosumi.com/tools/design-md `llms.txt`
 - **getdesign.md** — Collection of DESIGN.md design-system analyses of 550+ popular websites, made to hand to AI codin… · https://getdesign.md `unreadable:no-endpoint`
-- **Humanizer** — Agent skill that rewrites AI-sounding text so it reads like the writer, removing chatbot patterns… · https://skills.sh/blader/humanizer `unreadable:no-endpoint`
+- **Humanizer** — Agent skill that rewrites AI-sounding text so it reads like the writer, removing chatbot patterns… · https://skills.sh/blader/humanizer `registry:50 unreadable:no-endpoint`
 - **MengTo/Skills** — Portable agent skills for Codex, Claude and Cursor: web design, SVG illustration, Three.js games… · https://github.com/MengTo/Skills `repo`
 - **Stop Slop** — Agent skill that removes predictable AI writing patterns from prose: filler phrases, formulaic st… · https://skills.sh/hardikpandya/stop-slop `registry:50 unreadable:no-endpoint`
 - **AI Interaction Atlas** — Open-source taxonomy and pattern reference for AI interaction design, with 100+ patterns across A… · https://ai-interaction.com `unreadable:no-endpoint`
-- **answer-first** — Agent skill of eleven rules that move the answer to the top of every reply, with no preamble. · https://skills.sh/charlie947/answer-first `unreadable:no-endpoint`
+- **answer-first** — Agent skill of eleven rules that move the answer to the top of every reply, with no preamble. · https://skills.sh/charlie947/answer-first `registry:50 unreadable:no-endpoint`
 - **Design report websites like Vercel** — Public design.md file that teaches coding agents to design official Vercel-branded report sites w… · https://vercel.com/design.md `llms.txt`
 - **Design Systems Repo** — Curated gallery of design system examples plus articles, tools, books and talks about design syst… · https://designsystemsrepo.com `unreadable:no-endpoint`
 - **DESIGN.md** — A file format that describes a design system to coding agents: design tokens plus markdown ration… · https://github.com/google-labs-code/design.md `repo`
-- **DESIGN.md** — Format spec and CLI for describing a design system to coding agents: YAML tokens plus markdown ra… · https://skills.sh/google-labs-code/design.md `unreadable:no-endpoint`
+- **DESIGN.md** — Format spec and CLI for describing a design system to coding agents: YAML tokens plus markdown ra… · https://skills.sh/google-labs-code/design.md `registry:50 unreadable:no-endpoint`
 - **Diagram Design** — Agent skill that draws editorial diagrams as self-contained HTML + SVG in your brand; 44 diagram… · https://github.com/cathrynlavery/diagram-design `repo`
-- **Diagram Design** — Agent skill that draws 44 diagram types as one self-contained HTML + SVG file, matched to your br… · https://skills.sh/cathrynlavery/diagram-design `unreadable:no-endpoint`
-- **Frontend Slides** — Agent skill that builds animation-rich, zero-dependency HTML presentation decks from scratch or f… · https://skills.sh/zarazhangrui/frontend-slides `unreadable:no-endpoint`
+- **Diagram Design** — Agent skill that draws 44 diagram types as one self-contained HTML + SVG file, matched to your br… · https://skills.sh/cathrynlavery/diagram-design `registry:50 unreadable:no-endpoint`
+- **Frontend Slides** — Agent skill that builds animation-rich, zero-dependency HTML presentation decks from scratch or f… · https://skills.sh/zarazhangrui/frontend-slides `registry:50 unreadable:no-endpoint`
 - **Get DESIGN.md** — Turns any public URL into a full-page PNG and an implementation-ready DESIGN.md with tokens, comp… · https://weekend.company/get-design-md `unreadable:no-endpoint`
-- **Hallmark** — Design skill for AI coding agents that builds, audits and redesigns UI without the AI-generated l… · https://skills.sh/Nutlope/hallmark `unreadable:no-endpoint`
+- **Hallmark** — Design skill for AI coding agents that builds, audits and redesigns UI without the AI-generated l… · https://skills.sh/Nutlope/hallmark `registry:50 unreadable:no-endpoint`
 - **How our agents build on-brand pages with design.md** — How Vercel built design.md — one public file any coding agent can load to make on-brand pages — a… · https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md `llms.txt`
 - **i-have-adhd** — Agent skill that stops coding assistants from burying the answer: ten ADHD-friendly output rules. · https://skills.sh/ayghri/i-have-adhd `registry:50 unreadable:no-endpoint`
 - **Impeccable** — Design guidance for AI coding agents: one skill, 23 commands, live browser iteration and 61 detec… · https://github.com/pbakaus/impeccable `repo`
 - **Impeccable** — Design guidance for AI coding agents: one skill, 24 commands and 59 detector rules for frontend w… · https://skills.sh/pbakaus/impeccable `registry:50 unreadable:no-endpoint`
-- **Taste Skill** — Agent skills that upgrade AI-built frontends: layout, typography, motion and spacing rules instea… · https://skills.sh/Leonxlnx/taste-skill `unreadable:no-endpoint`
+- **Taste Skill** — Agent skills that upgrade AI-built frontends: layout, typography, motion and spacing rules instea… · https://skills.sh/Leonxlnx/taste-skill `registry:50 unreadable:no-endpoint`
 - **The Shape of AI** — Pattern library for AI UX with 60 patterns in six groups — Wayfinders, Inputs, Tuners, Governors,… · https://shapeof.ai `unreadable:no-endpoint`
-- **UI UX Pro Max** — AI skill that generates a tailored design system and recommends styles, palettes and fonts for UI… · https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill `unreadable:no-endpoint`
-- **Understand Anything** — Agent skills that turn any codebase, docs or wiki into an interactive knowledge graph you can exp… · https://skills.sh/Egonex-AI/Understand-Anything `unreadable:no-endpoint`
+- **UI UX Pro Max** — AI skill that generates a tailored design system and recommends styles, palettes and fonts for UI… · https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill `registry:50 unreadable:no-endpoint`
+- **Understand Anything** — Agent skills that turn any codebase, docs or wiki into an interactive knowledge graph you can exp… · https://skills.sh/Egonex-AI/Understand-Anything `registry:50 unreadable:no-endpoint`
 - **vercel-labs/agent-skills** — Vercel's agent skills for coding agents: React performance rules, web design and writing audits,… · https://github.com/vercel-labs/agent-skills `repo`
-- **vercel-react-best-practices** — Agent skill with 70 prioritized rules for React and Next.js performance, from waterfalls to bundl… · https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices `unreadable:no-endpoint`
-- **voiceprint** — Agent skill that turns your own spoken transcript into a finished article, keeping your sentences. · https://skills.sh/charlie947/voiceprint `unreadable:no-endpoint`
+- **vercel-react-best-practices** — Agent skill with 70 prioritized rules for React and Next.js performance, from waterfalls to bundl… · https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices `registry:50 unreadable:no-endpoint`
+- **voiceprint** — Agent skill that turns your own spoken transcript into a finished article, keeping your sentences. · https://skills.sh/charlie947/voiceprint `registry:50 unreadable:no-endpoint`
 - **Awesome Claude Design** — 68 ready-to-use DESIGN.md files that Claude Design expands into a full UI scaffold in one shot. · https://github.com/VoltAgent/awesome-claude-design `repo`
 - **Awesome DESIGN.md** — Collection of 73 DESIGN.md files analyzed from real brand design systems, ready to drop into a pr… · https://github.com/VoltAgent/awesome-design-md `repo`
 - **design.md** — changed how I design with AI.( You can also use Claude ) Most AI UI still looks generic. Not beca… · https://design.md `unreadable:dead`
-- **emil-design-eng** — Agent skill encoding Emil Kowalski's design engineering philosophy for UI polish and animation de… · https://skills.sh/emilkowalski/skills/emil-design-eng `unreadable:no-endpoint`
+- **emil-design-eng** — Agent skill encoding Emil Kowalski's design engineering philosophy for UI polish and animation de… · https://skills.sh/emilkowalski/skills/emil-design-eng `registry:50 unreadable:no-endpoint`
 - **Frontend Design** — Agent skill that guides distinctive frontend interface design and rejects generic AI aesthetics t… · https://skills.sh/anthropics/skills/frontend-design `registry:50 unreadable:no-endpoint`
 - **Skills for Designers and Engineers** — 14 agent skills that help coding agents make better UI and animation decisions, from easing curve… · https://github.com/emilkowalski/skills `repo`
 - **Supabase Postgres Best Practices** — Agent skill with Postgres performance optimization rules in 8 priority categories, from query tun… · https://skills.sh/supabase/agent-skills/supabase-postgres-best-practices `registry:50 unreadable:no-endpoint`
@@ -755,7 +758,7 @@
 - **UI Rules** — Workspace that stores your brand's design rules and tokens and serves them to AI coding tools ove… · https://uirules.com `llms.txt`
 - **ui.sh** — Collection of task-oriented agent skills for building UI: design, ideas, brand kit, componentize,… · https://ui.sh `unreadable:no-endpoint`
 
-## Fonts & typography · `fonts` (23)
+## Fonts & typography · `fonts` (22)
 
 - **Google Fonts** — Library for browsing font families, with the Material Symbols icon font and typography knowledge… · https://fonts.google.com `unreadable:no-endpoint`
 - **Fontshare** — Free fonts service from the Indian Type Foundry (ITF), with a catalogue of 100 typefaces. · https://fontshare.com `unreadable:no-endpoint`
@@ -764,7 +767,6 @@
 - **Fontjoy** — One-click font pairing generator that uses deep-learning font vectors to suggest heading and body… · https://fontjoy.com `unreadable:no-endpoint`
 - **Font Squirrel** — Library of free fonts verified for commercial use, with webfont generator and font identifier tools. · https://fontsquirrel.com `unreadable:no-endpoint`
 - **Fonts In Use** — Searchable archive of 34,773 typographic designs, each documented with images and indexed by type… · https://fontsinuse.com `unreadable:no-endpoint`
-- **Typescale** — Typography scale generator: set font size, modular scale and responsive options, then copy the CSS. · https://type-scale.com `unreadable:no-endpoint`
 - **Typewolf** — Typography resource with font lists, pairings, free alternatives and a daily showcase of fonts us… · https://typewolf.com `unreadable:no-endpoint`
 - **WhatFontIs** — Font finder: upload an image of text and AI matches it against 1.2M+ free and commercial fonts. · https://whatfontis.com `unreadable:no-endpoint`
 - **Manrope** — Google Fonts specimen page for Manrope, an open-source modern sans-serif font family designed by… · https://fonts.google.com/specimen/Manrope `unreadable:no-endpoint`
@@ -796,7 +798,7 @@
 - **Remix Icon** — Open-source icon library of 3200+ neutral-style symbols, shipped as SVG, webfont, sprite and Reac… · https://remixicon.com `unreadable:no-endpoint`
 - **Forma Icon Creator** — Browser icon designer that styles Tabler, Lucide, Phosphor, Iconoir and Heroicons icons and expor… · https://iconcreator.dev `unreadable:no-endpoint`
 - **Iconly Pro** — Icon library of 40,000+ flat, animated and 3D icons with a Figma plugin, web app and developer API. · https://iconly.pro `unreadable:no-endpoint`
-- **lucide-animated** — Open-source set of 467+ animated Lucide icons for React, powered by Motion and installable with t… · https://lucide-animated.com `registry:467 llms-full`
+- **lucide-animated** — Open-source set of 467+ animated Lucide icons for React, powered by Motion and installable with t… · https://lucide-animated.com `registry:468 llms-full`
 - **MingCute Icon** — Open-source icon library of 1,663 icons in outline and filled styles, packaged for React, Vue, Sv… · https://mingcute.com `unreadable:no-endpoint`
 - **MingCute Icons** — Icon library with 1,663 icons in regular and filled styles, packaged for React, Vue, Svelte, Soli… · https://github.com/Richard9394/MingCute `repo`
 - **Phosphor Icons** — Icon family with six weights (thin, light, regular, bold, fill, duotone) packaged for React, Vue,… · https://phosphoricons.com `unreadable:no-endpoint`
@@ -809,7 +811,7 @@
 - **moving icons** — Animated icon set for Svelte, distributed as shadcn registry items and installed with the shadcn… · https://movingicons.dev/icons `registry:555`
 - **Rune Icons** — Open-source icon library: 900+ icons in five styles, editable in the browser and copied as SVG or… · https://runeicons.com `llms.txt`
 - **Tablericons** — Browser for free SVG icons with color, size and stroke controls and copy-ready React and Vue comp… · https://tablericons.com `unreadable:no-endpoint`
-- **AnimateIcons** — Free open-source set of 1170 animated SVG icons for React, built on Lucide and Motion, with npm,… · https://animateicons.in `registry:542`
+- **AnimateIcons** — Free open-source set of 1170 animated SVG icons for React, built on Lucide and Motion, with npm,… · https://animateicons.in `registry:1170`
 - **Bootstrap Icons** — Open source icon library with 2,078 SVG icons for use as SVG files, an SVG sprite or a web font. · https://icons.getbootstrap.com `unreadable:no-endpoint`
 - **Feather** — Open-source SVG icon set drawn on a 24x24 grid, with npm package, sprite and Figma library. · https://feathericons.com `unreadable:no-endpoint`
 - **Koboyo Icons** — 261,740 free hand-drawn SVG icons in five drawing styles, searchable by group and synonym. · https://koboyo.com/icons `unreadable:no-endpoint`
@@ -820,7 +822,7 @@
 - **CoreUI Icons** — Open-source icon set of 1,500+ icons in SVG, PNG and webfont formats, with React, Vue and Angular… · https://github.com/coreui/coreui-icons `repo`
 - **familyjs/famicons** — Premium hand-crafted icons built by Family, for Family apps and web apps everywhere · https://github.com/familyjs/famicons `repo unreadable:repo-gone`
 - **heroicons-animated** — Open-source set of 316 animated Heroicons for React, built with Motion and installable icon by ic… · https://heroicons-animated.vercel.app `registry:316 llms.txt`
-- **lucide-animated** — Open-source collection of 467 animated React icons built on Lucide and powered by Motion, install… · https://icons.pqoqubbw.dev `registry:467 llms-full`
+- **lucide-animated** — Open-source collection of 467 animated React icons built on Lucide and powered by Motion, install… · https://icons.pqoqubbw.dev `registry:468 llms-full`
 - **React Icons** — React SVG icon components for 30+ popular icon packs, imported per icon so only the icons used ar… · https://github.com/react-icons/react-icons `repo`
 - **stash-ui/icons** — A gorgeous set of 24x24 icons. Designed by the @getpingback team. · https://github.com/stash-ui/icons `repo unreadable:repo-gone`
 
@@ -879,7 +881,7 @@
 
 - **BentoGrids** — Curated collection of bento grid designs for design inspiration. · https://bentogrids.com `unreadable:no-endpoint`
 
-## Stock images, illustrations & mockups · `media` (20)
+## Stock images, illustrations & mockups · `media` (21)
 
 - **unsplash.com** — Fotos profesionales gratis sin derechos de autor · https://unsplash.com `unreadable:gated`
 - **Pexels** — Library of free stock photos and videos, free to download and use without attribution. · https://pexels.com `unreadable:no-endpoint`
@@ -888,17 +890,18 @@
 - **Shots** — Browser mockup generator for device mockups, images and videos from screenshots. · https://shots.so `unreadable:no-endpoint`
 - **Photoroom** — AI photo editor and listing studio for e-commerce: remove backgrounds, batch-edit and create prod… · https://photoroom.com `llms.txt`
 - **Ideogram** — AI image generator known for accurate text rendering, used for logos, typography and print-on-dem… · https://ideogram.ai `llms.txt`
-- **Meshy** — AI 3D model generator that turns text prompts and images into game-ready, printable 3D assets. · https://meshy.ai `llms.txt`
+- **Meshy** — AI 3D model generator that turns text prompts and images into game-ready, printable 3D assets. · https://meshy.ai `llms.txt skill`
 - **Blush** — Library of customizable illustrations by artists worldwide, free to use in personal and commercia… · https://blush.design `unreadable:no-endpoint`
 - **Canva Mockups** — Smartmockups now redirects to the mockups tool of Canva, the online design and publishing platform. · https://smartmockups.com `unreadable:no-endpoint`
 - **Humaaans** — CC0 illustration library of mix-and-match people: swap hairdos, tops and pants to build scenes. · https://humaaans.com `unreadable:no-endpoint`
 - **Lummi** — Free AI stock library of 50,000+ photos, illustrations and 3D assets, royalty-free for commercial… · https://lummi.ai `llms.txt`
 - **Mockuuups Studio** — Mockup generator with 5,300+ device and print templates, design-tool plugins and a desktop app. · https://mockuuups.studio `unreadable:no-endpoint`
 - **Book of Shapes** — Collection of minimal generative SVG patterns you can customize and download, free including comm… · https://bookofshapes.com `unreadable:no-endpoint`
-- **Craftwork** — Marketplace of 3,300+ design packs and 40,000+ assets: illustrations, mockups, icon sets, fonts,… · https://craftwork.design `unreadable:no-endpoint`
+- **BOOM Library** — Professional royalty-free sound effect packs, including UI and game interface sounds. · https://boomlibrary.com `unreadable:no-endpoint`
+- **Craftwork** — Marketplace of 3,300+ design packs and 40,000+ assets: illustrations, mockups, icon sets, fonts,… · https://craftwork.design `llms.txt`
 - **Mocku** — Free online mockup generator with 1,900+ device, print, apparel, packaging and outdoor templates. · https://mocku.co `unreadable:no-endpoint`
 - **Storyset** — Free customizable and animated vector illustrations in five styles (Rafiki, Bro, Amico, Pana, Cua… · https://storyset.com `unreadable:no-endpoint`
-- **Unblast** — Unblast · https://unblast.com `unreadable:no-endpoint`
+- **Unblast** — Unblast · https://unblast.com `unreadable:bot-walled`
 - **Dareful** — Library of free 4K and HD stock video clips under a Creative Commons attribution license. · https://dareful.com `unreadable:no-endpoint`
 - **Higgsfield AI** — Multi-model AI platform for generating and editing video, image and voice content for creators, a… · https://higgsfield.ai `llms-full`
 
@@ -923,7 +926,7 @@
 - **ContentCore** — Web tool for creating share-ready images and videos in one place from free tools and assets. · https://contentcore.xyz `unreadable:no-endpoint`
 - **Dembrandt** — CLI that extracts any live website's design system as W3C design tokens, DESIGN.md, Tailwind and… · https://github.com/dembrandt/dembrandt `repo`
 - **DesignBookmark** — Directory of 2,500+ design, development and AI tools and resources across 59 categories. · https://designbookmark.com `llms.txt`
-- **DesignEng** — Curated directory of design engineering resources: 190 tools, component libraries, icons, fonts,… · https://designeng.tools `unreadable:no-endpoint`
+- **DesignEng** — Curated directory of design engineering resources: 190 tools, component libraries, icons, fonts,… · https://designeng.tools `llms.txt`
 - **Hano** — Browser-based studio for 3D device mockups and animations, exported as PNG images or MP4 video. · https://hano.so `llms.txt`
 - **Mixo** — AI website builder that generates a multi-page small-business website from a short business descr… · https://mixo.io `llms.txt`
 - **Pagy** — Free no-code website builder: pick a template, arrange pre-designed blocks and publish in minutes. · https://pagy.co `unreadable:no-endpoint`
@@ -939,7 +942,7 @@
 - **img2m3** — Shadcn UI theme generator that extracts a Material Design 3 color scheme from any image and outpu… · https://img2m3.vercel.app/studio `unreadable:no-endpoint`
 - **imgsrc** — Open Graph image generator: pick a template, customize the properties and export a PNG, plus an A… · https://imgsrc.io `unreadable:no-endpoint`
 - **PageGen** — AI page generator that turns text, screenshots or templates into React, Tailwind and shadcn/ui pa… · https://pagegen.ai `unreadable:no-endpoint`
-- **pictera** — Generate Open Graph images without design skills. · https://pictera.co `unreadable:no-endpoint`
+- **pictera** — Generate Open Graph images without design skills. · https://pictera.co `unreadable:dead`
 - **Pricing page generator** — Configurator that generates pricing page code for Shadcn UI, Radix UI, Tailwind CSS, Next.js/Ship… · https://shipixen.com/shadcn-pricing-page `llms.txt`
 - **Shadcn Builder** — No-code form builder for shadcn/ui that exports React and Tailwind CSS code, with 100+ form templ… · https://www.shadcn-builder.com `unreadable:no-endpoint`
 - **shadcn Color Preview** — VS Code extension that previews shadcn HSL color values inline in CSS and other stylesheet files. · https://marketplace.visualstudio.com/items?itemName=dexxiez.shadcn-color-preview `unreadable:no-endpoint`
@@ -961,7 +964,7 @@
 - **Tooey** — A design tool for the terminal: lay out designs in a text grid with glyph-based borders and flex… · https://tooey.design `unreadable:no-endpoint`
 - **UI Builder** — Drop-in Figma-style visual editor that lets non-developers compose pages from your React componen… · https://github.com/olliethedev/ui-builder `repo`
 
-## Reading & learning · `learning` (65)
+## Reading & learning · `learning` (64)
 
 - **Claude Design** — Newsletter guide to Claude Design: how to access it, quick tests, the video hack for slides and h… · https://ruben.substack.com/p/claude-design `unreadable:no-endpoint`
 - **Claude Skills** — Newsletter guide to Claude Skills: what they are, how to build your first skill, team skills and… · https://ruben.substack.com/p/claude-skills `unreadable:no-endpoint`
@@ -984,10 +987,10 @@
 - **27 Claude tips after 1,800 hours.** — Paid post with 27 non-obvious tips for working with Claude, from the How to AI newsletter. · https://ruben.substack.com/p/1800-hours-of-claude `unreadable:no-endpoint`
 - **Claude 101** — Free guides for mastering Claude, arranged in four levels from beginner to advanced. · https://claude101.com `unreadable:no-endpoint`
 - **Infographics.** — Step-by-step guide to making infographics with AI in Claude, including the full copy-paste prompt. · https://ruben.substack.com/p/infographics `unreadable:no-endpoint`
-- **ai goodies** — Newsletter on AI, UX and design: workflows, roles, resources and trends. · https://aigoodies.beehiiv.com `unreadable:no-endpoint`
+- **ai goodies** — Newsletter on AI, UX and design: workflows, roles, resources and trends. · https://aigoodies.beehiiv.com `llms.txt`
 - **Claude Code.** — Guide for non-coders to Claude Code: where it fits, how to prompt it and its limits. · https://ruben.substack.com/p/claude-code `unreadable:no-endpoint`
 - **Claude.** — Guide to setting up Claude: Cowork, Excel, Plugins, Artifacts and Projects, and where it falls sh… · https://ruben.substack.com/p/claude `unreadable:no-endpoint`
-- **How to AI** — Newsletter with one step-by-step AI guide per email, showing exactly where to click on the author… · https://how-to-ai.guide `unreadable:no-endpoint`
+- **How to AI** — Newsletter with one step-by-step AI guide per email, showing exactly where to click on the author… · https://how-to-ai.guide `unreadable:dead`
 - **My mother & Claude** — Paid post that teaches a complete beginner how to use Claude, framed as lessons for the author's… · https://ruben.substack.com/p/my-mother-and-claude `unreadable:no-endpoint`
 - **NameThatUI** — Visual dictionary that turns a sloppy description of a UI piece into its real name, API symbol an… · https://namethatui.com `llms-full`
 - **Prompt Engineering 101** — Paid newsletter post with six rules for prompting today's LLMs, from dropping "step-by-step" to c… · https://ruben.substack.com/p/how-to-ask-ai-once `unreadable:no-endpoint`
@@ -1001,7 +1004,6 @@
 - **1,000,000.** — Essay on why AI access alone will not win 1M LinkedIn followers: taste and consistency do. · https://ruben.substack.com/p/1000000 `unreadable:no-endpoint`
 - **AI in Design Report 2026** — Designer Fund report on how design teams use AI — 900+ designers surveyed, chapters on tools, cra… · https://stateofaidesign.com `unreadable:no-endpoint`
 - **ByteByteGo** — Interview-prep platform pairing text-based system design and coding courses with 400+ visual engi… · https://bytebytego.com `unreadable:no-endpoint`
-- **Claude is now YOUR computer.** — How-to guide for letting Claude use your computer: access, favourite use cases and scheduled tasks. · https://ruben.substack.com/p/claude-compu `unreadable:no-endpoint`
 - **Cowork (How to AI)** — April 2026 guide to setting up Claude Cowork: folder structure, instruction files and saving cred… · https://ruben.substack.com/p/claude-cowork-20 `unreadable:no-endpoint`
 - **Fable 5** — Guide to using Claude Fable-5 without burning money: model families, per-token costs, and when th… · https://ruben.substack.com/p/dont-use-claude-fable-5 `unreadable:no-endpoint`
 - **Google Skills** — Google's learning platform for AI and cloud skills: free starter courses, badges and certificatio… · https://skills.google `unreadable:no-endpoint`
@@ -1022,7 +1024,7 @@
 - **DBMS Tutorial** — Tutorial hub covering DBMS topics: ER model, normalization, transactions, indexing, SQL and inter… · https://geeksforgeeks.org/dbms `unreadable:no-endpoint`
 - **Discuss** — Discussion forum on LeetCode for coding problems, interviews and networking, with trending and al… · https://leetcode.com/discuss `unreadable:no-endpoint`
 - **Frontend Mentor** — Coding-challenge platform: build real projects from professional Figma designs and get AI code re… · https://frontendmentor.io `unreadable:no-endpoint`
-- **Interfaces** — Monthly design engineering magazine: 18 issues with interactive demos, source code and agent skills. · https://interfaces.dev `unreadable:no-endpoint`
+- **Interfaces** — Monthly design engineering magazine: 18 issues with interactive demos, source code and agent skills. · https://interfaces.dev `llms-full`
 - **MDN Web Docs** — Reference documentation and guides for the web platform: HTML, CSS, JavaScript and Web APIs. · https://developer.mozilla.org `unreadable:no-endpoint`
 - **Refactoring.Guru** — Illustrated guides to refactoring, design patterns, code smells and SOLID principles. · https://refactoring.guru `unreadable:no-endpoint`
 - **sarwarbeing-ai/Agentic_Design_Patterns** — sarwarbeing-ai/Agentic_Design_Patterns · https://github.com/sarwarbeing-ai/Agentic_Design_Patterns `repo unreadable:repo-gone`
@@ -1031,25 +1033,25 @@
 
 ## shadcn registries · `registries` (20)
 
-- **Tailark** — Shadcn registry of marketing blocks, page sections and illustrations for building marketing websi… · https://tailark.com `registry:469`
-- **Shadcn Space** — Open-source shadcn/ui component, block and template registry for React and Next.js projects. · https://github.com/shadcnspace/shadcnspace `registry:424 repo`
+- **Tailark** — Shadcn registry of marketing blocks, page sections and illustrations for building marketing websi… · https://tailark.com `registry:476`
+- **Shadcn Space** — Open-source shadcn/ui component, block and template registry for React and Next.js projects. · https://github.com/shadcnspace/shadcnspace `registry:483 skill repo`
 - **Shoogle** — Search engine for shadcn UI components, blocks and templates across community registries, with an… · https://shoogle.dev `registry:0 unreadable:no-endpoint`
 - **1st-Pouf** — Claymorphism React UI kit with 38 components, 14 blocks and 14 templates, installed shadcn-style. · https://1st-pouf.worksonmy.dev `registry:71 llms.txt`
 - **7Ovr** — 589 shadcn/ui blocks and templates on Base UI — 243 free, the rest Pro — installed with the shadc… · https://7ovr.com `registry:248 llms.txt`
-- **Chánh Đại** — Design engineer's portfolio with a shadcn registry of 42 components and 12 blocks for React and N… · https://chanhdai.com `registry:67 llms-full`
+- **Chánh Đại** — Design engineer's portfolio with a shadcn registry of 42 components and 12 blocks for React and N… · https://chanhdai.com `registry:69 llms-full`
 - **dominik-ui** — Personal shadcn registry of opinionated React components for AI apps: tabs, command palette and a… · https://dominikkoch.dev/ui `registry:4 llms.txt`
 - **Efferd** — 231 shadcn/ui blocks for marketing and app UIs — auth, hero, CTA, pricing, dashboard — free set p… · http://efferd.com `registry:231`
 - **hookagain** — Collection of reusable React hooks installable with the shadcn CLI. · https://github.com/ilyichv/hookagain `repo`
 - **Interlace Design System** — Shadcn registry of 146 React components with published contracts: RSC boundary, min viewport, key… · https://ds.interlace.tools `registry:146 llms.txt`
 - **More Shadcn** — 43 copy-paste Svelte 5 components extending shadcn-svelte — audio, calendar, dock, stepper and more. · https://more-shadcn.noair.fun `registry:43`
 - **neobrutalism-vue** — 38 neobrutalist Vue components for Tailwind v4, installed from a shadcn-vue registry. · https://github.com/michaelsieminski/neobrutalism-vue `registry:38 repo`
-- **Payload Components** — MIT registry and CLI that installs typed Payload CMS blocks, fully wired into Payload v3 + Next.j… · https://www.payload-components.xyz `registry:82 llms-full`
+- **Payload Components** — MIT registry and CLI that installs typed Payload CMS blocks, fully wired into Payload v3 + Next.j… · https://www.payload-components.xyz `registry:83 llms-full`
 - **registry.directory** — A directory indexing 91 public shadcn/ui registries and ~27,000 components, installable with the… · https://github.com/rbadillap/registry.directory `repo`
 - **Ritesh Bucha** — Personal site that doubles as a shadcn registry of 26 craft components for Next.js apps. · https://bucharitesh.in `registry:26 llms-full`
 - **Shadcn Storybook Registry** — Installable Storybook stories for shadcn/ui components: 68 stories across Radix UI and Base UI re… · https://registry.lloydrichards.dev `unreadable:no-endpoint`
 - **shadcn.io** — Library of 6,000+ shadcn/ui blocks and components, with 285k+ React icons, themes, templates and… · https://shadcn.io `registry:7999`
 - **unDraw CN** — shadcn registry of all 1,362 unDraw illustrations as customizable, typed React components. · https://undraw-cn.vaatun.com `registry:1362`
-- **WA UI** — shadcn/ui registry of WhatsApp Web chat components built on WhatsApp's WDS design tokens. · https://ui.meta-cloud-api.site `registry:29`
+- **WA UI** — shadcn/ui registry of WhatsApp Web chat components built on WhatsApp's WDS design tokens. · https://ui.meta-cloud-api.site `registry:34`
 - **WDS Shadcn Registry** — Shadcn registry of five accessible React components: action button, loading swap, multi-select, n… · https://wds-shadcn-registry.netlify.app `registry:10`
 
 ## Dev & AI tools · `dev-ai-tools` (297)
@@ -1074,7 +1076,7 @@
 - **explainshell.com** — Web tool that matches each argument of a shell command to the relevant manpage help text. · https://explainshell.com `unreadable:no-endpoint`
 - **Fast.com** — Browser speed test that estimates your download speed in seconds, with optional latency and uploa… · https://fast.com `unreadable:no-endpoint`
 - **GitHub** — Developer platform for Git repository hosting, CI/CD, code review and AI-assisted coding with Cop… · https://github.com `llms-full`
-- **Screely** — แทงบอลออนไลน์ ศูนย์รวมข้อมูลแทงบอล เว็บแทงบอล ปี 2026 / Screely · https://screely.com `unreadable:no-endpoint`
+- **Screely** — แทงบอลออนไลน์ ศูนย์รวมข้อมูลแทงบอล เว็บแทงบอล ปี 2026 / Screely · https://screely.com `unreadable:dead`
 - **Squoosh** — Image compression web app that shrinks images with different codecs entirely in the browser. · https://squoosh.app `unreadable:no-endpoint`
 - **Have I Been Pwned** — Data breach search: check whether an email address appears in 1,000+ breached sites, with alerts,… · https://haveibeenpwned.com `unreadable:no-endpoint`
 - **JustPaste.it** — Paste text or images and share them as a link, anonymously and without an account. · https://justpaste.it `unreadable:no-endpoint`
@@ -1106,11 +1108,11 @@
 - **Descript** — AI video and audio editor where you edit a recording by editing its transcript. · https://descript.com `llms.txt`
 - **ElevenLabs** — AI audio platform for text-to-speech, voice cloning, music, dubbing and voice agents, with APIs a… · https://elevenlabs.io `llms.txt`
 - **Fireflies.ai** — AI meeting assistant that records, transcribes and summarizes calls, then syncs notes into work t… · https://fireflies.ai `llms-full`
-- **Fliki** — AI video generator that turns scripts, blog posts and slides into narrated videos with 2,000+ voi… · https://fliki.ai `llms.txt`
+- **Fliki** — AI video generator that turns scripts, blog posts and slides into narrated videos with 2,000+ voi… · https://fliki.ai `llms-full`
 - **invideo** — Agentic AI video platform: create, edit and finish films, ads and UGC videos from text instructions. · https://invideo.io `llms.txt`
 - **Magnific** — AI creative suite (formerly Freepik) for image upscaling, generation and editing, video, audio, 3… · https://magnific.ai `unreadable:no-endpoint`
 - **Napkin AI** — Turns typed or pasted text into editable diagrams, mind maps, flowcharts, charts and slide decks. · https://napkin.ai `llms.txt`
-- **Pika** — AI creative platform that generates and edits video, image and audio from prompts. · https://pika.art
+- **Pika** — AI creative platform that generates and edits video, image and audio from prompts. · https://pika.art `llms.txt`
 - **Runway** — AI creative suite and API for generating and editing video, images and audio. · https://runwayml.com `llms.txt`
 - **SciSpace** — AI research assistant for PDF chat, literature search and academic writing. · https://scispace.com `llms-full`
 - **Suno** — Turns a text prompt into a complete original song with vocals, lyrics and production. · https://suno.com `llms.txt`
@@ -1125,7 +1127,7 @@
 - **Marketing Skills for AI Agents** — Fifty AI agent skills for marketing: CRO, copywriting, SEO, ads, analytics and email. · https://github.com/coreyhaines31/marketingskills `repo`
 - **Runey** — All-in-one business app for freelancers and small studios: invoices, projects, clients, expenses… · https://runey.app `llms.txt`
 - **Claude Skill Library** — Personal library of Claude skills shipped as one downloadable zip that you upload into Claude; un… · https://claude-skills.free `unreadable:no-endpoint`
-- **CoolDock** — Mac app that adds a second Dock with 160+ live widgets: music, calendar, weather, todos, system s… · https://dock.cool
+- **CoolDock** — Mac app that adds a second Dock with 160+ live widgets: music, calendar, weather, todos, system s… · https://dock.cool `llms.txt`
 - **Devopness** — DevOps platform that deploys apps and provisions cloud infrastructure in your own AWS, Azure, GCP… · https://github.com/devopness/devopness `repo`
 - **Explee** — AI outbound agent that researches your market, writes personalized cold emails and books demos. · https://explee.com `unreadable:no-endpoint`
 - **NoteGPT** — AI study and work assistant that summarises YouTube videos, PDFs and audio, and generates podcast… · https://notegpt.io `llms.txt`
@@ -1138,7 +1140,7 @@
 - **System Design 101** — Open-source repo of 300+ illustrated system design explainers: APIs, databases, caching, payments… · https://github.com/ByteByteGoHq/system-design-101 `repo`
 - **VibeIndex Directory** — Directory of 285 vibe-coding tools in 16 categories, from browser app builders and AI IDEs to tes… · https://vibeindex.dev `unreadable:no-endpoint`
 - **API Finder** — Directory of 181 public APIs across 45 categories, with auth, CORS and pricing details for each. · https://apifinder.io `unreadable:no-endpoint`
-- **Archify** — Agent skill that turns ideas, plans or codebases into interactive HTML diagrams: architecture, wo… · https://skills.sh/tt-a1i/archify `unreadable:no-endpoint`
+- **Archify** — Agent skill that turns ideas, plans or codebases into interactive HTML diagrams: architecture, wo… · https://skills.sh/tt-a1i/archify `registry:50 unreadable:no-endpoint`
 - **awesome-scalability** — Reading list of articles and case studies on scaling, reliability and performance of large-scale… · https://github.com/binhnguyennus/awesome-scalability `repo`
 - **Best System Design Resources** — Curated list of 100+ courses, books, cheat sheets and interview problems for learning system design. · https://github.com/javabuddy/best-system-design-resources `repo`
 - **Cap** — Open-source Loom alternative for screen recording, editing and shareable video links. · https://github.com/CapSoftware/cap `repo`
@@ -1149,7 +1151,7 @@
 - **Mobbin MCP** — Design MCP server that lets AI agents search 600,000+ real app screens and UI patterns from shipp… · https://mobbin.com/mcp `llms-full mcp`
 - **NeetCode** — Roadmap page of NeetCode's coding interview prep: structured courses, 1,000+ problems and Versus… · https://neetcode.io/roadmap `unreadable:no-endpoint`
 - **No AI Slop** — Agent skill that removes 20+ patterns of AI slop from writing while keeping the author's voice. · https://github.com/petergyang/no-ai-slop `repo`
-- **pump.fun** — Solana memecoin launchpad: create a coin, trade instantly on a bonding curve, and track launches. · https://pump.fun `unreadable:no-endpoint`
+- **pump.fun** — Solana memecoin launchpad: create a coin, trade instantly on a bonding curve, and track launches. · https://pump.fun `unreadable:dead`
 - **Red Hat Hardened Images** — Free, vendor-neutral catalog of distroless, micro-sized container images, scanned for security an… · https://red.ht/4xbsoSD `unreadable:no-endpoint`
 - **skills** — CLI that installs agent skills from GitHub repos or URLs into Claude Code, Codex, Cursor, OpenCod… · https://github.com/vercel-labs/skills `repo`
 - **Skills For Real Engineers** — Collection of small, composable agent skills for everyday engineering work, taken straight from M… · https://github.com/mattpocock/skills `repo`
@@ -1159,7 +1161,7 @@
 - **Toolfolio** — Curated directory of AI, design, no-code and productivity tools, with collections, reviews, coupo… · https://toolfolio.io `unreadable:no-endpoint`
 - **Vibecoding.** — Beginner's guide to vibecoding with Claude Code: setup steps, a mega prompt, costs and pitfalls. · https://claudecode.free `unreadable:no-endpoint`
 - **Agent Skills** — 24 engineering workflow skills and 9 slash commands that drive AI coding agents from spec through… · https://github.com/addyosmani/agent-skills `repo`
-- **agentmemory** — Local-first persistent memory server for AI coding agents, shared across 25 coding agents. · https://agent-memory.dev `unreadable:no-endpoint`
+- **agentmemory** — Local-first persistent memory server for AI coding agents, shared across 25 coding agents. · https://agent-memory.dev `llms-full`
 - **Amazon Careers** — Amazon's global careers site for corporate jobs, internships and career programs. · https://amazon.jobs `unreadable:no-endpoint`
 - **Apple Design Resources** — Official Apple design resources: UI kits, icon templates, fonts, SF Symbols and product bezels fo… · https://developer.apple.com/design/resources `unreadable:no-endpoint`
 - **ATS Resume Checker** — Simulates an applicant tracking system scan and grades a resume on 20+ checks, then offers AI rev… · https://kickresu.me/GwvqIm4 `unreadable:no-endpoint`
@@ -1305,7 +1307,7 @@
 - **on.design** — Design, together — again · https://on.design `unreadable:no-endpoint`
 - **Open Culture** — Editorial guide to free cultural and educational media: online courses, audiobooks, movies, textb… · https://openculture.com `unreadable:no-endpoint`
 - **Open Library** — Open, editable library catalog with 3M+ books to read or borrow free, browsable by subject, autho… · https://openlibrary.org `unreadable:no-endpoint`
-- **openclaude** — Open-source coding agent CLI for any model: OpenAI, Gemini, Grok, Ollama, GitHub Models and 200+… · https://openclaude.gitlawb.com `unreadable:no-endpoint`
+- **openclaude** — Open-source coding agent CLI for any model: OpenAI, Gemini, Grok, Ollama, GitHub Models and 200+… · https://openclaude.gitlawb.com `llms.txt`
 - **OpenCut** — Free, open-source video editor for web, desktop and mobile, presented as the open-source CapCut a… · https://github.com/OpenCut-app/OpenCut `repo`
 - **OpenHive** — Self-hosted open-source Slack alternative: channels, DMs, threads, reactions, file sharing and Li… · https://github.com/arseneHuot/openhive `repo`
 - **OpenMontage** — Open-source, agentic video production system: 12 pipelines and 100+ tools that turn an AI coding… · https://github.com/calesthio/OpenMontage `repo`
@@ -1320,7 +1322,7 @@
 - **ponytail** — Rule set that makes AI coding agents write the least code that works, with review, audit and debt… · https://ponytail.dev `unreadable:no-endpoint`
 - **Premium Authority Bundle** — Places 3 DR50+ editorial backlinks on sites already cited in AI search, with anchor strategy and… · https://seo-stuff.com/premium-backlink-bundle-service `llms.txt`
 - **Privnote** — Free web service that turns a note into a self-destructing, optionally password-protected link. · https://privnote.com `unreadable:no-endpoint`
-- **Project Gutenberg** — Library of 79,574 free public-domain eBooks to read online or download, with no fees or registrat… · https://gutenberg.org `unreadable:no-endpoint`
+- **Project Gutenberg** — Library of 79,574 free public-domain eBooks to read online or download, with no fees or registrat… · https://gutenberg.org `unreadable:dead`
 - **proxmox-helper-scripts** — Archived front-end for the Proxmox VE Helper Scripts catalog; the website was merged into the Com… · https://github.com/BramSuurdje/proxmox-helper-scripts `repo`
 - **Proxy Cloud** — Flutter VPN client for Android, Windows, macOS and Linux with V2Ray connections and Telegram MTPr… · https://github.com/code3-dev/ProxyCloud `repo`
 - **QuackDB** — In-browser DuckDB SQL playground and editor over local files; queries run in WebAssembly and noth… · https://github.com/mattf96s/QuackDB `repo`

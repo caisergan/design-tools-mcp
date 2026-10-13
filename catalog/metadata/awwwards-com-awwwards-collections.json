@@ -1,8 +1,8 @@
 {
-  "id": "awwwards-com-awwwards-colle",
-  "url": "https://awwwards.com/awwwards/colle",
+  "id": "awwwards-com-awwwards-collections",
+  "url": "https://awwwards.com/awwwards/collections",
   "kind": "page",
-  "hints_hash": "610d9222bd8d845c",
+  "hints_hash": "4133b0eb532537c7",
   "schema_version": 1,
   "extracted_at": "2026-10-11T14:21:48Z",
   "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},

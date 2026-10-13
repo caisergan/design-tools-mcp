@@ -174,7 +174,7 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[a-fresh.website](https://a-fresh.website)** | The Best Website Examples / a-fresh | [ImranUxi 09-06](https://x.com/ImranUxi/status/2095388976874246560) |
 | **[a1.gallery](https://a1.gallery)** | Website design inspiration gallery · A1 | [ImranUxi 09-06](https://x.com/ImranUxi/status/2095388976874246560) |
 | **[appshot.gallery](https://appshot.gallery)** | APPSHOT.GALLERY: App Store Screenshot Inspiration for ASO & Mobile UI | [csaba_kissi 09-08](https://x.com/csaba_kissi/status/2097206925264118197) |
-| **[awwwards.com](https://awwwards.com/awwwards/colle)** | — | [aecyydesign 09-06](https://x.com/aecyydesign/status/2096589719383486837) |
+| **[awwwards.com](https://awwwards.com/awwwards/collections)** | — | [aecyydesign 09-06](https://x.com/aecyydesign/status/2096589719383486837) |
 | **[builtbydesigners.com](https://builtbydesigners.com)** | Built by Designers: No Explanation Needed | [CJfromJBW 09-14](https://x.com/CJfromJBW/status/2099410019628253452) |
 | **[collectui.com](https://collectui.com)** | CollectUI - Daily Design Inspiration | [askwhykartik 08-31](https://x.com/askwhykartik/status/2094142474625355977), [MengTo 08-12](https://x.com/MengTo/status/2087494338909741113), [Hartdrawss 09-06](https://x.com/Hartdrawss/status/2095112117103833098) |
 | **[curations.supply](https://curations.supply)** | Curations Supply - Curated Directory of Curations Supplied by Experts | [karlarboledas 09-06](https://x.com/karlarboledas/status/2096298216866087318) |
@@ -664,7 +664,7 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 - [indestructibletype.com](https://indestructibletype.com)
 - [velvetyne.fr](https://velvetyne.fr) — Home - Velvetyne
 - [fontain.org](https://fontain.org) — fontain = a font-collection (and a font-collection-system)
-- [awwwards.com](https://awwwards.com/awwwards/colle)
+- [awwwards.com](https://awwwards.com/awwwards/collections)
 
 ## @EXM7777 — 2026-09-06
 

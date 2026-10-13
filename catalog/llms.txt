@@ -1,8 +1,8 @@
 # UI / Design resources
 
-> 1288 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
+> 1290 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
 
-> 1391 further single-mention entries live in `catalog.json` (MCP `search_resources`).
+> 1398 further single-mention entries live in `catalog.json` (MCP `search_resources`).
 
 ## Components & UI kits
 
@@ -168,6 +168,7 @@
 - [Pittaya UI](https://github.com/pittaya-ui/ui-kit): Open-source React component library built with TypeScript, Tailwind CSS, shadcn/ui and Radix UI.
 - [Planner](https://github.com/UretzkyZvi/planner): Copy-in React scheduling component with day/week/month/year views, resource management and drag-and-drop.
 - [Plate](https://github.com/udecode/plate): Open-source React rich-text editor framework: headless slate plugins, Radix primitives and shadcn/ui editor components.
+- [Plate](https://platejs.org): Rich-text editor framework for React, with a shadcn registry of editor components and plugins.
 - [Multi Select](https://platejs.org/docs/multi-select): Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo history.
 - [ProgressButton](https://github.com/tomredman/ProgressButton): React button component that shows manual or automatic progress with success and error states, built on the shadcn/ui button.
 - [ReUI](https://reui.io): Shadcn registry with 1,241 free React and Tailwind component examples, 636 pro blocks, 667 icons, 17 templates and an MCP server.
@@ -415,7 +416,7 @@
 - [a-fresh](https://a-fresh.website): Gallery of 1,000+ curated website examples with section, page, email and popup galleries.
 - [A1 Gallery](https://a1.gallery): Curated gallery of 1,000+ websites, broken down into sections and interior pages, with fonts and templates.
 - [appshot.gallery](https://appshot.gallery): Gallery of 850 curated App Store screenshots and app icons for ASO and mobile UI inspiration.
-- [Awwwards Collections](https://awwwards.com/awwwards/colle): 99 themed collections of websites curated by the Awwwards account, from loading animations to footer design.
+- [Awwwards Collections](https://awwwards.com/awwwards/collections): 99 themed collections of websites curated by the Awwwards account, from loading animations to footer design.
 - [Built by Designers](https://builtbydesigners.com): Showcase of 149 apps, tools, websites and experiments designed and shipped by designers.
 - [Curations Supply](https://curations.supply): Directory of curated collections supplied by experts.
 - [Dark](https://dark.design): Curated gallery of dark-themed websites, plus free Framer templates made by Cédric.
@@ -545,6 +546,7 @@
 - [Shadcn Dashboard](https://github.com/shadcndashboard/shadcndashboard): Free open-source admin dashboard template built with React, Vite, shadcn/ui, Base UI and Tailwind CSS v4.
 - [Stock Picker](https://github.com/aryanvichare/stocks): Demo web app that streams stock price data from the Polygon.io API into shadcn/ui charts using React Server Components.
 - [Supabase + TanStack Table Demo](https://github.com/thisisfel1x/supabase-shadcn-database-example): Demo project that fetches, filters and paginates Supabase data server-side and shows it in a TanStack Table with shadcn/ui.
+- [ZippyStarter](https://zippystarter.com): Starter templates, components and a theme generator for shadcn/ui, served as a shadcn registry.
 - [Sharable Form Builder](https://github.com/ayoubben18/sharable-form-builder): Form builder app that creates forms, previews them and shares them by URL, built with Next.js, shadcn/ui and Zod.
 - [Andrew Sameh](https://www.andrewsam.xyz): Personal blog and portfolio built on a shadcn/ui revamp of tailwind-nextjs-starter-blog, with resume and experience sections.
 - [Design Portfolio](https://github.com/suraj-xd/design-portfolio): Designer portfolio template: an installable Next.js PWA with SSR and a Gmail-powered contact form.
@@ -654,6 +656,7 @@
 - [Motion](https://motion.dev): Animation library for JavaScript, React and Vue with full docs and 470+ copy-paste animation examples.
 - [LottieFiles](https://lottiefiles.com): Library of 800,000+ free and premium Lottie animations plus browser tools to create, edit, test and ship motion.
 - [Explore | OpenShaders](https://openshaders.com/explore): Gallery of all 3,191 usernames claimed before OpenShaders launches, each rendered as its own one-of-one shader.
+- [SVGator](https://svgator.com): Online SVG animation maker with a library of animation templates: UI elements, icons, logos and ad designs.
 - [Mobile App Animation: 12 Patterns Every Designer Should Study](https://svgator.com/blog/ui-animation-mobile-apps-android-ios): Blog article walking through 12 mobile app animation patterns, from launch screens and onboarding to loaders, success and error states.
 - [animos](https://animos.app): Ready-made motion templates that turn images or videos into design showcase videos, exported as MP4 or WebM in the browser.
 - [bloub](https://bloub.vercel.app): Animated SVG avatar that morphs between 14 states, with shape, colour and expression controls and SVG, PNG, GIF and MP4 export.
@@ -761,7 +764,6 @@
 - [Fontjoy](https://fontjoy.com): One-click font pairing generator that uses deep-learning font vectors to suggest heading and body fonts.
 - [Fonts In Use](https://fontsinuse.com): Searchable archive of 34,773 typographic designs, each documented with images and indexed by typeface, format and topic.
 - [Font Squirrel](https://fontsquirrel.com): Library of free fonts verified for commercial use, with webfont generator and font identifier tools.
-- [Typescale](https://type-scale.com): Typography scale generator: set font size, modular scale and responsive options, then copy the CSS.
 - [WhatFontIs](https://whatfontis.com): Font finder: upload an image of text and AI matches it against 1.2M+ free and commercial fonts.
 - [Typewolf](https://typewolf.com): Typography resource with font lists, pairings, free alternatives and a daily showcase of fonts used on real websites.
 - [Manrope](https://fonts.google.com/specimen/Manrope): Google Fonts specimen page for Manrope, an open-source modern sans-serif font family designed by Mikhail Sharanda in 2018.
@@ -885,6 +887,7 @@
 - [Craftwork](https://craftwork.design): Marketplace of 3,300+ design packs and 40,000+ assets: illustrations, mockups, icon sets, fonts, templates and React components.
 - [Book of Shapes](https://bookofshapes.com): Collection of minimal generative SVG patterns you can customize and download, free including commercial use.
 - [Storyset](https://storyset.com): Free customizable and animated vector illustrations in five styles (Rafiki, Bro, Amico, Pana, Cuate).
+- [BOOM Library](https://boomlibrary.com): Professional royalty-free sound effect packs, including UI and game interface sounds.
 - [Dareful](https://dareful.com): Library of free 4K and HD stock video clips under a Creative Commons attribution license.
 
 ## Design tools & plugins
@@ -997,7 +1000,6 @@
 - [Workaholic.](https://ruben.substack.com/p/ai-holic): Essay on how AI increased work rather than reducing it, with five rules against performative productivity.
 - [🍌 Banana.](https://ruben.substack.com/p/banana-2-3bd): Guide to setting up and prompting Gemini's Nano Banana 2 for photorealistic, consistent AI images.
 - [The new Claude charts.](https://ruben.substack.com/p/claude-charts): Guide to creating interactive charts inside Claude chats, with copy-paste prompts and sharing tips.
-- [Claude is now YOUR computer.](https://ruben.substack.com/p/claude-compu): How-to guide for letting Claude use your computer: access, favourite use cases and scheduled tasks.
 - [Search.](https://ruben.substack.com/p/grok-420): Article comparing AI search tools and arguing Grok 4.20 is now the best, with a search benchmark and copy-paste prompts.
 - [how to better use AI (before prompting)](https://ruben.substack.com/p/how-to-better-use-ai-before-prompting): Guide to what to set up before typing a prompt: thinking mode, search, and giving the AI context instead of collecting prompts.
 - [I am just a text file.](https://ruben.substack.com/p/i-am-just-a-text-file): Essay on distilling how you think and write into one markdown file so any AI can write in your voice.

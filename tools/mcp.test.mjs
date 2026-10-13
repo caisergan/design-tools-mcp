@@ -472,14 +472,14 @@ test("list_pages says so when a site has neither pages nor a sitemap", async () 
 test("an entry with mapped pages says pages:N instead of unreadable:<reason>", async () => {
   const nav = textOf(await callTool("search_resources", { query: "navbar design" }));
   const line = nav.split("\n").find((l) => l.includes("id:navbar-design"));
-  expect(line).toContain("`pages:29`"); // 29 mapped pages, even though the site has no llms.txt
+  expect(line).toContain("`llms.txt pages:29`"); // the 6.7 re-probe (brief 26) found an llms.txt; it had only its 29 pages
   expect(line).not.toContain("unreadable");
   expect(nav.split("\n").find((l) => l.includes("id:navbar-gallery"))).toContain("`llms.txt pages:496`");
   const sup = textOf(await callTool("search_resources", { query: "supahero" }));
-  expect(sup).toContain("`pages:573`");
+  expect(sup).toContain("`pages:573`"); // marked unreadable:no-endpoint (no llms.txt), shown with its pages instead
   expect(sup).not.toContain("unreadable");
   // the reachability problem is still reported where it gates a fetch
-  expect(textOf(await callTool("get_resource", { ref: "navbar-design" }))).toContain("reachable: NO");
+  expect(textOf(await callTool("get_resource", { ref: "supahero-io" }))).toContain("reachable: NO");
 });
 
 // ------------------------------------------------------------------ phase 6: get_content asks for a part, not the first 80 KB
@@ -1082,7 +1082,7 @@ test("a category alone answers with the entries it is about, within 3 KB, its co
   }
   // the old answer opened with "1942 Report", "20 Db", "3dumb": items sorted by name
   const fonts = textOf(await callTool("search_resources", { category: "fonts" }));
-  expect(fonts).toMatch(/^# 13239 matches · 85 sites & repos · 0 components with code · 2439 gallery examples · 10715 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages
+  expect(fonts).toMatch(/^# 13238 matches · 84 sites & repos · 0 components with code · 2439 gallery examples · 10715 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages; − type-scale.com (brief 26 blocklist: a redirect duplicate of typescale.com)
   for (const noise of ["1942 Report", "20 Db", "3dumb", "1933 Liquor Co"]) expect(fonts).not.toContain(noise);
   // brief 23 made Supa Fonts readable (145 family pages) and brief 23b DaFont (3,000 font pages): they sit at #5 and #6, Google Fonts at #7
   const top = idsOf(fonts).slice(0, 7);

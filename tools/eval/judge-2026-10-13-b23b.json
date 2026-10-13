@@ -358,5 +358,113 @@
     "reason": "A post about HeroUI v3, not HeroUI's own site, repo or docs.",
     "round": "cap-5000",
     "line": "Heroui V3 2026 03 21 (posts.design) · https://posts.design/heroui-v3-2026-03-21"
+  },
+  {
+    "q": "awwwards",
+    "id": "awwwards-com-awwwards-collections",
+    "grade": 1,
+    "reason": "Awwwards collections subpage, narrower",
+    "round": "b26-renamed",
+    "line": "Awwwards Collections — 99 themed collections of websites curated by the Awwwards account, from loading animations to footer design. · https://awwwards.com/awwwards/colle `llms.txt`",
+    "from": "awwwards-com-awwwards-colle"
+  },
+  {
+    "q": "vue component library",
+    "id": "madewithvuejs-com/syncfusion-vue-ui-components-library",
+    "grade": 2,
+    "reason": "A Vue UI component library (Syncfusion) entry.",
+    "round": "b26-renamed",
+    "line": "Syncfusion Vue Ui Components Library (madewithvuejs.com) · https://madewithvuejs.com/syncfusion-vue-ui-components-library",
+    "from": "madewithvuejs-com-vue-bits/syncfusion-vue-ui-components-library"
+  },
+  {
+    "q": "radix ui",
+    "id": "madewithreactjs-com/radix-ui-primitives",
+    "grade": 1,
+    "reason": "Third-party directory listing about Radix UI, not its own site.",
+    "round": "b26-renamed",
+    "line": "Radix Ui Primitives (madewithreactjs.com) · https://madewithreactjs.com/radix-ui-primitives",
+    "from": "madewithreactjs-com-billing-sdk/radix-ui-primitives"
+  },
+  {
+    "q": "framer motion",
+    "id": "madewithreactjs-com/framer-motion",
+    "grade": 1,
+    "reason": "Third-party directory listing about Framer Motion, not official site.",
+    "round": "b26-renamed",
+    "line": "Framer Motion (madewithreactjs.com) · https://madewithreactjs.com/framer-motion",
+    "from": "madewithreactjs-com-billing-sdk/framer-motion"
+  },
+  {
+    "q": "react bits",
+    "id": "madewithreactjs-com/react-bits",
+    "grade": 1,
+    "reason": "Third-party directory listing about React Bits, not official site.",
+    "round": "b26-renamed",
+    "line": "React Bits (madewithreactjs.com) · https://madewithreactjs.com/react-bits",
+    "from": "madewithreactjs-com-billing-sdk/react-bits"
+  },
+  {
+    "q": "mantine",
+    "id": "madewithreactjs-com/mantine",
+    "grade": 1,
+    "reason": "Third-party directory listing about Mantine, not official site.",
+    "round": "b26-renamed",
+    "line": "Mantine (madewithreactjs.com) · https://madewithreactjs.com/mantine",
+    "from": "madewithreactjs-com-billing-sdk/mantine"
+  },
+  {
+    "q": "react-bits",
+    "id": "madewithreactjs-com/react-bits",
+    "grade": 1,
+    "reason": "Third-party directory listing about React Bits, not official site.",
+    "round": "b26-renamed",
+    "line": "React Bits (madewithreactjs.com) · https://madewithreactjs.com/react-bits",
+    "from": "madewithreactjs-com-billing-sdk/react-bits"
+  },
+  {
+    "q": "radix primitives",
+    "id": "madewithreactjs-com/radix-ui-primitives",
+    "grade": 1,
+    "reason": "Third-party directory listing about Radix Primitives, not official.",
+    "round": "b26-renamed",
+    "line": "Radix Ui Primitives (madewithreactjs.com) · https://madewithreactjs.com/radix-ui-primitives",
+    "from": "madewithreactjs-com-billing-sdk/radix-ui-primitives"
+  },
+  {
+    "q": "headless ui",
+    "id": "madewithvuejs-com/headless-ui-vue",
+    "grade": 1,
+    "reason": "Directory listing about Headless UI Vue, not official site.",
+    "round": "b26-renamed",
+    "line": "Headless Ui Vue (madewithvuejs.com) · https://madewithvuejs.com/headless-ui-vue",
+    "from": "madewithvuejs-com-vue-bits/headless-ui-vue"
+  },
+  {
+    "q": "chakra ui",
+    "id": "madewithvuejs-com/chakra-ui",
+    "grade": 1,
+    "reason": "Directory listing about Chakra UI (Vue), not official site.",
+    "round": "b26-renamed",
+    "line": "Chakra Ui (madewithvuejs.com) · https://madewithvuejs.com/chakra-ui",
+    "from": "madewithvuejs-com-vue-bits/chakra-ui"
+  },
+  {
+    "q": "flowbite",
+    "id": "madewithvuejs-com/flowbite-vue",
+    "grade": 1,
+    "reason": "Directory listing about Flowbite Vue, a related port.",
+    "round": "b26-renamed",
+    "line": "Flowbite Vue (madewithvuejs.com) · https://madewithvuejs.com/flowbite-vue",
+    "from": "madewithvuejs-com-vue-bits/flowbite-vue"
+  },
+  {
+    "q": "flowbite",
+    "id": "madewithreactjs-com/flowbite-react",
+    "grade": 1,
+    "reason": "Directory listing about Flowbite React, a related port.",
+    "round": "b26-renamed",
+    "line": "Flowbite React (madewithreactjs.com) · https://madewithreactjs.com/flowbite-react",
+    "from": "madewithreactjs-com-billing-sdk/flowbite-react"
   }
 ]

@@ -1,9 +1,4 @@
 {
-  "match": [
-    "/asset/{name}"
-  ],
-  "granularity": "page",
-  "access": "page",
-  "status": "auto",
-  "note": "guesser: /asset/{name} (2245 children, 41% element-tagged)"
+  "skip": "dead: every url, root included, redirects to Bubble's domain_not_supported 404 (https://bubble.io/domain_not_supported?domain=atomicfusion.io, checked 2026-10-13); the guesser's /asset/{name} pattern made 2,245 dead items",
+  "status": "hand"
 }
