@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // catalog/sources/*.json -> catalog.json + ROUTER.md + llms.txt (no network; probe/reach caches merge by url)
-import { FILE, slug, loadJSON, saveJSON, saveText, isGitHubRepo, loadSources, normalizeUrl, urlKey, isAssetUrl } from "./lib.mjs";
+import { FILE, SOURCE_ORDER, slug, loadJSON, saveJSON, saveText, isGitHubRepo, loadSources, normalizeUrl, urlKey, isAssetUrl } from "./lib.mjs";
 import { categorize, CATEGORY_IDS, MAX_CATEGORIES } from "./categorize.mjs";
 import { TAXONOMY } from "./tag.mjs";
 import { METADATA_DIR, UNREAD_STATUS, hintElements, loadRecord, normalizeKeywords, normalizeRecord, recordIds, recordProblems } from "./metadata.mjs";
@@ -221,7 +221,7 @@ function uniqueIds(items) {
  * { "schema_version": 1, "items": { "<id>": { "name": "…", "desc": "…", "categories": ["<category id>", …] } } }
  */
 const OVERRIDABLE = ["name", "desc", "about", "categories"];
-export const overrideStats = { applied: 0, unknown: [], badCategories: [] };
+export const overrideStats = { applied: 0, unknown: [], badCategories: [], sites: { added: [], problems: [] } };
 /**
  * Runs twice: on the source values (counted), and again after the metadata merge on the entries that got a record —
  * hand fixes beat metadata, and there `type` (icon-set, asset-library) is the entry's type too.
@@ -247,6 +247,57 @@ function applyOverrides(items, { file = loadJSON(FILE.overrides), afterMetadata 
     for (const k of OVERRIDABLE) if (patch[k] !== undefined) it[k] = patch[k];
     overrideStats.applied++;
   }
+}
+
+/**
+ * catalog/overrides.json `sites`: { "<domain>": { "name", "desc", "categories": [<category id>…], "note"? } } — a site entry
+ * for a domain the sources only know through deep pages (an X post linked one mockup of pixelbuddha.net). The build hangs a
+ * domain's mapped items on its site entry (tools/items.mjs parentsByDomain), so 3,000 mockups stop hanging on one beanie
+ * mockup page. The pages stay as they are; the site takes their origins and their highest mention count, and sits before
+ * the first of them. Refused (and named in `overrideStats.sites`): a domain with a site or repo entry already, or with no
+ * entry at all, a missing name / desc, bad categories.
+ */
+export function addSites(items, sites = {}) {
+  const problems = [];
+  const added = [];
+  for (const [domain, cfg] of Object.entries(sites || {})) {
+    const pages = items.filter((it) => it.domain === domain);
+    const why = !pages.length
+      ? "no entry on this domain"
+      : pages.some((it) => it.kind !== "page")
+        ? `the domain already has a ${pages.find((it) => it.kind !== "page").kind} entry`
+        : !cfg?.name || !cfg?.desc
+          ? "name and desc are required"
+          : !Array.isArray(cfg.categories) || !cfg.categories.length || cfg.categories.length > MAX_CATEGORIES || cfg.categories.some((c) => !CATEGORY_IDS.includes(c))
+            ? `categories must be 1–${MAX_CATEGORIES} ids from taxonomy.json`
+            : null;
+    if (why) {
+      problems.push(`${domain} (${why})`);
+      continue;
+    }
+    const url = `https://${domain}`;
+    const origins = SOURCE_ORDER.filter((o) => pages.some((it) => it.origins.includes(o)));
+    for (const it of pages) for (const o of it.origins) if (!origins.includes(o)) origins.push(o);
+    const site = {
+      id: slug(url),
+      name: cfg.name,
+      url,
+      domain,
+      kind: "site",
+      desc: cfg.desc,
+      categories: [...cfg.categories],
+      mentions: Math.max(...pages.map((it) => it.mentions || 1)),
+      origin: origins[0],
+      origins,
+    };
+    if (items.some((it) => it.id === site.id)) {
+      problems.push(`${domain} (id ${site.id} is taken)`);
+      continue;
+    }
+    items.splice(items.indexOf(pages[0]), 0, site);
+    added.push(site.id);
+  }
+  return { added, problems };
 }
 
 // ---------------------------------------------------------------- metadata (Phase 2B)
@@ -418,6 +469,7 @@ export function loadItems({ clean = false, metadata = true, metadataDir = METADA
   nameAll(items);
   categorizeAll(items);
   applyOverrides(items);
+  overrideStats.sites = addSites(items, loadJSON(FILE.overrides)?.sites);
   hintFallback(items);
 
   // Entries with no machine-readable endpoint are dropped for good — catalog/blocklist.json
@@ -494,6 +546,8 @@ if (import.meta.main) {
   if (categoryStats.unknown.size) console.log(`  ! labels no category claims (add them to from_labels in taxonomy.json): ${[...categoryStats.unknown].join(" | ")}`);
   if (overrideStats.applied || overrideStats.unknown.length)
     console.log(`  overrides.json  ${overrideStats.applied} applied${overrideStats.unknown.length ? ` · unknown ids: ${overrideStats.unknown.join(", ")}` : ""}`);
+  if (overrideStats.sites.added.length) console.log(`  overrides.json sites  ${overrideStats.sites.added.length} site entries added: ${overrideStats.sites.added.join(", ")}`);
+  if (overrideStats.sites.problems.length) console.log(`  ! overrides.json sites not added: ${overrideStats.sites.problems.join(", ")}`);
   if (overrideStats.badCategories.length)
     console.log(`  ! overrides.json categories must be 1–${MAX_CATEGORIES} ids from taxonomy.json: ${overrideStats.badCategories.join(", ")}`);
   const m = metadataStats;

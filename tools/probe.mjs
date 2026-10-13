@@ -3,11 +3,18 @@
 //   bun tools/probe.mjs [--force]              endpoints of new entries (all with --force)
 //   bun tools/probe.mjs --previews [--force]   preview images (MCP-PLAN 6.5) → probe.preview of every entry still without one
 //   bun tools/probe.mjs --previews --retry     …and again for the entries whose check failed for a passing reason (timeout, 5xx)
+//
+// Every request goes through politeFetcher (MCP-PLAN 6.7): hosts catalog/scrapling-hosts.json disables are never fetched,
+// robots.txt is read once per host, ≤ 2 requests/s per host, a host is stopped after 3× 403/429, a url is fetched once per
+// run. A re-probe keeps what it does not re-check: the `preview` of an entry, and the whole record of an entry whose host
+// was disabled or never answered (every request a network error, a timeout or a stopped host).
 import { existsSync } from "node:fs";
 import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
-import { metaOf, attrs } from "./crawl.mjs";
+import { metaOf, attrs, disabledHost } from "./crawl.mjs";
 import { digestFile } from "./metadata.mjs";
+import { createFetcher } from "./registry-urls.mjs";
+import { loadHosts } from "./scrapling-backend.mjs";
 
 const TIMEOUT = Number(process.env.PROBE_TIMEOUT_MS || 6000);
 const CONCURRENCY = Number(process.env.PROBE_CONCURRENCY || 24);
@@ -45,6 +52,58 @@ async function get(url, limit = 4096) {
   }
 }
 
+// ---------------------------------------------------------------- polite fetching (shared with tools/prune.mjs)
+
+/**
+ * One request per url per run, under the rules every network step of the repo keeps: a host catalog/scrapling-hosts.json
+ * disables (or a redirect onto one) is never read, robots.txt is read once per host, ≤ 2 requests/s per host and a host is
+ * stopped after 3× 403/429 (tools/registry-urls.mjs createFetcher). `get(url)` answers in the caller's own shape and must
+ * carry `status`, plus `type` / `text` for robots.txt and `final` / `finalUrl` after a redirect. A url that is not
+ * fetched answers `{ status: 0, error, refused: "disabled" | "robots" }` (our choice: it says nothing about the host) or
+ * `{ status: 0, error, stopped: <http status, 0 for a network error> }` (the host stopped answering usable pages).
+ */
+export function politeFetcher(get, { hosts = loadHosts(), fetcher = createFetcher({ get }) } = {}) {
+  const seen = new Map();
+  const stopCode = (why = "") => Number(/(\d{3})/.exec(why)?.[1] || 0);
+  async function once(url) {
+    const off = disabledHost(url, hosts);
+    if (off) return { status: 0, error: `host disabled in catalog/scrapling-hosts.json (${off})`, refused: "disabled" };
+    const ok = await fetcher.allowed(url);
+    if (ok === "retry") {
+      const host = new URL(url).host;
+      const why = fetcher.stopped().find((x) => x.startsWith(`${host}: `))?.slice(host.length + 2) || "robots.txt unreadable";
+      return { status: 0, error: why, stopped: stopCode(why) };
+    }
+    if (!ok) return { status: 0, error: "robots.txt disallows it", refused: "robots" };
+    const r = await fetcher.request(url);
+    if (/^host stopped \(/.test(r.error || "")) return { ...r, status: 0, stopped: stopCode(r.error) };
+    const final = r.final || r.finalUrl;
+    const moved = final && final !== url ? disabledHost(final, hosts) : null;
+    if (moved) return { status: 0, error: `redirected to a disabled host (${new URL(final).hostname}: ${moved})`, refused: "disabled" };
+    return r;
+  }
+  return (url) => {
+    if (!seen.has(url)) seen.set(url, once(url));
+    return seen.get(url);
+  };
+}
+
+/** The probe's own reads through politeFetcher: `limit` bytes of the body per url (registry indexes up to 4 MB). */
+export function probeFetcher({ hosts, fetcher, read = get } = {}) {
+  const limits = new Map();
+  const polite = politeFetcher(
+    async (url) => {
+      const r = await read(url, limits.get(url) ?? 65_536); // robots.txt: up to 64 KB
+      return { ...r, text: r.body || "" };
+    },
+    { hosts, ...(fetcher ? { fetcher } : {}) },
+  );
+  return (url, limit = 4096) => {
+    if (!limits.has(url)) limits.set(url, limit);
+    return polite(url);
+  };
+}
+
 const isText = (r) =>
   r.status === 200 && !/html/i.test(r.type || "") && !/^\s*<(!doctype|html)/i.test(r.head || "");
 const isJson = (r) => r.status === 200 && /^\s*[{[]/.test(r.head || "");
@@ -65,7 +124,14 @@ function jsonSummary(r) {
   }
 }
 
-export async function probeItem(item) {
+/**
+ * The endpoints of one entry. `get(url, limit)` is the run's probeFetcher. Two non-enumerable fields (never stored) say
+ * what was not re-checked: `answered` — some request got an HTTP answer; `unanswered` — the endpoint keys whose url got
+ * none (a timeout, a network error, a stopped host, robots.txt), whose previous record a re-probe keeps.
+ */
+export async function probeItem(item, get = probeFetcher()) {
+  let answered = false;
+  const unanswered = [];
   const out = { mcp: /\/mcp\b/.test(item.url) || undefined };
   const origin = new URL(item.url).origin;
 
@@ -88,12 +154,15 @@ export async function probeItem(item) {
   for (const [key, url, validate] of targets) {
     // registry indexes can be multi-MB; everything else only needs a head
     const r = await get(url, key.includes("registry") ? 4 * 1024 * 1024 : 8192);
+    if (r.status) answered = true;
+    else unanswered.push(key, ...(key === "llms" ? ["llms_full"] : []));
     if (!validate(r)) continue;
     const rec = { url: r.url, status: r.status, bytes: r.declared || r.body.length };
     if (key === "llms") {
       rec.title = (/^#\s+(.+)$/m.exec(r.body) || [])[1]?.trim();
       rec.links = (r.body.match(/^\s*-\s*\[/gm) || []).length;
       const full = await get(`${origin}/llms-full.txt`, 4096);
+      if (!full.status) unanswered.push("llms_full");
       if (isText(full)) out.llms_full = { url: `${origin}/llms-full.txt`, bytes: full.declared || full.body.length };
     }
     if (key.startsWith("registry")) {
@@ -109,7 +178,30 @@ export async function probeItem(item) {
     if (key === "skill_index") Object.assign(rec, jsonSummary(r));
     out[key] = rec;
   }
+  Object.defineProperty(out, "answered", { value: answered, enumerable: false });
+  Object.defineProperty(out, "unanswered", { value: unanswered, enumerable: false });
   return out;
+}
+
+/**
+ * The record a re-probe stores for one entry: the new endpoints, with the old `preview` kept (it is refreshed by
+ * --previews, never by an endpoint run) and the old record of every endpoint whose url got no answer this time. A
+ * disabled host, or a probe that got no HTTP answer at all, keeps the whole old record.
+ * → { record, kept: null | "disabled" | "no answer", endpoints: [keys kept from the old record] }
+ *   (record null: a disabled host with nothing stored yet)
+ */
+export function mergeProbe(previous, probe, { disabled = false } = {}) {
+  if (disabled) return { record: previous || null, kept: "disabled", endpoints: [] };
+  if (previous && probe?.answered === false) return { record: previous, kept: "no answer", endpoints: [] };
+  const record = { ...probe };
+  const endpoints = [];
+  for (const k of new Set(probe?.unanswered || []))
+    if (previous?.[k] && !record[k]) {
+      record[k] = previous[k];
+      endpoints.push(k);
+    }
+  if (previous?.preview) record.preview = previous.preview;
+  return { record, kept: null, endpoints };
 }
 
 // ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)
@@ -166,8 +258,11 @@ async function checkPreview(url) {
   return { none: "no url" };
 }
 
-/** An entry's preview: the crawl's og:image, else one its homepage <head> names (repos: a custom social preview only). */
-export async function previewOf(entry) {
+/**
+ * An entry's preview: the crawl's og:image, else one its homepage <head> names (repos: a custom social preview only).
+ * `read(url, limit)` reads the homepage (the run's probeFetcher).
+ */
+export async function previewOf(entry, read = get) {
   const fromCrawl = crawlPreview(entry);
   let broken = null;
   if (fromCrawl) {
@@ -175,7 +270,7 @@ export async function previewOf(entry) {
     if (r.url) return { ...r, from: "crawl" };
     broken = r.none;
   }
-  const page = await get(entry.url, PREVIEW_HEAD);
+  const page = await read(entry.url, PREVIEW_HEAD);
   if (page.status !== 200 || !page.body) return { none: page.error || `homepage HTTP ${page.status}` };
   const found = ogImageOf(page.body.split(/<\/head\s*>/i)[0], page.final);
   if (!found) return { none: "no og:image" };
@@ -190,15 +285,19 @@ const SETTLED = /^generated GitHub card$|^no og:image$|https only|not an image|n
 async function previews(force, retry) {
   const store = loadJSON(FILE.probe, { items: {} });
   const all = loadItems();
+  const hosts = loadHosts();
   const open = (p) => !p || (retry && p.none && !SETTLED.test(p.none));
-  const todo = all.filter((i) => force || open(store.items?.[i.url]?.preview));
+  // a disabled host is never read (its old preview, if any, stays)
+  const off = all.filter((i) => i.kind !== "repo" && disabledHost(i.url, hosts));
+  const todo = all.filter((i) => !off.includes(i) && (force || open(store.items?.[i.url]?.preview)));
+  const read = probeFetcher({ hosts });
   // github.com answers a few requests at a time: repo pages go through a pool of 2, everything else 16
   const repos = todo.filter((i) => i.kind === "repo");
   const rest = todo.filter((i) => i.kind !== "repo");
-  console.log(`previews: ${todo.length}/${all.length} entries (${repos.length} repos)`);
+  console.log(`previews: ${todo.length}/${all.length} entries (${repos.length} repos) · ${off.length} on a disabled host not read`);
   let done = 0;
   const one = async (item) => {
-    const preview = await previewOf(item).catch((e) => ({ none: String(e?.message || e).slice(0, 120) }));
+    const preview = await previewOf(item, read).catch((e) => ({ none: String(e?.message || e).slice(0, 120) }));
     if (++done % 100 === 0) console.error(`  ${done}/${todo.length}`);
     return [item, preview];
   };
@@ -226,19 +325,30 @@ if (import.meta.main && process.argv.includes("--previews")) {
   const force = process.argv.includes("--force");
   const previous = loadJSON(FILE.probe, { items: {} });
   const all = loadItems();
+  const hosts = loadHosts();
   const items = force ? all : all.filter((i) => !previous.items?.[i.url]);
-  console.log(`probing ${items.length}/${all.length} entries · concurrency ${CONCURRENCY} · timeout ${TIMEOUT}ms`);
+  console.log(`probing ${items.length}/${all.length} entries · concurrency ${CONCURRENCY} · timeout ${TIMEOUT}ms · ≤ 2 req/s per host, robots.txt`);
+  const fetchUrl = probeFetcher({ hosts });
   let done = 0;
   const results = await pool(items, CONCURRENCY, async (item) => {
-    const probe = await probeItem(item);
+    const disabled = item.kind !== "repo" && !!disabledHost(item.url, hosts);
+    const probe = disabled ? null : await probeItem(item, fetchUrl);
     if (++done % 25 === 0) console.error(`  ${done}/${items.length}`);
-    return [item, probe];
+    return [item, probe, disabled];
   });
   const map = { ...previous.items };
-  for (const [item, probe] of results) {
-    item.probe = probe;
-    map[item.url] = probe;
+  const kept = {};
+  const keptEndpoints = {};
+  for (const [item, probe, disabled] of results) {
+    const merged = mergeProbe(previous.items?.[item.url], probe, { disabled });
+    if (merged.kept) (kept[merged.kept] ||= []).push(item.url);
+    for (const k of merged.endpoints) keptEndpoints[k] = (keptEndpoints[k] || 0) + 1;
+    if (!merged.record) continue; // a new entry on a disabled host: nothing to store
+    item.probe = merged.record;
+    map[item.url] = merged.record;
   }
+  for (const [why, urls] of Object.entries(kept)) console.log(`kept the previous record (${why}): ${urls.length}${urls.length <= 12 ? ` — ${urls.join(" ")}` : ""}`);
+  if (Object.keys(keptEndpoints).length) console.log(`kept previous endpoints whose url got no answer: ${Object.entries(keptEndpoints).map(([k, n]) => `${k} ${n}`).join(" · ")}`);
   saveJSON(FILE.probe, { generated_at: new Date().toISOString(), items: map });
   for (const item of all) if (map[item.url]) item.probe = map[item.url];
 

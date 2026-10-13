@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Naming + url rules of the catalog build (pure functions, no files touched).
 import { test, expect } from "bun:test";
-import { displayName } from "./build.mjs";
+import { displayName, addSites } from "./build.mjs";
 import { normalizeUrl, urlKey } from "./lib.mjs";
 
 const entry = (url, name, title = "") => {
@@ -43,4 +43,41 @@ test("normalizeUrl drops tracking, utm_* and markdown leftovers", () => {
   expect(normalizeUrl("https://7ovr.com/?utm_source=x&utm_medium=y&utm_campaign=z")).toBe("https://7ovr.com");
   expect(normalizeUrl("https://a.io/kit?view=explore](https://a.io/kit?view=explore)")).toBe("https://a.io/kit?view=explore");
   expect(normalizeUrl("https://a.io/kit?view=explore%5D%28https%3A%2F%2Fa.io")).toBe("https://a.io/kit?view=explore");
+});
+
+test("overrides sites: a domain known only through deep pages gets a site entry before its first page; misuse is refused", () => {
+  const page = (url, extra = {}) => ({ ...entry(url, "x"), id: url, categories: ["media"], mentions: 1, origin: "x-community", origins: ["x-community"], ...extra });
+  const items = [
+    page("https://other.dev/a"),
+    page("https://shop.dev/mockups/1-beanie", { mentions: 3 }),
+    page("https://shop.dev/mockups/2-screen", { origins: ["awesome-lists", "x-community"], origin: "awesome-lists" }),
+    { ...entry("https://has-site.dev/", "Has"), id: "has-site-dev", categories: ["media"], origins: ["curated"] },
+    page("https://has-site.dev/deep"),
+  ];
+  const { added, problems } = addSites(items, {
+    "shop.dev": { name: "Shop", desc: "Mockup marketplace", categories: ["media"] },
+    "has-site.dev": { name: "Has", desc: "d", categories: ["media"] },
+    "nowhere.dev": { name: "N", desc: "d", categories: ["media"] },
+    "other.dev": { name: "Other", desc: "d", categories: ["not-a-category"] },
+  });
+  expect(added).toEqual(["shop-dev"]);
+  expect(problems).toEqual([
+    "has-site.dev (the domain already has a site entry)",
+    "nowhere.dev (no entry on this domain)",
+    "other.dev (categories must be 1–2 ids from taxonomy.json)",
+  ]);
+  const site = items[1];
+  expect(site).toEqual({
+    id: "shop-dev",
+    name: "Shop",
+    url: "https://shop.dev",
+    domain: "shop.dev",
+    kind: "site",
+    desc: "Mockup marketplace",
+    categories: ["media"],
+    mentions: 3,
+    origin: "awesome-lists",
+    origins: ["awesome-lists", "x-community"],
+  });
+  expect(items.map((i) => i.id)).toEqual(["https://other.dev/a", "shop-dev", "https://shop.dev/mockups/1-beanie", "https://shop.dev/mockups/2-screen", "has-site-dev", "https://has-site.dev/deep"]);
 });

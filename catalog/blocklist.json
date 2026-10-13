@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-10-13T00:00:00.000Z",
+  "criteria": "entries listed here are removed by build.mjs: scope \"domain\" drops every entry of the domain, scope \"url\" only that url. tools/prune.mjs --delete adds unreadable entries (reason = its unreadable reason); hand entries (reason \"junk\", brief 26) drop catalog junk from a source the build regenerates (x-community.json comes from the private harvest).",
+  "items": [
+    {
+      "url": "https://document.body.style",
+      "domain": "document.body.style",
+      "scope": "url",
+      "name": "document.body.style",
+      "reason": "junk",
+      "detail": "not a site: the JavaScript expression document.body.style read as a domain from an X post (x-community); the host answers 403 to every client",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://dribble.com",
+      "domain": "dribble.com",
+      "scope": "url",
+      "name": "dribble.com",
+      "reason": "junk",
+      "detail": "typo of dribbble.com (x-community, 1 mention); dribbble-com is its own entry; dribble.com's robots.txt answers 5xx",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/emilkowalski/skill",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "emilkowalski/skill",
+      "reason": "junk",
+      "detail": "duplicate: the repo was renamed, github.com/emilkowalski/skill redirects to github.com/emilkowalski/skills (its own entry, github-com-emilkowalski-skills)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://mobbing.com",
+      "domain": "mobbing.com",
+      "scope": "url",
+      "name": "mobbing.com",
+      "reason": "junk",
+      "detail": "typo of mobbin.com (x-community, 1 mention): mobbing.com is an unrelated IP-law firm's domain and gave no answer on 2026-10-13; mobbin-com is its own entry",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://ruben.substack.com/p/claude-compu",
+      "domain": "ruben.substack.com",
+      "scope": "url",
+      "name": "Claude is now YOUR computer.",
+      "reason": "junk",
+      "detail": "cut url of https://ruben.substack.com/p/claude-computer (its own entry, same post): /p/claude-compu answers 404 on 2026-10-13",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://type-scale.com",
+      "domain": "type-scale.com",
+      "scope": "url",
+      "name": "Typescale",
+      "reason": "junk",
+      "detail": "duplicate: type-scale.com 301s to typescale.com (its own entry, typescale-com, the same Typescale app)",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://usplash.com",
+      "domain": "usplash.com",
+      "scope": "url",
+      "name": "usplash.com",
+      "reason": "junk",
+      "detail": "typo of unsplash.com (x-community, 1 mention): a parked domain whose page only redirects to /lander; unsplash-com is its own entry",
+      "checked_at": "2026-10-13T00:00:00.000Z"
+    }
+  ]
+}
