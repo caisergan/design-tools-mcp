@@ -464,10 +464,11 @@
       "mingcute-com",
       "reicon-dev",
       "nucleoapp-com",
-      "lucide-dev"
+      "lucide-dev",
+      "untitledui-com-icons"
     ],
     "note": "icons",
-    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json); 2026-10-13 brief 26 (judge-2026-10-13-b26-eval.json)"
   },
   {
     "q": "3d icons",

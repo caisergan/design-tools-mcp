@@ -1138,6 +1138,15 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   grades: 0.744 · 0.760 · 0.873 · 0.883/0.895, i.e. equal to or above main. Headline/descriptive: "icon library" Lucide #1 → #2
   (Untitled UI Icons gained an llms.txt), "dark mode landing page gallery" a1.gallery #4 → #5 (design-on-x now readable).
   22 of 202 top-5 lists changed, each explained in the report. 383 tests.
+- **Coordinator, at the merge:** the 12 renamed ids carry their old grades (`judge-2026-10-13-b23b.json`, round
+  `b26-renamed`); the 2 new off-list hits were graded blind (`judge-2026-10-13-b26-eval.json`): Untitled UI Icons 2 → added to
+  "icon library" (additions only), MotionVault 1 → not added. atomicfusion.io (checked: root and every url → Bubble's 404) got
+  a hand skip: items 217,917 → **215,672**, entries with items 588, index 24.0 MB. Eval: headline **1.000 / 0.896**,
+  descriptive 1.000 / 0.870 (one query, the new #4 graded 1), judged 0.957/0.806/0.744 · 0.892/0.771/0.760 ·
+  1.000/1.000/0.873 · 0.971/0.883/0.892, 0 unjudged; 383 tests. Found: 11 of the 15 `repo-gone` marks are live repos
+  (pmndrs/react-three-fiber, reduxjs/redux-toolkit, familyjs/famicons, stash-ui/icons, maily.to …) whose README is not
+  `README.md` at raw HEAD — the sweep only tries `README.md` / `SKILL.md`; really gone: marmoui, omniget, census (404),
+  Agentic_Design_Patterns (DMCA block), and `github.com/features/copilot` is not a repo.
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 
