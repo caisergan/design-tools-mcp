@@ -63,7 +63,8 @@ export function parseTranscript(lines) {
 
 // ------------------------------------------------------------------ evidence helpers
 
-const ID = /\b[a-z0-9][a-z0-9.-]*\/[a-z0-9][a-z0-9._-]*/g;
+// an item id: `<entry id>/<slug>`, the entry id with a - or . in it ("monthly/yearly" is not one)
+const ID = /\b[a-z0-9]+(?:[-.][a-z0-9]+)+\/[a-z0-9][a-z0-9._-]*/g;
 /** The source text a tool answer holds inside <untrusted-content>. */
 const bodies = (text) => [...String(text).matchAll(/<untrusted-content source="[^"]*">\n([\s\S]*?)\n<\/untrusted-content>/g)].map((m) => m[1]);
 const of = (t, tool) => t.calls.filter((c) => c.tool === tool && !c.error);
