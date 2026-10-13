@@ -199,10 +199,11 @@ export function llmsUrls(text, origin) {
 
 /**
  * May the server fetch `url` for an entry whose own url is `origin`? Only https on the default port, a public host
- * name, and either the entry's own site (with or without www.) or a url its llms.txt lists (`listed`, from
- * llmsUrls). Returns null when allowed, else why not. Redirect targets go through the same check.
+ * name, and either the entry's own site (with or without www.), a host in `sites` (the host of an item's own recorded
+ * url, brief 29: ui.beste.co's items live on beste.dev) or a url its llms.txt lists (`listed`, from llmsUrls).
+ * Returns null when allowed, else why not. Redirect targets go through the same check.
  */
-export function followProblem(url, { origin, listed = new Set() } = {}) {
+export function followProblem(url, { origin, listed = new Set(), sites = [] } = {}) {
   let u;
   try {
     u = new URL(url);
@@ -221,8 +222,54 @@ export function followProblem(url, { origin, listed = new Set() } = {}) {
     /* no own site: only listed urls */
   }
   if (own && site(u.hostname) === site(own.hostname)) return null;
+  if (sites.some((h) => site(h) === site(u.hostname))) return null;
   if (listed.has(listedKey(u.href))) return null;
   return `${u.host} is not the entry's site${own ? ` (${own.host})` : ""} and the url is not listed in its llms.txt`;
+}
+
+// ---------------------------------------------------------------- page heads (brief 29)
+
+const HEAD_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeHtml = (s) =>
+  String(s || "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] !== "#") return HEAD_ENTITIES[e.toLowerCase()] ?? m;
+    const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+const tagAttrs = (tag) => {
+  const out = {};
+  for (const m of tag.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) out[m[1].toLowerCase()] = decodeHtml(m[3] ?? m[4] ?? m[5] ?? "");
+  return out;
+};
+const HEAD_IMAGE = ["og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src"];
+
+/**
+ * What a page's <head> says about it: { title, description, image } (image: og:image, else twitter:image, as an absolute
+ * http(s) url), each null when missing. Reads the first <meta> of each name; `base` resolves a relative image url.
+ */
+export function headMeta(html, base) {
+  const meta = {};
+  for (const m of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
+    const a = tagAttrs(m[0]);
+    const key = (a.property || a.name || "").toLowerCase();
+    if (key && typeof a.content === "string" && a.content.trim() && !(key in meta)) meta[key] = a.content.replace(/\s+/g, " ").trim();
+  }
+  const title = decodeHtml(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(String(html || ""))?.[1] || "").replace(/\s+/g, " ").trim() || meta["og:title"] || meta["twitter:title"] || null;
+  const description = meta.description || meta["og:description"] || meta["twitter:description"] || null;
+  let image = null;
+  for (const k of HEAD_IMAGE) {
+    if (!meta[k]) continue;
+    try {
+      const u = new URL(meta[k], base);
+      if (/^https?:$/.test(u.protocol)) {
+        image = u.href;
+        break;
+      }
+    } catch {
+      /* not a url: try the next tag */
+    }
+  }
+  return { title, description, image };
 }
 
 // ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)

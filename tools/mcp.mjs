@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { lookup } from "node:dns/promises";
 import {
   FILE,
+  OUT,
   loadJSON,
   repoParts,
   slug,
@@ -18,6 +19,8 @@ import {
   followProblem,
   isPrivateAddress,
   llmsUrls,
+  listedKey,
+  headMeta,
   pool,
   fetchImage,
   previewEmbedProblem,
@@ -33,6 +36,7 @@ import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE, description
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
 import { createReloader } from "./reload.mjs";
+import { parseRobots, robotsAllows } from "./registry-urls.mjs";
 
 // Tests point a server at a scratch catalog (tools/mcp.test.mjs); nothing else sets these.
 const CATALOG_FILE = process.env.DESIGN_MCP_TEST_CATALOG || FILE.catalog;
@@ -42,7 +46,7 @@ const SCREENSHOTS_FILE = process.env.DESIGN_MCP_TEST_SCREENSHOTS || FILE.screens
 
 // Everything derived from catalog.json + search-index.json. loadState() builds it, applyState() swaps it in with
 // one assignment, so a rebuild reaches a running server (hot reload, tools/reload.mjs) and a request never sees half of it.
-let catalog, ITEMS, INDEX, S, byItemId, itemCount, byId, byUrl, byRegistryName, SHOTS;
+let catalog, ITEMS, INDEX, S, byItemId, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS;
 const CATEGORIES = TAXONOMY.categories;
 const KINDS = ["site", "page", "repo"];
 // Words a query can use for a category: its id, English label and Turkish search aliases (taxonomy aliases_tr).
@@ -76,6 +80,8 @@ function loadState({ initial = false } = {}) {
   }
   const S = createSearch(ITEMS, INDEX);
   const byItemId = new Map(S.items.map((i) => [i.id, i]));
+  const byItemUrl = new Map(); // an item's own url → the item (the first one, in index order, when items share a page)
+  for (const i of S.items) if (i.url && !byItemUrl.has(normRef(i.url))) byItemUrl.set(normRef(i.url), i);
   const itemCount = new Map();
   for (const i of S.items) {
     const c = itemCount.get(i.parent) || { code: 0, gated: 0, example: 0, page: 0 };
@@ -89,12 +95,12 @@ function loadState({ initial = false } = {}) {
   // local screenshots (tools/screenshot.mjs, MCP-PLAN 6.6): none when the manifest is missing or unreadable
   const { shots: SHOTS, problem } = loadScreenshots(SCREENSHOTS_FILE);
   if (problem) console.error(`design-resources: screenshots ignored — ${problem}`);
-  return { catalog, ITEMS, INDEX, S, byItemId, itemCount, byId, byUrl, byRegistryName, SHOTS, summary: `${ITEMS.length} entries · ${S.items.length} items · ${SHOTS.size} screenshots` };
+  return { catalog, ITEMS, INDEX, S, byItemId, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS, summary: `${ITEMS.length} entries · ${S.items.length} items · ${SHOTS.size} screenshots` };
 }
 
 function applyState(st) {
   const previous = S;
-  ({ catalog, ITEMS, INDEX, S, byItemId, itemCount, byId, byUrl, byRegistryName, SHOTS } = st);
+  ({ catalog, ITEMS, INDEX, S, byItemId, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS } = st);
   previous?.close(); // its item descriptions file (no request is in flight during a swap)
   // per-entry corpus caches: an entry id can now name another folder
   sitemapCache.clear();
@@ -248,12 +254,15 @@ function elementFacets(ranked, el) {
   return { code, gated, page, gallery, res, regs: regs.size, kinds: kindList };
 }
 
+const nameKey = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 /**
- * Same-name components across registries (button in 18 of them) collapse into the best-ranked one;
- * `also` counts the others. Docs pages and entries never collapse.
+ * Same-name variants of one registry (bundui "Navbars" -01, -02, -03) collapse into the best-ranked one, which keeps
+ * their ids in `same`; same-name components across registries (button in 18 of them) collapse into the best-ranked one,
+ * which keeps the others' ids in `also`. Entries never collapse.
  */
 function collapse(ranked) {
   const first = new Map();
+  const variants = new Map(); // group|parent|name → the hit that shows them
   const out = [];
   for (const r of ranked) {
     if (!S.isItem(r.d)) {
@@ -261,7 +270,12 @@ function collapse(ranked) {
       continue;
     }
     const i = S.itemOf(r.d);
-    const key = `${itemGroup(i)}|${(i.slug || i.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")}|${(i.elements || []).join(",")}`;
+    const own = variants.get(`${itemGroup(i)}|${i.parent}|${nameKey(i.name)}`);
+    if (own) {
+      own.same.push(i.id);
+      continue;
+    }
+    const key = `${itemGroup(i)}|${nameKey(i.slug || i.name)}|${(i.elements || []).join(",")}`;
     const seen = first.get(key);
     if (seen) {
       if (!seen.parents.has(i.parent)) {
@@ -270,11 +284,61 @@ function collapse(ranked) {
       }
       continue;
     }
-    const copy = { ...r };
+    const copy = { ...r, same: [i.id] };
     first.set(key, { r: copy, parents: new Set([i.parent]) });
+    variants.set(`${itemGroup(i)}|${i.parent}|${nameKey(i.name)}`, copy);
     out.push(copy);
   }
   return out;
+}
+
+/** Round robin over registries, in the order of their best hit: the first of each, then the second of each … */
+function roundRobin(hits) {
+  const seen = new Map(); // registry → hits so far
+  const first = new Map(); // registry → position of its best hit
+  const keyed = hits.map((r, n) => {
+    const p = S.itemOf(r.d).parent;
+    const k = seen.get(p) || 0;
+    seen.set(p, k + 1);
+    if (!k) first.set(p, n);
+    return { r, round: k, at: first.get(p) };
+  });
+  return keyed.sort((a, b) => a.round - b.round || a.at - b.at).map((x) => x.r);
+}
+
+/**
+ * In each item group (components, gallery examples, docs pages) no registry takes a second slot before every other
+ * registry with a strong hit (≥ half the best score) had one, and among the weaker hits the same (brief 29: bundui held
+ * three of five navbar slots). The groups keep their places in the list: only who fills a group's slots changes.
+ */
+function diversify(list) {
+  const strong = (list[0]?.score || 0) / 2;
+  const slots = new Map(); // group → [positions], [hits]
+  list.forEach((r, k) => {
+    if (!S.isItem(r.d)) return;
+    const g = itemGroup(S.itemOf(r.d));
+    if (!slots.has(g)) slots.set(g, { at: [], hits: [] });
+    slots.get(g).at.push(k);
+    slots.get(g).hits.push(r);
+  });
+  const out = [...list];
+  for (const { at, hits } of slots.values()) {
+    const order = [...roundRobin(hits.filter((r) => r.score >= strong)), ...roundRobin(hits.filter((r) => r.score < strong))];
+    at.forEach((k, n) => (out[k] = order[n]));
+  }
+  return out;
+}
+
+const ALSO_MAX = 8; // ids of `also` and `same` in structured answers (brief 29: tabs had 61)
+const ALSO_TEXT = 3; // in the text
+/** `bundui-io/navbars-01, …-02, …-03`: the first id whole, the others from where they differ (cut at a - / _ boundary). */
+function idList(ids, cap) {
+  const shown = ids.slice(0, cap);
+  let n = 0;
+  while (shown.every((id) => id[n] === shown[0][n]) && n < shown[0].length) n++;
+  const cut = Math.max(shown[0].lastIndexOf("/", n - 1), shown[0].lastIndexOf("-", n - 1), shown[0].lastIndexOf("_", n - 1));
+  const parts = shown.map((id, k) => (k && cut > 0 && cut < id.length - 1 ? `…${id.slice(cut)}` : id));
+  return parts.join(", ") + (ids.length > cap ? ` +${ids.length - cap} more` : "");
 }
 
 /**
@@ -288,25 +352,27 @@ function entryFlags(it) {
   return ` \`${kept ? `${kept} ` : ""}pages:${n}\``;
 }
 
-function entryLine(it, r) {
-  const desc = clipText(it.desc || it.domain, 90);
-  return `- ${it.name} — ${desc} · ${it.url} · id:${it.id}${entryFlags(it)}${matchedText(r.matched)}`;
+function entryLine(it, r, tier = 0) {
+  const desc = clipText(it.desc || it.domain, [90, 60, 40][tier]);
+  return `- ${it.name} — ${desc} · ${it.url} · id:${it.id}${entryFlags(it)}${tier < 2 ? matchedText(r.matched) : ""}`;
 }
 
-function itemLine(i, r) {
+/** One search hit. `tier` shortens it when the answer would pass its budget: 0 as is, 1 shorter descriptions, 2 none. */
+function itemLine(i, r, tier = 0) {
   const kinds = Object.entries(i.variants || {}).flatMap(([, vs]) => vs);
-  const description = S.description(i);
+  const description = tier < 2 ? S.description(i) : null;
+  const same = r.same?.length > 1 ? r.same : null;
   const bits = [
-    `- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, 70)}` : ""}`,
-    `id:${i.id}`,
+    `- ${i.name}${same ? ` ×${same.length}` : ""} (${hostOf(i.parent)})${description ? ` — ${clipText(description, tier ? 40 : 70)}` : ""}`,
+    `id:${same ? idList(same, ALSO_MAX) : i.id}`,
     i.access === "page" ? i.url : i.access === "gated" ? "code needs a licence" : "code",
   ];
   // every item with a page shows it: a component is opened as often as it is installed
   if (i.url && i.access !== "page") bits.push(i.url);
   if (kinds.length) bits.push(`kinds: ${kinds.slice(0, 3).join(", ")}`);
   if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
-  if (r.also) bits.push(`also in: ${r.also.slice(0, 3).map((id) => id.split("/")[0]).join(", ")}${r.also.length > 3 ? ` +${r.also.length - 3}` : ""}`);
-  return bits.join(" · ") + matchedText(r.matched);
+  if (r.also) bits.push(`also in: ${r.also.slice(0, ALSO_TEXT).join(", ")}${r.also.length > ALSO_TEXT ? ` +${r.also.length - ALSO_TEXT} more` : ""}`);
+  return bits.join(" · ") + (tier < 2 ? matchedText(r.matched) : "");
 }
 
 // ------------------------------------------------------------------ structured hits (tools/schemas.mjs)
@@ -331,6 +397,7 @@ const resourceHit = (it, r) => ({
 
 const componentHit = (i, r) => ({
   id: i.id,
+  same: (r?.same || [i.id]).slice(0, ALSO_MAX),
   name: i.name,
   registry: i.parent,
   host: hostOf(i.parent),
@@ -342,7 +409,8 @@ const componentHit = (i, r) => ({
   elements: i.elements || [],
   kinds: variantList(i),
   stacks: i.stacks || [],
-  also: r?.also || [],
+  also: (r?.also || []).slice(0, ALSO_MAX),
+  also_more: Math.max(0, (r?.also?.length || 0) - ALSO_MAX),
   matched: matchedData(r?.matched),
 });
 
@@ -376,7 +444,7 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   const L = Math.min(Number(limit) || 10, 60);
   const caps = { res: Math.max(2, Math.ceil(L / 2)), code: Math.max(2, Math.ceil(L / 2)), gallery: Math.max(1, Math.ceil(L * 0.3)), docs: Math.max(1, Math.ceil(L * 0.3)) };
   const groups = { res: [], code: [], gallery: [], docs: [] };
-  const list = collapse(ranked).slice(Number(offset) || 0);
+  const list = diversify(collapse(ranked)).slice(Number(offset) || 0);
   let taken = 0;
   // caps keep every group visible among the strong hits (≥ half the best score); the rest goes by rank.
   // Each group's best strong hit is taken first: 70 navbar components within a few points of each other would
@@ -420,10 +488,12 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   const order = Object.keys(groups)
     .filter((g) => groups[g].length)
     .sort((a, b) => list.indexOf(groups[a][0]) - list.indexOf(groups[b][0]));
-  const body = order.flatMap((g) => [`## ${titles[g]}`, ...groups[g].map((r) => (S.isItem(r.d) ? itemLine(S.itemOf(r.d), r) : entryLine(ITEMS[r.d], r)))]);
+  const body = (tier) => order.flatMap((g) => [`## ${titles[g]}`, ...groups[g].map((r) => (S.isItem(r.d) ? itemLine(S.itemOf(r.d), r, tier) : entryLine(ITEMS[r.d], r, tier)))]);
   const next = [];
-  if (groups.code.length || groups.docs.length) next.push(`get_component("<component id>") returns code · get_resource("<id>") details`);
-  if (groups.gallery.length) next.push(`list_pages("<site id>") lists one site's pages`);
+  if (groups.code.length) next.push(`get_component("<component id>") returns code`);
+  if (groups.docs.length) next.push(`get_content("<docs id>") reads a docs page`);
+  if (groups.gallery.length) next.push(`get_resource("<example id>", include_preview: true) shows an example · list_pages("<site id>") lists one site's pages`);
+  next.push(`get_resource("<id>") details`);
   if (focus) {
     const v = variant || fc.kinds[0]?.[0];
     next.push(`narrow: search_components({element: "${focus}"${v ? `, variant: "${v}"` : ""}})`);
@@ -434,8 +504,14 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   data.resources = groups.res.map((r) => resourceHit(ITEMS[r.d], r));
   for (const [g, key] of [["code", "components"], ["gallery", "gallery"], ["docs", "docs"]]) data[key] = groups[g].map((r) => componentHit(S.itemOf(r.d), r));
   data.next_offset = list.length > taken ? (Number(offset) || 0) + L : null;
-  return answer([...head, ...body, ...(next.length ? [`→ ${next.join(" · ")}`] : [])].join("\n"), data);
+  // ≤ 3 KB at the default limit (MCP-PLAN token budget): shorter descriptions, then none and no `matched`
+  const render = (tier) => [...head, ...body(tier), `→ ${next.join(" · ")}`].join("\n");
+  let text = render(0);
+  for (let tier = 1; tier <= 2 && byteSize(text) > SEARCH_MAX; tier++) text = render(tier);
+  return answer(text, data);
 }
+
+const SEARCH_MAX = 3_000;
 
 function toolSearchComponents({ query = "", element = "", variant = "", registry = "", access = "", stack = "", limit = 10, offset = 0 } = {}) {
   checkFilters({ element, variant });
@@ -483,7 +559,7 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
     if (i.url) bits.push(i.url);
     return bits.join(" · ") + matchedText(r.matched);
   });
-  const next = [`get_component("<id>") returns code for code items · page items: open the url or get_content`];
+  const next = [`get_component("<id>") returns code for code items · get_content("<id>") reads a page item`];
   if (ranked.length > from + L) next.push(`more: offset=${from + L}`);
   return answer([...head, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
 }
@@ -561,17 +637,18 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
       const i = S.itemOf(r.d);
       const itemKinds = variantList(i);
       const code = i.access === "code" || i.access === "gated";
-      data.pages.push({ name: i.name, url: i.url || null, id: code ? i.id : null, access: i.access, kinds: itemKinds });
-      const bits = [`- ${i.name}`];
-      // a page id adds nothing over its url; a code id is how get_component is called
-      if (code) bits.push(`id:${i.id}`);
+      data.pages.push({ name: i.name, url: i.url || null, id: i.id, access: i.access, kinds: itemKinds });
+      // every line carries its id: get_component opens a code id, get_content reads a page id, get_resource previews it
+      const bits = [`- ${i.name}`, `id:${i.id}`];
+      if (code) bits.push(i.access);
       if (i.url) bits.push(i.url);
       if (itemKinds.length) bits.push(itemKinds.join(", "));
       return bits.join(" · ");
     });
     const next = [];
     if (page.some((r) => S.itemOf(r.d).access === "code")) next.push(`get_component("<id>") returns the code`);
-    if (page.some((r) => S.itemOf(r.d).url)) next.push("open the url for the live page");
+    if (page.some((r) => S.itemOf(r.d).access === "page")) next.push(`get_content("<id>") reads a page`);
+    if (page.some((r) => isExamplePage(S.itemOf(r.d)))) next.push(`get_resource("<id>", include_preview: true) shows an example`);
     if (ranked.length > from + page.length) next.push(`more: offset=${from + page.length}`);
     return answer([`# ${host} · ${ranked.length} pages${kinds}`, ...lines, `→ ${next.join(" · ")}`].join("\n"), data);
   }
@@ -610,9 +687,13 @@ function toolListPages({ ref, query = "", element = "", variant = "", limit = 20
 /** The item of one registry component: entry id + registry name (a stack build's name included) → item. */
 const registryItem = (entryId, name) => byRegistryName.get(`${entryId}/${name}`) || byItemId.get(`${entryId}/${slug(name)}`) || null;
 
-/** An item id (`<entry id>/<slug>`) → { item, entry }, else null. */
+/**
+ * An item id (`<entry id>/<slug>`), or an item's own url, → { item, entry }, else null. A url that is an entry's own url
+ * stays the entry's (resolveItem): a page entry and an item can share one.
+ */
 function resolveComponent(ref) {
-  const i = byItemId.get(normRef(ref));
+  const key = normRef(ref);
+  const i = byItemId.get(key) || (/^https?:\/\//.test(key) && !byUrl.has(key) ? byItemUrl.get(key) : null);
   return i ? { item: i, entry: byId.get(i.parent) } : null;
 }
 
@@ -688,9 +769,11 @@ const depLines = (d) =>
 const pageLink = (uri, name) => ({ uri, name });
 const jsonLink = (uri, name) => ({ uri, name, mimeType: "application/json" });
 
+const itemKind = (i) => (isExamplePage(i) ? "gallery example" : i.access === "page" ? (i.from === "llms" ? "docs page" : "page") : "component");
+
 function describeItem({ item: i, entry }) {
   const lines = [
-    `${i.name} — ${i.granularity === "page" ? "docs page" : "component"} in ${entry.name}`,
+    `${i.name} — ${itemKind(i)} in ${entry.name}`,
     `id: ${i.id}`,
     `parent: ${entry.id} (${entry.url})`,
   ];
@@ -708,7 +791,10 @@ function describeItem({ item: i, entry }) {
     if (i.install_url) lines.push(`install: npx shadcn@latest add ${i.install_url}`);
     else if (entry.kind === "repo") lines.push(`install: no shadcn registry item — files in the repo (get_component returns them and a degit command) · clone: git clone ${entry.url}.git`);
   } else if (i.access === "gated") lines.push(`code: needs a licence or login at ${entry.url}${i.install_url ? ` · install: npx shadcn@latest add ${i.install_url}` : ""}`);
-  else lines.push(`read: open the url, or get_content("${entry.id}") for the site's llms.txt`);
+  else {
+    lines.push(`read: get_content("${i.id}") reads its page${i.url ? ` · or open ${i.url}` : ""}`);
+    if (i.url) lines.push(`look: get_resource("${i.id}", include_preview: true) embeds the page's preview image`);
+  }
   const component = {
     id: i.id,
     name: i.name,
@@ -780,7 +866,22 @@ function recordLines(it, tier) {
 
 async function toolGetResource({ ref, include_preview = false } = {}) {
   const comp = resolveComponent(ref);
-  if (comp) return describeItem(comp);
+  if (comp) {
+    const out = describeItem(comp);
+    if (include_preview) {
+      const p = await itemPreview(comp.item, comp.entry);
+      const said = [];
+      // the page's own words when the item has none of its own
+      if (p.head && !S.description(comp.item)) {
+        if (p.head.title) said.push(`page title: ${clipText(p.head.title, 200)}`);
+        if (p.head.description) said.push(`page description: ${clipText(p.head.description, 300)}`);
+      }
+      if (said.length) out.text += `\n${untrusted(comp.item.url, said.join("\n"))}`;
+      out.text += `\n${p.note}`;
+      if (p.image) out.images = [p.image];
+    }
+    return out;
+  }
   const it = resolveItem(ref);
   const dir = corpusDir(it);
   const reg = registryOf(it);
@@ -881,6 +982,129 @@ async function previewImage(url) {
   const why = previewEmbedProblem(got);
   if (why || !got.data) return { note: `preview not embedded: ${why || "empty body"} — open ${url}` };
   return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
+}
+
+// ------------------------------------------------------------------ item previews (brief 29)
+// 107k gallery examples have a name and a url only. include_preview on an item reads its page's <head> (≤ 64 kB, the
+// follow_url SSRF rules, robots.txt respected, one request per host per second) and embeds the og:image / twitter:image it
+// names the way entry previews are (previewImage: ≤ 300 kB, png/jpeg/gif/webp, else the url). Never a disabled host.
+
+const HEAD_MAX = 64 * 1024;
+const HEAD_TIMEOUT = 10_000;
+const HOST_PACE = 1_000;
+const HEAD_CACHE_MAX = 1_000; // head results (small), per process
+const IMAGE_CACHE_MAX = 40; // embedded images (≤ 300 kB each)
+// owner decision (catalog/scrapling-hosts.json `enabled: false`), kept here too so a missing file never opens them
+const DISABLED_HOSTS = ["land-book.com", "ui8.net", "saasframe.io"];
+let disabledList = null;
+function disabledHost(url) {
+  if (!disabledList) {
+    let file = {};
+    try {
+      file = loadJSON(join(OUT, "scrapling-hosts.json"), {}) || {};
+    } catch {
+      /* unreadable: the built-in list still holds */
+    }
+    disabledList = [...new Set([...DISABLED_HOSTS, ...Object.entries(file).filter(([, e]) => e && e.enabled === false).map(([h]) => h.toLowerCase())])];
+  }
+  let h;
+  try {
+    h = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+  return disabledList.find((d) => h === d || h.endsWith(`.${d}`)) || null;
+}
+
+const hostClocks = new Map(); // host → { chain, last }
+/** Run `fn` when the host's last request started at least HOST_PACE ms ago; one at a time per host. */
+function paced(host, fn) {
+  let c = hostClocks.get(host);
+  if (!c) {
+    if (hostClocks.size > 2_000) hostClocks.clear();
+    hostClocks.set(host, (c = { chain: Promise.resolve(), last: 0 }));
+  }
+  const run = c.chain.then(async () => {
+    const gap = c.last + HOST_PACE - Date.now();
+    if (gap > 0) await new Promise((r) => setTimeout(r, gap));
+    c.last = Date.now();
+    return fn();
+  });
+  c.chain = run.then(
+    () => {},
+    () => {},
+  );
+  return run;
+}
+
+const robotsCache = new Map(); // origin → Promise<rules | null> (null: unreadable, nothing is fetched)
+function robotsRules(u, rule) {
+  if (!robotsCache.has(u.origin)) {
+    if (robotsCache.size > HEAD_CACHE_MAX) robotsCache.delete(robotsCache.keys().next().value);
+    robotsCache.set(
+      u.origin,
+      paced(u.host, () => guardedGet(`${u.origin}/robots.txt`, rule, { max: 256 * 1024, timeout: HEAD_TIMEOUT, markdown: false, label: "robots.txt", anyStatus: true })).then(
+        (got) => (got.status === 200 ? (isHtmlPage(got.type, got.text) ? [] : parseRobots(got.text)) : got.status >= 400 && got.status < 500 && got.status !== 429 ? [] : null),
+        () => null,
+      ).then((rules) => {
+        if (!rules) robotsCache.delete(u.origin); // unreadable now: asked again next time
+        return rules;
+      }),
+    );
+  }
+  return robotsCache.get(u.origin);
+}
+
+// what may pass by the next time: a timeout, a network error, an unreadable robots.txt — never kept in a cache
+const TRANSIENT = /no answer within|network error|did not arrive|could not be read|does not resolve/;
+/** A per-process cache of promises, the oldest dropped past `max`; a transient answer is dropped once it arrives. */
+const cached = (map, max, key, make) => {
+  if (!map.has(key)) {
+    if (map.size >= max) map.delete(map.keys().next().value);
+    const p = make().then((v) => {
+      if (TRANSIENT.test(v?.note || "")) map.delete(key);
+      return v;
+    });
+    map.set(key, p);
+  }
+  return map.get(key);
+};
+const headCache = new Map(); // item url → Promise<{ head, image url, note }>
+const imageCache = new Map(); // image url → Promise<previewImage result>
+
+/** An item's page head → { head: {title, description, image} | null, note } (the note says what happened). */
+function itemHead(item, entry) {
+  return cached(headCache, HEAD_CACHE_MAX, item.url, async () => {
+    const off = disabledHost(item.url);
+    if (off) return { head: null, note: `preview not fetched: ${off} is disabled (owner decision) — open ${item.url}` };
+    const u = new URL(item.url);
+    const rule = { origin: entry.url, listed: new Set([listedKey(item.url)]), sites: [u.hostname] };
+    const problem = followProblem(item.url, rule);
+    if (problem) return { head: null, note: `preview not fetched: ${problem} — open ${item.url}` };
+    const rules = await robotsRules(u, rule);
+    if (!rules) return { head: null, note: `preview not fetched: ${u.host}/robots.txt could not be read — open ${item.url}` };
+    if (!robotsAllows(rules, u.pathname + u.search)) return { head: null, note: `preview not fetched: robots.txt disallows ${u.pathname} — open ${item.url}` };
+    let got;
+    try {
+      got = await paced(u.host, () => guardedGet(item.url, rule, { max: HEAD_MAX, timeout: HEAD_TIMEOUT, markdown: false, label: "preview" }));
+    } catch (e) {
+      return { head: null, note: `preview not fetched: ${e.message.replace(/^preview( refused)?: /, "")}` };
+    }
+    if (!isHtmlPage(got.type, got.text)) return { head: null, note: `no preview: ${got.url} is not an html page` };
+    const head = headMeta(got.text, got.url);
+    return { head, note: head.image ? null : `no preview image: ${got.url} names no og:image or twitter:image in its first ${HEAD_MAX / 1024} kB` };
+  });
+}
+
+/** include_preview for an item: its page's og:image as an MCP image item (else its url), and what the page head says. */
+async function itemPreview(item, entry) {
+  if (!item.url) return { head: null, note: "no preview: this item has no page url" };
+  const { head, note } = await itemHead(item, entry);
+  if (!head?.image) return { head, note };
+  const off = disabledHost(head.image);
+  if (off) return { head, note: `preview image not fetched: ${off} is disabled (owner decision) — ${head.image}` };
+  const img = await cached(imageCache, IMAGE_CACHE_MAX, head.image, () => previewImage(head.image));
+  return { head, ...img, note: img.image ? `${img.note} — the page's og:image ${head.image}` : img.note };
 }
 
 /** A local screenshot → { data } when it is a webp the embed rules allow, else { why } (no network). */
@@ -1228,47 +1452,111 @@ function htmlText(html) {
     .trim();
 }
 
-async function followFetch(url, rule) {
-  const signal = AbortSignal.timeout(FOLLOW_TIMEOUT);
+// The Accept of a follow_url fetch: a docs site that serves markdown sends it; heroui answers 404 to it while its html page
+// is 200, so a 404 / 406 to the markdown Accept is asked once more as html (brief 29).
+const MARKDOWN_ACCEPT = "text/markdown, text/plain;q=0.9, text/html;q=0.8, */*;q=0.1";
+const HTML_ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
+
+/**
+ * GET one url under the follow_url rules (lib.mjs followProblem for every hop, the host's addresses checked against private
+ * ranges, `max` body bytes, `timeout` for the whole exchange) → { url, type, text, cut }. Throws a ToolError named `label`.
+ */
+async function guardedGet(url, rule, { max = FOLLOW_MAX_BYTES, timeout = FOLLOW_TIMEOUT, markdown = true, label = "follow_url", anyStatus = false } = {}) {
+  const signal = AbortSignal.timeout(timeout);
   let current = url;
+  let accept = markdown ? MARKDOWN_ACCEPT : HTML_ACCEPT;
   for (let hop = 0; hop <= FOLLOW_REDIRECTS; hop++) {
     const problem = followProblem(current, rule);
-    if (problem) throw new ToolError(`follow_url refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
+    if (problem) throw new ToolError(`${label} refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
     const host = new URL(current).hostname;
     const addrs = await lookup(host, { all: true }).catch(() => []);
-    if (!addrs.length) throw new ToolError(`follow_url: ${host} does not resolve.`);
-    if (addrs.some((a) => isPrivateAddress(a.address))) throw new ToolError(`follow_url refused: ${host} resolves to a private address.`);
+    if (!addrs.length) throw new ToolError(`${label}: ${host} does not resolve.`);
+    if (addrs.some((a) => isPrivateAddress(a.address))) throw new ToolError(`${label} refused: ${host} resolves to a private address.`);
     let res;
     try {
-      res = await fetch(current, { redirect: "manual", headers: { "user-agent": UA, accept: "text/markdown, text/plain;q=0.9, text/html;q=0.8, */*;q=0.1" }, signal });
+      res = await fetch(current, { redirect: "manual", headers: { "user-agent": UA, accept }, signal });
     } catch (e) {
-      throw new ToolError(`follow_url: ${current} -> ${e?.name === "TimeoutError" ? `no answer within ${FOLLOW_TIMEOUT / 1000} s` : "network error"}.`);
+      throw new ToolError(`${label}: ${current} -> ${e?.name === "TimeoutError" ? `no answer within ${timeout / 1000} s` : "network error"}.`);
     }
     if (res.status >= 300 && res.status < 400) {
       await res.body?.cancel().catch(() => {}); // an undrained body holds the connection the next hop needs
       const location = res.headers.get("location");
-      if (!location) throw new ToolError(`follow_url: ${current} -> HTTP ${res.status} without a location.`);
+      if (!location) throw new ToolError(`${label}: ${current} -> HTTP ${res.status} without a location.`);
       current = new URL(location, current).href;
+      continue;
+    }
+    if ((res.status === 404 || res.status === 406) && accept === MARKDOWN_ACCEPT) {
+      await res.body?.cancel().catch(() => {});
+      accept = HTML_ACCEPT; // once: the same url as a browser asks for it, not a hop
+      hop--;
       continue;
     }
     const type = res.headers.get("content-type") || "";
     const refuse = async (why) => {
       await res.body?.cancel().catch(() => {});
-      throw new ToolError(`follow_url: ${current} ${why}.`);
+      throw new ToolError(`${label}: ${current} ${why}.`);
     };
+    if (!res.ok && anyStatus) {
+      await res.body?.cancel().catch(() => {});
+      return { url: current, status: res.status, type, text: "", cut: false };
+    }
     if (!res.ok) await refuse(`-> HTTP ${res.status}${isGatedResponse(res.status) ? " (login/licence)" : ""}`);
     if (type && !/^(text\/|application\/(json|xml|xhtml\+xml|markdown|x-markdown)\b)/i.test(type)) await refuse(`is ${type.split(";")[0]}, not text`);
-    const { text, cut } = await readCapped(res, FOLLOW_MAX_BYTES).catch(() => {
-      throw new ToolError(`follow_url: ${current} -> the body did not arrive within ${FOLLOW_TIMEOUT / 1000} s.`);
+    const { text, cut } = await readCapped(res, max).catch(() => {
+      throw new ToolError(`${label}: ${current} -> the body did not arrive within ${timeout / 1000} s.`);
     });
-    const html = /html/i.test(type) || /^\s*<(!doctype html|html)\b/i.test(text);
-    return { url: current, body: html ? htmlText(text) : text, cut };
+    return { url: current, status: res.status, type, text, cut };
   }
-  throw new ToolError(`follow_url: more than ${FOLLOW_REDIRECTS} redirects from ${url}.`);
+  throw new ToolError(`${label}: more than ${FOLLOW_REDIRECTS} redirects from ${url}.`);
+}
+
+const isHtmlPage = (type, text) => /html/i.test(type) || /^\s*<(!doctype html|html)\b/i.test(text);
+
+/** follow_url: one page as text (html → text with markdown headings), with its <head> metadata when it is html. */
+async function followFetch(url, rule) {
+  const got = await guardedGet(url, rule);
+  const html = isHtmlPage(got.type, got.text);
+  return { url: got.url, body: html ? htmlText(got.text) : got.text, cut: got.cut, head: html ? headMeta(got.text, got.url) : null };
+}
+
+// A page whose text is (nearly) empty once the html is stripped renders client-side (a Google Fonts specimen).
+const JS_ONLY_CHARS = 80;
+const jsOnly = (got) => got.head && got.body.trim().length < JS_ONLY_CHARS;
+
+/** The answer for a JS-only page: what its <head> says (title, description, image url), and that the rest needs a browser. */
+function headAnswer(who, got, itemId = null) {
+  const h = got.head;
+  if (!h.title && !h.description && !h.image) throw new ToolError(`follow_url: ${got.url} is empty (no text without JavaScript, no title or description in its head) — open it in a browser.`);
+  const facts = [h.title && `title: ${h.title}`, h.description && `description: ${h.description}`, h.image && `image: ${h.image}`, got.body.trim() && `text: ${got.body.trim()}`].filter(Boolean).join("\n");
+  const next = [`open ${got.url} in a browser for the rest`, ...(itemId && h.image ? [`get_resource("${itemId}", include_preview: true) embeds the image`] : [])];
+  return answer(
+    `${who.name} — ${got.url} · no text without JavaScript (the page renders client-side); its <head> says:\n\n${untrusted(got.url, facts)}\n→ ${next.join(" · ")}`,
+    contentData(who, { source: got.url, live: true, chars: got.body.length, mode: "whole" }),
+  );
+}
+
+/**
+ * get_content on an item id or url (brief 29). A docs page, page or gallery example reads its own page under the follow_url
+ * rules, its recorded url allowed even off the entry's site (ui.beste.co's items live on beste.dev); a component points to
+ * get_component in one line.
+ */
+async function itemContent({ item, entry }, { query, section, offset }) {
+  const host = hostOf(entry.id);
+  if (item.access === "code") return answer(`${item.name} (${host}) is a component with code: get_component("${item.id}") returns its source${item.url ? ` · its page: ${item.url}` : ""}.`, contentData({ id: item.id, name: item.name }, {}));
+  if (item.access === "gated") return answer(`${item.name} (${host}) is a component whose code needs a licence or login — see it at ${item.url || entry.url}.`, contentData({ id: item.id, name: item.name }, {}));
+  if (!item.url) throw new ToolError(`${item.id} has no page url — get_content("${entry.id}") reads ${entry.name}'s own docs.`);
+  const who = { id: item.id, name: `${item.name} (${host})` };
+  const got = await followFetch(item.url, { origin: entry.url, listed: new Set([listedKey(item.url)]), sites: [new URL(item.url).hostname] });
+  if (jsOnly(got)) return headAnswer(who, got, item.id);
+  if (!got.body.trim()) throw new ToolError(`follow_url: ${got.url} is empty.`);
+  const label = got.cut ? `${got.url} (first 2 MB)` : got.url;
+  return contentAnswer({ it: who, label, body: got.body, key: `${got.url}|${got.body.length}`, live: true, query, section, offset });
 }
 
 async function toolGetContent({ ref, file, follow_url, query = "", section, offset = 0 } = {}) {
-  const it = resolveItem(ref);
+  const comp = file === undefined ? resolveComponent(ref) : null;
+  if (comp && follow_url === undefined) return itemContent(comp, { query, section, offset });
+  const it = comp ? comp.entry : resolveItem(ref); // an item id with follow_url reads on its entry's terms
   if (follow_url !== undefined) {
     if (file !== undefined) throw new ToolError("pass file or follow_url, not both.");
     let url;
@@ -1277,7 +1565,12 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
     } catch {
       throw new ToolError(`follow_url must be a url linked from ${it.name}'s llms.txt, got "${clipText(follow_url, 100)}".`);
     }
-    const got = await followFetch(url, { origin: it.url, listed: await llmsListed(it) });
+    // an item's own url is allowed as the item id would be (its host included, for the redirects it takes)
+    const own = byItemUrl.get(normRef(url));
+    const extra = own?.parent === it.id ? own.url : null;
+    const listed = await llmsListed(it);
+    const got = await followFetch(url, { origin: it.url, listed: extra ? new Set([...listed, listedKey(extra)]) : listed, sites: extra ? [new URL(extra).hostname] : [] });
+    if (jsOnly(got)) return headAnswer(it, got, own?.parent === it.id ? own.id : null);
     if (!got.body.trim()) throw new ToolError(`follow_url: ${got.url} is empty.`);
     const label = got.cut ? `${got.url} (first 2 MB)` : got.url;
     return contentAnswer({ it, label, body: got.body, key: `${got.url}|${got.body.length}`, live: true, query, section, offset });
@@ -1434,10 +1727,15 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
     examples_omitted: [],
   };
   const pageLinks = () => (data.page_url ? [pageLink(data.page_url, data.name || data.id || data.page_url)] : []);
-  if (comp?.item.access === "page")
+  if (comp?.item.access === "page") {
+    const what = isExamplePage(comp.item) ? "a gallery example" : comp.item.granularity === "page" && comp.item.from !== "llms" ? "a page" : "a docs page";
+    const look = isExamplePage(comp.item) ? ` · get_resource("${comp.item.id}", include_preview: true) shows it` : "";
+    return answer(`${comp.item.name} is ${what}, not code: get_content("${comp.item.id}") reads it${look}${comp.item.url ? ` · ${comp.item.url}` : ""}.`, { ...data, status: "page" }, pageLinks());
+  }
+  if (comp?.item.access === "gated")
     return answer(
-      `${comp.item.name} is a docs page, not registry code: ${comp.item.url} (or get_content("${comp.entry.id}") for the site's llms.txt).`,
-      { ...data, status: "page" },
+      `${comp.item.name} (${hostOf(comp.entry.id)}) is gated: its code needs a licence or login — see it at ${comp.item.url || comp.entry.url}.`,
+      { ...data, status: "gated" },
       pageLinks(),
     );
   const it = comp ? comp.entry : resolveItem(ref);
@@ -2380,11 +2678,15 @@ function complete({ ref, argument } = {}) {
 
 // ------------------------------------------------------------------ JSON-RPC
 
-// Newest first; an unknown client version gets the newest. Kept per connection: only a 2025-06-18
-// session gets outputSchema, structuredContent and resource_link items; older ones get the text alone.
+// Newest first; an unknown client version gets the newest. Kept per connection.
+// The text (and image) blocks are the answer, in every version: Claude Code hands its model JSON.stringify(structuredContent)
+// instead of the text blocks when an answer has both (brief 29: get_component reached the model without its source).
+// DESIGN_RESOURCES_STRUCTURED=1 turns on the structured mode for clients that consume JSON: a 2025-06-18 session then gets
+// outputSchema, structuredContent and resource_link items beside the same text.
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 let protocolVersion = SUPPORTED_VERSIONS[0];
-const structured = () => protocolVersion === "2025-06-18";
+const STRUCTURED = process.env.DESIGN_RESOURCES_STRUCTURED === "1";
+const structured = () => STRUCTURED && protocolVersion === "2025-06-18";
 
 const INSTRUCTIONS = [
   "UI/design resource catalog: component kits, section galleries, inspiration sites, fonts, icons, color tools, design-rule repos.",

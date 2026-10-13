@@ -66,7 +66,7 @@ function hitsOf(text) {
   for (const line of text.split("\n")) {
     if (!line.startsWith("- ")) continue;
     const name = line.slice(2).split(" — ")[0];
-    const id = /· id:(\S+)/.exec(line)?.[1];
+    const id = /· id:([^\s,]+)/.exec(line)?.[1]; // a hit of same-name variants lists `id:<first>, …-02, …-03`
     const url = (line.match(/https?:\/\/[^\s`]+/g) || []).map(normUrl).find((u) => idByUrl.has(u));
     hits.push({ name, id: id || (url ? idByUrl.get(url) : null) });
     if (hits.length >= TOP) break;

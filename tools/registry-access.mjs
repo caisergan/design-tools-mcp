@@ -5,6 +5,12 @@
 //
 //   bun tools/registry-access.mjs --verify <domain>[,<domain>…] [--force]   check each item, write the cache
 //   bun tools/registry-access.mjs --all [--force]                           every gated registry with a registry.json
+//   bun tools/registry-access.mjs --all-code [--force]                      every remote item of the registries labelled `code`
+//
+// A registry whose first item was free is labelled `code` as a whole, but some mix in pro items (brief 29, 2026-10-13:
+// 6 of 40 random remote `code` items answered 401 — shadcn.io, shadcnstore.com, shadcncraft, shadcnuikit.com).
+// --all-code checks each item of those registries that the corpus has no local copy of (a local copy was fetched
+// free) and records the gated ones the same way; tools/items.mjs reads the cache for every registry.
 //
 // Cache: catalog/corpus/sites/<domain>/registry-access.json { checked_at, base, results: { <registry name>: "code" |
 // "gated" }, stats }. A re-run checks only names missing from `results` (transient answers are never recorded).
@@ -12,7 +18,7 @@
 // robots.txt disallows its /r/ path (shadcnblocks.com) is not checked and stays gated.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, loadJSON, pool, saveJSON } from "./lib.mjs";
+import { FILE, loadJSON, pool, saveJSON, slug } from "./lib.mjs";
 import { parentsByDomain, registryAccessFile } from "./items.mjs";
 import { createFetcher } from "./registry-urls.mjs";
 
@@ -43,6 +49,25 @@ export function gatedRegistries(entries) {
     const data = loadJSON(file);
     const names = (Array.isArray(data) ? data : data?.items || []).map((r) => r?.name).filter((n) => typeof n === "string");
     out.push({ domain, base: reg.url.replace(/\/[^/]+\.json$/, ""), names: [...new Set(names)] });
+  }
+  return out;
+}
+
+/**
+ * Registries labelled `code` (their first item answered 200) → [{ domain, base, names }]: the names of the corpus
+ * registry.json that have no local item copy, i.e. the ones get_component and installs fetch from the registry.
+ */
+export function codeRegistries(entries, { sites = SITES } = {}) {
+  const out = [];
+  for (const [domain, parent] of parentsByDomain(entries)) {
+    const reg = registryOf(parent);
+    if (!reg?.url || reg.item_status !== 200) continue;
+    const file = join(sites, domain, "registry.json");
+    if (!existsSync(file)) continue;
+    const data = loadJSON(file);
+    const names = (Array.isArray(data) ? data : data?.items || []).map((r) => r?.name).filter((n) => typeof n === "string");
+    const remote = [...new Set(names)].filter((n) => !existsSync(join(sites, domain, "items", `${slug(n)}.json`)));
+    if (remote.length) out.push({ domain, base: reg.url.replace(/\/[^/]+\.json$/, ""), names: remote });
   }
   return out;
 }
@@ -84,11 +109,13 @@ if (import.meta.main) {
   };
   const force = process.argv.includes("--force");
   const entries = loadJSON(FILE.catalog)?.items || [];
-  let regs = gatedRegistries(entries);
-  if (!process.argv.includes("--all")) {
+  const allCode = process.argv.includes("--all-code");
+  let regs = allCode ? codeRegistries(entries) : gatedRegistries(entries);
+  if (allCode) console.error(`code registries with remote items: ${regs.length} · ${regs.reduce((t, r) => t + r.names.length, 0)} names`);
+  else if (!process.argv.includes("--all")) {
     const want = new Set(String(arg("verify") || "").split(",").filter(Boolean));
     if (!want.size) {
-      console.error("usage: bun tools/registry-access.mjs --verify <domain>[,…] | --all [--force]");
+      console.error("usage: bun tools/registry-access.mjs --verify <domain>[,…] | --all | --all-code [--force]");
       console.error(`gated registries with a registry.json: ${regs.map((r) => `${r.domain} (${r.names.length})`).join(", ")}`);
       process.exit(1);
     }
