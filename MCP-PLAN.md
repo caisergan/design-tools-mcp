@@ -1290,6 +1290,25 @@ Merge order: 27 → 28 → 29 (29 merges main after 27: both edit `get_content`)
   item ranks #10 (repo items do not match their repo's words) and six tremor.so docs pages fill the top; it read the source
   from the docs page instead, without the imports. Next ranking brief: repo words in repo items' fields, a docs page pointing
   to its project's code item (2B `related.repo`), one registry not filling a `search_components` page.
+
+### 8.5 Results (2026-10-13) — brief 30, page metadata (report `reports/30.md`, merged 0735f15)
+- **Crawl** (`tools/page-meta.mjs`, head only, polite: robots.txt, one request in flight and ≤ 2 req/s per host, walls recorded
+  never bypassed, uiverse through its Scrapling backend): 171,248 urls on 309 hosts in 4 h 28 min → **168,650 answered**,
+  153,363 with a description, 144,744 with an image, 300 gone. Left open: fontsquirrel (AWS WAF, 1,355), inspora (429), a
+  few down hosts. Cache `corpus/sites/<host>/page-meta.json` (98 MB, gitignored); `--refresh-days 30` monthly.
+- **Into the catalog** (`tools/page-info.mjs`): **126,546 items take their page's description** (described items 40,271 →
+  166,817) — boilerplate (same text on ≥ 3 pages of a host: 23,551), the site's own line, the title again and < 4 words are
+  refused, the site suffix is cut; 5,257 more take a page title that names more than the item. **113,001 items carry their
+  og image** (a logo repeated on ≥ 3 pages is not one): stored in the lazy side file (schema 8; 5.7 → 39 MB), `preview` on hit
+  lines, `include_preview` embeds the stored image first. **33 dead items out**; preline.co (171/171) and reacticx.com (96/96)
+  answer 404 for every item → pattern review. 1,448 items tagged from their description's head noun (91 % right, blind judge).
+- **Ranking:** page words in their own field, kept out of document frequencies (as an ordinary description they made "design",
+  "font", "md" common and moved category answers), weight 0.5 chosen on the tuning splits. Headline 1.000 / 0.888 → **0.890**;
+  named tuning nDCG 0.878 → 0.884; **held-out recall 0.892 → 0.865 and fresh held-out 0.971 → 0.943**, one query each, both a
+  gallery's own examples now standing beside or above the gallery ("a gallery of real website footers") → brief 32 item 5.
+- Index **33.6 MB** (< 40), `loadIndex()` ~395 ms (< 500), search p50 15 ms; 455 tests; e2e 8/8 ($0.85). DeepSeek's credits
+  ran out mid-brief ("insufficient credits" on both omp routes): its judge rounds ran as Claude, then Haiku 5.5 subagents, on
+  the owner's answer (180 grades, `judge-2026-10-13-b30.json`).
 ---
 
 ## Final tool surface
