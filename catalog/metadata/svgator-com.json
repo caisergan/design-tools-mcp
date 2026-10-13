@@ -1,0 +1,40 @@
+{
+  "id": "svgator-com",
+  "url": "https://svgator.com",
+  "kind": "site",
+  "hints_hash": "f8f4efc662867817",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:24:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://svgator.com", "title": "SVGator: Free SVG Animation Maker Online", "status": 200},
+    {"url": "https://www.svgator.com/pricing", "title": "SVGator Pricing Plans - Get Started for Free", "status": 200},
+    {"url": "https://www.svgator.com/about-us", "title": "About Us", "status": 200},
+    {"url": "https://www.svgator.com/animation-templates", "title": "SVG Animation Templates — Free Starter Projects | SVGator", "status": 200},
+    {"url": "https://www.svgator.com/animation-templates/ui-elements", "title": "Free Animated UI Element Templates — SVG & Lottie | SVGator", "status": 200}
+  ],
+  "status": "ok",
+  "name": "SVGator",
+  "summary": "Online SVG animation maker with a library of free animated templates and export to SVG, Lottie, GIF, video and app formats.",
+  "description": "A browser-based SVG animation editor: import static SVG or Lottie, animate with a timeline, motion paths, morphing and easing presets, then export production-ready files as SVG (JS or CSS), Lottie JSON, React Native, Flutter, GIF/APNG/WebP or video up to 4K. A free template library of animated UI elements, cards, toggles, menus, loaders, logos and ad designs opens as a starting project; Figma and WordPress plugins and team collaboration round it out.",
+  "type": "tool",
+  "categories": ["motion"],
+  "elements": ["card", "button", "logo-cloud", "carousel", "toast", "text-effect", "alert", "features", "loader", "switch", "list", "chat"],
+  "keywords": ["svg animation", "svg animator", "animation maker", "animated svg", "lottie", "motion design", "animated icon", "loader animation", "logo animation", "text animation", "no-code animation", "figma plugin", "export gif", "export video", "react native", "flutter", "ui animation", "web animation", "keyframe animation", "morph", "motion graphics"],
+  "contains": [
+    "online editor: timeline, motion paths, morphing, gradient transitions, easing presets",
+    "exports: SVG (JS or CSS), Lottie JSON, React Native JS, Flutter Dart, GIF/APNG/WebP/PNG, MP4/MOV/WebM up to 4K",
+    "free animated template library, free for commercial use",
+    "UI element templates for cards, toggles and menus; also icons, loaders, logos and ads",
+    "Figma plugin and WordPress plugin",
+    "Free plan exports unlimited static SVG; animated exports need Starter or Pro",
+    "Pro and Team plans add collaboration, 100 GB storage, GDPR and ISO 27001 compliance",
+    "161 template and use-case pages measured; founded 2017, 2M+ animation projects"
+  ],
+  "formats": ["svg", "video", "png"],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}

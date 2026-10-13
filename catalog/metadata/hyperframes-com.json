@@ -1,0 +1,15 @@
+{
+  "id": "hyperframes-com",
+  "url": "https://hyperframes.com",
+  "kind": "site",
+  "hints_hash": "1efaf1008a3ad8c6",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://hyperframes.com", "title": "Sito web non rinnovato", "status": 200},
+    {"url": "https://hyperframes.com/llms.txt", "title": null, "status": 404}
+  ],
+  "status": "dead",
+  "confidence": 0
+}

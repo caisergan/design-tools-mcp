@@ -146,10 +146,13 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    picks up without a rebuild. Walls, logins, parked, error and blank pages get a reason instead of an image; robots.txt
    is respected. `--retry` tries the ones with a reason again.
 8. Site metadata (Phase 2B): `bun tools/metadata-queue.mjs` lists the entries that need a record, then
-   `bun tools/crawl.mjs --queue` writes their digests.
+   `bun tools/crawl.mjs --queue` writes their digests (`--id <ids> --dead` also crawls entries marked dead / repo-gone,
+   whose mark can be wrong).
 9. The batch scripts: `bun tools/metadata-batch.mjs --from-queue` writes the batch files,
    `bun tools/metadata-run.mjs` (or `tools/metadata-herdr.sh`) runs the extraction sessions (this step uses an LLM),
-   `bun tools/metadata-check.mjs` validates the records.
+   `bun tools/metadata-check.mjs` validates the records and writes `catalog/metadata/_review.md`; review decisions
+   (`--decide keep|fix|open --id … --note …`) go to `catalog/metadata/_reviewed.json` and hold until the record changes
+   (`catalog/metadata/RUN.md` step 5).
 
 ## Tests and eval
 

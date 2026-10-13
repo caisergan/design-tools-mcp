@@ -1,0 +1,133 @@
+{
+  "id": "zippystarter-com",
+  "url": "https://zippystarter.com",
+  "kind": "site",
+  "hints_hash": "5608716ea49a2368",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:11:00Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://zippystarter.com",
+      "title": "Zippystarter - The perfect starting point for your next project.",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/blocks",
+      "title": "Shadcn blocks",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/components",
+      "title": "Shadcn components",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/templates",
+      "title": "Shadcn templates",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/themes",
+      "title": "Shadcn themes",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/pricing",
+      "title": "Zippystarter - The perfect starting point for your next project.",
+      "status": 200
+    },
+    {
+      "url": "https://zippystarter.com/license",
+      "title": "Zippystarter - License",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "ZippyStarter",
+  "summary": "Next.js starter templates, copy-paste shadcn blocks and components, free themes and a private shadcn registry.",
+  "description": "A template and UI system for shadcn + Next.js: complete website templates (portfolio, marketing, SaaS), copy-paste blocks and components powered by React, Tailwind CSS and shadcn, and free shadcn themes installable by CLI or copy. Paying members get a private shadcn registry (77 items), all current and future templates, premium blocks, lifetime updates and unlimited projects.",
+  "type": "template",
+  "categories": [
+    "templates",
+    "registries"
+  ],
+  "elements": [
+    "navbar",
+    "hero",
+    "footer",
+    "cta",
+    "pricing",
+    "features",
+    "testimonials",
+    "faq",
+    "stats",
+    "contact",
+    "avatar",
+    "card",
+    "marquee",
+    "timeline"
+  ],
+  "keywords": [
+    "shadcn",
+    "nextjs template",
+    "react template",
+    "tailwind",
+    "shadcn registry",
+    "shadcn block",
+    "landing page template",
+    "saas template",
+    "portfolio template",
+    "marketing website",
+    "blog template",
+    "shadcn theme",
+    "theme generator",
+    "copy paste component",
+    "hero section",
+    "pricing block",
+    "faq block",
+    "testimonials",
+    "registry item",
+    "starter",
+    "mdx blog"
+  ],
+  "contains": [
+    "77 shadcn registry items: blocks, components, themes and fonts",
+    "3 Next.js templates: Devstarter (free), Focus ($99), Nimble ($79)",
+    "blocks: hero, pricing, FAQ, contact, features, testimonials, stats, image groups, blog, about, timeline",
+    "components: avatars, calls to action, footers, headers, icons, marquees, post cards, section headings",
+    "31 free shadcn themes, installable via CLI or copy",
+    "Pro membership $149 one-time: all templates, premium blocks, private registry, lifetime updates",
+    "shadcn UI theme generator and an Unsplash focal-point crop tool",
+    "MDX blog with a CLI that scaffolds posts and organises them by category"
+  ],
+  "formats": [
+    "code",
+    "registry",
+    "cli",
+    "templates",
+    "docs"
+  ],
+  "stack": [
+    "react",
+    "nextjs",
+    "tailwind",
+    "shadcn",
+    "typescript",
+    "mdx"
+  ],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {
+    "repo": null,
+    "docs": null,
+    "npm": null,
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.85
+}

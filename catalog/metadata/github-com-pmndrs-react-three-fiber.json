@@ -1,0 +1,37 @@
+{
+  "id": "github-com-pmndrs-react-three-fiber",
+  "url": "https://github.com/pmndrs/react-three-fiber",
+  "kind": "repo",
+  "hints_hash": "6f2f799253475ad3",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/pmndrs/react-three-fiber/blob/HEAD/readme.md", "title": null, "status": null},
+    {"url": "https://github.com/pmndrs/react-three-fiber", "title": "GitHub - pmndrs/react-three-fiber: 🇨🇭 A React renderer for Three.js · GitHub", "status": 200}
+  ],
+  "status": "ok",
+  "name": "React Three Fiber",
+  "summary": "React renderer for three.js: declarative, state-driven 3D scenes built from reusable JSX components with no runtime overhead.",
+  "description": "A React renderer for three.js that expresses the scene graph in JSX — <mesh /> becomes new THREE.Mesh() — so 3D scenes are built from re-usable, self-contained components that react to state and participate in React's ecosystem. Everything that works in three.js works here with no overhead. Ships as the npm package @react-three/fiber (@8 pairs with React 18, @9 with React 19), works in React Native, and has a wide ecosystem of helpers, physics, XR, post-processing and editor packages.",
+  "type": "tool",
+  "categories": ["motion", "dev-ai-tools"],
+  "elements": ["3d"],
+  "keywords": ["react", "three.js", "3d", "webgl", "renderer", "jsx", "declarative", "3d scene", "react component", "animation", "interactive", "typescript", "react native", "gltf", "shader", "xr", "vr", "physics", "post-processing", "npm package", "3d graphics"],
+  "contains": [
+    "React renderer for three.js: JSX like <mesh /> maps to three.js objects",
+    "declarative, state-driven components with no overhead over plain three.js",
+    "@react-three/fiber@8 pairs with React 18; @react-three/fiber@9 with React 19",
+    "works in React Native via Expo or a bare project",
+    "ecosystem: drei, gltfjsx, postprocessing, uikit, xr, csg, rapier, cannon, a11y",
+    "also: test-renderer, offscreen, flex, gpu-pathtracer, lamina, leva, maath, miniplex",
+    "state and animation peers: zustand, jotai, valtio, react-spring, framer-motion-3d",
+    "32.9k GitHub stars, 2k forks; MIT licensed; docs at docs.pmnd.rs"
+  ],
+  "formats": ["npm-package", "code", "docs"],
+  "stack": ["react", "react-native", "three.js", "typescript"],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/pmndrs/react-three-fiber", "docs": "https://docs.pmnd.rs/react-three-fiber", "npm": "@react-three/fiber", "figma": null, "parent": null},
+  "confidence": 0.9
+}

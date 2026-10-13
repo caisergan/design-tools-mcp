@@ -22,15 +22,11 @@ one, and gets real designs to look at and real code to install.
 navbar components** already saved on disk across 39 registries — the server only knows each site's one-line
 description, and what isn't mapped as an item can't be found (3.0).
 
-**Done:** 0 tests + eval score (recall@5 0.567) · 1 security and protocol fixes · 2.1 one clean build from three
-source lists · 2.2 real names · 2.3 taxonomy · 3 item layer (adapters 1–2) + ranked search (2026-10-07; two eval
-targets still open, see 3.8).
+**Done:** Phases 0–7 and 2B (tests + eval, security, sources, names, taxonomy, item layer + ranked search, tool surface,
+2B records, resources/prompts, deep mapping 6.1–6.7, housekeeping) — 2,688 entries, 215,672 items (2026-10-13).
 
-**Next, in order:** 6 deep mapping over the network (full sitemaps with one URL pattern per site, gallery filter
-pages for kinds, repo trees, 21st.dev, headless browser for bot-walled sites) → 4 tool surface.
-
-**Later:** 4 structured answers, paging, one install command · 2B extraction tooling · 5 ready-made workflows ·
-7 housekeeping. **The user's part:** the 2B extraction run (~21M tokens); search works before it and improves after.
+**Now:** Phase 8 — ready for use (8.0 audit, briefs 27–30). The audit found that Claude Code never showed the model the
+code or docs text the tools return (it reads `structuredContent`, not the text), so this phase comes before anything else.
 
 **Token cost.** Building the map ≈ 0 AI tokens (file reading + plain HTTP). Using it: an agent reaches the right
 navbar in < 1.5k tokens and 2 calls, vs 5–8k tokens of registry-by-registry guessing today.
@@ -1169,6 +1165,53 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   only change is the `generated_at` stamp, so a no-op rebuild leaves `catalog.json` byte-identical. 82 s.
 - `tools/README.md` (tools, templates, prompts, rebuild, network refresh order, tests, eval); `serverInfo.version` 2.0.0;
   `llms.txt` links `catalog.json` relatively (it printed the owner's absolute path in the public repo).
+
+---
+
+## Phase 8 — Ready for use (started 2026-10-13)
+
+The owner's goal: when Claude looks for a component, it can see and use what every mapped site holds. This phase checks
+that from inside Claude Code and closes what Phase 6 left open. Briefs in `briefs/phase-8/`, reports in
+`briefs/phase-8/reports/`.
+
+### 8.0 Audit (2026-10-13, coordinator, from inside Claude Code)
+- **Answer channel (blocker):** in a 2025-06-18 session Claude Code hands the model `JSON.stringify(structuredContent)` in
+  place of the text blocks (image and resource_link blocks still pass). `get_component` gave file names and sizes but no
+  source — a fresh `claude -p` client answered "NO SOURCE" for `magicui-design/marquee` — and `get_content` gave section
+  titles without their text. Search answers reach the model as JSON averaging 5.3 KB (text 2.8 KB, budget 3 KB) without
+  the "→ next step" hints; `tools/list` is 21.3 KB with output schemas (8.0 KB without, budget 8 KB). → 29 A.
+- **Reaching content** (40 random items per class, server level): local code 39/40 (a font item has no inline source);
+  remote code 33/40 — 6 are licence-gated (401) items labelled `code` (shadcn.io, shadcnstore, shadcncraft, shadcnuikit:
+  `registry-access.mjs` only checked registries whose first item was gated) → 29 E; docs pages through `follow_url` 36/40
+  (a beste.dev url under the ui.beste.co entry is refused, heroui answers 404 to `Accept: text/markdown` but 200 to html,
+  a JS-only Google Fonts page reads empty), and an item id is "Not in catalog" for `get_content` → 29 B; gallery examples
+  40/40 answer 200, 36 carry an og:image and 33 a description, none of which any tool shows → 29 C, 30.
+- **Detail:** 39,232 of 215,672 items have a description (registries 28.5k, 21st.dev 7.4k, llms.txt 3.3k); **171,801 have a
+  url only** (sitemap items on 311 hosts) → 30. 2,063 boilerplate descriptions ("Navbar variant for block." — uiable 829,
+  21st.dev 490). 144,021 items carry no element.
+- **Search answers:** each of 40 common component queries returns components, gallery examples and docs pages; 18/40 repeat
+  a registry among the five component hits and 12 a name (bundui "Navbars" ×3, "Modal Dialogs" ×3); `also` lists up to 61
+  ids → 29 D. Elements the taxonomy lacks, counted by item name: onboarding 1,157, auth / login 1,048, settings 769,
+  ecommerce 745, newsletter 330, rating 206, comments 203, notifications 181, invoice 123, code block 112, media player 101,
+  color picker 75 … → candidate brief 31 (after 30: both move tagging and ranking).
+- **Coverage:** every UI-type entry without items has a reason — a reviewed skip file, a repo template / icon set (no tree
+  items by rule), or a page of a domain that holds the items. Effective unreadable 1,109 (6.15).
+- **Gated:** 15,483 items. 21st.dev's 7,426: `/r/` needs the owner's 21st.dev key; its robots.txt disallows `/r/` for `*`
+  but allows ClaudeBot / GPTBot and declares `ai-input=yes` ("agents installing components") — owner decision whether the
+  server may read one component on request with the owner's key.
+- **Runtime:** `initialize` ≈ 0.9 s on a loaded machine (index load), search 6–30 ms. Registered at user scope
+  (`claude mcp get design-resources`), so every Claude Code session on the owner's machine has it; a code change needs `/mcp`
+  reconnect in open sessions (data changes hot-reload).
+
+### 8.1 Briefs (2026-10-13, all Claude Code Opus 5.5 high)
+| Brief | Agent · branch | Scope |
+| --- | --- | --- |
+| 27 | u27 · `phase8/loose-ends-code` | README found in any casing (11 false `repo-gone` marks); agent-skill SKILL.md files as docs items (~2,600 in 64 repos); 2B record `type` in the asset gate |
+| 28 | u28 · `phase8/loose-ends-data` | 58 entries without a record; `_review.md` 386 records with remembered decisions; gaps queue 53 rows |
+| 29 | u29 · `phase8/ready-for-agents` | 8.0 fixes: text answers by default (structured opt-in), items opened by id, example previews, search diversity, per-item access check, `tools/e2e.mjs` (real `claude -p` tasks) |
+| 30 | u30 · `phase8/page-metadata` | head crawl of the 171,801 url-only items (Part 1); descriptions, og images, dead pages, ranking with a judged eval (Part 2, after 27–29) |
+
+Merge order: 27 → 28 → 29 (29 merges main after 27: both edit `get_content`) → go for 30 Part 2. Results go in 8.2+.
 
 ---
 

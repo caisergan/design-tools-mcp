@@ -1,0 +1,37 @@
+{
+  "id": "boomlibrary-com",
+  "url": "https://boomlibrary.com",
+  "kind": "site",
+  "hints_hash": "091865783099c37a",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:27:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://boomlibrary.com", "title": "BOOM Library | Professional Sound Effects - Royalty-Free", "status": 200},
+    {"url": "https://www.boomlibrary.com/about", "title": "About BOOM Library | BOOM Library", "status": 200},
+    {"url": "https://boomlibrary.com/shop", "title": "BOOM Library - Professional Sound Effects | Online Shop", "status": 200}
+  ],
+  "status": "ok",
+  "name": "BOOM Library",
+  "summary": "Professional royalty-free sound effect libraries for games, film and trailers, including UI and interface sound packs.",
+  "description": "A royalty-free sound effects company founded in 2010 by sound designers from Dynamedion in Mainz, Germany. It sells theme-driven Signature Series packs (Magic UI, Casual UI, Tactical Guns, Mechs & Robots …), the BOOM ONE general library with 60,000+ files, Quiet Planet nature ambiences and BOOM Tools sound-design plug-ins, as buyout or subscription, with unlimited perpetual sync rights.",
+  "type": "asset-library",
+  "categories": ["media"],
+  "elements": [],
+  "keywords": ["sound effect", "sound library", "royalty free", "game audio", "ui sound", "game interface", "sound design", "audio asset", "film sound", "trailer sound", "nature ambience", "foley", "plug-in", "sound pack", "buyout", "subscription", "3d surround", "download"],
+  "contains": [
+    "BOOM ONE: 60,000+ files, 199,000+ sounds, 850+ GB, updated monthly",
+    "147 products in the shop, from $495, sold as buyout or subscription",
+    "Signature Series theme packs incl. Magic UI and Casual UI game interface sounds",
+    "sound categories: ambiences, animals, cinematic, foley, nature, weapons, transportation",
+    "royalty-free: unlimited and perpetual sync rights with each purchase",
+    "BOOM Tools sound-design plug-ins and software (Enrage, Total Transient Control)",
+    "Quiet Planet nature ambience label (18 products); founded 2010 in Mainz, Germany"
+  ],
+  "formats": [],
+  "stack": [],
+  "pricing": "paid",
+  "license": "proprietary",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.9
+}

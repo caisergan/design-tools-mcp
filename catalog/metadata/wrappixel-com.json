@@ -1,0 +1,41 @@
+{
+  "id": "wrappixel-com",
+  "url": "https://wrappixel.com",
+  "kind": "site",
+  "hints_hash": "cad3d5491de613f0",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:16:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://wrappixel.com/llms.txt", "title": "WrapPixel: Production Ready Admin Dashboard and Website Templates built with React, Angular, Nextjs…", "status": null},
+    {"url": "https://wrappixel.com", "title": "AI-Friendly Admin Dashboards & Website Templates | WrapPixel", "status": 200},
+    {"url": "https://wrappixel.com/templates", "title": "50+ Bootstrap, Angular, React and VueJs Templates and Themes from WrapPixel", "status": 200},
+    {"url": "https://wrappixel.com/templates/materialpro", "title": "MaterialPro Bootstrap 5 Admin Template | Bootstrap Material Design", "status": 200},
+    {"url": "https://wrappixel.com/about-us", "title": "About WrapPixel - Founded by two brothers in November 2016", "status": 200},
+    {"url": "https://wrappixel.com/license", "title": "License | Checkout our License options in details | WrapPixel", "status": 200}
+  ],
+  "status": "ok",
+  "name": "WrapPixel",
+  "summary": "Admin dashboard and website templates for React, Next.js, Angular, Vue, Bootstrap, Tailwind, Shadcn and Framer.",
+  "description": "A marketplace of 50+ production-ready admin dashboard and website templates built on Bootstrap, React, Next.js, Angular, Vue, Nuxt, Tailwind, Shadcn, Astro and Framer. Templates ship with reusable UI components and full app screens — analytics, CRM, ecommerce, calendar, chat, kanban — plus documentation and one year of support and updates, sold under single, multiple or extended licenses; some templates are free under the MIT license.",
+  "type": "template",
+  "categories": ["templates"],
+  "elements": ["dashboard", "chart", "table", "calendar", "kanban", "chat", "form", "contact", "pricing", "features", "card", "list", "avatar", "badge", "navbar", "sidebar", "footer"],
+  "keywords": ["admin dashboard", "admin template", "dashboard template", "react template", "nextjs template", "angular template", "vue template", "bootstrap template", "tailwind template", "framer template", "saas template", "crm template", "analytics dashboard", "landing page template", "website template", "internal tool", "ecommerce admin", "free template", "material design", "nuxt", "astro", "shadcn dashboard", "ui kit"],
+  "contains": [
+    "50+ admin dashboard and website templates",
+    "stacks: Bootstrap, React, Next.js, Angular, Vue, Nuxt, Tailwind, Shadcn, Framer, Astro, TypeScript",
+    "template screens: analytics, CRM, ecommerce, calendar, chat, kanban, email, invoice, notes",
+    "free templates under MIT; premium templates from $29 to $59",
+    "licenses: Single, Multiple, Extended and Multiple Extended use; Figma files on some tiers",
+    "12 months of template updates and 1 year of dedicated support",
+    "MaterialPro example: 5+ demo variations, 600+ page templates, 12 app designs",
+    "llms.txt lists every template category (React, Next.js, Shadcn, Framer, Astro …)"
+  ],
+  "formats": ["code", "templates", "docs", "figma-file"],
+  "stack": ["react", "nextjs", "angular", "vue", "nuxt", "bootstrap", "tailwind", "shadcn", "framer", "astro", "typescript", "vuetify", "material-ui"],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.9
+}
