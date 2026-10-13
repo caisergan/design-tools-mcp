@@ -15,6 +15,7 @@
 //   bun tools/prune.mjs --apply                          write catalog/reachability.json + rebuild
 //   bun tools/prune.mjs --delete [--reasons dead,gated]  also drop them from the catalog
 //   bun tools/prune.mjs --report [--list]                no network: unreadable marks vs what an agent still meets
+//   bun tools/prune.mjs --apply --only <id>[,<id>…]      sweep and mark only these entries (the other marks stay)
 //
 // Requests go through tools/probe.mjs politeFetcher: hosts catalog/scrapling-hosts.json disables are never fetched (their
 // entries are marked bot-walled), robots.txt is read once per host, ≤ 2 requests/s per host, a host is stopped after
@@ -70,8 +71,14 @@ async function fetchText(url) {
     const challenge = /challenge/i.test(res.headers.get("cf-mitigated") || "");
     const type = res.headers.get("content-type") || "";
     let text = "";
-    if (KEEP_BODY.test(new URL(url).pathname)) text = await res.text().catch(() => "");
-    else await res.body?.cancel().catch(() => {});
+    if (KEEP_BODY.test(new URL(url).pathname)) {
+      // a body that never arrives is no answer, not an empty file
+      try {
+        text = await res.text();
+      } catch (e) {
+        return { status: 0, ok: false, error: `body: ${e.name === "TimeoutError" ? "timeout" : "network"}` };
+      }
+    } else await res.body?.cancel().catch(() => {});
     return { status: res.status, ok: res.ok, challenge, type, text, finalUrl: res.url || url };
   } catch (e) {
     return { status: 0, ok: false, error: e.name === "TimeoutError" ? "timeout" : "network" };
@@ -194,7 +201,9 @@ export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } 
   };
   const v = await check(it, watched, hosts);
   if (v.reachable || !it.reach) return v;
-  const why = refused.length
+  const why = v.disabled
+    ? "host disabled in catalog/scrapling-hosts.json, never fetched"
+    : refused.length
     ? `robots.txt disallows ${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1})` : ""}`
     : unanswered.length && v.reason !== "dead"
       ? `no answer from ${unanswered[0]}${unanswered.length > 1 ? ` (+${unanswered.length - 1})` : ""}`
@@ -213,7 +222,7 @@ async function check(it, get, hosts) {
   if (local) return { reachable: true, how: `corpus:${local}` };
 
   const off = it.kind === "repo" ? null : disabledHost(it.url, hosts);
-  if (off) return { reachable: false, reason: "bot-walled", detail: `host disabled in catalog/scrapling-hosts.json (${off}) — not fetched` };
+  if (off) return { reachable: false, reason: "bot-walled", detail: `host disabled in catalog/scrapling-hosts.json (${off}) — not fetched`, disabled: true };
 
   const repo = it.kind === "repo" ? repoParts(it.url) : null;
   if (repo) {
@@ -312,6 +321,11 @@ if (import.meta.main) {
 
   let items = loadItems();
   if (CATEGORY) items = items.filter((it) => it.categories.includes(CATEGORY));
+  const onlyIdx = argv.indexOf("--only");
+  if (onlyIdx >= 0) {
+    const ids = new Set(argv[onlyIdx + 1].split(","));
+    items = items.filter((it) => ids.has(it.id));
+  }
   console.log(`sweeping ${items.length} entr${items.length === 1 ? "y" : "ies"}${CATEGORY ? ` in "${CATEGORY}"` : ""} …`);
 
   const hosts = loadHosts();

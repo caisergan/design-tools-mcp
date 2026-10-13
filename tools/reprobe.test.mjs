@@ -127,6 +127,10 @@ test("prune verdicts under the polite fetch: disabled host walled unfetched, rob
   expect(off).toMatchObject({ reachable: false, reason: "bot-walled" });
   expect(off.detail).toContain("not fetched");
   expect(web.log.some((u) => u.includes("walled.example"))).toBe(false);
+  // never fetched, so never re-checked: a previous mark stands
+  const marked = await verdict(entry("walled.example", { reach: { ok: true, how: "llms.txt" } }), deps);
+  expect(marked).toMatchObject({ reachable: true, how: "llms.txt", kept: true });
+  expect(marked.detail).toContain("host disabled");
   expect(web.log.filter((u) => u.startsWith("https://closed.example"))).toEqual(["https://closed.example/robots.txt"]);
 });
 
