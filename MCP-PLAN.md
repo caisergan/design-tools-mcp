@@ -1056,6 +1056,18 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   checked by the coordinator; `judge-2026-10-12-b23-eval.json`): headline **1.000 / 0.899**, descriptive **1.000 / 0.875**
   (main on the same widened pool: 0.902 / 0.875). 357 tests.
 - **Batches (23b):** the remaining 237 rows in six DeepSeek batches (`briefs/phase-6/23b-render-batch.md`).
+- **23b results (merged 2026-10-13, reports `reports/23b-*.md`):** six omp agents (deepseek-v4.1-flash, max), one Chrome
+  session each, two waves of three → **85 patterns** (b1 9 · b2 27 · b3 17 · b4 15 · b5 5 · b6 12) and **152 reviewed
+  skips**; 23 sitemaps fetched (added to `sitemaps-report.json`). Coordinator review: every pattern `--check`ed, 3 urls
+  each fetched (all 200; volt.primevue.org only slow); framer.com maps the template marketplace (12,543 → capped 3,000).
+  Items 156,196 → **215,373**, entries with items 504 → 589; index 35.9 → **45.0 MB** — over the 40 MB budget (decision 10)
+  → brief 25; `loadIndex()` ~320 ms, RSS 374 MB. unsection.com / posts.design stay at 3,000.
+- **23b integration fixes:** b5's `github.com` skip made `list_pages` call all 581 repos "not a design resource" → a host's
+  skip no longer applies to repo entries; the fonts-category test counts DaFont's 3,000 pages (Google Fonts #7).
+  44 new judged-set hits graded blind (12 good · 27 partly · 5 wrong; `judge-2026-10-13-b23b.json`). Eval: headline
+  1.000 / 0.899 → **1.000 / 0.896**, descriptive 1.000 / 0.875 unchanged; judged tuning 0.957 / 0.828 / 0.747 → 0.957 /
+  0.806 / 0.743, held-out 0.892 / 0.771 / 0.748 → 0.892 / 0.771 / 0.760, named 1.000 / 1.000 / 0.870 → 0.873, fresh
+  0.971 / 0.871 / 0.888 unchanged. 366 tests.
 
 ### 6.14 Results (2026-10-12) — brief 24: screenshots (6.6), Claude Code Opus 5.5 high (report `reports/24.md`)
 - `tools/screenshot.mjs` (local tool, Chrome session `catalog-shot`, never the user's browser): targets are entries
