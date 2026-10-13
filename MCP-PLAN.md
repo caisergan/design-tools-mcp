@@ -79,6 +79,9 @@ navbar in < 1.5k tokens and 2 calls, vs 5–8k tokens of registry-by-registry gu
 10. **Index budget 40 MB (2026-10-10, raised from 25 MB; the owner left the number to the coordinator).**
    Measured at 26.9 MB: `loadIndex()` 200 ms, 200 MB RSS, both growing about linearly → ~300 ms and ~300 MB at
    40 MB. Past 40 MB, or if `loadIndex()` passes 500 ms, store item descriptions lazily before adding more.
+   **Done in brief 25 (2026-10-13): 45.0 → 24.0 MB** for 215k items — descriptions in a side file read lazily, urls /
+   install urls / names derived per group when exact, self-delimiting posting strings; `loadIndex()` ~330 ms (it now
+   decodes every posting list, which `createSearch()` did before in ~290 ms), server RSS ~560 MB at start (was ~655).
 ---
 
 ## Phase 0 — Test harness and baseline eval (do first)
@@ -1061,7 +1064,9 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   skips**; 23 sitemaps fetched (added to `sitemaps-report.json`). Coordinator review: every pattern `--check`ed, 3 urls
   each fetched (all 200; volt.primevue.org only slow); framer.com maps the template marketplace (12,543 → capped 3,000).
   Items 156,196 → **215,373**, entries with items 504 → 589; index 35.9 → **45.0 MB** — over the 40 MB budget (decision 10)
-  → brief 25; `loadIndex()` ~320 ms, RSS 374 MB. unsection.com / posts.design stay at 3,000.
+  → brief 25 (index **24.0 MB** + a 5.5 MB descriptions side file read lazily, report `reports/25.md`); `loadIndex()`
+  ~320 ms, RSS 374 MB. After brief 25 the coordinator raised unsection.com (5,287 section pages, 78 % with an element) and
+  posts.design (3,544) to 5,000: items 215,373 → 217,917, index 24.3 MB.
 - **23b integration fixes:** b5's `github.com` skip made `list_pages` call all 581 repos "not a design resource" → a host's
   skip no longer applies to repo entries; the fonts-category test counts DaFont's 3,000 pages (Google Fonts #7).
   44 new judged-set hits graded blind (12 good · 27 partly · 5 wrong; `judge-2026-10-13-b23b.json`). Eval: headline

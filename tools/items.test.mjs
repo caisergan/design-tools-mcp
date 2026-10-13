@@ -95,7 +95,7 @@ test("pinned navbars are items tagged navbar", () => {
   for (const id of ["ui-aceternity-com/floating-navbar", "shadcn-io/navbar-mega-menu-featured", "tailark-com/navigation-menu"]) expect(nav.has(id)).toBe(true);
 });
 
-test("the packed on-disk index unpacks to exactly what buildIndex returned", async () => {
+test("the packed on-disk index unpacks to exactly what buildIndex returned, descriptions aside", async () => {
   const { buildIndex, packIndex, unpackIndex, INDEX_SCHEMA } = await import("./search.mjs");
   const entries = [{ id: "a-com", domain: "a.com", name: "A", desc: "", categories: ["components"], labels: [] }, { id: "b-io", domain: "b.io", name: "B", desc: "", categories: ["sections"], labels: [] }];
   const items = [
@@ -106,10 +106,12 @@ test("the packed on-disk index unpacks to exactly what buildIndex returned", asy
     { id: "b-io/other", parent: "b-io", name: "Other", access: "page", granularity: "example", from: "sitemap", url: "https://elsewhere.dev/x", elements: [], variants: {} },
   ];
   const idx = buildIndex(entries, items);
-  const packed = JSON.parse(JSON.stringify(packIndex(idx)));
+  const packed = JSON.parse(JSON.stringify(packIndex(idx).index));
   expect(packed.packed).toBe(1);
   expect(packed.schema).toBe(INDEX_SCHEMA);
-  expect(unpackIndex(packed)).toEqual(idx);
+  // descriptions live in the side file (tools/search.test.mjs), posting lists come back as Int32Arrays: the rest as it was
+  const back = unpackIndex(packed);
+  expect({ ...back, postings: Object.fromEntries(Object.entries(back.postings).map(([t, p]) => [t, Array.from(p)])) }).toEqual({ ...idx, items: idx.items.map(({ description, ...r }) => r) });
   expect(unpackIndex(idx)).toBe(idx); // an unpacked (in-memory) index passes through
 });
 

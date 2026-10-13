@@ -10,7 +10,7 @@ import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls } from "./lib.mjs";
-import { buildIndex, packIndex } from "./search.mjs";
+import { buildIndex, writeIndexFiles, descriptionsFile } from "./search.mjs";
 import { schemaProblems as validateSchema } from "./json-schema.mjs";
 
 const SERVER = join(ROOT, "tools", "mcp.mjs");
@@ -1144,9 +1144,9 @@ const FIXTURE_IDS = ["magicui-design", "navbar-gallery"];
 const realCatalog = () => loadJSON(FILE.catalog);
 const itemsOf = (ids) => ids.flatMap((id) => loadJSON(join(OUT, "items", `${id}.json`))?.items || []);
 
-function writeFixture(dir, entries) {
+function writeFixture(dir, entries, fixItem = (i) => i) {
   writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: entries }));
-  writeFileSync(join(dir, "search-index.json"), JSON.stringify(packIndex(buildIndex(entries, itemsOf(entries.map((e) => e.id))))));
+  writeIndexFiles(buildIndex(entries, itemsOf(entries.map((e) => e.id)).map(fixItem)), join(dir, "search-index.json"));
 }
 
 const waitFor = async (check, ms = 2_000) => {
@@ -1227,6 +1227,47 @@ test("hot reload: a rebuilt catalog reaches the running server; unchanged, broke
       else expect(a.result.structuredContent.total).toBeGreaterThan(0);
     }
     expect(await summary()).toBe("hot reload v3");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("hot reload swaps the item descriptions read lazily; a side file or index of another build keeps the old state", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-desc-"));
+  const base = FIXTURE_IDS.map((id) => realCatalog().items.find((e) => e.id === id));
+  const marquee = (text) => (i) => (i.id === "magicui-design/marquee" ? { ...i, description: text } : i);
+  writeFixture(dir, base, marquee("first description"));
+  const s = startServer({
+    env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"), DESIGN_MCP_TEST_RELOAD_MS: "0" },
+  });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const component = async () => (await s.rpc("tools/call", { name: "get_resource", arguments: { ref: "magicui-design/marquee" } })).result;
+    const hits = async () => (await s.rpc("tools/call", { name: "search_components", arguments: { query: "marquee", registry: "magicui-design", limit: 5 } })).result;
+    const hit = async () => (await hits()).structuredContent.hits.find((h) => h.id === "magicui-design/marquee");
+    expect((await component()).structuredContent.component.description).toBe("first description");
+    expect(textOf(await component())).toContain("\ndescription: first description\n");
+    expect((await hit()).description).toBe("first description");
+    expect(textOf(await hits())).toContain("— first description · id:magicui-design/marquee");
+
+    writeFixture(dir, base, marquee("second description"));
+    expect((await component()).structuredContent.component.description).toBe("second description");
+    expect((await hit()).description).toBe("second description");
+
+    // a side file from another build, or an index of an older schema: the reload fails and the loaded state stays
+    const side = descriptionsFile(join(dir, "search-index.json"));
+    const good = readFileSync(side, "utf8");
+    writeFileSync(side, good.replace(/"stamp":"[0-9a-f]+"/, '"stamp":"0000000000000000"'));
+    expect((await component()).isError).toBeUndefined();
+    expect(await waitFor(() => /reload failed/.test(s.stderr()))).toBe(true);
+    expect(s.stderr()).toContain("(or its descriptions file) is missing, of another schema or was built from another catalog.json");
+    writeFileSync(side, good);
+    const index = join(dir, "search-index.json");
+    writeFileSync(index, JSON.stringify({ ...JSON.parse(readFileSync(index, "utf8")), schema: 6 }));
+    expect((await component()).structuredContent.component.name).toBe("Marquee");
+    expect(await waitFor(() => count(s.stderr(), /reload failed/g) === 2)).toBe(true);
+    expect(count(s.stderr(), /reloaded \d+ entries/g)).toBe(1);
   } finally {
     s.stop();
     rmSync(dir, { recursive: true, force: true });

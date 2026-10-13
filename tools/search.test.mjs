@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 // loadIndex: the prebuilt index is used only when it was built from the same catalog entries; Phase 2B record fields.
 import { test, expect } from "bun:test";
-import { mkdtempSync, writeFileSync, utimesSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, utimesSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildIndex, packIndex, loadIndex, catalogFingerprint, createSearch } from "./search.mjs";
+import { buildIndex, packIndex, unpackIndex, writeIndexFiles, loadIndex, catalogFingerprint, createSearch, descriptionsFile, descriptionReader, encodePostings, decodePostings, INDEX_SCHEMA } from "./search.mjs";
 
 const entries = [{ id: "a", name: "Navbar Gallery", url: "https://navbar.gallery", domain: "navbar.gallery", categories: ["section-gallery"], desc: "navbars" }];
 const items = [{ id: "a/x", parent: "a", name: "Mega menu", url: "https://navbar.gallery/x", elements: ["navbar"], variants: {}, access: "page", granularity: "example", from: "sitemap" }];
@@ -14,7 +14,7 @@ function files(index) {
   const file = join(dir, "search-index.json");
   const catalogFile = join(dir, "catalog.json");
   writeFileSync(catalogFile, JSON.stringify({ items: entries }));
-  writeFileSync(file, JSON.stringify(packIndex(index)));
+  writeIndexFiles(index, file);
   return { file, catalogFile };
 }
 
@@ -41,6 +41,135 @@ test("an index without a fingerprint falls back to the file times", () => {
   const later = new Date(Date.now() + 60_000);
   utimesSync(catalogFile, later, later);
   expect(loadIndex(entries, { file, catalogFile })).toBeNull();
+});
+
+// ---------------------------------------------------------------- brief 25: the on-disk form (schema 7)
+
+// what unpackIndex() gives back: no descriptions (the side file has them), posting lists as Int32Arrays
+const unpacked = (idx) => ({ ...idx, items: idx.items.map(({ description, ...r }) => r), postings: Object.fromEntries(Object.entries(idx.postings).map(([t, p]) => [t, Int32Array.from(p)])) });
+const roundTrip = (idx) => {
+  const { index, descriptions } = packIndex(idx);
+  return { packed: JSON.parse(JSON.stringify(index)), descriptions };
+};
+const groupOf = (packed, parent) => packed.items.find((g) => g[0] === parent);
+
+const fxEntries = ["a-com", "b-io", "c-dev", "d-net"].map((id) => ({ id, domain: id.replace("-", "."), name: id, desc: "", categories: ["components"], labels: [] }));
+const fxItems = [
+  // a registry: urls and install urls are prefix + id suffix / registry name + suffix, names the title-cased suffix
+  ...["radio-group", "select", "date-picker"].map((s) => ({ id: `a-com/${s}`, parent: "a-com", name: s.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "), names: [s], access: "code", granularity: "variant", from: "registry", url: `https://www.a.com/docs/${s}`, install_url: `https://a.com/r/${s}.json`, elements: [], variants: {}, description: `The ${s}.` })),
+  { id: "a-com/odd", parent: "a-com", name: "Odd One", names: ["odd-v2"], access: "code", granularity: "variant", from: "registry", url: "https://www.a.com/elsewhere/odd", install_url: "https://a.com/r/odd-v2.json", elements: [], variants: {} },
+  { id: "a-com/no-page", parent: "a-com", name: "No Page", names: ["no-page"], access: "code", granularity: "variant", from: "registry", install_url: "https://a.com/r/no-page.json", elements: [], variants: {} },
+  // a gallery whose urls follow the slug, not the id
+  ...["one", "two"].map((s) => ({ id: `b-io/${s}-shot`, parent: "b-io", name: `Shot ${s}`, slug: s, access: "page", granularity: "example", from: "sitemap", url: `https://b.io/shots/${s}/`, elements: [], variants: {}, auto: true })),
+  // no template fits: plain urls on several hosts, names the suffix itself
+  ...["x-1", "y-2"].map((s, n) => ({ id: `c-dev/${s}`, parent: "c-dev", name: s, access: "page", granularity: "page", from: "llms", url: n ? `https://c.dev/${s}` : `https://other.host/p/q`, elements: [], variants: {} })),
+  // an item without a name: a derived name would invent one, so the group keeps the plain form
+  ...["alpha", "beta", "gamma"].map((s) => ({ id: `d-net/${s}`, parent: "d-net", ...(s === "beta" ? {} : { name: s[0].toUpperCase() + s.slice(1) }), access: "page", granularity: "page", from: "sitemap", url: `https://d.net/${s}`, elements: [], variants: {} })),
+];
+
+test("schema 7 round trip: derived urls, install urls and names are left out where they fit, and come back exactly", () => {
+  const idx = buildIndex(fxEntries, fxItems);
+  const { packed } = roundTrip(idx);
+  expect(packed.schema).toBe(INDEX_SCHEMA);
+  expect(unpackIndex(packed)).toEqual(unpacked(idx));
+  const [, , , recs, derive] = groupOf(packed, "a-com");
+  // install urls follow the registry name (odd-v2 too), page urls the id suffix
+  expect(derive).toEqual({ url: ["https://www.a.com/docs/", "i", ""], install_url: ["https://a.com/r/", "ns", ".json"], name: "title" });
+  expect(recs[0]).toEqual({ i: "radio-group", ns: ["radio-group"] }); // everything else is derived or a group default
+  expect(recs[3]).toEqual({ i: "odd", n: "Odd One", u: "/elsewhere/odd", ns: ["odd-v2"] }); // off-template: stored
+  expect(recs[4]).toEqual({ i: "no-page", ns: ["no-page"], "-url": 1 }); // no url although the group derives one
+  expect(groupOf(packed, "b-io")[4]).toEqual({ url: ["https://b.io/shots/", "s", "/"] });
+  expect(groupOf(packed, "c-dev")[4]).toEqual({ name: "id" });
+  expect(groupOf(packed, "c-dev")[3].map((r) => r.u)).toEqual(["/p/q", "https://c.dev/y-2"]); // two origins, one url each
+});
+
+test("a group whose records would not come back exactly keeps the plain form", () => {
+  const { packed } = roundTrip(buildIndex(fxEntries, fxItems));
+  const [, , , recs, derive] = groupOf(packed, "d-net");
+  expect(derive).toEqual({});
+  expect(recs.map((r) => r.n)).toEqual(["Alpha", undefined, "Gamma"]);
+  expect(unpackIndex(packed).items.find((i) => i.id === "d-net/beta").name).toBeUndefined();
+});
+
+test("posting lists: self-delimiting digits, JSON-safe, every number back", () => {
+  const p = [0, 1, 1, 63, 64, 2047, 64, 1727, 1728, 100_000, 99_999_999, 3, 100_001, 1, 0];
+  const s = encodePostings(p);
+  expect(s).not.toMatch(/[\\",\s]/);
+  expect(JSON.parse(JSON.stringify(s))).toBe(s);
+  expect(Array.from(decodePostings(s))).toEqual(p);
+  const idx = buildIndex(fxEntries, fxItems);
+  const P = unpackIndex(roundTrip(idx).packed).postings;
+  expect(Object.keys(P)).toEqual(Object.keys(idx.postings)); // the same terms in the same order (the fuzzy vocabulary)
+  for (const t of Object.keys(idx.postings)) expect(Array.from(P[t])).toEqual(idx.postings[t]);
+});
+
+test("a loaded index ranks exactly as the one built in memory", () => {
+  const idx = buildIndex(fxEntries, fxItems);
+  const a = createSearch(fxEntries, idx);
+  const b = createSearch(fxEntries, unpackIndex(roundTrip(idx).packed));
+  for (const q of ["radio group", "shot", "odd", "datepicker", "selectt", ""]) expect(b.rank(q).ranked).toEqual(a.rank(q).ranked);
+});
+
+test("descriptions: read lazily from the side file, a chunk at a time and cached; a missing or rewritten side file is no descriptions", () => {
+  const many = Array.from({ length: 300 }, (_, n) => ({ id: `a-com/c${String(n).padStart(3, "0")}`, parent: "a-com", name: `C${n}`, access: "code", granularity: "variant", from: "registry", elements: [], variants: {}, description: `${n} `.repeat(120) }));
+  const items = [...many, ...fxItems.filter((i) => i.parent !== "a-com")];
+  const idx = buildIndex(fxEntries, items);
+  const { index, descriptions } = packIndex(idx);
+  expect(index.descriptions.groups["a-com"].length).toBeGreaterThan(10); // ~200-char descriptions, ~4 kB a chunk
+  expect(index.descriptions.groups["b-io"]).toBeUndefined(); // a group without descriptions has no chunk
+  const dir = mkdtempSync(join(tmpdir(), "search-desc-test-"));
+  const side = join(dir, "x.descriptions.json");
+  writeFileSync(side, descriptions);
+  expect(JSON.parse(readFileSync(side, "utf8")).stamp).toBe(index.descriptions.stamp); // the side file is plain JSON too
+  const logs = [];
+  const reader = descriptionReader(index.descriptions, side, { cache: 1, log: (m) => logs.push(m) });
+  const byId = new Map(idx.items.map((i) => [i.id, i]));
+  for (const i of idx.items) expect(reader.get(i)).toBe(byId.get(i.id).description ?? null); // clipped to 200 like the index was
+  expect(reader.get({ id: "zz-top/x", parent: "zz-top" })).toBeNull(); // an unknown group
+  expect(reader.get({ id: "a-com/zzz", parent: "a-com" })).toBeNull(); // an unknown item
+  // a side file another build rewrote (its stamp): the one cached chunk (cache: 1) still answers, a chunk read now is no description
+  const last = many.at(-1);
+  expect(reader.get(last)).toBe(byId.get(last.id).description);
+  writeFileSync(side, descriptions.replaceAll(index.descriptions.stamp, "0".repeat(16)));
+  expect(reader.get(last)).toBe(byId.get(last.id).description);
+  expect(reader.get(many[0])).toBeNull();
+  expect(logs).toEqual([`design-resources: item descriptions unavailable — ${side}: written by another build`]);
+  // the right file again: read through the open handle; after close() the next read opens it again
+  writeFileSync(side, descriptions);
+  expect(reader.get(many[0])).toBe(byId.get(many[0].id).description);
+  reader.close();
+  expect(reader.get(many[150])).toBe(byId.get(many[150].id).description); // another chunk
+  reader.close();
+  // no side file: no description, one log line
+  rmSync(side);
+  const none = descriptionReader(index.descriptions, side, { log: (m) => logs.push(m) });
+  expect(none.get(many[0])).toBeNull();
+  expect(none.get(many[200])).toBeNull();
+  expect(logs).toHaveLength(2);
+  expect(logs[1]).toContain("item descriptions unavailable");
+});
+
+test("loadIndex: no side file, another build's side file or an older schema → null (the caller builds or keeps its state)", () => {
+  const idx = buildIndex(entries, [{ ...items[0], description: "Mega menu with columns" }]);
+  const { file, catalogFile } = files(idx);
+  const loaded = loadIndex(entries, { file, catalogFile });
+  expect(createSearch(entries, loaded).description(loaded.items[0])).toBe("Mega menu with columns");
+  const side = descriptionsFile(file);
+  const good = readFileSync(side, "utf8");
+  writeFileSync(side, packIndex(buildIndex(entries, items)).descriptions); // no description at all: another stamp
+  expect(loadIndex(entries, { file, catalogFile })).toBeNull();
+  rmSync(side);
+  expect(loadIndex(entries, { file, catalogFile })).toBeNull();
+  writeFileSync(side, good);
+  expect(loadIndex(entries, { file, catalogFile })).not.toBeNull();
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), schema: 6 })); // a schema-6 file on disk
+  expect(loadIndex(entries, { file, catalogFile })).toBeNull();
+});
+
+test("an index built in memory answers descriptions from its items", () => {
+  const S = createSearch(fxEntries, buildIndex(fxEntries, fxItems));
+  expect(S.description(S.items[0])).toBe("The radio-group.");
+  expect(S.description(S.items[3])).toBeNull();
 });
 
 // ---------------------------------------------------------------- Phase 2B: record fields, hint elements

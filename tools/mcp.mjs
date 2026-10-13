@@ -29,7 +29,7 @@ import { loadItems, stackOf } from "./items.mjs";
 import { patternFile } from "./sitemap-items.mjs";
 import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem, vendoredPrimitive, loadRepoOverrides, repoOverrideOf, repoTreeOptions } from "./repo-trees.mjs";
 import { followImports, IMPORT_DEPTH, IMPORT_FILES_MAX, commonDir, copyCommand, importContext, aliasConfig, nearestFile, dirOf, joinPath, resolveFile, parseJsonc, withVersion } from "./repo-imports.mjs";
-import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE } from "./search.mjs";
+import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE, descriptionsFile } from "./search.mjs";
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
 import { createReloader } from "./reload.mjs";
@@ -71,7 +71,7 @@ function loadState({ initial = false } = {}) {
   const ITEMS = catalog.items;
   let INDEX = loadIndex(ITEMS, { file: INDEX_PATH, catalogFile: CATALOG_FILE });
   if (!INDEX) {
-    if (!initial) throw new Error(`${INDEX_PATH} is missing or was built from another catalog.json (bun tools/index.mjs writes it)`);
+    if (!initial) throw new Error(`${INDEX_PATH} (or its descriptions file) is missing, of another schema or was built from another catalog.json (bun tools/index.mjs writes it)`);
     INDEX = buildIndex(ITEMS, loadItems());
   }
   const S = createSearch(ITEMS, INDEX);
@@ -93,7 +93,9 @@ function loadState({ initial = false } = {}) {
 }
 
 function applyState(st) {
+  const previous = S;
   ({ catalog, ITEMS, INDEX, S, byItemId, itemCount, byId, byUrl, byRegistryName, SHOTS } = st);
+  previous?.close(); // its item descriptions file (no request is in flight during a swap)
   // per-entry corpus caches: an entry id can now name another folder
   sitemapCache.clear();
   registryCache.clear();
@@ -293,8 +295,9 @@ function entryLine(it, r) {
 
 function itemLine(i, r) {
   const kinds = Object.entries(i.variants || {}).flatMap(([, vs]) => vs);
+  const description = S.description(i);
   const bits = [
-    `- ${i.name} (${hostOf(i.parent)})${i.description ? ` — ${clipText(i.description, 70)}` : ""}`,
+    `- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, 70)}` : ""}`,
     `id:${i.id}`,
     i.access === "page" ? i.url : i.access === "gated" ? "code needs a licence" : "code",
   ];
@@ -331,7 +334,7 @@ const componentHit = (i, r) => ({
   name: i.name,
   registry: i.parent,
   host: hostOf(i.parent),
-  description: i.description || null,
+  description: S.description(i),
   access: i.access,
   granularity: i.granularity,
   type: i.type || null,
@@ -472,7 +475,8 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
   const lines = page.map((r) => {
     const i = S.itemOf(r.d);
     const tags = [...(i.elements || []), ...Object.values(i.variants || {}).flat()].join(", ");
-    const bits = [`- ${i.name} (${hostOf(i.parent)})${i.description ? ` — ${clipText(i.description, 60)}` : ""}`, `id:${i.id}`, i.access];
+    const description = S.description(i);
+    const bits = [`- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, 60)}` : ""}`, `id:${i.id}`, i.access];
     if (tags) bits.push(tags);
     if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
     // every item with a page shows it, code items too: the page is where a person sees the component
@@ -690,7 +694,8 @@ function describeItem({ item: i, entry }) {
     `id: ${i.id}`,
     `parent: ${entry.id} (${entry.url})`,
   ];
-  if (i.description) lines.push(`description: ${i.description}`);
+  const description = S.description(i);
+  if (description) lines.push(`description: ${description}`);
   if (i.elements?.length) lines.push(`elements: ${i.elements.join(", ")}`);
   const kinds = Object.entries(i.variants || {}).map(([el, vs]) => `${el}: ${vs.join(", ")}`);
   if (kinds.length) lines.push(`kinds: ${kinds.join(" · ")}`);
@@ -710,7 +715,7 @@ function describeItem({ item: i, entry }) {
     registry: entry.id,
     registry_name: entry.name,
     granularity: i.granularity,
-    description: i.description || null,
+    description,
     access: i.access,
     elements: i.elements || [],
     kinds: Object.entries(i.variants || {}).map(([element, kinds]) => ({ element, kinds })),
@@ -2463,7 +2468,7 @@ async function handle(msg) {
 
 // The reloader takes the files' signature before the first load, so a write during it counts as a change.
 const reloader = createReloader({
-  files: [CATALOG_FILE, INDEX_PATH],
+  files: [CATALOG_FILE, INDEX_PATH, descriptionsFile(INDEX_PATH)],
   optional: [SCREENSHOTS_FILE], // a new screenshot manifest reloads too; a missing one is no screenshots
   load: () => loadState(),
   apply: applyState,
