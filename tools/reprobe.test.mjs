@@ -152,6 +152,23 @@ test("prune: an entry robots.txt keeps the sweep from is not re-checked — its 
   expect(await verdict({ ...it, reach: undefined }, deps)).toMatchObject({ reachable: false, reason: "no-endpoint" });
 });
 
+test("prune: a check without an answer on a host that answers keeps the previous mark; a host that never answers is dead", async () => {
+  const web = fakeWeb({
+    "https://raw.githubusercontent.com/o/r/HEAD/SKILL.md": { status: 404, ok: false, type: "text/plain", text: "" },
+    "https://raw.githubusercontent.com/o/r/HEAD/README.md": { status: 0, ok: false, error: "timeout" },
+    "https://github.com/o/r": { status: 200, ok: true, type: "text/html", text: "" },
+  });
+  const deps = { hosts: new Map(), get: sweepFetcher({ hosts: new Map(), fetcher: web.fetcher() }) };
+  const repo = { id: "o-r", url: "https://github.com/o/r", domain: "github.com", kind: "repo", reach: { ok: true, how: "repo:README.md" } };
+  const v = await verdict(repo, deps);
+  expect(v).toMatchObject({ reachable: true, how: "repo:README.md", kept: true });
+  expect(v.detail).toContain("no answer from https://raw.githubusercontent.com/o/r/HEAD/README.md");
+  expect(await verdict({ ...repo, reach: undefined }, deps)).toMatchObject({ reachable: false, reason: "repo-gone" });
+  const gone = fakeWeb({}, { "https://gone.example": { status: 0, error: "timeout" } });
+  const site = { id: "gone", url: "https://gone.example", domain: "gone.example", kind: "site", reach: { ok: true, how: "llms.txt" } };
+  expect(await verdict(site, { hosts: new Map(), get: sweepFetcher({ hosts: new Map(), fetcher: gone.fetcher() }) })).toMatchObject({ reachable: false, reason: "dead" });
+});
+
 test("reachReport: marked by reason; effective leaves out entries with mapped items or a corpus copy", () => {
   const e = (id, reason, extra = {}) => ({ id, kind: "site", origin: "x-community", ...(reason ? { reach: { ok: false, reason } } : { reach: { ok: true } }), ...extra });
   const entries = [

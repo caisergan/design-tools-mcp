@@ -85,13 +85,23 @@ No network. In order:
 
 A rebuild with no source change leaves `catalog/catalog.json` byte-identical.
 
+Catalog junk is fixed where the build reads it: a curated entry in `ui-design-kaynak-linkleri.md`; an x-community entry
+(its source is regenerated from the private harvest) through `catalog/blocklist.json` (`scope: "url"`, `reason: "junk"`:
+typo domains, cut urls, redirect duplicates); and a domain the sources only know through deep pages through
+`catalog/overrides.json` `sites` (a site entry its mapped items hang on, instead of one of its pages).
+
 ## Refresh over the network
 
 Each step writes a cache the rebuild reads. Run them in this order, then `bun tools/rebuild.mjs`.
 
-1. Endpoints and corpus: `bun tools/probe.mjs` (llms.txt, registries, skills → `catalog/probe.json`),
-   `bun tools/fetch.mjs` (downloads them into `catalog/corpus/`), `bun tools/prune.mjs --apply` (reachability →
-   `catalog/reachability.json`).
+1. Endpoints and corpus: `bun tools/probe.mjs` (llms.txt, registries, skills → `catalog/probe.json`; `--force` re-probes
+   every entry), `bun tools/fetch.mjs` (downloads them into `catalog/corpus/`), `bun tools/prune.mjs --apply`
+   (reachability → `catalog/reachability.json`; marks only). Both read robots.txt, keep ≤ 2 requests/s per host, never
+   fetch a host `catalog/scrapling-hosts.json` disables, and keep what they could not re-check (a re-probe keeps the
+   previews and every endpoint whose url got no answer; the sweep keeps an entry's previous mark when robots.txt or a
+   missing answer stopped the check). A full run takes ~20 min (probe) and ~12 min (sweep). `bun tools/prune.mjs
+   --report` (no network) prints the unreadable marks against what an agent meets: entries with mapped items or a
+   corpus copy are not unreadable to it.
 2. Sitemaps: `bun tools/sitemaps.mjs` → `corpus/sites/<domain>/sitemap.json`.
 3. Patterns: `bun tools/patterns.mjs --fetch-filters` fetches the filter pages of the patterns in `catalog/patterns/`
    (the patterns themselves are hand-written; `--suggest` / `--check` help, offline). 21st.dev:

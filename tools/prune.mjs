@@ -178,23 +178,32 @@ async function llmsCheck(it, get) {
 }
 
 /**
- * Can the MCP read this entry? `get` is the run's sweepFetcher; a disabled host is walled without a request. When the
- * answer is "unreadable" but robots.txt kept the sweep from a url it needed, the entry was not re-checked: its previous
- * mark (`it.reach`) stands, returned with `kept: true`.
+ * Can the MCP read this entry? `get` is the run's sweepFetcher; a disabled host is walled without a request. An
+ * "unreadable" answer the sweep could not fully check — robots.txt kept it from a url it needed, or the host answered
+ * but one check got no answer (a timeout, a network error, a 429) — is not a re-check: the entry's previous mark
+ * (`it.reach`) stands, returned with `kept: true`. A host that does not answer at all is still `dead`.
  */
 export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } = {}) {
   const refused = [];
+  const unanswered = [];
   const watched = async (url) => {
     const r = await get(url);
     if (r.refused === "robots") refused.push(url);
+    else if (!r.refused && (r.status === 0 || r.status === 429)) unanswered.push(url);
     return r;
   };
   const v = await check(it, watched, hosts);
-  if (v.reachable || !refused.length || !it.reach) return v;
+  if (v.reachable || !it.reach) return v;
+  const why = refused.length
+    ? `robots.txt disallows ${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1})` : ""}`
+    : unanswered.length && v.reason !== "dead"
+      ? `no answer from ${unanswered[0]}${unanswered.length > 1 ? ` (+${unanswered.length - 1})` : ""}`
+      : null;
+  if (!why) return v;
   return {
     reachable: it.reach.ok !== false,
     ...(it.reach.ok === false ? { reason: it.reach.reason } : { how: it.reach.how }),
-    detail: `not re-checked: robots.txt disallows ${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1})` : ""}; previous mark kept`,
+    detail: `not re-checked: ${why}; previous mark kept`,
     kept: true,
   };
 }
@@ -317,7 +326,7 @@ if (import.meta.main) {
 
   console.log(`\nreachable: ${results.length - unreachable.length} · unreachable: ${unreachable.length}`);
   const kept = results.filter((r) => r.kept).length;
-  if (kept) console.log(`not re-checked (robots.txt disallows a url the check needs), previous mark kept: ${kept}`);
+  if (kept) console.log(`not re-checked (robots.txt, or a check without an answer on a host that answers), previous mark kept: ${kept}`);
   const byCat = {};
   for (const r of unreachable) for (const c of r.it.categories) byCat[c] = (byCat[c] || 0) + 1;
   if (Object.keys(byCat).length) {
