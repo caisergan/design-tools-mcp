@@ -56,6 +56,11 @@ for page and skill items and `toolSearchComponents`.
 6. **The root SKILL.md dead end:** `get_content(<repo>, file: "SKILL.md")` (or README) that does not exist names the repo's skill
    ids, or the files that do exist, in one line.
 
+7. **preline.co's 171 items lose their trailing slash** (`https://preline.co/blocks/application-pages`): the cached sitemap has
+   `…/application-pages/`, the item url does not, and the site now answers 404 without the slash (brief 30 crawl: 171/171
+   dead). Find where the url loses it, keep a sitemap loc's trailing slash where the site needs it (per pattern or by rule —
+   say which, with the counts it changes elsewhere), and confirm a few preline urls answer 200.
+
 ## Eval (this changes ranking — follow it exactly)
 - Before any change: `bun tools/eval.mjs` on the merged main = the baseline. The 60-query headline set, the descriptive set and
   the judged sets (tuning, held-out, named tuning, fresh held-out) stay; tune **only** on the tuning sets and report the held-out
@@ -80,6 +85,6 @@ Every change gets tests (no network). `bun test ./tools` green. Index < 40 MB, `
   `catalog/search-index*.json`. Merge or push.
 
 ## Done when
-- 1–6 done; judged set 32 written before tuning; eval with held-out reported; 0 unjudged; e2e before/after; tests green.
+- 1–7 done; judged set 32 written before tuning; eval with held-out reported; 0 unjudged; e2e before/after; tests green.
 - Report `briefs/phase-8/reports/32.md` committed with the code: rules changed and why, the numbers, every changed top 5 among
   the judged sets explained, anything you were unsure about. Last line of your final message: `PHASE8-DONE-32`.

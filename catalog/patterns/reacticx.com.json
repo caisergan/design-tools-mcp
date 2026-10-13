@@ -1,9 +1,12 @@
 {
   "match": [
-    "/docs/components/{name}"
+    "/components/{name}"
+  ],
+  "urls_from": [
+    "/components-preview"
   ],
   "granularity": "page",
   "access": "page",
-  "status": "auto",
-  "note": "guesser: /docs/components/{name} (96 children, 60% element-tagged)"
+  "status": "hand",
+  "note": "React Native components: one page per component, /components/<name> (/components/accordion), listed on /components-preview (132 links, plain html). The sitemap's /docs/components/<name> urls all answer 404 since the site moved them (brief 30 page crawl: 96/96 dead; coordinator 2026-10-13)."
 }
