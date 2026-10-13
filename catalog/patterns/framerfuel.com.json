@@ -1,0 +1,4 @@
+{
+  "skip": "blocked: robots.txt disallows every path for every agent ('User-Agent: *' / 'Disallow: /', HTTP 200, 26 bytes) — nothing fetched, checked 2026-10-13. Its /sitemap.xml answers with a Framer JavaScript gate ('Loading…' + a redirect to /sitemap.xml?ch=1&js=…).",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: Forma is a single-page icon-creator app — the icon studio is the whole page (#icon-studio-root) and the only other urls are /pricing and /login; nothing lists icon sets, packs or components (robots.txt 200 without a sitemap), checked 2026-10-13.",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: Fontjoy is a font-pairing generator — the served homepage links only /pairing/ (a generated pairing) and /projector/ (an embedding-projector demo) and its pairings are client-side state; /sitemap.xml is 404 and robots.txt lists none; no font family pages, checked 2026-10-13.",
+  "status": "hand"
+}

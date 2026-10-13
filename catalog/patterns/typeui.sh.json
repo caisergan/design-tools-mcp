@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Vercel Security Checkpoint — robots.txt and every path answer HTTP 429 with the 'Vercel Security Checkpoint' challenge page (plain curl with the catalog UA, and --probe prints 'robots.txt unreadable (HTTP 429) — not fetched'), so nothing can be fetched or rendered; the /design-skills rows are part of this site, checked 2026-10-13.",
+  "status": "hand"
+}

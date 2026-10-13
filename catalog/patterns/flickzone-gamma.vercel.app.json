@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: FlickZone is a single demo app (a video-streaming platform) — its 15 rendered links are the app's own screens (/subscriptions, /upload, /channel/<name> profiles, /watch/<id> videos); no component or example pages, no sitemap (robots.txt is the app's own HTML), checked 2026-10-13.",
+  "status": "hand"
+}
