@@ -3,7 +3,7 @@ velvetyne.fr	fonts	curated	velvetyne-fr	site	no-endpoint	no sitemap fetched	dead
 fellipeutaka-ui.vercel.app	components	awesome-lists	fellipeutaka-ui-vercel-app-path-docs-components-accordion-docs	site	no-endpoint	no sitemap fetched	index not linkable: Storybook ?path= query urls; skip file	skip
 horizon-ui.com	templates	awesome-lists	horizon-ui-com-boilerplate-shadcn	page	no-endpoint	no sitemap fetched	dead: Vercel Deployment Paused (402); skip file	skip
 list.swajp.me	inspiration	awesome-lists	list-swajp-me	site	no-endpoint	no sitemap fetched	directory of outbound links (portfolios); skip file	skip
-marmelab.com	templates	awesome-lists	marmelab-com-atomic-crm-demo	page	no-endpoint	no sitemap fetched		todo-deepseek
+marmelab.com	templates	awesome-lists	marmelab-com-atomic-crm-demo	page	no-endpoint	no sitemap fetched	28b: not a design resource	skip
 shadcn-login-auth.vercel.app	templates	awesome-lists	shadcn-login-auth-vercel-app	site	no-endpoint	no sitemap fetched	one-page demo (one login screen); skip file	skip
 animations-house.runable.site	components	x-community	animations-house-runable-site	site	no-endpoint	no sitemap fetched	dead: 404 Page not found; skip file	skip
 be.net	inspiration	x-community	be-net-gallery-126103431-newsletters-landing-pages	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
@@ -17,38 +17,38 @@ behance.net	inspiration	x-community	behance-net-gallery-98879689-social-post-ban
 behance.net	inspiration	x-community	behance-net-gopiuiux24	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
 behance.net	inspiration	x-community	behance-net-rajesh-godhaniya	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
 behance.net	inspiration	x-community	behance-net-search-projects-free-20font-tracking-source-typeahead-search	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
-brandarchive.xyz	inspiration	x-community	brandarchive-xyz	site	no-endpoint	no sitemap fetched		todo-deepseek
-collection.componly.co	components	x-community	collection-componly-co	site	no-endpoint	no sitemap fetched		todo-deepseek
-componentful.com	components	x-community	componentful-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-designme.agency	inspiration	x-community	designme-agency-contact	page	ok	sitemap 62 urls		todo-deepseek
-designme.agency	inspiration	x-community	designme-agency-intro	page	ok	sitemap 62 urls		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-camera-opens-from-the-dynamic-island-in-pico-cam	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-delete-confirmation-animation-in-things-take-tim	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-effort-selection-animations-in-chatgpt	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-effort-selection-animations-in-claude-code	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-fireworks-appear-if-a-perfect-lighthouse-score-i	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-hidden-jumping-minigame-in-github-copilot-s-desk	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-long-press-menu-in-pinterest	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-modal-transitions-and-animations-in-luma	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-pull-to-refresh-animation-in-snapchat	page	no-endpoint	no sitemap fetched		todo-deepseek
-designspells.com	inspiration	x-community	designspells-com-spells-unlock-animation-in-monzo	page	no-endpoint	no sitemap fetched		todo-deepseek
-editor.abduzeedo.com	inspiration	x-community	editor-abduzeedo-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-f-exploration.vercel.app	components	x-community	f-exploration-vercel-app	site	no-endpoint	no sitemap fetched		todo-deepseek
-flicker.laurie.fyi	inspiration	x-community	flicker-laurie-fyi-gallery	page	no-endpoint	no sitemap fetched		todo-deepseek
-flickzone-gamma.vercel.app	components	x-community	flickzone-gamma-vercel-app	site	no-endpoint	no sitemap fetched		todo-deepseek
-fontjoy.com	generator	x-community	fontjoy-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-framerfuel.com	components	x-community	framerfuel-com	site	no-endpoint	no sitemap fetched		todo-deepseek
+brandarchive.xyz	inspiration	x-community	brandarchive-xyz	site	no-endpoint	no sitemap fetched	28b: walled	skip
+collection.componly.co	components	x-community	collection-componly-co	site	no-endpoint	no sitemap fetched	28b: index not linkable	skip
+componentful.com	components	x-community	componentful-com	site	no-endpoint	no sitemap fetched	28b: walled	skip
+designme.agency	inspiration	x-community	designme-agency-contact	page	ok	sitemap 62 urls	28b: not a design resource	skip
+designme.agency	inspiration	x-community	designme-agency-intro	page	ok	sitemap 62 urls	28b: not a design resource	skip
+designspells.com	inspiration	x-community	designspells-com	site	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-camera-opens-from-the-dynamic-island-in-pico-cam	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-delete-confirmation-animation-in-things-take-tim	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-effort-selection-animations-in-chatgpt	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-effort-selection-animations-in-claude-code	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-fireworks-appear-if-a-perfect-lighthouse-score-i	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-hidden-jumping-minigame-in-github-copilot-s-desk	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-long-press-menu-in-pinterest	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-modal-transitions-and-animations-in-luma	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-pull-to-refresh-animation-in-snapchat	page	no-endpoint	no sitemap fetched	28b: walled	skip
+designspells.com	inspiration	x-community	designspells-com-spells-unlock-animation-in-monzo	page	no-endpoint	no sitemap fetched	28b: walled	skip
+editor.abduzeedo.com	inspiration	x-community	editor-abduzeedo-com	site	no-endpoint	no sitemap fetched	28b: one-page demo	skip
+f-exploration.vercel.app	components	x-community	f-exploration-vercel-app	site	no-endpoint	no sitemap fetched	28b: one-page demo	skip
+flicker.laurie.fyi	inspiration	x-community	flicker-laurie-fyi-gallery	page	no-endpoint	no sitemap fetched	28b: no item names	skip
+flickzone-gamma.vercel.app	components	x-community	flickzone-gamma-vercel-app	site	no-endpoint	no sitemap fetched	28b: not a design resource	skip
+fontjoy.com	generator	x-community	fontjoy-com	site	no-endpoint	no sitemap fetched	28b: single-page tool	skip
+framerfuel.com	components	x-community	framerfuel-com	site	no-endpoint	no sitemap fetched	28b: blocked	skip
 hubs.li	components	x-community	hubs-li-q04w4rdx0	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
-hyperframes.com	inspiration	x-community	hyperframes-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-iconcreator.dev	generator	x-community	iconcreator-dev	site	no-endpoint	no sitemap fetched		todo-deepseek
+hyperframes.com	inspiration	x-community	hyperframes-com	site	no-endpoint	no sitemap fetched	28b: dead	skip
+iconcreator.dev	generator	x-community	iconcreator-dev	site	no-endpoint	no sitemap fetched	28b: single-page tool	skip
 in.pinterest.com	inspiration	x-community	in-pinterest-com	site	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
 pinterest.com	inspiration	x-community	pinterest-com	site	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
 rdltechnologies.co.uk	inspiration	x-community	rdltechnologies-co-uk-gallery	page	ok	no sitemap fetched	a CNC machine shop's photo gallery, not a design resource: catalog/blocklist.json (brief 28 review)	blocklisted (junk)
 t.me	icons	x-community	t-me-yjzuai6k-dtlnty0	page	no-endpoint	no sitemap fetched	social / link page: not mappable; entry kept	unmappable (social)
-tailwindui.com	components	x-community	tailwindui-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-thefwa.com	inspiration	x-community	thefwa-com	site	no-endpoint	no sitemap fetched		todo-deepseek
-typeui.sh	fonts	x-community	typeui-sh-design-skills	page	no-endpoint	no sitemap fetched		todo-deepseek
-typeui.sh	fonts	x-community	typeui-sh-design-skills-executive	page	no-endpoint	no sitemap fetched		todo-deepseek
-typeui.sh	fonts	x-community	typeui-sh-design-skills-methodical	page	no-endpoint	no sitemap fetched		todo-deepseek
-uxsnaps.com	inspiration	x-community	uxsnaps-com	site	no-endpoint	no sitemap fetched		todo-deepseek
+tailwindui.com	components	x-community	tailwindui-com	site	no-endpoint	no sitemap fetched	28b: moved	skip
+thefwa.com	inspiration	x-community	thefwa-com	site	no-endpoint	no sitemap fetched	28b: 20 cases (28b)	pattern
+typeui.sh	fonts	x-community	typeui-sh-design-skills	page	no-endpoint	no sitemap fetched	28b: walled	skip
+typeui.sh	fonts	x-community	typeui-sh-design-skills-executive	page	no-endpoint	no sitemap fetched	28b: walled	skip
+typeui.sh	fonts	x-community	typeui-sh-design-skills-methodical	page	no-endpoint	no sitemap fetched	28b: walled	skip
+uxsnaps.com	inspiration	x-community	uxsnaps-com	site	no-endpoint	no sitemap fetched	28b: walled	skip

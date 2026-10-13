@@ -2,7 +2,7 @@
 // Element / variant tagging (MCP-PLAN 3.4) against catalog/taxonomy.json. Pure: no corpus files read.
 // Items are pinned by name instead of a registry count, so the checks survive re-harvests.
 import { test, expect } from "bun:test";
-import { tagItem, tok, TAXONOMY } from "./tag.mjs";
+import { tagItem, tok, TAXONOMY, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
 
 const item = (reg, name, title = "", type = "registry:block") => ({ reg, name, title, description: "", type });
 const els = (...a) => tagItem(item(...a)).elements.sort();
@@ -99,4 +99,28 @@ test("a components override replaces the computed tags", () => {
   const ov = { assetDomains: new Set(), components: { "shadcn.io/faq-sticky-nav": { elements: ["faq"] } } };
   expect(tagItem(item("shadcn.io", "faq-sticky-nav", "Faq Sticky Nav")).elements.sort()).toEqual(["faq", "navbar"]);
   expect(tagItem(item("shadcn.io", "faq-sticky-nav", "Faq Sticky Nav"), { overrides: ov }).elements).toEqual(["faq"]);
+});
+
+test("record-type asset gate: an asset type gates only when the record names no component category and most items carry no element", () => {
+  const items = (tagged, total) => Array.from({ length: total }, (_, k) => ({ elements: k < tagged ? ["table"] : [] }));
+  const icons = { id: "i", type: "icon-set", categories: ["icons"] };
+  expect(recordAssetGate(icons, items(5, 70))).toEqual({ gate: true, why: "5 of 70 items carry an element", tagged: 5, items: 70 });
+  // most items carry an element: a gradient library whose items are backgrounds, or component docs on an icon page's domain
+  expect(recordAssetGate({ ...icons, type: "asset-library" }, items(31, 31))).toMatchObject({ gate: false, why: "31 of 31 items carry an element" });
+  expect(recordAssetGate(icons, items(35, 70))).toMatchObject({ gate: false });
+  // the record also calls it a component kit: a mis-typed record cannot untag a component registry
+  expect(recordAssetGate({ ...icons, categories: ["media", "components"] }, items(5, 70))).toMatchObject({ gate: false, why: "category components" });
+  expect(recordAssetGate({ ...icons, categories: ["registries"] }, items(1, 70))).toMatchObject({ gate: false });
+  // not an asset type, or nothing to take away
+  expect(recordAssetGate({ ...icons, type: "component-library" }, items(1, 70))).toMatchObject({ gate: false, why: "not an asset type" });
+  expect(recordAssetGate(icons, items(0, 70))).toMatchObject({ gate: false, why: "no item carries an element" });
+});
+
+test("the gate holds per reg (a domain, or github.com/<owner>/<repo>); a component fix still wins", () => {
+  expect(regOf({ kind: "site", domain: "icons.example", url: "https://icons.example" })).toBe("icons.example");
+  expect(regOf({ kind: "repo", domain: "github.com", url: "https://github.com/o/icons" })).toBe("github.com/o/icons");
+  const ov = withAssetReg({ assetDomains: new Set(), components: { "icons.example/hamburger-menu": { elements: ["navbar"] } } }, "icons.example");
+  expect(tagItem(item("icons.example", "menu-icon-table"), { overrides: ov }).elements).toEqual([]);
+  expect(tagItem(item("other.example", "menu-icon-table"), { overrides: ov }).elements).toEqual(["table"]);
+  expect(tagItem(item("icons.example", "hamburger-menu"), { overrides: ov }).elements).toEqual(["navbar"]);
 });

@@ -12,7 +12,8 @@
 // tools/eval/judge-2026-10-12-b19b.json), scored the same way. Brief 21: the repo items that reached these top 5s were graded
 // by a blind judge too (tools/eval/judge-2026-10-12-b21.json), and so were brief 23's rendered/gallery items
 // (tools/eval/judge-2026-10-12-b23.json), and brief 23b's batch items (tools/eval/judge-2026-10-13-b23b.json), and the new site entries brief 28's records
-// brought into the judged top 5s (tools/eval/judge-2026-10-13-b28.json).
+// brought into the judged top 5s (tools/eval/judge-2026-10-13-b28.json); brief 27's agent-skill docs items and newly readable repos
+// (tools/eval/judge-2026-10-13-b27.json).
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { readFileSync } from "node:fs";
@@ -23,7 +24,7 @@ const TOP = 5;
 const QUERIES = JSON.parse(readFileSync(join(ROOT, "tools", "eval", "queries.json"), "utf8"));
 const evalFile = (f) => JSON.parse(readFileSync(join(ROOT, "tools", "eval", f), "utf8"));
 const JUDGED = [...evalFile("judged-queries.json"), ...evalFile("judged-queries-19b.json")];
-const GRADES = new Map(["judge-2026-10-12-b19.json", "judge-2026-10-12-b19b.json", "judge-2026-10-12-b21.json", "judge-2026-10-12-b23.json", "judge-2026-10-13-b23b.json", "judge-2026-10-13-b28.json"].flatMap(evalFile).map((j) => [`${j.q}\t${j.id}`, j.grade]));
+const GRADES = new Map(["judge-2026-10-12-b19.json", "judge-2026-10-12-b19b.json", "judge-2026-10-12-b21.json", "judge-2026-10-12-b23.json", "judge-2026-10-13-b23b.json", "judge-2026-10-13-b28.json", "judge-2026-10-13-b27.json"].flatMap(evalFile).map((j) => [`${j.q}\t${j.id}`, j.grade]));
 const ITEMS = loadJSON(FILE.catalog).items;
 
 const normUrl = (u) => String(u).toLowerCase().replace(/\/+$/, "");

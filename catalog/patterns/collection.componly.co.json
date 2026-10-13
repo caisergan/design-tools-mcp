@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: Componly's component collection is drawn client-side in one SPA page — the served shell has 0 links and the rendered page has 3 same-host links (/privacy, /terms) and a 'Show more' control that only expands the same page; no per-component urls and no sitemap (robots.txt allows all), checked 2026-10-13.",
+  "status": "hand"
+}

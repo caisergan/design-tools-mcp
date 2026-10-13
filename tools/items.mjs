@@ -7,18 +7,22 @@
 // tools/registry-urls.mjs verified for it (catalog/corpus/sites/<domain>/registry-urls.json).
 // Repos (MCP-PLAN 6.2): a repo's saved registry.json goes through adapter 1; a repo without one gets adapter 4, the component
 // files of its cached GitHub tree (tools/repo-trees.mjs, catalog/corpus/repos/<owner>__<repo>/tree.json). A repo whose own
-// site already has registry items gets neither: the site's items carry install urls and docs pages.
-// Tags come from tools/tag.mjs (taxonomy aliases). Output: catalog/items/<entry-id>.json (generated, never edit).
+// site already has registry items gets neither: the site's items carry install urls and docs pages. An agent-skill repo's
+// SKILL.md files are `docs` items (tools/repo-skills.mjs: the frontmatter cached in catalog/corpus/repos/<o>__<r>/skills.json).
+// Tags come from tools/tag.mjs (taxonomy aliases); an entry whose 2B record types it an asset set (icon-set, asset-library)
+// is re-tagged without elements when tag.mjs recordAssetGate's guard agrees. Output: catalog/items/<entry-id>.json
+// (generated, never edit).
 //
 //   bun tools/items.mjs            build + write catalog/items/, print items per entry and the change since last build
 //   bun tools/items.mjs --dry      build + print the report only
 import { readdirSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
-import { tagItem, loadTagOverrides, SKIP_TYPE } from "./tag.mjs";
+import { tagItem, loadTagOverrides, SKIP_TYPE, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
 import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-items.mjs";
 import { apiItems } from "./api-21st.mjs";
 import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl, loadRepoOverrides, repoOverrideOf } from "./repo-trees.mjs";
+import { loadSkills, skillItems } from "./repo-skills.mjs";
 
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
@@ -314,6 +318,38 @@ export const sitemapStats = new Map();
 export const templateStats = new Map();
 /** Per-repo outcome of the last buildItems() run: entry id → { key, from, items, capped, primitives, skip, twins }. */
 export const repoStats = new Map();
+/**
+ * The record-type asset gate of the last buildItems() run, for every asset-typed entry with items: entry id →
+ * { reg, type, gate, why, tagged, items, after?, changed?, lost? } (after: items with an element once gated; changed: items
+ * whose elements changed; lost: element → items that lost it).
+ */
+export const assetGateStats = new Map();
+
+/**
+ * The record type's asset gate (tools/tag.mjs recordAssetGate) on one entry's items: the overrides to re-tag them with
+ * when it gates, else null. A hand gate (overrides.json items.<id>.type) already holds, so it is not asked.
+ */
+function assetGateOf(entry, items, overrides) {
+  const reg = regOf(entry);
+  if (!items.length || overrides.assetDomains.has(reg)) return null;
+  const g = recordAssetGate(entry, items);
+  if (g.why !== "not an asset type") assetGateStats.set(entry.id, { reg, type: entry.type, ...g });
+  return g.gate ? withAssetReg(overrides, reg) : null;
+}
+
+/** What the gate changed: the entry's stats get `after`, `changed` and `lost` (element → items that lost it). */
+function noteAssetGate(entry, before, after) {
+  const was = new Map(before.map((i) => [i.id, i.elements]));
+  const lost = {};
+  let changed = 0;
+  for (const i of after) {
+    const old = was.get(i.id) || [];
+    if (old.join() === i.elements.join()) continue;
+    changed++;
+    for (const el of old) if (!i.elements.includes(el)) lost[el] = (lost[el] || 0) + 1;
+  }
+  Object.assign(assetGateStats.get(entry.id), { after: after.filter((i) => i.elements.length).length, changed, lost });
+}
 
 /** A repo registry item's page: the first file its registry.json lists, at the cached tree's commit (HEAD without one). */
 function repoRegistryUrls(entry, items, tree) {
@@ -364,28 +400,72 @@ function repoItems(entries, byEntry, parents, overrides) {
     const hasRegistry = existsSync(join(repoDirOf(e), "registry.json"));
     const sel = repoSelection(e);
     const tree = hasRegistry || sel.take ? loadTree(e) : null;
-    let items = [];
-    if (stat.twins.length) stat.skip = "site has the registry";
-    else if (override?.skip) stat.skip = `override: ${override.skip}`;
-    else if (hasRegistry && (items = registryItems(`github.com/${repoParts(e.url).owner}/${repoParts(e.url).repo}`, e, overrides, repoDirOf(e))).length) {
-      repoRegistryUrls(e, items, tree);
-      stat.from = "registry";
-    } else if (!sel.take) stat.skip = sel.reason;
-    else if (sel.skills) stat.skip = "agent-skill (no tree items)";
-    else if (!tree) stat.skip = "no tree cached";
-    else if (tree.status !== "ok") stat.skip = tree.status;
-    else {
-      const t = treeItems(e, tree, { overrides, repoOverride: override });
-      const same = registryOverlap(t.items.map((i) => i.id), siteRegistries);
-      items = same ? [] : t.items;
-      Object.assign(stat, { from: "repo-tree", capped: same ? 0 : t.capped, primitives: t.primitives });
-      if (same) Object.assign(stat, { skip: "site has the same components", twins: [same] });
-      else if (!items.length) stat.skip = "no component files";
+    // the repo's items under one set of tag overrides → { items, info } (info: the stat fields it decides)
+    const build = (ov) => {
+      let items = [];
+      const info = {};
+      if (stat.twins.length) info.skip = "site has the registry";
+      else if (override?.skip) info.skip = `override: ${override.skip}`;
+      else if (hasRegistry && (items = registryItems(regOf(e), e, ov, repoDirOf(e))).length) {
+        repoRegistryUrls(e, items, tree);
+        info.from = "registry";
+      } else if (!sel.take) info.skip = sel.reason;
+      else if (!tree) info.skip = "no tree cached";
+      else if (tree.status !== "ok") info.skip = tree.status;
+      else if (sel.skills) {
+        // agent-skill repo: one docs item per SKILL.md, from the frontmatter cache of the tree's commit
+        const cache = loadSkills(e, { sha: tree.sha });
+        if (!cache) info.skip = "agent-skill (no skills cache: bun tools/repo-skills.mjs --fetch)";
+        else {
+          const s = skillItems(e, tree, cache, { overrides: ov });
+          items = s.items;
+          Object.assign(info, { from: "repo-skill", capped: s.capped });
+          if (!items.length) info.skip = "agent-skill (no SKILL.md files)";
+        }
+      } else {
+        const t = treeItems(e, tree, { overrides: ov, repoOverride: override });
+        const same = registryOverlap(t.items.map((i) => i.id), siteRegistries);
+        items = same ? [] : t.items;
+        Object.assign(info, { from: "repo-tree", capped: same ? 0 : t.capped, primitives: t.primitives });
+        if (same) Object.assign(info, { skip: "site has the same components", twins: [same] });
+        else if (!items.length) info.skip = "no component files";
+      }
+      return { items, info };
+    };
+    let { items, info } = build(overrides);
+    const gated = assetGateOf(e, items, overrides);
+    if (gated) {
+      const before = items;
+      ({ items, info } = build(gated));
+      noteAssetGate(e, before, items);
     }
+    Object.assign(stat, info);
     stat.items = items.length;
     repoStats.set(e.id, stat);
     if (items.length) byEntry.set(e.id, items);
   }
+}
+
+/** The items of one corpus folder (adapters 1, 2, 3, 5 and the registry url templates), tagged under `overrides`. */
+function domainItems(domain, parent, overrides, { templateUrls = true, warn = true } = {}) {
+  const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides) : [];
+  const taken = new Map(reg.map((i) => [i.id, i]));
+  const docs = llmsItems(domain, parent, overrides, taken);
+  const maps = [];
+  const pattern = loadPattern(domain, { strict: false }); // adapter 3: catalog/patterns/<domain>.json
+  if (pattern && !pattern.skip) {
+    const filters = loadFilters(domain, pattern);
+    if (warn)
+      for (const e of filters.empty)
+        console.error(`warn: ${domain}: filter page ${e.kind} "${e.key}" yielded 0 matching links (JS-rendered, or not fetched)`);
+    const scan = sitemapScan(domain, parent, { overrides, taken, pattern, sitemap: loadSitemap(domain), filters });
+    maps.push(...scan.items);
+    sitemapStats.set(parent.id, { domain, scan, auto: pattern.status === "auto" });
+  }
+  const api = apiItems(domain, parent, { overrides, taken }); // adapter 5: 21st.dev component pages (gated)
+  const filled = templateUrls ? applyTemplateUrls(reg, loadTemplateUrls(domain)) : 0;
+  if (filled) templateStats.set(parent.id, { domain, filled });
+  return [...reg, ...docs, ...maps, ...api];
 }
 
 /**
@@ -398,29 +478,20 @@ export function buildItems(entries, { overrides = loadTagOverrides(), only = nul
   sitemapStats.clear();
   templateStats.clear();
   repoStats.clear();
+  assetGateStats.clear();
   const itemFixes = loadJSON(FILE.overrides, {})?.item_fixes || {};
   if (!existsSync(SITES)) return byEntry;
   for (const domain of readdirSync(SITES).sort()) {
     if (only && domain !== only) continue; // --check: one corpus folder
     const parent = parents.get(domain);
     if (!parent) continue;
-    const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides) : [];
-    const taken = new Map(reg.map((i) => [i.id, i]));
-    const docs = llmsItems(domain, parent, overrides, taken);
-    const maps = [];
-    const pattern = loadPattern(domain, { strict: false }); // adapter 3: catalog/patterns/<domain>.json
-    if (pattern && !pattern.skip) {
-      const filters = loadFilters(domain, pattern);
-      for (const e of filters.empty)
-        console.error(`warn: ${domain}: filter page ${e.kind} "${e.key}" yielded 0 matching links (JS-rendered, or not fetched)`);
-      const scan = sitemapScan(domain, parent, { overrides, taken, pattern, sitemap: loadSitemap(domain), filters });
-      maps.push(...scan.items);
-      sitemapStats.set(parent.id, { domain, scan, auto: pattern.status === "auto" });
+    let all = domainItems(domain, parent, overrides, { templateUrls });
+    const gated = assetGateOf(parent, all, overrides);
+    if (gated) {
+      const before = all;
+      all = domainItems(domain, parent, gated, { templateUrls, warn: false });
+      noteAssetGate(parent, before, all);
     }
-    const api = apiItems(domain, parent, { overrides, taken }); // adapter 5: 21st.dev component pages (gated)
-    const filled = templateUrls ? applyTemplateUrls(reg, loadTemplateUrls(domain)) : 0;
-    if (filled) templateStats.set(parent.id, { domain, filled });
-    const all = [...reg, ...docs, ...maps, ...api];
     for (const i of all) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
     if (all.length) byEntry.set(parent.id, all);
   }
@@ -444,7 +515,7 @@ export function loadItems() {
 function report(byEntry, previous) {
   const all = [...byEntry.values()].flat();
   const n = (f) => all.filter(f).length;
-  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")} · repo-tree ${n((i) => i.from === "repo-tree")}`);
+  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")} · repo-tree ${n((i) => i.from === "repo-tree")} · repo-skill ${n((i) => i.from === "repo-skill")}`);
   console.log(`access: code ${n((i) => i.access === "code")} · gated ${n((i) => i.access === "gated")} · page ${n((i) => i.access === "page")} · with an element ${n((i) => i.elements.length)}`);
   console.log(`stack-merged ${n((i) => i.stacks?.length > 1)} · with demos attached ${n((i) => i.examples?.length)} · registry items with a docs url ${n((i) => i.from === "registry" && i.url)}`);
   const siteRows = [...sitemapStats.entries()]
@@ -471,7 +542,7 @@ function report(byEntry, previous) {
   if (repoRows.length) {
     const n = (f) => repoRows.filter(f).length;
     const sum = (f) => repoRows.filter(f).reduce((t, r) => t + r.items, 0);
-    console.log(`repos ${repoRows.length}: registry ${n((r) => r.from === "registry")} (${sum((r) => r.from === "registry")} items) · tree ${n((r) => r.from === "repo-tree" && r.items)} (${sum((r) => r.from === "repo-tree")} items)`);
+    console.log(`repos ${repoRows.length}: registry ${n((r) => r.from === "registry")} (${sum((r) => r.from === "registry")} items) · tree ${n((r) => r.from === "repo-tree" && r.items)} (${sum((r) => r.from === "repo-tree")} items) · skills ${n((r) => r.from === "repo-skill" && r.items)} (${sum((r) => r.from === "repo-skill")} items)`);
     const why = {};
     for (const r of repoRows) if (r.skip) why[r.skip] = (why[r.skip] || 0) + 1;
     console.log(`  skipped: ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
@@ -481,6 +552,15 @@ function report(byEntry, previous) {
     if (capped.length) console.log(`  capped (${capped.length}): ${capped.map((r) => `${r.key} ${r.items} (+${r.capped})`).join(" · ")}`);
     const prim = repoRows.filter((r) => r.primitives);
     if (prim.length) console.log(`  vendored shadcn/ui primitives left out: ${prim.reduce((t, r) => t + r.primitives, 0)} in ${prim.length} repos`);
+  }
+  const gates = [...assetGateStats.entries()].sort((a, b) => Number(b[1].gate) - Number(a[1].gate) || b[1].tagged - a[1].tagged);
+  if (gates.length) {
+    console.log(`record-type asset gate (${gates.filter(([, g]) => g.gate).length} of ${gates.length} asset-typed entries with items gated):`);
+    for (const [id, g] of gates)
+      console.log(
+        `  ${g.gate ? "gated" : "kept "} ${id} (${g.type}) · ${g.why}` +
+          (g.gate ? ` → ${g.after} · ${g.changed} items changed${Object.keys(g.lost).length ? ` (lost: ${Object.entries(g.lost).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")})` : ""}` : ""),
+      );
   }
   const nav = all.filter((i) => i.elements.includes("navbar"));
   console.log(`navbar: ${nav.length} items · ${new Set(nav.filter((i) => i.from === "registry").map((i) => i.parent)).size} registries · ${nav.filter((i) => i.from === "llms").length} docs pages · ${nav.filter((i) => i.from === "sitemap").length} sitemap pages`);
