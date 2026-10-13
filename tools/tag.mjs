@@ -8,7 +8,7 @@
 //   bun tools/tag.mjs alias:<element>           hits per variant alias (for pruning loose aliases)
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, loadJSON } from "./lib.mjs";
+import { FILE, loadJSON, repoParts } from "./lib.mjs";
 
 export const TAXONOMY = loadJSON(FILE.taxonomy);
 
@@ -84,17 +84,50 @@ export function variantsIn(text, elId, taxonomy = TAXONOMY) {
   return [...out];
 }
 
+/** The `reg` an entry's items are tagged under: its domain, or github.com/<owner>/<repo> for a repo. */
+export const regOf = (entry) => {
+  const rp = entry?.kind === "repo" ? repoParts(entry.url) : null;
+  return rp ? `github.com/${rp.owner}/${rp.repo}` : entry?.domain;
+};
+
 /**
  * Hand fixes from catalog/overrides.json:
- *   items.<entry id>.type = "icon-set" | "asset-library"  → the entry's registry gets no elements (until Phase 2B records exist)
+ *   items.<entry id>.type = "icon-set" | "asset-library"  → the entry's items get no elements, unconditionally (a 2B record's
+ *     own type goes through recordAssetGate's guard instead)
  *   components["<domain>/<item name>"] = { elements, variants }  → replaces the computed tags of that item
  */
 export function loadTagOverrides() {
   const o = loadJSON(FILE.overrides, {});
   const assetIds = new Set(Object.entries(o.items || {}).filter(([, p]) => ASSET_TYPES.has(p.type)).map(([id]) => id));
   const assetDomains = new Set();
-  if (assetIds.size) for (const e of loadJSON(FILE.catalog, { items: [] }).items) if (assetIds.has(e.id)) assetDomains.add(e.domain);
+  if (assetIds.size) for (const e of loadJSON(FILE.catalog, { items: [] }).items) if (assetIds.has(e.id)) assetDomains.add(regOf(e));
   return { assetDomains, components: o.components || {} };
+}
+
+/** The overrides with one more gated `reg` (tools/items.mjs re-tags an entry recordAssetGate gates). */
+export const withAssetReg = (ov, reg) => ({ ...ov, assetDomains: new Set([...ov.assetDomains, reg]) });
+
+// The 2B record type feeds the gate (brief 27), guarded: a mis-typed record must not untag a real component registry.
+export const ASSET_GATE_SHARE = 0.5;
+const COMPONENT_CATEGORIES = new Set(["components", "sections", "registries"]);
+/**
+ * Does an entry's 2B record type keep elements off its items? `items` are its items as tagged without this gate.
+ * → { gate, why, tagged, items }. It gates only when all three hold:
+ *   · the record type is an asset type (icon-set, asset-library);
+ *   · the record does not also put the entry in components, sections or registries (it then says "component kit" too);
+ *   · most of its items look like assets: fewer than half carry a UI element (an icon set's "menu" icon is one of the few).
+ * Gradient libraries whose every item is a background, or a component kit's docs pages that hang on an icon page of the
+ * same domain, keep their elements; so does an entry whose items carry none (nothing would change).
+ */
+export function recordAssetGate(entry, items) {
+  const tagged = items.filter((i) => i.elements?.length).length;
+  const out = (gate, why) => ({ gate, why, tagged, items: items.length });
+  if (!ASSET_TYPES.has(entry?.type)) return out(false, "not an asset type");
+  const cat = (entry.categories || []).find((c) => COMPONENT_CATEGORIES.has(c));
+  if (cat) return out(false, `category ${cat}`);
+  if (!tagged) return out(false, "no item carries an element");
+  if (tagged >= ASSET_GATE_SHARE * items.length) return out(false, `${tagged} of ${items.length} items carry an element`);
+  return out(true, `${tagged} of ${items.length} items carry an element`);
 }
 
 const NO_TAGS = { elements: [], variants: {}, hits: [] };

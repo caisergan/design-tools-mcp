@@ -3,12 +3,14 @@
 //
 // Reachable, from the MCP's point of view, means at least one of:
 //   · a local corpus copy the server can serve offline,
-//   · for repos: README.md / SKILL.md on raw.githubusercontent.com,
+//   · for repos: SKILL.md, or the README whatever its file name (tools/readme.mjs), on raw.githubusercontent.com,
 //   · a shadcn registry whose item JSON (or inline item payload) answers without auth,
 //   · llms.txt / llms-full.txt served as text (not the SPA's HTML catch-all).
 // Everything else is marked `unreadable:<reason>` — reason ∈ no-endpoint, gated, bot-walled,
 // dead, repo-gone — and shows up in catalog.json (`reach`), ROUTER.md and every MCP answer,
-// so an agent can hand the URL to the user instead of spending a fetch on it.
+// so an agent can hand the URL to the user instead of spending a fetch on it. `repo-gone` means the repository does not
+// exist (its github.com page answers 404, or 451 for a legal block); a repo that exists with neither README nor SKILL.md
+// is `no-endpoint`.
 //
 //   bun tools/prune.mjs                                 report only, whole catalog
 //   bun tools/prune.mjs --category components           report one category (taxonomy id)
@@ -31,6 +33,8 @@ import { disabledHost } from "./crawl.mjs";
 import { loadHosts } from "./scrapling-backend.mjs";
 import { politeFetcher } from "./probe.mjs";
 import { ITEMS_DIR } from "./items.mjs";
+import { loadTree, githubClient } from "./repo-trees.mjs";
+import { findReadme, githubReadmeApi } from "./readme.mjs";
 
 const UA = "Mozilla/5.0 (compatible; design-tools-mcp/1.0)";
 const TIMEOUT = 15_000;
@@ -189,8 +193,9 @@ async function llmsCheck(it, get) {
  * "unreadable" answer the sweep could not fully check — robots.txt kept it from a url it needed, or the host answered
  * but one check got no answer (a timeout, a network error, a 429) — is not a re-check: the entry's previous mark
  * (`it.reach`) stands, returned with `kept: true`. A host that does not answer at all is still `dead`.
+ * A repo's README is found through `treeOf(entry)` (its cached tree), `api` (githubReadmeApi) or the common casings.
  */
-export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } = {}) {
+export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts(), api = null, treeOf = loadTree } = {}) {
   const refused = [];
   const unanswered = [];
   const watched = async (url) => {
@@ -199,7 +204,7 @@ export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } 
     else if (!r.refused && (r.status === 0 || r.status === 429)) unanswered.push(url);
     return r;
   };
-  const v = await check(it, watched, hosts);
+  const v = await check(it, watched, hosts, { api, treeOf });
   if (v.reachable || !it.reach) return v;
   const why = v.disabled
     ? "host disabled in catalog/scrapling-hosts.json, never fetched"
@@ -217,7 +222,7 @@ export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts() } 
   };
 }
 
-async function check(it, get, hosts) {
+async function check(it, get, hosts, { api = null, treeOf = loadTree } = {}) {
   const local = corpusHit(it);
   if (local) return { reachable: true, how: `corpus:${local}` };
 
@@ -226,10 +231,13 @@ async function check(it, get, hosts) {
 
   const repo = it.kind === "repo" ? repoParts(it.url) : null;
   if (repo) {
-    for (const f of ["SKILL.md", "README.md"]) {
-      const url = `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/HEAD/${f}`;
-      const r = await get(url);
-      if (r.ok && r.text.trim()) return { reachable: true, how: `repo:${f}` };
+    const raw = `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/HEAD`;
+    const skill = await get(`${raw}/SKILL.md`);
+    if (skill.ok && skill.text.trim()) return { reachable: true, how: "repo:SKILL.md" };
+    const readme = await findReadme({ owner: repo.owner, repo: repo.repo, tree: treeOf(it), api, get });
+    if (readme.path) {
+      const r = readme.res || (await get(`${raw}/${readme.path}`));
+      if (r.ok && r.text.trim()) return { reachable: true, how: `repo:${readme.path}` };
     }
   }
 
@@ -242,7 +250,9 @@ async function check(it, get, hosts) {
   const challenge = reg?.state === "challenge" || llms.state === "challenge";
   const home = await get(it.kind === "repo" ? it.url : `https://${it.domain}/`);
   const gone = !home.refused && (home.status === 0 || home.status >= 500);
-  const reason = gone ? "dead" : gated ? "gated" : challenge ? "bot-walled" : repo ? "repo-gone" : "no-endpoint";
+  // a repo is gone when github.com says so (404, or 451: blocked for legal reasons); one that exists has no endpoint
+  const missing = repo && (home.status === 404 || home.status === 451);
+  const reason = gone ? "dead" : gated ? "gated" : challenge ? "bot-walled" : missing ? "repo-gone" : "no-endpoint";
   const detail = [`home -> ${home.status || home.error}`, reg?.detail, llms?.detail].filter(Boolean).join(" | ");
   return { reachable: false, reason, detail };
 }
@@ -330,8 +340,9 @@ if (import.meta.main) {
 
   const hosts = loadHosts();
   const get = sweepFetcher({ hosts });
+  const api = githubReadmeApi(githubClient()); // a repo without a cached tree (GITHUB_TOKEN from the environment)
   const t0 = performance.now();
-  const results = await pool(items, 16, async (it) => ({ it, ...(await verdict(it, { get, hosts })) }));
+  const results = await pool(items, 16, async (it) => ({ it, ...(await verdict(it, { get, hosts, api })) }));
   console.log(`swept in ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 
   const unreachable = results.filter((r) => !r.reachable);

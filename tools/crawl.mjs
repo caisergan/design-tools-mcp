@@ -19,7 +19,8 @@
 // `status: "blocked"` with its reason. Dead entries (reach.reason dead / repo-gone) are skipped and listed, unless --dead.
 //
 // Sites: llms.txt excerpt + homepage + up to 4 pages (docs, components, pricing, about, license) chosen from llms.txt
-// links, the homepage nav / links and the corpus sitemap. Repos: README / SKILL.md (corpus, else raw.githubusercontent.com).
+// links, the homepage nav / links and the corpus sitemap. Repos: README / SKILL.md (corpus, else raw.githubusercontent.com;
+// the README whatever its file name, tools/readme.mjs).
 // Pages: the page itself. Token targets (MCP-PLAN 2B "Cost"): ≤ ~6k per site / repo digest, ≤ ~2k per page entry.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,6 +28,8 @@ import { FILE, OUT, loadJSON, saveText, pool, repoParts, isAssetUrl } from "./li
 import { createFetcher } from "./registry-urls.mjs";
 import { loadHosts, scraplingClient } from "./scrapling-backend.mjs";
 import { CRAWL_DIR, METADATA_DIR, digestFile, hintsOf, hintsHash, isDead } from "./metadata.mjs";
+import { loadTree, githubClient } from "./repo-trees.mjs";
+import { findReadme, githubReadmeApi, symlinkTarget } from "./readme.mjs";
 
 export const CRAWLER = "crawl-v1";
 export const PILOT_FILE = join(METADATA_DIR, "pilot.json");
@@ -597,29 +600,38 @@ async function crawlSite(entry, ctx) {
 async function crawlRepo(entry, ctx) {
   const { owner, repo } = repoParts(entry.url);
   const dir = `${owner}__${repo}`;
+  const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`;
   const pages = [];
   const skipped = [];
+  const answers = new Map(); // url → fetchPage answer: the README search and the read share them
+  const get = async (url) => {
+    if (!answers.has(url)) answers.set(url, await fetchPage(url, ctx.fetcher, ctx.hosts));
+    return answers.get(url).res;
+  };
   for (const name of ["README.md", "SKILL.md"]) {
     const local = corpusText("repos", dir, name);
     if (local) {
       pages.push(digestPage(`${entry.url}/blob/HEAD/${name}`, `corpus:${name}`, extractMarkdown(local, `${entry.url}/blob/HEAD/`), null));
       continue;
     }
-    const tries = name === "README.md" ? ["README.md", "readme.md", "Readme.md"] : [name];
-    for (const t of tries) {
-      const url = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${t}`;
-      const r = await fetchPage(url, ctx.fetcher, ctx.hosts);
-      if (r.res.status === 200 && r.res.text) {
-        pages.push(digestPage(`${entry.url}/blob/HEAD/${t}`, "github-raw", extractMarkdown(r.res.text, `${entry.url}/blob/HEAD/`), r.res));
-        break;
+    let path = name;
+    if (name === "README.md") {
+      // its README whatever the file is called: the cached tree, GitHub's API when the run has one, the common casings
+      const found = await findReadme({ owner, repo, tree: loadTree(entry), api: ctx.api || null, get });
+      if (!found.path) {
+        if (found.unanswered) skipped.push({ url: `${raw}/README.md`, why: "no answer" });
+        continue;
       }
-      if (r.res.status !== 404) {
-        skipped.push({ url, why: r.res.error || `http ${r.res.status}` });
-        break;
-      }
+      path = found.path;
     }
+    let url = `${raw}/${path}`;
+    let res = await get(url);
+    const link = res.status === 200 ? symlinkTarget(path, res.text) : null; // a README that is a git symlink
+    if (link) res = await get((url = `${raw}/${(path = link)}`));
+    if (res.status === 200 && res.text) pages.push(digestPage(`${entry.url}/blob/HEAD/${path}`, "github-raw", extractMarkdown(res.text, `${entry.url}/blob/HEAD/`), res));
+    else if (res.status !== 404 || path !== name) skipped.push({ url, why: res.error || `http ${res.status}` });
   }
-  return { pages, skipped, homeBlocked: pages.length ? null : skipped[0]?.why || "no README.md or SKILL.md", redirected: null };
+  return { pages, skipped, homeBlocked: pages.length ? null : skipped[0]?.why || "no README or SKILL.md", redirected: null };
 }
 
 async function crawlPageEntry(entry, ctx) {
@@ -630,7 +642,7 @@ async function crawlPageEntry(entry, ctx) {
   return { pages, skipped: why ? [{ url: entry.url, why }] : [], homeBlocked: why, thin, redirected: r.res.finalUrl && !sameSite(r.res.finalUrl, entry.url) ? r.res.finalUrl : null };
 }
 
-/** One entry → its digest object (not written). ctx = { fetcher, hosts, siteOf, now }. */
+/** One entry → its digest object (not written). ctx = { fetcher, hosts, siteOf, now, api? } (api: tools/readme.mjs githubReadmeApi). */
 export async function crawlEntry(entry, ctx) {
   const base = {
     id: entry.id,
@@ -764,7 +776,7 @@ async function main(argv) {
   if (dead.length) console.log(`  dead: ${dead.join(", ")}`);
   const fetcher = createFetcher();
   const hosts = loadHosts();
-  const ctx = { fetcher, hosts, siteOf: (domain) => sites.get(domain) || null };
+  const ctx = { fetcher, hosts, siteOf: (domain) => sites.get(domain) || null, api: githubReadmeApi(githubClient()) };
   let done = 0;
   await pool(todo, 8, async (id) => {
     let d;

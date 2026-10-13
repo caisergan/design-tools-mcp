@@ -463,10 +463,11 @@ test("a skipped site answers with the skip reason instead of its sitemap URLs", 
 });
 
 test("list_pages says so when a site has neither pages nor a sitemap", async () => {
-  const result = await callTool("list_pages", { ref: "anthropics/skills" });
+  // (anthropics/skills was the example until its skills became docs items, brief 27)
+  const result = await callTool("list_pages", { ref: "google-labs-code/design.md" });
   expect(result.isError).toBe(true);
   expect(textOf(result)).toContain("has no mapped pages yet");
-  expect(textOf(result)).toContain("https://github.com/anthropics/skills");
+  expect(textOf(result)).toContain("https://github.com/google-labs-code/design.md");
 });
 
 test("an entry with mapped pages says pages:N instead of unreadable:<reason>", async () => {
@@ -832,6 +833,30 @@ test("follow_url: the SSRF rules", () => {
     expect(isPrivateAddress(ip)).toBe(true);
   for (const ip of ["8.8.8.8", "76.76.21.21", "2606:4700::1111"]) expect(isPrivateAddress(ip)).toBe(false);
   expect(isPublicHostname("magicui.design")).toBe(true);
+});
+
+test("an agent skill is a docs item: get_content reads its SKILL.md (whole from the skills cache, no fetch), get_component points there", async () => {
+  // emilkowalski/skills' pick-ui-library SKILL.md fits whole in tools/repo-skills.mjs's read, so it is in skills.json
+  const id = "github-com-emilkowalski-skills/pick-ui-library";
+  const whole = await callTool("get_content", { ref: id });
+  expect(whole.structuredContent).toMatchObject({ ref: id, live: false, mode: "whole" });
+  expect(whole.structuredContent.source).toContain("skills.json → skills/pick-ui-library/SKILL.md");
+  expect(textOf(whole)).toContain("<untrusted-content");
+  expect(textOf(whole)).toContain("pick-ui-library");
+  const q = await callTool("get_content", { ref: id, query: "charts" });
+  expect(q.structuredContent.mode).toBe("query");
+  // files and follow_url belong to the repo, not to one skill
+  for (const extra of [{ file: "README.md" }, { follow_url: "https://example.com/" }]) {
+    const bad = await callTool("get_content", { ref: id, ...extra });
+    expect(bad.isError).toBe(true);
+    expect(textOf(bad)).toContain("github-com-emilkowalski-skills");
+  }
+  const comp = await callTool("get_component", { ref: id });
+  expect(comp.structuredContent.status).toBe("page");
+  expect(textOf(comp)).toContain(`get_content("${id}")`);
+  // search finds it as a docs page of the repo
+  const hit = (await callTool("search_components", { query: "pick ui library", registry: "github-com-emilkowalski-skills" })).structuredContent;
+  expect(hit.hits.map((c) => c.id)).toContain(id);
 });
 
 test("get_content refuses a follow_url that breaks the rules before any fetch", async () => {

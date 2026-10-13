@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T08:54:12.757Z",
+  "generated_at": "2026-10-13T14:33:51.713Z",
   "items": {
     "https://styles.refero.design": {
       "sitemap": {
@@ -2215,6 +2215,11 @@
       }
     },
     "https://github.com/familyjs/famicons": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/familyjs/famicons/HEAD/readme.md",
+        "status": 200,
+        "bytes": 1665
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -2243,6 +2248,11 @@
       }
     },
     "https://github.com/stash-ui/icons": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/stash-ui/icons/HEAD/readme.md",
+        "status": 200,
+        "bytes": 785
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -5182,6 +5192,11 @@
       }
     },
     "https://github.com/arikchakma/maily.to": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/arikchakma/maily.to/HEAD/readme.md",
+        "status": 200,
+        "bytes": 1569
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -13565,6 +13580,11 @@
       }
     },
     "https://github.com/bradtraversy/design-resources-for-developers": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/bradtraversy/design-resources-for-developers/HEAD/readme.md",
+        "status": 200,
+        "bytes": 55861
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -25861,6 +25881,11 @@
       }
     },
     "https://github.com/lllyasviel/Fooocus": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/lllyasviel/Fooocus/HEAD/readme.md",
+        "status": 200,
+        "bytes": 11131
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -26663,6 +26688,11 @@
       }
     },
     "https://github.com/pmndrs/react-three-fiber": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/pmndrs/react-three-fiber/HEAD/readme.md",
+        "status": 200,
+        "bytes": 4767
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -26799,6 +26829,11 @@
       }
     },
     "https://github.com/reduxjs/redux-toolkit": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/reduxjs/redux-toolkit/HEAD/packages/toolkit/README.md",
+        "status": 200,
+        "bytes": 3417
+      },
       "preview": {
         "none": "generated GitHub card"
       }
@@ -27409,6 +27444,11 @@
       }
     },
     "https://github.com/tssovi/grokking-the-object-oriented-design-interview": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/tssovi/grokking-the-object-oriented-design-interview/HEAD/readme.md",
+        "status": 200,
+        "bytes": 1260
+      },
       "preview": {
         "none": "generated GitHub card"
       }
