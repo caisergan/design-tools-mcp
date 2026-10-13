@@ -72,7 +72,7 @@ export function codeRegistries(entries, { sites = SITES } = {}) {
   return out;
 }
 
-async function verifyDomain({ domain, base, names }, fetcher, { force = false } = {}) {
+async function verifyDomain({ domain, base, names }, fetcher, { force = false, label = "gated" } = {}) {
   const file = registryAccessFile(domain);
   const cache = !force && existsSync(file) ? loadJSON(file) : null;
   const results = cache?.base === base && cache.results ? { ...cache.results } : {};
@@ -95,7 +95,7 @@ async function verifyDomain({ domain, base, names }, fetcher, { force = false } 
   const vals = Object.values(results);
   const stats = { names: names.length, code: vals.filter((v) => v === "code").length, gated: vals.filter((v) => v === "gated").length, unfinished, requests: scope.requests() };
   if (robots === true) saveJSON(file, { checked_at: new Date().toISOString(), base, results, stats });
-  const why = robots === false ? " · robots.txt disallows the registry path — not checked, stays gated" : robots === "retry" ? " · robots.txt unreadable — retry later" : "";
+  const why = robots === false ? ` · robots.txt disallows the registry path — not checked, stays ${label}` : robots === "retry" ? " · robots.txt unreadable — retry later" : "";
   console.log(`${domain}: ${names.length} names · checked ${todo.length} · free ${stats.code} · gated ${stats.gated} · unfinished ${unfinished} · requests ${stats.requests} · ${((performance.now() - t) / 1000).toFixed(0)}s${why}`);
   return stats;
 }
@@ -122,5 +122,5 @@ if (import.meta.main) {
     regs = regs.filter((r) => want.has(r.domain));
   }
   const fetcher = createFetcher();
-  await pool(regs, 4, (r) => verifyDomain(r, fetcher, { force }));
+  await pool(regs, 4, (r) => verifyDomain(r, fetcher, { force, label: allCode ? "code" : "gated" }));
 }

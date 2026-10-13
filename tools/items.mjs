@@ -52,13 +52,15 @@ export const registryAccessFile = (domain) => join(SITES, domain, "registry-acce
 
 /**
  * Access and install url of one registry name. A registry the probe saw gated keeps `gated` unless
- * registry-access.json verified that name's JSON as free (then `code`, installed from the registry's own base).
+ * registry-access.json verified that name's JSON as free (then `code`, installed from the registry's own base);
+ * one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found that name gated.
  */
 export function registryAccess(reg, name, checked = null) {
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
   const free = gated && checked?.[name] === "code";
-  const base = (reg?.item_status === 200 || free) && reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
-  return { access: gated && !free ? "gated" : "code", install_url: base ? `${base}/${name}.json` : null };
+  const pro = !gated && checked?.[name] === "gated";
+  const base = (reg?.item_status === 200 || free) && !pro && reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
+  return { access: (gated && !free) || pro ? "gated" : "code", install_url: base ? `${base}/${name}.json` : null };
 }
 
 function loadAccessChecks(domain) {
@@ -83,7 +85,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
   }
   const list = (Array.isArray(data) ? data : data?.items || []).filter((r) => r?.name);
   const reg = registryOf(parent) || {};
-  const checked = reg.item_status === 401 || reg.item_status === 403 ? loadAccessChecks(domain) : null;
+  const checked = loadAccessChecks(domain);
   const out = new Map(); // id -> item
   const demos = [];
   for (const raw of list) {

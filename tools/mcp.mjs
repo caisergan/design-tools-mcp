@@ -23,6 +23,9 @@ import {
   headMeta,
   pool,
   fetchImage,
+  guardedFetch,
+  FetchRefusal,
+  readCapped,
   previewEmbedProblem,
   loadScreenshots,
 } from "./lib.mjs";
@@ -771,7 +774,7 @@ const jsonLink = (uri, name) => ({ uri, name, mimeType: "application/json" });
 
 const itemKind = (i) => (isExamplePage(i) ? "gallery example" : i.access === "page" ? (i.from === "llms" ? "docs page" : "page") : "component");
 
-function describeItem({ item: i, entry }) {
+function describeItem({ item: i, entry }, { previewing = false } = {}) {
   const lines = [
     `${i.name} — ${itemKind(i)} in ${entry.name}`,
     `id: ${i.id}`,
@@ -793,7 +796,7 @@ function describeItem({ item: i, entry }) {
   } else if (i.access === "gated") lines.push(`code: needs a licence or login at ${entry.url}${i.install_url ? ` · install: npx shadcn@latest add ${i.install_url}` : ""}`);
   else {
     lines.push(`read: get_content("${i.id}") reads its page${i.url ? ` · or open ${i.url}` : ""}`);
-    if (i.url) lines.push(`look: get_resource("${i.id}", include_preview: true) embeds the page's preview image`);
+    if (i.url && !previewing) lines.push(`look: get_resource("${i.id}", include_preview: true) embeds the page's preview image`);
   }
   const component = {
     id: i.id,
@@ -867,7 +870,7 @@ function recordLines(it, tier) {
 async function toolGetResource({ ref, include_preview = false } = {}) {
   const comp = resolveComponent(ref);
   if (comp) {
-    const out = describeItem(comp);
+    const out = describeItem(comp, { previewing: include_preview });
     if (include_preview) {
       const p = await itemPreview(comp.item, comp.entry);
       const said = [];
@@ -1413,28 +1416,6 @@ async function llmsListed(it) {
   return listed;
 }
 
-/** Read at most `max` bytes of a response body; `cut` says whether there was more. */
-async function readCapped(res, max) {
-  const reader = res.body?.getReader();
-  if (!reader) return { text: "", cut: false };
-  const chunks = [];
-  let size = 0;
-  let cut = false;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    size += value.length;
-    if (size >= max) {
-      cut = size > max;
-      await reader.cancel().catch(() => {});
-      break;
-    }
-  }
-  const bytes = Buffer.concat(chunks.map((c) => Buffer.from(c))).subarray(0, max);
-  return { text: new TextDecoder("utf-8").decode(bytes), cut };
-}
-
 const ENTITIES = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" };
 /** A docs page's HTML as text with markdown headings, so the outline / query / section modes find its sections. */
 function htmlText(html) {
@@ -1452,62 +1433,13 @@ function htmlText(html) {
     .trim();
 }
 
-// The Accept of a follow_url fetch: a docs site that serves markdown sends it; heroui answers 404 to it while its html page
-// is 200, so a 404 / 406 to the markdown Accept is asked once more as html (brief 29).
-const MARKDOWN_ACCEPT = "text/markdown, text/plain;q=0.9, text/html;q=0.8, */*;q=0.1";
-const HTML_ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
-
-/**
- * GET one url under the follow_url rules (lib.mjs followProblem for every hop, the host's addresses checked against private
- * ranges, `max` body bytes, `timeout` for the whole exchange) → { url, type, text, cut }. Throws a ToolError named `label`.
- */
-async function guardedGet(url, rule, { max = FOLLOW_MAX_BYTES, timeout = FOLLOW_TIMEOUT, markdown = true, label = "follow_url", anyStatus = false } = {}) {
-  const signal = AbortSignal.timeout(timeout);
-  let current = url;
-  let accept = markdown ? MARKDOWN_ACCEPT : HTML_ACCEPT;
-  for (let hop = 0; hop <= FOLLOW_REDIRECTS; hop++) {
-    const problem = followProblem(current, rule);
-    if (problem) throw new ToolError(`${label} refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
-    const host = new URL(current).hostname;
-    const addrs = await lookup(host, { all: true }).catch(() => []);
-    if (!addrs.length) throw new ToolError(`${label}: ${host} does not resolve.`);
-    if (addrs.some((a) => isPrivateAddress(a.address))) throw new ToolError(`${label} refused: ${host} resolves to a private address.`);
-    let res;
-    try {
-      res = await fetch(current, { redirect: "manual", headers: { "user-agent": UA, accept }, signal });
-    } catch (e) {
-      throw new ToolError(`${label}: ${current} -> ${e?.name === "TimeoutError" ? `no answer within ${timeout / 1000} s` : "network error"}.`);
-    }
-    if (res.status >= 300 && res.status < 400) {
-      await res.body?.cancel().catch(() => {}); // an undrained body holds the connection the next hop needs
-      const location = res.headers.get("location");
-      if (!location) throw new ToolError(`${label}: ${current} -> HTTP ${res.status} without a location.`);
-      current = new URL(location, current).href;
-      continue;
-    }
-    if ((res.status === 404 || res.status === 406) && accept === MARKDOWN_ACCEPT) {
-      await res.body?.cancel().catch(() => {});
-      accept = HTML_ACCEPT; // once: the same url as a browser asks for it, not a hop
-      hop--;
-      continue;
-    }
-    const type = res.headers.get("content-type") || "";
-    const refuse = async (why) => {
-      await res.body?.cancel().catch(() => {});
-      throw new ToolError(`${label}: ${current} ${why}.`);
-    };
-    if (!res.ok && anyStatus) {
-      await res.body?.cancel().catch(() => {});
-      return { url: current, status: res.status, type, text: "", cut: false };
-    }
-    if (!res.ok) await refuse(`-> HTTP ${res.status}${isGatedResponse(res.status) ? " (login/licence)" : ""}`);
-    if (type && !/^(text\/|application\/(json|xml|xhtml\+xml|markdown|x-markdown)\b)/i.test(type)) await refuse(`is ${type.split(";")[0]}, not text`);
-    const { text, cut } = await readCapped(res, max).catch(() => {
-      throw new ToolError(`${label}: ${current} -> the body did not arrive within ${timeout / 1000} s.`);
-    });
-    return { url: current, status: res.status, type, text, cut };
+/** GET one url under the follow_url rules (lib.mjs guardedFetch); a refusal or failure is the agent's ToolError. */
+async function guardedGet(url, rule, opts = {}) {
+  try {
+    return await guardedFetch(url, rule, { max: FOLLOW_MAX_BYTES, timeout: FOLLOW_TIMEOUT, redirects: FOLLOW_REDIRECTS, ua: UA, ...opts });
+  } catch (e) {
+    throw e instanceof FetchRefusal ? new ToolError(e.message) : e;
   }
-  throw new ToolError(`${label}: more than ${FOLLOW_REDIRECTS} redirects from ${url}.`);
 }
 
 const isHtmlPage = (type, text) => /html/i.test(type) || /^\s*<(!doctype html|html)\b/i.test(text);
