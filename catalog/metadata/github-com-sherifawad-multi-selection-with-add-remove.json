@@ -1,0 +1,36 @@
+{
+  "id": "github-com-sherifawad-multi-selection-with-add-remove",
+  "url": "https://github.com/sherifawad/multi-selection-with-add-remove",
+  "kind": "repo",
+  "hints_hash": "49052a968c08da77",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/sherifawad/multi-selection-with-add-remove", "title": "GitHub - sherifawad/multi-selection-with-add-remove · GitHub", "status": 200},
+    {"url": "https://multi-selection-with-add-remove.vercel.app", "title": "Multi-Selection Component Demo", "status": 200},
+    {"url": "https://raw.githubusercontent.com/sherifawad/multi-selection-with-add-remove/HEAD/components.json", "title": null, "status": 200}
+  ],
+  "status": "ok",
+  "name": "multi-selection-with-add-remove",
+  "summary": "React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a highlighter.",
+  "description": "A small Next.js demo of multi-selection functionality: a Fruit Selector lists items that are added to and removed from a Selected Fruits list with buttons, with a highlighter on the selectable items. The repo is a TypeScript shadcn project (components.json, registry folder, Tailwind config) and ships a live demo on Vercel. No README and no stated license.",
+  "type": "component-library",
+  "categories": ["components"],
+  "elements": ["select", "button"],
+  "keywords": ["multi select", "multi-selection", "select component", "add remove button", "highlighter", "react", "nextjs", "tailwind", "shadcn", "typescript", "component demo", "ui component", "vercel demo"],
+  "contains": [
+    "live demo at multi-selection-with-add-remove.vercel.app",
+    "demo: Fruit Selector with a Selected Fruits list",
+    "multi-selection managed with add and remove buttons and a highlighter",
+    "Next.js + TypeScript + Tailwind + shadcn (components.json, registry folder)",
+    "topics: react, shadcn-ui, typescript",
+    "18 GitHub stars, 0 forks, 7 commits"
+  ],
+  "formats": ["code"],
+  "stack": ["react", "nextjs", "typescript", "tailwind", "shadcn"],
+  "pricing": "free",
+  "license": "unknown",
+  "related": {"repo": "https://github.com/sherifawad/multi-selection-with-add-remove", "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.75
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "q": "vue component library",
+    "id": "madewithvuejs-com",
+    "grade": 1,
+    "reason": "Vue showcase directory that lists UI libraries; not itself a component library",
+    "round": "b28",
+    "line": "Made with Vue.js — Showcase of 1,492 websites, apps, UI libraries and templates built with Vue.js. · https://madewithvuejs.com `pages:1492` · matched: component library (description), vue (name)"
+  },
+  {
+    "q": "illustrations i can recolor for my product",
+    "id": "wannathis-one",
+    "grade": 1,
+    "reason": "Marketplace with 3D illustrations; recoloring not stated, mostly mockups",
+    "round": "b28",
+    "line": "Wannathis — Marketplace of 1,400+ device, branding and outdoor mockups plus 1,400+ 3D illustration co… · https://wannathis.one `pages:1515` · matched: illustrations (description), product (about)"
+  },
+  {
+    "q": "storyset illustrations",
+    "id": "wannathis-one",
+    "grade": 0,
+    "reason": "Not Storyset; unrelated illustration and mockup marketplace",
+    "round": "b28",
+    "line": "Wannathis — Marketplace of 1,400+ device, branding and outdoor mockups plus 1,400+ 3D illustration co… · https://wannathis.one `pages:1515` · matched: illustrations (description)"
+  }
+]

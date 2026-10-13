@@ -1,0 +1,36 @@
+{
+  "id": "github-com-arikchakma-maily-to",
+  "url": "https://github.com/arikchakma/maily.to",
+  "kind": "repo",
+  "hints_hash": "d59002ffa8b62d07",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/arikchakma/maily.to/blob/HEAD/readme.md", "title": null, "status": null},
+    {"url": "https://github.com/arikchakma/maily.to", "title": "GitHub - arikchakma/maily.to: Craft beautiful emails effortlessly with Maily, the powerful email editor that ensures impeccable communication across all major clients. · GitHub", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Maily",
+  "summary": "Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted or self-hosted.",
+  "description": "A browser editor for writing emails with blocks instead of HTML tables: logo, buttons and variants, variables, text formatting, image, alignment, divider, spacer, footer, inline code, link cards, section, columns, repeat and show-if conditions, with more being added. Use the hosted editor at maily.to or self-host the pnpm monorepo (apps/web plus packages, Supabase auth for Google and GitHub). MIT licensed.",
+  "type": "tool",
+  "categories": ["components", "design-tools"],
+  "elements": ["button", "footer"],
+  "keywords": ["email editor", "email builder", "email template", "email component", "transactional email", "marketing email", "newsletter", "wysiwyg", "rich text editor", "react", "nextjs", "tiptap", "supabase", "self-hosted", "open source"],
+  "contains": [
+    "pre-designed blocks: logo, buttons, variables, text formatting, image, divider, spacer, footer",
+    "more blocks: inline code, link cards, section, columns, repeat, show-if conditions",
+    "hosted editor at maily.to; self-host the repo to run your own",
+    "pnpm monorepo: apps/web, packages, turbo; Supabase auth for Google and GitHub",
+    "4.0k GitHub stars, 250 forks, 615 commits",
+    "MIT licensed, copyright Arik Chakma",
+    "topics: email-editor, react, shadcn-ui, tiptap, tiptap-email, wysiwyg"
+  ],
+  "formats": ["app", "code"],
+  "stack": ["react", "nextjs", "tiptap", "shadcn", "supabase"],
+  "pricing": "unknown",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/arikchakma/maily.to", "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.8
+}

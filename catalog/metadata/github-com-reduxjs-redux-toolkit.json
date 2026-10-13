@@ -1,0 +1,82 @@
+{
+  "id": "github-com-reduxjs-redux-toolkit",
+  "url": "https://github.com/reduxjs/redux-toolkit",
+  "kind": "repo",
+  "hints_hash": "a9e95627143c904d",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:00Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash:max",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/reduxjs/redux-toolkit",
+      "title": "GitHub - reduxjs/redux-toolkit: The official, opinionated, batteries-included toolset for efficient Redux development · GitHub",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "Redux Toolkit",
+  "summary": "Opinionated, batteries-included toolset for Redux, with RTK Query for data fetching and caching.",
+  "description": "The standard way to write Redux logic: configureStore with good defaults (combining slice reducers, redux-thunk and Redux DevTools), createSlice combining actions and reducers with Immer-powered immutable updates, plus createAction, createReducer, combineSlices, createListenerMiddleware, createAsyncThunk, createEntityAdapter and a re-exported Reselect createSelector. RTK Query ships inside the package as a data fetching and caching layer. Official templates exist for Vite, Next.js and Expo; docs live at redux-toolkit.js.org.",
+  "type": "tool",
+  "categories": [
+    "dev-ai-tools"
+  ],
+  "elements": [],
+  "keywords": [
+    "state management",
+    "redux",
+    "store",
+    "reducer",
+    "slice",
+    "action",
+    "middleware",
+    "redux devtool",
+    "data fetching",
+    "caching",
+    "rtk query",
+    "typescript",
+    "react",
+    "immer",
+    "reselect",
+    "redux thunk",
+    "async",
+    "npm package",
+    "open source"
+  ],
+  "contains": [
+    "APIs: configureStore, createReducer, createAction, createSlice, combineSlices",
+    "also: createListenerMiddleware, createAsyncThunk, createEntityAdapter, createSelector",
+    "createReducer and createSlice use Immer for simpler immutable updates",
+    "RTK Query: createApi, fetchBaseQuery, <ApiProvider />, setupListeners",
+    "includes redux-thunk by default and enables the Redux DevTools Extension",
+    "official templates: Redux Toolkit + TS for Vite, Next.js with-redux, Expo",
+    "precompiled browser ESM build loadable with a script tag and an import map",
+    "11.2k GitHub stars, 1.3k forks; MIT licensed; docs at redux-toolkit.js.org"
+  ],
+  "formats": [
+    "npm-package",
+    "code",
+    "docs"
+  ],
+  "stack": [
+    "typescript",
+    "redux",
+    "immer",
+    "reselect",
+    "redux-thunk"
+  ],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {
+    "repo": "https://github.com/reduxjs/redux-toolkit",
+    "docs": "https://redux-toolkit.js.org",
+    "npm": "@reduxjs/toolkit",
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.9
+}

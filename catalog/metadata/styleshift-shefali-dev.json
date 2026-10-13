@@ -1,0 +1,32 @@
+{
+  "id": "styleshift-shefali-dev",
+  "url": "https://styleshift.shefali.dev",
+  "kind": "site",
+  "hints_hash": "7663731a932615e3",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://styleshift.shefali.dev", "title": "StyleShift | CSS to Tailwind CSS Converter", "status": null},
+    {"url": "https://styleshift.shefali.dev/savedCode", "title": "StyleShift | CSS to Tailwind CSS Converter", "status": 200}
+  ],
+  "status": "partial",
+  "name": "StyleShift",
+  "summary": "Browser tool that converts custom CSS into efficient, responsive Tailwind CSS code.",
+  "description": "StyleShift takes CSS and rewrites it as Tailwind CSS utility classes, so hand-written styles can move into a Tailwind codebase. It runs as a client-rendered single-page app with a saved-code view; only the page title and meta description are readable to crawlers.",
+  "type": "tool",
+  "categories": ["design-tools"],
+  "elements": [],
+  "keywords": ["css", "tailwind", "converter", "css to tailwind", "tailwind css", "utility class", "code converter", "css refactor", "responsive design", "web tool", "developer tool"],
+  "contains": [
+    "converts custom CSS to Tailwind CSS code",
+    "aims at efficient, responsive Tailwind output",
+    "client-rendered single-page app (sitemap lists 1 URL)"
+  ],
+  "formats": ["code"],
+  "stack": [],
+  "pricing": "unknown",
+  "license": "unknown",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.7
+}

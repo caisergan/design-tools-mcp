@@ -889,14 +889,15 @@ test("get_resource with a metadata record: record fields, no X labels, ≤ 2 KB,
 });
 
 test("get_resource without a record keeps its source text: labels, no record lines, metadata missing", async () => {
-  // after the 2B run only dead entries (reach dead / repo-gone) are left without a record
-  const r = await callTool("get_resource", { ref: "github-com-pmndrs-react-three-fiber" });
+  // after the 2B run only dead entries (reach dead / repo-gone) are left without a record (brief 28 wrote the live
+  // repo-gone ones, React Three Fiber among them); this repo is DMCA-blocked (HTTP 451)
+  const r = await callTool("get_resource", { ref: "github-com-sarwarbeing-ai-agentic-design-patterns" });
   const text = textOf(r);
-  expect(text).toContain('people call it: "React Three Fiber"');
+  expect(text).toContain('people call it: "Agentic System Design Patterns"');
   for (const line of ["type: ", "keywords: ", "contains: ", "elements: ", "formats: "]) expect(text).not.toContain(`\n${line}`);
   const res = r.structuredContent.resource;
   expect(res).toMatchObject({ metadata: "missing", type: null, keywords: [], contains: [], pricing: null, related: null });
-  expect(res.elements).toEqual(["3d"]); // provisional, from its hints (catalog.json elements_from: "hints")
+  expect(res.elements).toEqual([]); // its hints name no element (the hint fallback itself: metadata.test.mjs)
 });
 
 test("a record's keywords are searchable: an entry ranks by what its record says", async () => {
