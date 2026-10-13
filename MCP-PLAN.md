@@ -35,18 +35,22 @@ pages for kinds, repo trees, 21st.dev, headless browser for bot-walled sites) �
 **Token cost.** Building the map ≈ 0 AI tokens (file reading + plain HTTP). Using it: an agent reaches the right
 navbar in < 1.5k tokens and 2 calls, vs 5–8k tokens of registry-by-registry guessing today.
 
-## Baseline (measured 2026-09-28)
+## Baseline (measured 2026-09-28; second column after the 6.7 re-probe, 2026-10-13)
 
-| Metric | Value |
-| --- | --- |
-| Catalog entries | 2,685 (582 repos · 1,208 sites · 895 pages) |
-| Unreadable entries | 1,328 (no-endpoint 1,249 · dead 31 · bot-walled 25 · repo-gone 12 · gated 11) |
-| No-endpoint entries that do have a sitemap | 659 |
-| Registry components saved locally | 31,390 across 97 registries — **not searchable** (2026-10-07: 30,880 listed, 8,147 with saved source) |
-| Entries named `github.com` | 343 · ambiguous names: 145 |
-| Categories | 30, mixed Turkish/English, 3 are report sections, not categories |
-| Search recall (spot check) | "marquee" 0 · "shimmer" 0 · "pricing table" 0 · "dark mode toggle" 0 · "animated button" 1 |
-| Startup / search latency | 45 ms / 2–9 ms |
+| Metric | 2026-09-28 | 2026-10-13 |
+| --- | --- | --- |
+| Catalog entries | 2,685 (582 repos · 1,208 sites · 895 pages) | 2,688 (580 repos · 1,214 sites · 894 pages) |
+| Unreadable entries (`reach` marks) | 1,328 (no-endpoint 1,249 · dead 31 · bot-walled 25 · repo-gone 12 · gated 11) | 1,305 (no-endpoint 1,200 · dead 51 · bot-walled 29 · repo-gone 15 · gated 10) |
+| Effective unreadable (marked, no mapped items, no corpus copy: what an agent still meets) | — | 1,109 (no-endpoint 1,008 · dead 49 · bot-walled 28 · repo-gone 15 · gated 9) |
+| No-endpoint entries that do have a sitemap | 659 | 638 |
+| Endpoints (probe) | — | llms.txt 741 · llms-full 272 · registry 323 · skill index 22 · README 565 · sitemap 1,306 |
+| Items · entries with items | 0 (registry components on disk, **not searchable**: 31,390 across 97 registries) | 217,917 · 589 |
+| Previews | — | og image 1,701 · local screenshot 221 |
+| Search index | — (built in memory) | 24.3 MB + 5.5 MB lazy item descriptions (schema 7) |
+| Entries named `github.com` | 343 · ambiguous names: 145 | 0 |
+| Categories | 30, mixed Turkish/English, 3 are report sections, not categories | 15 (taxonomy.json) |
+| Search recall (spot check) | "marquee" 0 · "shimmer" 0 · "pricing table" 0 · "dark mode toggle" 0 · "animated button" 1 | eval: headline recall@5 1.000 (60/60), MRR 0.888 |
+| Startup / search latency | 45 ms / 2–9 ms | ≈ 550–650 ms (spawn → `initialize` answered, index load included) / median ≈ 9 ms, p90 ≈ 15 ms (load average ≈ 7; main measured the same in the same session) |
 
 ## Decisions (made here, change them before starting if you disagree)
 
@@ -854,7 +858,7 @@ New `tools/screenshot.mjs` using the local headless Chrome (`chrome-devtools-axi
 unreadable galleries (curated entries first) → `catalog/corpus/sites/<domain>/screenshot.webp` (1280×800,
 ≤ 200 kB). Served the same way as 6.5. Re-run monthly.
 
-### 6.7 Re-probe
+### 6.7 Re-probe — **done 2026-10-13** (6.15)
 Re-run `probe.mjs` + `prune.mjs --apply` after 6.1–6.5 and update the baseline table.
 
 **Done when:** unreadable count drops from 1,328 to roughly 700–800; `list_pages("navbar.gallery", variant:
@@ -1087,7 +1091,53 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   `design://screenshot/{id}` returns the blob; the manifest is hot-reloaded as an optional file. Previews now cover
   1,687 (og) + 221 (screenshot) entries.
 - 366 tests (on main after the merge); eval unchanged by this brief.
-- **Open:** catalog junk noticed — `awwwards-com-awwwards-colle` (cut url), `document-body-style`, `dribble-com` (typo).
+- **Open:** catalog junk noticed — `awwwards-com-awwwards-colle` (cut url), `document-body-style`, `dribble-com` (typo). Fixed in 6.15.
+
+### 6.15 Results (2026-10-13) — brief 26: 6.7 re-probe, baseline, catalog junk, Claude Code Opus 5.5 high (report `reports/26.md`)
+- **Polite network steps:** `probe.mjs` and `prune.mjs` now fetch through one `politeFetcher` (`tools/probe.mjs`, over
+  `registry-urls.mjs` createFetcher): robots.txt once per host, ≤ 2 req/s per host, a host stopped after 3× 403/429, never a
+  disabled host (land-book / ui8 / saasframe, redirects onto them included), one request per url per run. Both keep what
+  they could not re-check: the re-probe keeps every `preview` and each endpoint whose url got no answer (timeout, network,
+  stopped host, robots.txt); the sweep keeps an entry's previous mark when robots.txt refused a url it needed, a disabled
+  host was never fetched, or the host answered but one check did not (timeout, 429, a body that never arrived); a host that
+  answers nothing is still `dead`. The first `--force` run without that rule lost 38 registries and 17 llms.txt to
+  transient timeouts and robots `/r/` rules (9 registry sites disallow `/r/`); it was redone. New: `prune.mjs --report`
+  (no network: marks vs effective unreadable), `--only <ids>`. 9 new tests (`reprobe.test.mjs` 8, `build.test.mjs` 1).
+- **Runs:** `probe.mjs --force` 18 min 45 s (238 records kept: no answer; 6 kept: disabled host; endpoints gained llms
+  +56, registry +35, llms-full +34, sitemap +34; lost only real answers: 2 llms, 3 READMEs, 8 sitemaps) · `--previews --retry`
+  1 min 55 s: previews **1,687 → 1,701** (all kept; +13 new site entries, +2 retries; the one gone belongs to a blocklisted
+  duplicate) · `prune.mjs` dry 11 min 43 s → `--apply` 12 min 46 s (97 marks kept, not re-checked) + `--apply --only` for 13
+  entries after two rule fixes.
+- **Counts:** marked unreadable 1,326 → **1,305**; effective 1,121 → **1,109** (x-community 898 · curated 123 ·
+  awesome-lists 88; site 591 · page 503 · repo 15). **The plan's 700–800 is not reached and the re-probe cannot reach it:**
+  576 of the 1,109 are tools, articles, apps, courses, directories, skills, plugins and generators, which have no endpoint by
+  nature; 930 carry a 2B record that describes them; 728 have an og preview and 143 a screenshot. Counting a screenshot as
+  readable would give 966. Proposal: keep `reach` as endpoint reachability (it gates fetches) and report the effective
+  number (`prune.mjs --report`); the server already shows `pages:N` instead of `unreadable:` for entries with items.
+- **Done-when checks** (fresh server): `list_pages("navbar.gallery", variant: "mega-menu")` → 135 deep links ✅ ·
+  `search_resources("navbar", element: "navbar")` → 755 components (416 need a licence) · 865 gallery examples with kinds
+  (mega-menu 219 …), navbar.gallery examples with variants, 286 21st.dev navbars `gated` ✅ · curated non-repo
+  component/section/gallery/template/icon/font entries at 0 items: 41 — 7 are pages of a mapped site, 33 have a reason
+  (skip file 29, dead 2, walled 1, disabled host 1), **1 gap** (velvetyne.fr) ✅. Queue `sites/gaps-after-6.7.tsv`:
+  53 gap rows (curated 1 · awesome-lists 5 · x-community 47) on 31 domains.
+- **Catalog junk:** curated cut url `awwwards.com/awwwards/colle` → `/awwwards/collections` in `ui-design-kaynak-linkleri.md`
+  (record moved with it); new `catalog/blocklist.json` (scope url, reason `junk`) for x-community junk the harvest
+  regenerates: `document.body.style`, typo domains `dribble.com` / `mobbing.com` / `usplash.com` (parked), the cut url
+  `ruben.substack.com/p/claude-compu` (404; `/p/claude-computer` is its entry), redirect duplicates
+  `github.com/emilkowalski/skill` (→ `/skills`) and `type-scale.com` (→ typescale.com). Items hanging on a deep page
+  (29 entries with > 50 items): new `overrides.json` `sites` (build `addSites`) gives 16 domains a site entry their items
+  hang on — pixelbuddha 3,000, mockupcloud 3,000, pixeden 2,779, wannathis 1,515, madewithvuejs 1,492, madewithreactjs 1,171,
+  platejs 330, tanstack 188, svgator 161, boomlibrary 146, wise.design 95, gestalt 83, arctis/ui 80, zippystarter 77,
+  jahed.21st.dev 63, wrappixel 60; the pages stay. Left as they are: section indexes that are the items' natural parent
+  (/components, /docs, /fonts …), obra's kit page, relume's Figma library. **atomicfusion.io is dead** (every url → Bubble
+  "domain not supported" 404): its auto pattern still yields 2,245 dead items — needs a skip (patterns were out of scope).
+- **Eval** (main merged at a9a8c5d, rebuilt): headline 1.000 / 0.896 → **1.000 / 0.888**, descriptive 1.000 / 0.875 →
+  **1.000 / 0.870**; judged 0.957/0.806/0.743 → 0.957/0.806/0.741 · 0.892/0.771/0.760 → 0.892/0.771/0.753 ·
+  1.000/1.000/0.873 → 1.000/1.000/0.859 · 0.971/0.871/0.888 → 0.971/**0.883**/0.885, **12 unjudged** — all 12 are renamed ids
+  (madewithvuejs/madewithreactjs items under their new site entries, the awwwards collections id); scored under their old
+  grades: 0.744 · 0.760 · 0.873 · 0.883/0.895, i.e. equal to or above main. Headline/descriptive: "icon library" Lucide #1 → #2
+  (Untitled UI Icons gained an llms.txt), "dark mode landing page gallery" a1.gallery #4 → #5 (design-on-x now readable).
+  22 of 202 top-5 lists changed, each explained in the report. 383 tests.
 
 ## Phase 7 — Housekeeping — **done 2026-10-12** (brief 20, results in 7.1)
 
