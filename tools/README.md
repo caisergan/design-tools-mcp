@@ -8,6 +8,12 @@ a local search index.
 `tools/mcp.mjs` is a single-file MCP server (JSON-RPC over stdio, protocol 2025-06-18, also 2025-03-26 and
 2024-11-05) with no dependencies. It needs [Bun](https://bun.sh).
 
+Answers are text (and image) blocks, in every protocol version: that is what the model reads. Claude Code hands its
+model `JSON.stringify(structuredContent)` *instead of* the text when a tool answer carries both, so a structured answer
+would hide the component source and the docs text from it. A client that consumes JSON can opt in with
+`DESIGN_RESOURCES_STRUCTURED=1` in the server's environment: a 2025-06-18 session then also gets each tool's
+`outputSchema`, `structuredContent` (`tools/schemas.mjs`) and `resource_link` items beside the same text.
+
 ## Register
 
 ```sh
@@ -36,13 +42,13 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 
 | Tool | What it does |
 | --- | --- |
-| `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. |
+| `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. In each group no registry takes a second slot before the others had one; a registry's same-name variants are one line (`Navbars ×4 (bundui.io) · id:bundui-io/navbars-01, …-02 …`). ≤ 3 KB. |
 | `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. |
-| `list_pages` | The pages, gallery examples and components mapped inside one site; its raw sitemap urls when it has no pattern. |
-| `get_resource` | One site, repo or component: categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). |
+| `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url; its raw sitemap urls when it has no pattern. |
+| `get_resource` | One site, repo or item (id or url): categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB), or, for an entry without one, its local screenshot (no network). For an item (a gallery example) it reads the item page's `<head>` (≤ 64 kB, the follow_url rules, robots.txt, ≤ 1 request/s per host, never a disabled host) and embeds its og:image / twitter:image, plus the page's title and description when the item has none; results are cached per process. |
 | `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
-| `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. |
-| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
+| `get_content` | An entry's llms.txt / README / SKILL.md: an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. An item id (or url) reads the item's own page: a docs page, page or gallery example (its recorded url is allowed even off the entry's site); a component id points to `get_component`. A 404/406 to the markdown Accept is asked once more as html; a JS-only page answers with what its `<head>` says. |
+| `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A docs/page/example id says to call `get_content`, a gated id says gated + its url. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
 
 ## Resources
@@ -114,7 +120,10 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
    `max_items` caps a site at its first N items in sitemap order (≤ 5,000); `tag_names: false` stops item names
    (company names in a showcase gallery) from being read as UI elements. `bun tools/patterns.mjs --probe <url>`
    prints what one index page offers, plain and rendered (`--scroll=N`, `--load-more="Text"`), without writing.
-4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all`.
+4. Registry urls and access: `bun tools/registry-urls.mjs --all`, then `bun tools/registry-access.mjs --all` (each item of
+   the registries probed gated) and `--all-code` (each remote item of the registries labelled `code`: mixed free/pro
+   registries whose first item is free; ≈ 12.6k requests, shadcn.io alone ≈ 7.8k ≈ 2 h). Same cache, ≤ 2 req/s per host,
+   robots.txt, a host stopped after 3× 403/429; resumable (a re-run checks only names without a verdict).
 5. Repo trees: `GITHUB_TOKEN=$(gh auth token) bun tools/repo-trees.mjs --fetch` caches each component repo's GitHub
    tree in `corpus/repos/<owner>__<repo>/tree.json` (resumable, ≤ 2 requests/s; without a token GitHub allows 60
    requests an hour). `--report` shows which repos qualify and why the rest are skipped; `--sample <owner__repo>` the
@@ -140,4 +149,10 @@ Each step writes a cache the rebuild reads. Run them in this order, then `bun to
 ```sh
 bun test ./tools        # no network; reads catalog/ and catalog/corpus/
 bun tools/eval.mjs      # recall@5, MRR and nDCG@5 of search_resources on tools/eval/
+bun tools/e2e.mjs       # 8 realistic tasks through `claude -p` against this checkout (network, ≈ $1–3 with sonnet)
 ```
+
+`tools/e2e.mjs` is not part of `bun test`: it runs Claude Code (`--model sonnet` by default, `--model` to change,
+`--only 1,3`, `--budget <usd per task>`, `--out <json>`) with `--strict-mcp-config` and only the design-resources tools
+allowed, and checks each transcript for evidence (the source or docs text reached the model, an image arrived, the ids
+named are real catalog ids), then prints a cost line.
