@@ -1136,7 +1136,9 @@ test("an element alone ranks by the element: components named for it first, at m
     const text = textOf(await callTool("search_components", { element }));
     const lines = bulletsOf(text);
     expect(lines).toHaveLength(10);
-    expect(isAlphabetical(hitNames(text))).toBe(false);
+    // not the old name order — unless every hit carries the element's own name (ten "Footer"s are in order by chance)
+    const names = hitNames(text);
+    if (new Set(names.map((n) => n.toLowerCase())).size > 1) expect(isAlphabetical(names)).toBe(false);
     const per = new Map();
     for (const l of lines) per.set(registryOfLine(l), (per.get(registryOfLine(l)) || 0) + 1);
     expect(Math.max(...per.values())).toBeLessThanOrEqual(2);
@@ -1551,9 +1553,10 @@ test("search: no registry takes a second component slot before the others had on
       expect(h.same[0]).toBe(h.id);
     }
   }
-  const text = textOf(await callTool("search_resources", { query: "navbar" }));
+  // bundui's Navbars are pro (registry meta isPro: gated since 2026-10-13); its free Modal Dialogs show the same-name line
+  const text = textOf(await callTool("search_resources", { query: "modal dialog" }));
   const bundui = bulletsOf(text).find((l) => l.includes("(bundui.io)"));
-  expect(bundui).toMatch(/^- Navbars ×\d+ \(bundui\.io\) .* · id:bundui-io\/navbars-01, …-02, …-03/);
+  expect(bundui).toMatch(/^- Modal Dialogs ×\d+ \(bundui\.io\) .* · id:bundui-io\/modal-dialogs-01, …-02, …-03/);
   // the text names at most 3 `also` ids, then a count
   for (const l of bulletsOf(text)) {
     const also = /also in: ([^·]+)/.exec(l)?.[1];

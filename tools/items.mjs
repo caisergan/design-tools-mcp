@@ -55,11 +55,25 @@ const demoBase = (name) => name.replace(/(^|[-_])demos?(?=[-_]|$)/i, "").replace
 export const registryAccessFile = (domain) => join(SITES, domain, "registry-access.json");
 
 /**
- * Access and install url of one registry name. A registry the probe saw gated keeps `gated` unless
- * registry-access.json verified that name's JSON as free (then `code`, installed from the registry's own base);
- * one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found that name gated.
+ * A registry item its own index labels paid (shadcnstore `meta.paid`, bundui `meta.isPro`, shadcncraft `meta.tier: "pro"`,
+ * snapcn `meta.access: "pro"`). The vendor's licence holds even where the item JSON is served openly (bundui's is), and it
+ * is the only signal for registries whose robots.txt forbids checking ahead (shadcnstore). `tier` alone is not access:
+ * ds.interlace uses it for kinds (chart, effect …), so only pro / paid / premium values count.
  */
-export function registryAccess(reg, name, checked = null) {
+export const paidByMeta = (meta) =>
+  !!meta &&
+  typeof meta === "object" &&
+  (["paid", "isPaid", "pro", "isPro", "premium", "isPremium"].some((k) => meta[k] === true) ||
+    ["tier", "access", "plan", "license"].some((k) => /^(pro|paid|premium)$/i.test(String(meta[k] ?? ""))));
+
+/**
+ * Access and install url of one registry name. A name its registry labels paid (`meta`, paidByMeta) is `gated`. A registry
+ * the probe saw gated keeps `gated` unless registry-access.json verified that name's JSON as free (then `code`, installed
+ * from the registry's own base); one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found that
+ * name gated.
+ */
+export function registryAccess(reg, name, checked = null, meta = null) {
+  if (paidByMeta(meta)) return { access: "gated", install_url: null };
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
   const free = gated && checked?.[name] === "code";
   const pro = !gated && checked?.[name] === "gated";
@@ -109,7 +123,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     }
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
     const local = existsSync(join(dir, "items", `${slug(raw.name)}.json`));
-    const { access, install_url } = registryAccess(reg, raw.name, checked);
+    const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
     out.set(id, {
       id,
       parent: parent.id,
@@ -137,7 +151,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       const id = `${parent.id}/${slug(raw.name)}`;
       if (out.has(id)) continue;
       const t = tagItem({ reg: domain, name: demoBase(raw.name) || raw.name, title: raw.title || "", type: "" }, { overrides: ov });
-      const { access, install_url } = registryAccess(reg, raw.name, checked);
+      const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
       out.set(id, {
         id,
         parent: parent.id,

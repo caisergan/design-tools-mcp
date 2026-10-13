@@ -68,6 +68,18 @@ test("a gated registry keeps gated items gated and opens the ones verified free"
   expect(registryAccess({}, "x")).toEqual({ access: "code", install_url: null }); // no probe: code, no url (as before)
 });
 
+test("a name its registry labels paid is gated, even when its JSON is served", () => {
+  const open = { url: "https://bundui.io/r/registry.json", item_status: 200 };
+  const checked = { "hero-sections-02": "code" }; // bundui serves its pro items' JSON
+  expect(registryAccess(open, "hero-sections-02", checked, { isPro: true })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess(open, "store-hero", null, { paid: true, category: "e-commerce" })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess(open, "header-1", null, { tier: "pro" })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess(open, "dots", null, { access: "PRO" })).toEqual({ access: "gated", install_url: null });
+  // free labels and kinds that only look like a tier stay code
+  for (const meta of [{ paid: false }, { isPro: false }, { tier: "free" }, { tier: "chart" }, { tier: "primitive" }, null, "pro"])
+    expect(registryAccess(open, "card", null, meta)).toEqual({ access: "code", install_url: "https://bundui.io/r/card.json" });
+});
+
 test("catalog/items exists", () => {
   expect(items.length).toBeGreaterThan(20_000);
 });
