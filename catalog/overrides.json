@@ -238,6 +238,46 @@
     },
     "damianricobelli/stepperize": {
       "skip": "stepper primitives only (Item, List, Nav, Content …): API parts, no drop-in UI"
+    },
+    "K-Dense-AI/scientific-agent-skills": {
+      "skip": "skills outside UI/design (scientific research workflows (genomics, drug discovery, data analysis)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "cbrock84/headcount": {
+      "skip": "skills outside UI/design (business-department roles (strategy, M&A, administration); a dozen design-role prompts among 172): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "SnailSploit/claude-red": {
+      "skip": "skills outside UI/design (offensive-security / red-team methodology): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "google/skills": {
+      "skip": "skills outside UI/design (Google Cloud and Google API skills (GKE, Cloud SQL, Data Manager)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "coreyhaines31/marketingskills": {
+      "skip": "skills outside UI/design (marketing: CRO, ads, SEO, analytics, email): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "AgriciDaniel/claude-seo": {
+      "skip": "skills outside UI/design (SEO analysis sub-skills): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "johnakande/Agentic-AI-SEO-Skill": {
+      "skip": "skills outside UI/design (SEO analysis sub-skills): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "zubair-trabzada/ai-sales-team-claude": {
+      "skip": "skills outside UI/design (sales prospecting and outreach): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "mahimailabs/voice-ai-skills": {
+      "skip": "skills outside UI/design (real-time voice agents): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "jeffallan/claude-skills": {
+      "skip": "skills outside UI/design (general full-stack engineering roles (APIs, DevOps, data/ML)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
     }
   },
   "sites": {
