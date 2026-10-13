@@ -94,12 +94,17 @@ Still running: none. u21 closed (worktree removed, branch kept).
 | u23 | 23 render at scale: measure, engine (scroll / paging / walls), pilot (7 over-cap at 5,000, ~20 rows), batch brief 23b | `phase6/render-scale` @ e02ec07 | engine (scroll, load_more, rendered + path paginate, walls any language, chunked eval, robots, --probe, max_items, tag_names); pilot 43 rows +37,439 items; 60-query eval widened (96 grade-2 ids); 357 tests | 2026-10-12 | 2026-10-12 (merged; u23 closed) |
 
 2026-10-12: brief 23b render batches, wave 1 (omp + deepseek-v4.1-flash, --thinking max, one Chrome session each):
-| r23-44 | 23b rows 44–83 (component-library, block-library) | `phase6/render-b44` | — | 2026-10-12 | — |
-| r23-124 | 23b rows 124–163 (gallery, registry) | `phase6/render-b124` | — | 2026-10-12 | — |
-| r23-204 | 23b rows 204–243 (icon-set, font-foundry, tool, directory) | `phase6/render-b204` | — | 2026-10-12 | — |
+| r23-44 | 23b rows 44–83 (component-library, block-library) | `phase6/render-b44` @ e0d1d8c | 9 patterns, 31 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
+| r23-124 | 23b rows 124–163 (gallery, registry) | `phase6/render-b124` @ b935a77 | 17 patterns (+20,964 items), 23 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
+| r23-204 | 23b rows 204–243 (icon-set, font-foundry, tool, directory) | `phase6/render-b204` @ ace30f8 | 5 patterns (dafont, akveo, iconbuddy, reicon, framer), 35 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
 
 2026-10-12: 23b wave 2 (launched once u24's Chrome was closed and memory was 62 % free):
-| r23-84 | 23b rows 84–123 (component-library, design-system, design-rules, course) | `phase6/render-b84` | — | 2026-10-12 | — |
-| r23-164 | 23b rows 164–203 (gallery, template) | `phase6/render-b164` | — | 2026-10-12 | — |
-| r23-244 | 23b rows 244–280 (asset-library, template) | `phase6/render-b244` | — | 2026-10-12 | — |
+| r23-84 | 23b rows 84–123 (component-library, design-system, design-rules, course) | `phase6/render-b84` @ bcf35d5 | 27 patterns (3,977 items), 13 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
+| r23-164 | 23b rows 164–203 (gallery, template) | `phase6/render-b164` @ fa011cf | 15 patterns (9,937 items), 25 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
+| r23-244 | 23b rows 244–280 (asset-library, template) | `phase6/render-b244` @ ef9b58d | 12 patterns, 25 skips | 2026-10-12 | 2026-10-13 (merged via phase6/render-batches 3c3aea6; closed) |
 | u24 | 24 screenshots: tools/screenshot.mjs (≤ 300, session catalog-shot), served by get_resource | `phase6/screenshots` @ d362e0a | 270 selected, 221 shot (1280×800 webp ≤ 127 kB), 15 walled skipped; get_resource embed + design://screenshot/{id} + manifest hot reload; 347 tests | 2026-10-12 | 2026-10-12 (merged; u24 closed) |
+
+2026-10-13: 23b integrated by the coordinator (branch `phase6/render-batches`: six batch merges, sitemaps report, list_pages repo-skip fix, fonts test, 44 hits judged blind) → main 3c3aea6. All six r23 agents closed. Index 45.0 MB → brief 25.
+2026-10-13: briefs 25 (index budget) and 26 (6.7 re-probe + catalog junk) launched in parallel, both Claude Code Opus 5.5 high.
+| u25 | 25 search index ≤ 36 MB (lazy descriptions + cheapest exact encodings), answers byte-identical | `phase6/index-budget` | — | 2026-10-13 | — |
+| u26 | 26 re-probe (endpoints + previews), prune --apply, baseline table, 6.7 checks, gaps queue, catalog junk | `phase6/reprobe` | — | 2026-10-13 | — |
