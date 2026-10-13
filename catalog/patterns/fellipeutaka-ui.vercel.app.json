@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: a Storybook; its components are ?path=/docs/<id> query urls (listed in /index.json), and patterns match paths only",
+  "status": "hand"
+}
