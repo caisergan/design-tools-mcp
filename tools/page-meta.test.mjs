@@ -157,9 +157,15 @@ test("openUrls: no record or an open one; with --refresh-days also a final one o
   };
   expect(openUrls(["a", "b", "c", "d", "e"], pages, { now })).toEqual(["c", "d", "e"]);
   expect(openUrls(["a", "b", "c", "d", "e"], pages, { now, refreshDays: 30 })).toEqual(["b", "c", "d", "e"]);
-  const cut = { x: { status: 200, at: "2026-10-12", cut: true, lang: "en" }, y: { status: 200, at: "2026-10-12", cut: true, title: "Y" } };
-  expect(openUrls(["x", "y"], cut, { now })).toEqual([]);
-  expect(openUrls(["x", "y"], cut, { now, retryCut: true })).toEqual(["x"]);
+  const [gf, gf2, gf3, other] = ["https://fonts.google.com/specimen/A", "https://fonts.google.com/specimen/B", "https://fonts.google.com/specimen/C", "https://x.example/d"];
+  const cut = {
+    [gf]: { status: 200, at: "2026-10-12", cut: true, lang: "en" }, // the first runs' 64 KB cut, before HEAD_LIMITS
+    [gf2]: { status: 200, at: "2026-10-12", cut: 64, title: "B" }, // cut, but its tags were found
+    [gf3]: { status: 200, at: "2026-10-12", cut: 256 }, // already read at the host's limit
+    [other]: { status: 200, at: "2026-10-12", cut: 64 }, // a host without a bigger limit: reading again finds nothing new
+  };
+  expect(openUrls([gf, gf2, gf3, other], cut, { now })).toEqual([]);
+  expect(openUrls([gf, gf2, gf3, other], cut, { now, retryCut: true })).toEqual([gf]);
   expect(spread(["a", "b", "c", "d", "e", "f"], 3)).toEqual(["a", "c", "e"]);
   expect(spread(["a", "b"], 5)).toEqual(["a", "b"]);
 });
@@ -186,7 +192,7 @@ test("hostRow: answered, gone, other, open, distinct descriptions (the boilerpla
   const pages = {
     a: { status: 200, description: "Same line for every page" },
     b: { status: 200, og_description: "same line for every page", image: "https://i/b.png" },
-    c: { status: 200, description: "Its own words", image: "https://i/c.png", cut: true },
+    c: { status: 200, description: "Its own words", image: "https://i/c.png", cut: 64 },
     d: { status: 404 },
     e: { status: 0, error: "timeout" },
     f: { status: 200, wall: true },
@@ -244,7 +250,7 @@ test("headGet: reads only the head of a page, all of robots.txt, nothing of a no
   // a host in HEAD_LIMITS reads further before it gives up on </head>
   const css = `<head><style>${"a{}".repeat(30_000)}</style><title>Far</title></head>`;
   const far = async (limit) => headGet("https://x.example/far", { via: null, limit, fetchImpl: fake({ "https://x.example/far": { chunks: [css] } }) });
-  expect(await far(HEAD_LIMIT)).toMatchObject({ cut: true });
+  expect(await far(HEAD_LIMIT)).toMatchObject({ cut: 64 });
   expect(parseHead((await far(256 * 1024)).text, "https://x.example/far")).toEqual({ title: "Far" });
   expect(headLimit("https://fonts.google.com/specimen/Inter")).toBe(256 * 1024);
   expect(headLimit("https://uiverse.io/a/b")).toBe(HEAD_LIMIT);

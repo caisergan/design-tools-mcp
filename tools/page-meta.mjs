@@ -3,7 +3,7 @@
 // decision 8): the words are what the page publishes, read once per url, offline for the server.
 //
 //   bun tools/page-meta.mjs [--only a.com,b.com] [--max N] [--refresh-days N] [--hosts N]   fetch, resumable
-//                           [--retry-cut]   …and the urls whose head was cut before any tag (after raising HEAD_LIMITS)
+//                           [--retry-cut]   …and the urls whose head was cut before any tag at a limit since raised (HEAD_LIMITS)
 //   bun tools/page-meta.mjs --plan [--only …]                                               targets per host, nothing fetched
 //   bun tools/page-meta.mjs --report [--only …]                                             per-host table (Markdown), nothing fetched
 //
@@ -14,6 +14,7 @@
 //
 // → catalog/corpus/sites/<host>/page-meta.json (gitignored; host without `www.`), one record per url:
 //   { status, at, final?, type?, title?, description?, og_title?, og_description?, image?, lang?, cut?, wall?, refused?, error? }
+// (`cut`: the KB read when the head was cut there).
 // `image` is og:image (og:image:url, og:image:secure_url), else twitter:image, else <link rel="image_src">, made absolute
 // against the final url. Only the <head> is read: the body streams until `</head>` (or `<body`) or 64 KB, then is cancelled
 // (HEAD_LIMITS: a few hosts whose title and meta tags come after more than 64 KB of inline CSS / JS).
@@ -188,7 +189,7 @@ export function recordOf(url, res, at) {
   if (res.status !== 200) return rec;
   if (!isHtml(res.type)) return { ...rec, type: String(res.type || "none").split(";")[0].trim().slice(0, 80) };
   Object.assign(rec, res.meta ?? parseHead(res.text || "", final || url));
-  if (res.cut) rec.cut = true;
+  if (res.cut) rec.cut = typeof res.cut === "number" ? res.cut : HEAD_LIMIT / 1024;
   return rec;
 }
 
@@ -198,14 +199,16 @@ export const isFinal = (rec) =>
 
 /** A page read up to the byte limit without one tag found: a bigger limit may find them. */
 export const cutEmpty = (rec) => !!rec?.cut && !rec.title && !rec.description && !rec.og_title && !rec.og_description && !rec.image;
+/** …and the limit of its host is now above what was read (`cut: true` from the first runs = 64 KB). */
+const cutBelowLimit = (url, rec) => cutEmpty(rec) && headLimit(url) / 1024 > (typeof rec.cut === "number" ? rec.cut : HEAD_LIMIT / 1024);
 
 /**
  * Urls of `urls` this run fetches: no record, an open one, or (with `refreshDays`) a final one older than that, or (with
- * `retryCut`) one whose head was cut before any tag.
+ * `retryCut`) one whose head was cut before any tag at less than its host's limit now.
  */
 export function openUrls(urls, pages = {}, { refreshDays = null, retryCut = false, now = Date.now() } = {}) {
   const old = (rec) => refreshDays != null && !(now - Date.parse(rec.at) < refreshDays * 86_400_000);
-  return urls.filter((u) => !isFinal(pages[u]) || old(pages[u]) || (retryCut && cutEmpty(pages[u])));
+  return urls.filter((u) => !isFinal(pages[u]) || old(pages[u]) || (retryCut && cutBelowLimit(u, pages[u])));
 }
 
 /** `n` urls spread evenly over `urls` (a pilot sees the whole site, not its first sitemap page). */
@@ -329,7 +332,7 @@ export async function headGet(url, { via = scraplingClient, fetchImpl = fetch, t
       const html = buf.subarray(0, robots ? ROBOTS_LIMIT : limit).toString("utf8");
       const end = headEnd(html);
       const res = { status: scraped.status, type, finalUrl: scraped.final_url || url, text: robots || end < 0 ? html : html.slice(0, end) };
-      if (!robots && end < 0 && buf.length > limit) res.cut = true;
+      if (!robots && end < 0 && buf.length > limit) res.cut = Math.round(limit / 1024);
       if (!robots && isChallenge(res.text, res.status)) res.wall = true;
       return res;
     }
@@ -355,7 +358,7 @@ export async function headGet(url, { via = scraplingClient, fetchImpl = fetch, t
     }
     const { html, cut } = await readHead(res.body, { type, limit: robots ? ROBOTS_LIMIT : limit });
     out.text = html;
-    if (cut && !robots) out.cut = true;
+    if (cut && !robots) out.cut = Math.round(limit / 1024);
     if (!robots && isChallenge(html, res.status)) out.wall = true;
     return out;
   } catch (e) {
@@ -450,7 +453,7 @@ function cmdReport(opts) {
     return t;
   }, { host: `**all ${rows.length} hosts**` });
   console.log(`targets: ${total.urls} urls on ${rows.length} hosts · left out: described ${skipped.described} · github.com ${skipped.github} · disabled hosts ${skipped.disabled} · no url ${skipped.no_url}\n`);
-  console.log("| host | urls | answered | 404/410 | other | not read | with a description | distinct / answered | with an image | head cut at 64 KB |");
+  console.log("| host | urls | answered | 404/410 | other | not read | with a description | distinct / answered | with an image | head cut at the limit |");
   console.log("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
   for (const r of [total, ...rows])
     console.log(`| ${r.host} | ${r.urls} | ${r.answered} | ${r.gone} | ${r.other} | ${r.open} | ${r.described} (${pct(r.described, r.answered)}) | ${r.distinct} (${pct(r.distinct, r.answered)}) | ${r.images} (${pct(r.images, r.answered)}) | ${r.cut} |`);
