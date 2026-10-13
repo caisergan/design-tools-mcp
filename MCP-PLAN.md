@@ -22,15 +22,11 @@ one, and gets real designs to look at and real code to install.
 navbar components** already saved on disk across 39 registries — the server only knows each site's one-line
 description, and what isn't mapped as an item can't be found (3.0).
 
-**Done:** 0 tests + eval score (recall@5 0.567) · 1 security and protocol fixes · 2.1 one clean build from three
-source lists · 2.2 real names · 2.3 taxonomy · 3 item layer (adapters 1–2) + ranked search (2026-10-07; two eval
-targets still open, see 3.8).
+**Done:** Phases 0–7 and 2B (tests + eval, security, sources, names, taxonomy, item layer + ranked search, tool surface,
+2B records, resources/prompts, deep mapping 6.1–6.7, housekeeping) — 2,688 entries, 215,672 items (2026-10-13).
 
-**Next, in order:** 6 deep mapping over the network (full sitemaps with one URL pattern per site, gallery filter
-pages for kinds, repo trees, 21st.dev, headless browser for bot-walled sites) → 4 tool surface.
-
-**Later:** 4 structured answers, paging, one install command · 2B extraction tooling · 5 ready-made workflows ·
-7 housekeeping. **The user's part:** the 2B extraction run (~21M tokens); search works before it and improves after.
+**Now:** Phase 8 — ready for use (8.0 audit, briefs 27–30). The audit found that Claude Code never showed the model the
+code or docs text the tools return (it reads `structuredContent`, not the text), so this phase comes before anything else.
 
 **Token cost.** Building the map ≈ 0 AI tokens (file reading + plain HTTP). Using it: an agent reaches the right
 navbar in < 1.5k tokens and 2 calls, vs 5–8k tokens of registry-by-registry guessing today.
@@ -1170,6 +1166,130 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
 - `tools/README.md` (tools, templates, prompts, rebuild, network refresh order, tests, eval); `serverInfo.version` 2.0.0;
   `llms.txt` links `catalog.json` relatively (it printed the owner's absolute path in the public repo).
 
+---
+
+## Phase 8 — Ready for use (started 2026-10-13)
+
+The owner's goal: when Claude looks for a component, it can see and use what every mapped site holds. This phase checks
+that from inside Claude Code and closes what Phase 6 left open. Briefs in `briefs/phase-8/`, reports in
+`briefs/phase-8/reports/`.
+
+### 8.0 Audit (2026-10-13, coordinator, from inside Claude Code)
+- **Answer channel (blocker):** in a 2025-06-18 session Claude Code hands the model `JSON.stringify(structuredContent)` in
+  place of the text blocks (image and resource_link blocks still pass). `get_component` gave file names and sizes but no
+  source — a fresh `claude -p` client answered "NO SOURCE" for `magicui-design/marquee` — and `get_content` gave section
+  titles without their text. Search answers reach the model as JSON averaging 5.3 KB (text 2.8 KB, budget 3 KB) without
+  the "→ next step" hints; `tools/list` is 21.3 KB with output schemas (8.0 KB without, budget 8 KB). → 29 A.
+- **Reaching content** (40 random items per class, server level): local code 39/40 (a font item has no inline source);
+  remote code 33/40 — 6 are licence-gated (401) items labelled `code` (shadcn.io, shadcnstore, shadcncraft, shadcnuikit:
+  `registry-access.mjs` only checked registries whose first item was gated) → 29 E; docs pages through `follow_url` 36/40
+  (a beste.dev url under the ui.beste.co entry is refused, heroui answers 404 to `Accept: text/markdown` but 200 to html,
+  a JS-only Google Fonts page reads empty), and an item id is "Not in catalog" for `get_content` → 29 B; gallery examples
+  40/40 answer 200, 36 carry an og:image and 33 a description, none of which any tool shows → 29 C, 30.
+- **Detail:** 39,232 of 215,672 items have a description (registries 28.5k, 21st.dev 7.4k, llms.txt 3.3k); **171,801 have a
+  url only** (sitemap items on 311 hosts) → 30. 2,063 boilerplate descriptions ("Navbar variant for block." — uiable 829,
+  21st.dev 490). 144,021 items carry no element.
+- **Search answers:** each of 40 common component queries returns components, gallery examples and docs pages; 18/40 repeat
+  a registry among the five component hits and 12 a name (bundui "Navbars" ×3, "Modal Dialogs" ×3); `also` lists up to 61
+  ids → 29 D. Elements the taxonomy lacks, counted by item name: onboarding 1,157, auth / login 1,048, settings 769,
+  ecommerce 745, newsletter 330, rating 206, comments 203, notifications 181, invoice 123, code block 112, media player 101,
+  color picker 75 … → candidate brief 31 (after 30: both move tagging and ranking).
+- **Coverage:** every UI-type entry without items has a reason — a reviewed skip file, a repo template / icon set (no tree
+  items by rule), or a page of a domain that holds the items. Effective unreadable 1,109 (6.15).
+- **Gated:** 15,483 items. 21st.dev's 7,426: `/r/` needs the owner's 21st.dev key; its robots.txt disallows `/r/` for `*`
+  but allows ClaudeBot / GPTBot and declares `ai-input=yes` ("agents installing components") — owner decision whether the
+  server may read one component on request with the owner's key.
+- **Runtime:** `initialize` ≈ 0.9 s on a loaded machine (index load), search 6–30 ms. Registered at user scope
+  (`claude mcp get design-resources`), so every Claude Code session on the owner's machine has it; a code change needs `/mcp`
+  reconnect in open sessions (data changes hot-reload).
+
+### 8.1 Briefs (2026-10-13, all Claude Code Opus 5.5 high)
+| Brief | Agent · branch | Scope |
+| --- | --- | --- |
+| 27 | u27 · `phase8/loose-ends-code` | README found in any casing (11 false `repo-gone` marks); agent-skill SKILL.md files as docs items (~2,600 in 64 repos); 2B record `type` in the asset gate |
+| 28 | u28 · `phase8/loose-ends-data` | 58 entries without a record; `_review.md` 386 records with remembered decisions; gaps queue 53 rows |
+| 29 | u29 · `phase8/ready-for-agents` | 8.0 fixes: text answers by default (structured opt-in), items opened by id, example previews, search diversity, per-item access check, `tools/e2e.mjs` (real `claude -p` tasks) |
+| 30 | u30 · `phase8/page-metadata` | head crawl of the 171,801 url-only items (Part 1); descriptions, og images, dead pages, ranking with a judged eval (Part 2, after 27–29) |
+
+Merge order: 27 → 28 → 29 (29 merges main after 27: both edit `get_content`) → go for 30 Part 2. Results go in 8.2+.
+
+### 8.2 Results (2026-10-13) — briefs 27, 28, 28b (reports `reports/27.md`, `28.md`, `28b.md`)
+- **28 (data, merged 13ccfc4):** 27 new records (DeepSeek through `metadata-run.mjs`, $0.23); entries without a record 58 → 22,
+  all dead / repo-gone; **28 junk entries blocklisted** (job postings, Cal.com booking pages, crypto pages, Discord invites …:
+  catalog 2,688 → 2,660); `_review.md` 386 → 0 — 360 keep, 11 hand fixes in `overrides.json`, decisions remembered in
+  `catalog/metadata/_reviewed.json` (`metadata-check --decide keep|fix|open`, a changed record comes back). Hand fixes on
+  pixelbuddha / wannathis / mockupcloud records (mockup names had become UI elements; `fonts` as a second category put 6,000
+  mockup pages into the fonts answer). Eval: headline MRR 0.896 → 0.888 from one query ("21st.dev react components":
+  jahed.21st.dev's new record now outranks 21st.dev — a ranking question, open).
+- **Owner's rule, applied mid-run:** per-site probing goes to DeepSeek. 28's part 3 (gaps queue) was handed off after 6 skips;
+  **28b** (omp deepseek-v4.1-flash, $0.07) did the other 31 rows on 18 domains: thefwa.com pattern (20 award cases) + 17
+  reviewed skips — 5 behind a Vercel Security Checkpoint on every path incl. robots.txt (designspells, typeui, uxsnaps,
+  componentful, brandarchive: the sites' own bot protection, vercel.com answers us 200), 5 not design resources, 2 one-page
+  demos, moved / blocked / dead / no names / not linkable 1 each. At the merge fontjoy and iconcreator were reworded "single-page
+  tool" (`list_pages` shows a skip reason to agents). Gaps queue: 1 pattern · 36 skips · 15 social · 1 junk.
+- **27 (code, merged 76537d6):** `tools/readme.mjs` finds a README whatever its name (cached tree → GitHub API → casings,
+  `.github/README.md` symlinks followed) in probe, fetch, prune, crawl and `get_content`; `repo-gone` = the repo answers 404 /
+  451: 12 → 4. `tools/repo-skills.mjs`: SKILL.md frontmatter cache → **1,764 `docs` items** (`from: "repo-skill"`) readable
+  with `get_content("<skill id>")`. Record `type` feeds the asset gate under three guards (asset type, no component category,
+  most items untagged): 1,699 mockup / asset items lose false elements (pixeden "business card" → card …). 400 tests; judged
+  sets equal or better (26 new hits graded blind). **Coordinator at the merge:** skill items off for 10 agent-skill repos
+  outside UI/design (scientific, business roles, red-team, Google Cloud, marketing, SEO ×2, sales, voice agents, full-stack
+  roles: −725 items, `overrides.json repo_trees` skip; the repo entries stay) — 7 of 27's 26 new hits were graded 0, mostly
+  from them; 1 more hit graded blind.
+
+### 8.3 Results (2026-10-13) — brief 29, ready for agents (report `reports/29.md`, merged 96fae17)
+- **A — answers reach the model.** Default: text (+ image) blocks only, no `outputSchema`, no `structuredContent`, no
+  resource_link items; `DESIGN_RESOURCES_STRUCTURED=1` restores the structured mode. Proven in a real client (`claude -p`):
+  the model now quotes the Marquee source and the DatePicker docs; the opt-in reproduces "NO SOURCE / NO TEXT".
+  `tools/list` 21.3 KB → **7,984 B**; search answers as Claude Code sees them: mean 5.9 KB JSON → **2.87 KB** text, max 3.0 KB
+  (a tier guard trims descriptions / `matched` past 3 KB).
+- **B — every hit opens by its id or url.** `get_content(<docs / page / example id or url>)` reads the item's page; a 404/406
+  to the markdown Accept is retried as html (heroui); a same-path redirect to another host joins the allowed sites (termcn
+  moved; https / private-address checks on every hop); a JS-only page answers with its head (title, description, image).
+  Docs samples: llms docs pages 39/40, random docs/page items 38/40 + 1 head answer. `list_pages` lines carry ids.
+- **C — what a gallery example looks like.** `get_resource(<example id>, include_preview: true)` reads the page head (robots,
+  1 req/s per host, disabled hosts never) and embeds its og:image: 100 examples on 25 galleries → 59 embedded, 32 url only
+  (18 over 300 kB, 7 literal `.avif` — navbar.gallery's Webflow CDN), 9 no image; median 1.35 s.
+- **D — scannable answers.** Round robin per group: a registry takes a second slot only after every strong registry had one
+  (40-query battery: repeated registry 26 → 1, repeated name 13 → 0); same-name variants fold into one line
+  (`Modal Dialogs ×3 (bundui.io) · id:…-01, …-02, …-03`); `also` ≤ 8 ids.
+- **E — access labels that hold.** `registry-access.mjs --all-code` checked 12,583 remote names in 40 registries:
+  **8,783 items code → gated** (shadcn.io 7,766 — its `/r/` answers 401 for everything but core ui —, tailark 381,
+  shadcnuikit 380, shadcncraft 242, snapcn 14); code 26,191 → 17,408. Remote-code sample: source 14/40 → 36/40.
+  **Coordinator at the merge:** `paidByMeta` in `items.mjs` — a registry's own paid label gates an item (shadcnstore
+  `meta.paid` 214 of 274, robots.txt forbids checking ahead; bundui `meta.isPro` 87, served openly but sold as pro;
+  shadcncraft `tier: pro` and snapcn `access: pro` agree with the network check).
+- **F — `tools/e2e.mjs`:** 8 realistic tasks through `claude -p` (sonnet), evidence checked per transcript. u29: 6/8. After
+  the coordinator's grounding line in the server instructions and `pick-typography` ("name only what these tools returned;
+  search again instead of filling a slot from memory"): **7/8 on main, $0.88** — the font task now names two catalog fonts;
+  the remaining failure is navbar.gallery's `.avif` previews (no embeddable format without a transcoder).
+- 414 tests; eval headline 1.000 / 0.888, descriptive 1.000 / 0.870, judged 0.978/0.812/0.751 · 0.892/0.771/0.763 ·
+  1.000/1.000/0.878 · 0.971/0.881/0.891, 0 unjudged; index 24.5 MB + 5.7 MB descriptions, `loadIndex()` 299–331 ms.
+- **Coordinator, after 29:** `GITHUB_TOKEN=… FETCH_CONCURRENCY=2 bun tools/fetch.mjs --repos` (587 files): repo READMEs in the
+  corpus **57 → 573**, so `get_content` on a repo answers offline in ~1–4 ms instead of a raw.githubusercontent.com read; rebuild
+  and eval unchanged; effective unreadable 1,083 (`prune.mjs --report`).
+- **Open after 29:** ui.aceternity.com's 277 `code` items were never access-checked (no probe registry record; its
+  `navbar-mega` block answers 401); `.avif` and > 300 kB previews need a transcoder (macOS `sips` is on the owner's machine);
+  repo items are not found by their repo's words ("toast svelte" misses shadcn-svelte's items); `search_components` with
+  several filters that match nothing does not relax them; "21st.dev react components" ranks the subdomain first.
+
+
+### 8.4 Results (2026-10-13) — brief 31, readiness follow-ups (report `reports/31.md`, merged 086a5b1)
+- **Access, the rest:** `registry-access.mjs --unchecked` finds registries the probe never saw answer item JSON (layout found
+  the way `get_component` finds it) — 12 registries, 975 names: **354 items code → gated** (ui.aceternity.com 160 of 237 —
+  `navbar-mega` included —, efferd.com 117, shadcnexamples.com 66 behind a 404 JSON licence wall, shadcn.io 11). Remote-code
+  sample **40/40** source. Not checkable (robots.txt forbids `/r/`): 8bitcn, localmode, thegridcn, 1st-pouf, shadcnstore's
+  48 unlabelled names. Access counts: code 16,753 · gated 24,921.
+- **Previews:** `lib.mjs` converts avif / heic / oversized images with `sips` (macOS) or `magick` to a ≤ 1,280 px jpeg
+  (`DESIGN_RESOURCES_CONVERT=0` turns it off): 100 examples on 25 galleries → embedded **58 → 79**, url only 34 → 13; median
+  1.42 → 0.84 s. navbar.gallery's Adaline mega menu now reaches the model as an image.
+- **Filters that match nothing** relax in `search_components` / `list_pages` (stack → access → variant → element → registry,
+  as few as possible) and say what was dropped.
+- 427 tests; eval equal (tuning nDCG 0.751 → 0.752), 0 unjudged. **e2e:** u31 8/8 ($0.95); coordinator on main 7/8 ($0.86):
+  task 3 (image) passes now; task 5 failed this run — the model searched "BarChart tremor", where tremorlabs/tremor's code
+  item ranks #10 (repo items do not match their repo's words) and six tremor.so docs pages fill the top; it read the source
+  from the docs page instead, without the imports. Next ranking brief: repo words in repo items' fields, a docs page pointing
+  to its project's code item (2B `related.repo`), one registry not filling a `search_components` page.
 ---
 
 ## Final tool surface

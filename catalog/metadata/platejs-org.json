@@ -1,0 +1,42 @@
+{
+  "id": "platejs-org",
+  "url": "https://platejs.org",
+  "kind": "site",
+  "hints_hash": "c484cf338def9505",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:08:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://platejs.org/llms.txt", "title": "Docs", "status": null},
+    {"url": "https://platejs.org", "title": "Build your rich-text editor - Plate", "status": 200},
+    {"url": "https://platejs.org/docs", "title": "Introduction - Plate", "status": 200},
+    {"url": "https://platejs.org/docs/ai", "title": "AI - Plate", "status": 200},
+    {"url": "https://github.com/udecode/plate", "title": "GitHub - udecode/plate: Rich-text editor with AI and shadcn/ui", "status": 200},
+    {"url": "https://raw.githubusercontent.com/udecode/plate/main/LICENSE", "title": "The MIT License (MIT)", "status": 200},
+    {"url": "https://pro.platejs.org/pricing", "title": "Plate Pro templates and components", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Plate",
+  "summary": "React framework for building rich-text editors, with a shadcn registry of editor UI components and plugins.",
+  "description": "A React framework for building rich-text editors: a headless editor runtime (platejs) with composable @platejs/* plugins for nodes, marks, serialization, collaboration and AI, plus Plate UI — app-local editor components, kits and templates installed through the shadcn CLI. The registry holds 324 items (buttons, tables, lists, switches, selects, alerts, modals); premium components and a full-stack AI editor template are sold separately as Plate Plus.",
+  "type": "component-library",
+  "categories": ["components", "registries"],
+  "elements": ["button", "list", "switch", "select", "table", "alert", "input", "cursor", "modal", "dropdown", "toast", "file-upload"],
+  "keywords": ["rich text editor", "wysiwyg editor", "react editor", "editor framework", "shadcn registry", "editor component", "editor plugin", "slate", "typescript", "nextjs", "markdown editor", "ai editor", "copilot", "comment", "suggestion", "collaboration", "yjs", "table", "code block", "toolbar", "headless editor", "mention", "media", "docx", "csv", "registry item"],
+  "contains": [
+    "324 shadcn registry items; 323 code items and 7 docs pages measured",
+    "plugins for AI, copilot, comments, suggestions, tables, media, math, mentions and Yjs collaboration",
+    "install editor UI, kits and templates with the shadcn CLI",
+    "install guides for Next.js, React, RSC, Node.js, manual setup and MCP",
+    "API reference for core, editor transforms, utils, floating and resizable",
+    "16.7k GitHub stars",
+    "Plate Plus adds 100+ premium components and a full-stack AI editor template (€299 personal, €799 team)",
+    "llms.txt and llms-full.txt for agents"
+  ],
+  "formats": ["code", "registry", "cli", "npm-package", "docs", "templates"],
+  "stack": ["react", "typescript", "slate", "tailwind", "shadcn", "nextjs"],
+  "pricing": "freemium",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/udecode/plate", "docs": "https://platejs.org/docs", "npm": "platejs", "figma": null, "parent": null},
+  "confidence": 0.9
+}

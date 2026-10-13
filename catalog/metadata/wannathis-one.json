@@ -1,0 +1,95 @@
+{
+  "id": "wannathis-one",
+  "url": "https://wannathis.one",
+  "kind": "site",
+  "hints_hash": "cdd0cce10b434385",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {
+    "agent": "omp",
+    "model": "deepseek-v4.1-flash:max",
+    "prompt": "metadata-v2"
+  },
+  "evidence": [
+    {
+      "url": "https://wannathis.one",
+      "title": "High Quality Mockups and 3D Illustrations for Design Projects",
+      "status": null
+    },
+    {
+      "url": "https://wannathis.one/license",
+      "title": "License – What You Need to Know",
+      "status": null
+    },
+    {
+      "url": "https://wannathis.one/mockups",
+      "title": "Mockups | Devices, Print, Outdoor | PSD & Figma| WANNATHIS.ONE",
+      "status": 200
+    },
+    {
+      "url": "https://wannathis.one/illustrations?type=collections",
+      "title": "3D Illustrations | Free & Premium Assets | WANNATHIS.ONE",
+      "status": 200
+    },
+    {
+      "url": "https://wannathis.one/products/giant-iphone-mockups-with-people",
+      "title": "Giant iPhone Mockups with People | WANNATHIS.ONE",
+      "status": 200
+    }
+  ],
+  "status": "ok",
+  "name": "Wannathis",
+  "summary": "Marketplace of 1,400+ device, branding and outdoor mockups plus 1,400+ 3D illustration collections, free and premium.",
+  "description": "An art-directed asset library: mockups of devices (iPhone, iPad, MacBook, desktop, Watch), branding, apparel, packaging, print and outdoor scenes, plus 3D illustration collections across abstract, character and themed styles. Products are sold individually with Personal, Commercial and Extended license options, and a Pro Access subscription unlocks the whole library; free mockups and illustrations are available too.",
+  "type": "asset-library",
+  "categories": [
+    "media"
+  ],
+  "elements": [],
+  "keywords": [
+    "mockup",
+    "device mockup",
+    "iphone mockup",
+    "ipad mockup",
+    "macbook mockup",
+    "animated mockup",
+    "3d illustration",
+    "3d asset",
+    "illustration collection",
+    "branding mockup",
+    "billboard mockup",
+    "packaging mockup",
+    "apparel mockup",
+    "figma mockup",
+    "psd",
+    "free mockup",
+    "premium asset",
+    "design asset",
+    "marketplace",
+    "presentation visual"
+  ],
+  "contains": [
+    "1,413 mockups and 1,435 3D illustration collections",
+    "mockup categories: devices (579), branding (570), print (187), packaging (112), apparel, billboards, stationery",
+    "device mockups for iPhone, iPad, MacBook, desktop, Apple Watch; animated scenes; edit-online scenes",
+    "mockups available in Figma and PSD; product scenes up to 3680x2760 px",
+    "free section: free mockups and 70 free 3D illustrations",
+    "single products $36-$48; Pro Access subscription $12/mo unlocks the library",
+    "licenses: Individual, Business and Enterprise plans; Personal, Commercial, Extended tiers",
+    "1,515 catalogued pages; sitemap lists 3,005 URLs"
+  ],
+  "formats": [
+    "figma-file"
+  ],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "proprietary",
+  "related": {
+    "repo": null,
+    "docs": null,
+    "npm": null,
+    "figma": null,
+    "parent": null
+  },
+  "confidence": 0.9
+}

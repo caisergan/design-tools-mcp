@@ -21,6 +21,7 @@ import {
   crawlEntry,
   LIMITS,
   readPage,
+  crawlTargets,
 } from "./crawl.mjs";
 
 const fixture = (name) => readFileSync(join(ROOT, "tools", "fixtures", "crawl", name), "utf8");
@@ -198,4 +199,18 @@ test("--page (readPage): disabled hosts are refused before any request, robots i
   expect(p.source).toBe("fetch");
   expect(p.text.length).toBeGreaterThan(0);
   expect(p.error).toBeUndefined();
+});
+
+test("targets: dead-marked entries are skipped unless --dead (a repo-gone mark can be wrong); digests are kept unless --force", () => {
+  const byId = new Map([
+    ["live", { reach: { ok: true } }],
+    ["has-digest", { reach: { ok: false, reason: "no-endpoint" } }],
+    ["dead-site", { reach: { ok: false, reason: "dead" } }],
+    ["gone-repo", { reach: { ok: false, reason: "repo-gone" } }],
+  ]);
+  const ids = [...byId.keys()];
+  const hasDigest = (id) => id === "has-digest";
+  expect(crawlTargets(ids, byId, { hasDigest })).toEqual({ todo: ["live"], dead: ["dead-site", "gone-repo"], kept: 1 });
+  expect(crawlTargets(ids, byId, { hasDigest, dead: true })).toEqual({ todo: ["live", "dead-site", "gone-repo"], dead: [], kept: 1 });
+  expect(crawlTargets(ids, byId, { hasDigest, force: true }).todo).toEqual(["live", "has-digest"]);
 });

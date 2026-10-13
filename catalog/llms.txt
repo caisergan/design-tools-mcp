@@ -1,8 +1,8 @@
 # UI / Design resources
 
-> 1290 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
+> 1289 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
 
-> 1398 further single-mention entries live in `catalog.json` (MCP `search_resources`).
+> 1371 further single-mention entries live in `catalog.json` (MCP `search_resources`).
 
 ## Components & UI kits
 
@@ -137,7 +137,7 @@
 - [LocalMode UI](https://localmode.ai): Local-first registry of 107 AI UI components and 36 blocks that run models entirely in the browser, no server or API key.
 - [Lukacho UI](https://ui.lukacho.com/components): Animated React UI components for landing pages: dropdowns, tabs, charts, pricing, cursors, backgrounds.
 - [marmo-ui](https://github.com/mahmoudilyan/marmoui): React components for Applications combined with MCP Server
-- [arikchakma/maily.to](https://github.com/arikchakma/maily.to): Notion-like powerful email editor.
+- [Maily](https://github.com/arikchakma/maily.to): Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted or self-hosted.
 - [manfromexistence/ui](https://github.com/manfromexistence/ui): Copy-paste React UI kit: components, sidebar and auth blocks, icons, animations and themes built with shadcn/ui, Tailwind and Framer Motion.
 - [Manifest UI](https://ui.manifest.build): shadcn/ui blocks for building ChatGPT Apps and MCP Apps: 32 components for cards, forms, chat, payments and social posts.
 - [Matsu-theme for shadcn/ui](https://matsu-theme.vercel.app): Ghibli-inspired theme for shadcn/ui with a watercolor palette, custom fonts and themed component overrides.
@@ -147,7 +147,7 @@
 - [useModalControlQuery](https://shadcn.davidsling.in/hooks/use-modal-control-query): Hook that opens and closes shadcn modal components through URL query params.
 - [Motiq](https://github.com/RMahammad/motiq): Free registry of 86 animated React components and 8 workflow blocks for product UIs, installed as editable source via shadcn.
 - [mrdoge-ui](https://github.com/mrdogeco/docs): Open-source React components for sports apps: match cards, odds selectors, bet slips, timelines and stats, via a shadcn registry.
-- [multi-selection](https://github.com/sherifawad/multi-selection-with-add-remove): Managing multi-selection functionality with highlighter.
+- [multi-selection-with-add-remove](https://github.com/sherifawad/multi-selection-with-add-remove): React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a highlighter.
 - [MVPBlocks](https://blocks.mvp-subha.me): Copy-paste UI blocks and templates for Next.js, React and Tailwind CSS, free under the BSD 3-Clause license.
 - [MynaUI](https://mynaui.com): Tailwind CSS and shadcn/ui UI kit: 346 React components plus a matching Figma kit and open-source icon set.
 - [Neobrutalism components](https://github.com/ekmas/neobrutalism-components): Neobrutalism-styled React component library on shadcn/ui and Base UI — 64 components, charts and star shapes.
@@ -168,7 +168,7 @@
 - [Pittaya UI](https://github.com/pittaya-ui/ui-kit): Open-source React component library built with TypeScript, Tailwind CSS, shadcn/ui and Radix UI.
 - [Planner](https://github.com/UretzkyZvi/planner): Copy-in React scheduling component with day/week/month/year views, resource management and drag-and-drop.
 - [Plate](https://github.com/udecode/plate): Open-source React rich-text editor framework: headless slate plugins, Radix primitives and shadcn/ui editor components.
-- [Plate](https://platejs.org): Rich-text editor framework for React, with a shadcn registry of editor components and plugins.
+- [Plate](https://platejs.org): React framework for building rich-text editors, with a shadcn registry of editor UI components and plugins.
 - [Multi Select](https://platejs.org/docs/multi-select): Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo history.
 - [ProgressButton](https://github.com/tomredman/ProgressButton): React button component that shows manual or automatic progress with success and error states, built on the shadcn/ui button.
 - [ReUI](https://reui.io): Shadcn registry with 1,241 free React and Tailwind component examples, 636 pro blocks, 667 icons, 17 templates and an MCP server.
@@ -314,7 +314,7 @@
 - [Chart.js](https://chartjs.org): Open-source JavaScript charting library drawing 8 animated, responsive chart types on HTML5 canvas.
 - [Base UI](https://base-ui.com): Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI.
 - [Design Systems Surf](https://designsystems.surf): Database of real design systems and component references, plus guides, articles and paid products.
-- [bradtraversy/design-resources-for-developers](https://github.com/bradtraversy/design-resources-for-developers): GitHub - bradtraversy/design-resources-for-developers: Curated list of design and UI resources from stock photos, web templates, CSS frameworks, UI libraries, tools and much more
+- [Design Resources for Developers](https://github.com/bradtraversy/design-resources-for-developers): Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks, UI libraries, fonts, icons and tools.
 - [AlignUI Pro](https://pro.alignui.com): React and Tailwind UI kit with 100+ components, landing-page blocks and sector templates, plus a synced Figma file.
 - [Watermelon](https://watermelon.sh): Design ecosystem for startups: an open-source React UI library plus a design studio, with mobile, showcase and AI products in the works.
 - [Astryx](https://astryx.atmeta.com): Open source React design system with 180+ components, themes, page templates and an agent-ready CLI.
@@ -335,7 +335,7 @@
 - [Kibo UI](https://kibo-ui.com): Shadcn/ui registry of 41 composable components, 28 blocks and 1,100+ patterns, free and open source.
 - [ThreeUI](https://threeui.com): Component library of copy-ready Three.js and WebGL components, animated sections and landing page templates.
 - [12 Principles of Animation](https://raphaelsalaja.com/library/12-principles-of-animation): Interactive guide to the 12 principles of animation with demos for each principle, aimed at web motion design.
-- [figcomponents.com](https://figcomponents.com): Figma Components
+- [Figcomponents](https://figcomponents.com): Curated library of 1,619 Figma components — buttons, dashboards, charts, iOS screens — free to copy into your designs.
 - [EvilCharts](https://evilcharts.com): Animated, interactive chart components for shadcn/ui built on Recharts and Apache ECharts.
 - [basecn](https://basecn.dev): shadcn/ui components rebuilt on Base UI, installable from a namespaced registry or copy-paste.
 - [Untitled UI](https://untitledui.com): Figma UI kit, React component library and icon library for designing and building websites and apps.
@@ -546,7 +546,7 @@
 - [Shadcn Dashboard](https://github.com/shadcndashboard/shadcndashboard): Free open-source admin dashboard template built with React, Vite, shadcn/ui, Base UI and Tailwind CSS v4.
 - [Stock Picker](https://github.com/aryanvichare/stocks): Demo web app that streams stock price data from the Polygon.io API into shadcn/ui charts using React Server Components.
 - [Supabase + TanStack Table Demo](https://github.com/thisisfel1x/supabase-shadcn-database-example): Demo project that fetches, filters and paginates Supabase data server-side and shows it in a TanStack Table with shadcn/ui.
-- [ZippyStarter](https://zippystarter.com): Starter templates, components and a theme generator for shadcn/ui, served as a shadcn registry.
+- [ZippyStarter](https://zippystarter.com): Next.js starter templates, copy-paste shadcn blocks and components, free themes and a private shadcn registry.
 - [Sharable Form Builder](https://github.com/ayoubben18/sharable-form-builder): Form builder app that creates forms, previews them and shares them by URL, built with Next.js, shadcn/ui and Zod.
 - [Andrew Sameh](https://www.andrewsam.xyz): Personal blog and portfolio built on a shadcn/ui revamp of tailwind-nextjs-starter-blog, with resume and experience sections.
 - [Design Portfolio](https://github.com/suraj-xd/design-portfolio): Designer portfolio template: an installable Next.js PWA with SSR and a Gmail-powered contact form.
@@ -584,7 +584,7 @@
 - [Startup Template](https://magicui.design/docs/templates/startup): Paid landing page template for launching a new product, aimed at bootstrappers and pre-PMF startups.
 - [Studio Admin](https://github.com/arhamkhnz/next-shadcn-admin-dashboard): Next.js admin dashboard template with 20+ screens, theme presets, a collapsible sidebar and auth layouts.
 - [nextMotion](https://github.com/yoyocharlie/nextMotion): Open-source single-page portfolio template with project cards and a Nodemailer contact form.
-- [unknown](https://next-js-boilerplate-sage-nine.vercel.app): unknown
+- [Next.js Boilerplate](https://next-js-boilerplate-sage-nine.vercel.app): Next.js starter with TypeScript, NextAuth.js, PostgreSQL (Prisma), Sentry, Tailwind CSS v4 and shadcn/ui; the live demo is behind a sign-in.
 - [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter): MIT-licensed Next.js admin dashboard starter with working data tables, forms, Clerk auth, organizations and billing.
 - [next-starter](https://github.com/Skolaczk/next-starter): Next.js starter template with TypeScript, Tailwind CSS, shadcn/ui, NextAuth, Stripe, Drizzle and testing preconfigured.
 - [NextJS - MDX - shadcn-ui - Tailwind - Blog](https://github.com/ChangoMan/nextjs-mdx-blog): Blog starter for the Next.js App Router with MDX posts through Contentlayer and shadcn/ui components.
@@ -656,7 +656,7 @@
 - [Motion](https://motion.dev): Animation library for JavaScript, React and Vue with full docs and 470+ copy-paste animation examples.
 - [LottieFiles](https://lottiefiles.com): Library of 800,000+ free and premium Lottie animations plus browser tools to create, edit, test and ship motion.
 - [Explore | OpenShaders](https://openshaders.com/explore): Gallery of all 3,191 usernames claimed before OpenShaders launches, each rendered as its own one-of-one shader.
-- [SVGator](https://svgator.com): Online SVG animation maker with a library of animation templates: UI elements, icons, logos and ad designs.
+- [SVGator](https://svgator.com): Online SVG animation maker with a library of free animated templates and export to SVG, Lottie, GIF, video and app formats.
 - [Mobile App Animation: 12 Patterns Every Designer Should Study](https://svgator.com/blog/ui-animation-mobile-apps-android-ios): Blog article walking through 12 mobile app animation patterns, from launch screens and onboarding to loaders, success and error states.
 - [animos](https://animos.app): Ready-made motion templates that turn images or videos into design showcase videos, exported as MP4 or WebM in the browser.
 - [bloub](https://bloub.vercel.app): Animated SVG avatar that morphs between 14 states, with shape, colour and expression controls and SVG, PNG, GIF and MP4 export.
@@ -771,10 +771,10 @@
 ## Icons
 
 - [CoreUI Icons](https://github.com/coreui/coreui-icons): Open-source icon set of 1,500+ icons in SVG, PNG and webfont formats, with React, Vue and Angular packages.
-- [familyjs/famicons](https://github.com/familyjs/famicons): GitHub - familyjs/famicons: Premium hand-crafted icons built by Family, for Family apps and web apps everywhere
+- [Famicons](https://github.com/familyjs/famicons): Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS, Android and desktop.
 - [Lucide](https://github.com/lucide-icons/lucide): Open-source icon library with 1600+ SVG icons, shipped as official packages for React, Vue, Svelte, Angular and more.
 - [React Icons](https://github.com/react-icons/react-icons): React SVG icon components for 30+ popular icon packs, imported per icon so only the icons used are bundled.
-- [stash-ui/icons](https://github.com/stash-ui/icons): GitHub - stash-ui/icons: A gorgeous set of 24x24 icons. Designed by the @getpingback team.
+- [Stash Icons](https://github.com/stash-ui/icons): Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone, light, regular, solid and editor.
 - [Hugeicons](https://hugeicons.com): Icon library of 60,000+ icons in 10 styles; 6,000+ free MIT-licensed stroke icons, paid plans add all styles and formats.
 - [heroicons-animated](https://heroicons-animated.vercel.app): Open-source set of 316 animated Heroicons for React, built with Motion and installable icon by icon with the shadcn CLI.
 - [lucide-animated](https://icons.pqoqubbw.dev): Open-source collection of 467 animated React icons built on Lucide and powered by Motion, installable one by one with the shadcn CLI.
@@ -887,7 +887,7 @@
 - [Craftwork](https://craftwork.design): Marketplace of 3,300+ design packs and 40,000+ assets: illustrations, mockups, icon sets, fonts, templates and React components.
 - [Book of Shapes](https://bookofshapes.com): Collection of minimal generative SVG patterns you can customize and download, free including commercial use.
 - [Storyset](https://storyset.com): Free customizable and animated vector illustrations in five styles (Rafiki, Bro, Amico, Pana, Cuate).
-- [BOOM Library](https://boomlibrary.com): Professional royalty-free sound effect packs, including UI and game interface sounds.
+- [BOOM Library](https://boomlibrary.com): Professional royalty-free sound effect libraries for games, film and trailers, including UI and interface sound packs.
 - [Dareful](https://dareful.com): Library of free 4K and HD stock video clips under a Creative Commons attribution license.
 
 ## Design tools & plugins
@@ -951,7 +951,9 @@
 
 ## Reading & learning
 
+- [Open Library](https://openlibrary.org): Open, editable library catalog with 3M+ books to read or borrow free, browsable by subject, author, lists and collections.
 - [You Don't Need Animations](https://emilkowal.ski/ui/you-dont-need-animations): Essay on when UI animations help and when they hurt, with live demos of timing, frequency and perceived speed trade-offs.
+- [Project Gutenberg](https://gutenberg.org): Library of 79,574 free public-domain eBooks to read online or download, with no fees or registration.
 - [OpenStax](https://openstax.org): Site offering free college textbooks for students, browsable by subject.
 - [Claude Design](https://ruben.substack.com/p/claude-design): Newsletter guide to Claude Design: how to access it, quick tests, the video hack for slides and how to copy any design.
 - [Claude Skills](https://ruben.substack.com/p/claude-skills): Newsletter guide to Claude Skills: what they are, how to build your first skill, team skills and seven skills hacks.
@@ -1075,7 +1077,6 @@
 - [skills](https://github.com/vercel-labs/skills): CLI that installs agent skills from GitHub repos or URLs into Claude Code, Codex, Cursor, OpenCode and 75+ other agents.
 - [Agentic Plugin Marketplace](https://github.com/wshobson/agents): Marketplace of 94 composable agentic plugins — 202 agents, 183 skills, 105 commands — for Claude Code, Codex, Cursor and more.
 - [Mobbin MCP](https://mobbin.com/mcp): Design MCP server that lets AI agents search 600,000+ real app screens and UI patterns from shipped products.
-- [Open Library](https://openlibrary.org): Open, editable library catalog with 3M+ books to read or borrow free, browsable by subject, author, lists and collections.
 - [Raindrop.io](https://raindrop.io): All-in-one bookmark manager for saving, organizing and searching links, media and files, with apps on every platform.
 - [Archify](https://tt-a1i.github.io/archify): Agent skill that turns plain-English descriptions or a codebase into explorable, self-contained HTML diagrams.
 - [Dia](https://diabrowser.com): Desktop browser with AI chat that reads across your tabs and tools, plus profiles, split view and meeting features.
@@ -1108,7 +1109,6 @@
 - [explainshell.com](https://explainshell.com): Web tool that matches each argument of a shell command to the relevant manpage help text.
 - [Fast.com](https://fast.com): Browser speed test that estimates your download speed in seconds, with optional latency and upload detail.
 - [file.io](https://file.io): Anonymous file sharing up to 4 GB: upload a file, share the link, and it self-destructs after download.
-- [Project Gutenberg](https://gutenberg.org): Library of 79,574 free public-domain eBooks to read online or download, with no fees or registration.
 - [Have I Been Pwned](https://haveibeenpwned.com): Data breach search: check whether an email address appears in 1,000+ breached sites, with alerts, API and MCP access.
 - [iLovePDF](https://ilovepdf.com): Online PDF toolkit: merge, split, compress, convert, edit, sign, OCR and redact PDFs in the browser.
 - [JSON Formatter](https://jsonformatter.org): Online JSON formatter and validator with tree view; also converts JSON to XML, CSV, YAML and TSV.
@@ -1310,7 +1310,6 @@
 - [react-bits](https://philotheephilix.github.io/reactbits.dev-skill): Claude Code skill that pulls real React Bits component source from the live registry instead of recalling it from memory.
 - [Estaymart landing page giveaway](https://jiro.build/g/fIc0Mokm4g): Ended giveaway page on Jiro, a design prompt library for AI website builders; it links out to browse Jiro components and templates.
 - [Football Match Analyzer](https://github.com/predaaaasaaaaaaa/mult-agents-football-match-analyzer): Multi-agent AI system that turns football match video into performance analytics — player tracking, team classification and match reports.
-- [Quick Discovery Call](https://cal.com/adarsh-goldar/secret): Booking page on Cal.com for a 15-minute discovery call with Adarsh Goldar, a freelance product designer based in India.
 - [au.marketscreener.com](https://au.marketscreener.com/news/eu-is-set-to-propose-ban-on-social-media-and-ai-chatbots-for-under-15s-ce785bdcde8ffe22): Reuters via MarketScreener
 - [B.AI](https://chat.b.ai/chat): Chat page of B.AI, a platform offering anonymous access to AI models via a unified API and a borderless payment and settlement network.
 - [EXCLUSIVE: Switzerland's Aeon acquires Aware Health as Seed funding passes €12M](https://eu-startups.com/2026/09/exclusive-switzerlands-aeon-acquires-aware-health-as-total-seed-funding-passes-e12-million): EU-Startups article: Zurich-based Aeon acquires German blood diagnostics platform Aware Health, taking its Seed funding past €12 million.

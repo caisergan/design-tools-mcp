@@ -1,0 +1,40 @@
+{
+  "id": "figcomponents-com",
+  "url": "https://figcomponents.com",
+  "kind": "site",
+  "hints_hash": "a23ee9f2002f52c6",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:30:00Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://figcomponents.com", "title": "Free Figma Component Library | Figcomponents", "status": 200},
+    {"url": "https://www.figcomponents.com/kits", "title": "Figma UI Kits | Figcomponents", "status": 200},
+    {"url": "https://www.figcomponents.com/category", "title": "Figma Components Categories | Figcomponents", "status": 200},
+    {"url": "https://www.figcomponents.com/collection", "title": "Figma Component Collections | Figcomponents", "status": 200},
+    {"url": "https://www.figcomponents.com/components/ios", "title": "Figma Ios Components | Figcomponents", "status": 200}
+  ],
+  "status": "ok",
+  "name": "Figcomponents",
+  "summary": "Curated library of 1,619 Figma components — buttons, dashboards, charts, iOS screens — free to copy into your designs.",
+  "description": "A browsable index of Figma components gathered from community kits and collections: 1,002 free and 670 Pro items, organised by category (website, section, landing page, iOS, dashboard, ecommerce, chart, table, hero …) and by collection such as buttons, input & forms, charts & tables, device mockups and iOS 15. Components are copied straight into a Figma file or inserted with the companion Figma plugin; the library is published by Danny Postma under CC BY 4.0.",
+  "type": "component-library",
+  "categories": ["components"],
+  "elements": ["chart", "table", "dashboard", "input", "card", "button", "checkbox", "dropdown", "modal", "alert", "badge", "tabs", "form", "navbar", "sidebar", "hero", "pricing", "testimonials", "faq", "cta", "footer", "team", "stats", "avatar", "logo-cloud", "chat", "contact", "kanban", "stepper", "calendar", "list", "file-upload", "empty-state", "404"],
+  "keywords": ["figma component", "figma library", "figma ui kit", "copy paste component", "design system", "figma plugin", "ios component", "dashboard ui", "chart component", "table component", "button", "input", "landing page", "wireframe", "mockup", "ecommerce design", "free component", "pro component", "figma community", "dark mode", "mobile app design", "design resource"],
+  "contains": [
+    "1,619 components: 1,002 free and 670 Pro",
+    "categories: website, section, landing page, iOS, dashboard, ecommerce, chart, table, hero, sidebar and more",
+    "copy and paste any component in Figma, or insert with the Figma Component plugin",
+    "collections: buttons, input & forms, charts & tables, website sections, device mockups, iOS 15",
+    "UI kits from Untitled UI, iOS 15, Designership, macOS Browser and more",
+    "indexed by popularity: element, website, signup, section, dashboard, table, hero …",
+    "CC BY 4.0 license; made by Danny Postma",
+    "sections for Webflow components, Tailwind components and landing page inspiration"
+  ],
+  "formats": ["figma-file", "links"],
+  "stack": [],
+  "pricing": "freemium",
+  "license": "CC-BY-4.0",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}

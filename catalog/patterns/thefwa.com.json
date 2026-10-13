@@ -1,0 +1,10 @@
+{
+  "match": "/cases/{name}",
+  "render": true,
+  "scroll": { "max": 6 },
+  "urls_from": ["/"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "The FWA (favourite website awards): /cases/<slug> is one awarded site's case study (/cases/the-lantern-house, /cases/endurosat-space-service). No sitemap (/sitemap.xml and every variant 500; robots.txt has no Sitemap line). The served HTML is a shell; the rendered homepage redirects to /awards/page/1/ and lists the 20 current cases (2026-10-13). The rest of the archive is not linkable: /awards/page/<n> beyond 1 is a client-side-only route (the server 500s it to plain fetch and to Chrome, ?page=<n> is ignored — the same 20 cases come back), /classic-fwa renders empty and /about/hall-of-fame/ links 37 /profiles/<name> but only 3 /cases/<name>. /profiles/<name> are designer profiles. Sites are named after companies/projects, so tag_names false."
+}

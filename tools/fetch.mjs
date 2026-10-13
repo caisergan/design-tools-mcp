@@ -1,11 +1,14 @@
 #!/usr/bin/env bun
 // Bulk-download every machine-readable payload found by probe.mjs into catalog/corpus/.
-// Usage: bun tools/fetch.mjs [--llms] [--repos] [--registries] [--sitemaps] [--items=40] [--max-mb=3]
+// Usage: bun tools/fetch.mjs [--llms] [--repos] [--registries] [--sitemaps] [--items=40] [--max-mb=3] [--only=<id|domain|url>,…]
+// A repo's README is kept as README.md whatever its name upstream (tools/readme.mjs finds it).
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { FILE, saveText, loadJSON, pool, slug, repoParts, resolveItemBase } from "./lib.mjs";
 import { loadItems } from "./build.mjs";
 import { runSitemaps } from "./sitemaps.mjs";
+import { loadTree, githubClient } from "./repo-trees.mjs";
+import { findReadme, githubReadmeApi, symlinkTarget } from "./readme.mjs";
 
 const CONCURRENCY = Number(process.env.FETCH_CONCURRENCY || 12);
 const MAX_MB = Number((process.argv.find((a) => a.startsWith("--max-mb=")) || "").split("=")[1] || 3);
@@ -132,17 +135,35 @@ async function fetchLlms(item, dir) {
   return jobs.length > 0;
 }
 
-async function fetchRepo(item, dir) {
+/** One GET without writing anything → { status, text } (tools/readme.mjs tries the common casings with it). */
+async function readText(url) {
+  try {
+    const res = await fetch(url, { redirect: "follow", headers: { "user-agent": UA }, signal: AbortSignal.timeout(20000) });
+    return { status: res.status, text: res.ok ? await res.text() : (await res.body?.cancel().catch(() => {}), "") };
+  } catch {
+    return { status: 0, text: "" };
+  }
+}
+
+/** A repo's README (the url the probe found, else tools/readme.mjs findReadme) → README.md, and its SKILL.md. */
+async function fetchRepo(item, dir, api) {
   const { owner, repo } = repoParts(item.url);
   const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`;
+  let readme = item.probe?.readme?.url || null;
+  if (!readme) {
+    const found = await findReadme({ owner, repo, tree: loadTree(item), api, get: readText });
+    readme = found.path ? `${raw}/${found.path}` : null;
+  }
   let got = false;
-  for (const f of ["README.md", "SKILL.md"]) {
-    const r = await download(`${raw}/${f}`, join(dir, f));
-    if (r.ok) {
-      record(item, "repo", join(dir, f), r.bytes, (/^#\s+(.+)$/m.exec(r.text) || [])[1] || "");
-      got = true;
-      if (f === "SKILL.md") break; // skill file is the authoritative one
-    }
+  for (let [f, url] of [...(readme ? [["README.md", readme]] : []), ["SKILL.md", `${raw}/SKILL.md`]]) {
+    let r = await download(url, join(dir, f));
+    if (!r.ok) continue;
+    const link = symlinkTarget(url.slice(raw.length + 1), r.text); // a git symlink: its target
+    if (link && !(r = await download((url = `${raw}/${link}`), join(dir, f))).ok) continue;
+    const upstream = url.slice(raw.length + 1);
+    const title = (/^#\s+(.+)$/m.exec(r.text) || [])[1] || "";
+    record(item, "repo", join(dir, f), r.bytes, upstream === f ? title : [title, `(upstream: ${upstream})`].filter(Boolean).join(" "));
+    got = true;
   }
   return got;
 }
@@ -205,7 +226,7 @@ if (import.meta.main) {
   if (want("sitemaps")) await runSitemaps({ only, refresh: flag("refresh") });
   const items = loadItems();
   const targets = items.filter(
-    (i) => i.probe && Object.keys(i.probe).length > 0 && (!only || only.includes(i.domain) || only.includes(i.url)),
+    (i) => i.probe && Object.keys(i.probe).length > 0 && (!only || only.includes(i.id) || only.includes(i.domain) || only.includes(i.url)),
   );
   console.log(
     `corpus: ${targets.length} entries with endpoints${only ? ` (filtered to ${only.join(", ")})` : ""} · max ${MAX_MB}MB/file · ${MAX_ITEMS} registry items`,
@@ -213,6 +234,7 @@ if (import.meta.main) {
 
   let done = 0;
   const stats = { llms: 0, repo: 0, registry: 0 };
+  const api = githubReadmeApi(githubClient()); // a repo the probe found no README for (GITHUB_TOKEN from the environment)
   await pool(targets, CONCURRENCY, async (item) => {
     const dir =
       item.kind === "repo"
@@ -221,7 +243,7 @@ if (import.meta.main) {
     if (want("llms") && (item.probe.llms || item.probe.llms_full)) if (await fetchLlms(item, dir)) stats.llms++;
     if (want("registries") && (item.probe.registry || item.probe.registry_index || item.probe.registry_root))
       if (await fetchRegistry(item, dir)) stats.registry++;
-    if (want("repos") && item.kind === "repo") if (await fetchRepo(item, dir)) stats.repo++;
+    if (want("repos") && item.kind === "repo") if (await fetchRepo(item, dir, api)) stats.repo++;
     if (++done % 20 === 0) console.error(`  ${done}/${targets.length}`);
   });
 

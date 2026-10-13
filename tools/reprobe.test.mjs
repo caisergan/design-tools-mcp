@@ -167,7 +167,8 @@ test("prune: a check without an answer on a host that answers keeps the previous
   const v = await verdict(repo, deps);
   expect(v).toMatchObject({ reachable: true, how: "repo:README.md", kept: true });
   expect(v.detail).toContain("no answer from https://raw.githubusercontent.com/o/r/HEAD/README.md");
-  expect(await verdict({ ...repo, reach: undefined }, deps)).toMatchObject({ reachable: false, reason: "repo-gone" });
+  // the repo page answers: the repo exists, so no README is no-endpoint, not repo-gone (brief 27)
+  expect(await verdict({ ...repo, reach: undefined }, deps)).toMatchObject({ reachable: false, reason: "no-endpoint" });
   const gone = fakeWeb({}, { "https://gone.example": { status: 0, error: "timeout" } });
   const site = { id: "gone", url: "https://gone.example", domain: "gone.example", kind: "site", reach: { ok: true, how: "llms.txt" } };
   expect(await verdict(site, { hosts: new Map(), get: sweepFetcher({ hosts: new Map(), fetcher: gone.fetcher() }) })).toMatchObject({ reachable: false, reason: "dead" });
