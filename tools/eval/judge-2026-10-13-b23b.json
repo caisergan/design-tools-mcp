@@ -350,5 +350,13 @@
     "reason": "A profile card component reference, matches card component query.",
     "round": "b23b",
     "line": "Red Square Profile Card (refframe.com) · https://refframe.com/reference/red-square-profile-card"
+  },
+  {
+    "q": "heroui",
+    "id": "posts-design/heroui-v3-2026-03-21",
+    "grade": 1,
+    "reason": "A post about HeroUI v3, not HeroUI's own site, repo or docs.",
+    "round": "cap-5000",
+    "line": "Heroui V3 2026 03 21 (posts.design) · https://posts.design/heroui-v3-2026-03-21"
   }
 ]

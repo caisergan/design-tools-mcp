@@ -1065,7 +1065,8 @@ Built by cheaper agents from the briefs in `briefs/phase-6/` (reports in `briefs
   each fetched (all 200; volt.primevue.org only slow); framer.com maps the template marketplace (12,543 → capped 3,000).
   Items 156,196 → **215,373**, entries with items 504 → 589; index 35.9 → **45.0 MB** — over the 40 MB budget (decision 10)
   → brief 25 (index **24.0 MB** + a 5.5 MB descriptions side file read lazily, report `reports/25.md`); `loadIndex()`
-  ~320 ms, RSS 374 MB. unsection.com / posts.design stay at 3,000.
+  ~320 ms, RSS 374 MB. After brief 25 the coordinator raised unsection.com (5,287 section pages, 78 % with an element) and
+  posts.design (3,544) to 5,000: items 215,373 → 217,917, index 24.3 MB.
 - **23b integration fixes:** b5's `github.com` skip made `list_pages` call all 581 repos "not a design resource" → a host's
   skip no longer applies to repo entries; the fonts-category test counts DaFont's 3,000 pages (Google Fonts #7).
   44 new judged-set hits graded blind (12 good · 27 partly · 5 wrong; `judge-2026-10-13-b23b.json`). Eval: headline

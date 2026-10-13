@@ -106,5 +106,6 @@ Still running: none. u21 closed (worktree removed, branch kept).
 
 2026-10-13: 23b integrated by the coordinator (branch `phase6/render-batches`: six batch merges, sitemaps report, list_pages repo-skip fix, fonts test, 44 hits judged blind) → main 3c3aea6. All six r23 agents closed. Index 45.0 MB → brief 25.
 2026-10-13: briefs 25 (index budget) and 26 (6.7 re-probe + catalog junk) launched in parallel, both Claude Code Opus 5.5 high.
-| u25 | 25 search index ≤ 36 MB (lazy descriptions + cheapest exact encodings), answers byte-identical | `phase6/index-budget` | — | 2026-10-13 | — |
+| u25 | 25 search index ≤ 36 MB (lazy descriptions + cheapest exact encodings), answers byte-identical | `phase6/index-budget` @ 91caaa9 | 45.0 → 24.0 MB (schema 7: descriptions side file, digit-string postings, derived urls/install urls/names); 532 answers byte-identical (+ coordinator: 900 random answers identical), eval identical; 374 tests | 2026-10-13 | 2026-10-13 (merged d45caed; closed) |
 | u26 | 26 re-probe (endpoints + previews), prune --apply, baseline table, 6.7 checks, gaps queue, catalog junk | `phase6/reprobe` | — | 2026-10-13 | — |
+2026-10-13: after 25, coordinator raised unsection.com and posts.design max_items 3,000 → 5,000 (items 217,917, index 24.3 MB, eval unchanged; 1 new hit graded blind).
