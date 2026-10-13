@@ -280,6 +280,37 @@ test("createFetcher: paced per host, robots read once, a host stopped after 3× 
   expect((await f.request("https://b.dev/x")).status).toBe(200); // another host is not affected
 });
 
+test("createFetcher inflight: two requests of a host open at once, starts still ≥ interval apart", async () => {
+  let clock = 0;
+  let open = 0;
+  let most = 0;
+  const starts = [];
+  const answers = [];
+  const f = createFetcher({
+    inflight: 2,
+    now: () => clock,
+    wait: async (ms) => {
+      clock += ms;
+    },
+    get: async (url) => {
+      starts.push(clock);
+      most = Math.max(most, ++open);
+      await new Promise((r) => answers.push(r)); // answered by the test, after the starts
+      open--;
+      return { status: 200, type: "application/json", finalUrl: url, title: "" };
+    },
+  });
+  const all = [1, 2, 3, 4].map((n) => f.request(`https://a.dev/r/${n}.json`));
+  for (let k = 0; k < 4; k++) {
+    while (answers.length <= k) await new Promise((r) => setTimeout(r, 1));
+    if (k >= 1) answers[k - 1]();
+  }
+  answers[3]();
+  expect((await Promise.all(all)).map((r) => r.status)).toEqual([200, 200, 200, 200]);
+  expect(most).toBe(2);
+  for (let k = 1; k < starts.length; k++) expect(starts[k] - starts[k - 1]).toBeGreaterThanOrEqual(500);
+});
+
 test("createFetcher: an unreadable robots.txt stops the host; an html or 404 robots.txt allows everything", async () => {
   const mk = (robots) =>
     createFetcher({ wait: async () => {}, get: async (url) => (url.endsWith("/robots.txt") ? robots : { status: 200, type: "text/html", finalUrl: url, title: "" }) });

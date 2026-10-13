@@ -81,6 +81,8 @@ async function verifyDomain({ domain, base, names }, fetcher, { force = false, l
   const t = performance.now();
   const robots = todo.length ? await scope.allowed(`${base}/${encodeURIComponent(todo[0])}.json`) : true;
   let unfinished = 0;
+  // a checkpoint every 250 answers: a run stopped half-way through a big registry (shadcn.io: 7.8k) resumes from it
+  const checkpoint = () => saveJSON(file, { checked_at: new Date().toISOString(), base, results, stats: { names: names.length, partial: true } });
   if (robots === true) {
     let done = 0;
     await Promise.all(
@@ -88,7 +90,10 @@ async function verifyDomain({ domain, base, names }, fetcher, { force = false, l
         const v = accessVerdict(await scope.request(`${base}/${encodeURIComponent(n)}.json`));
         if (v) results[n] = v;
         else unfinished++;
-        if (++done % 250 === 0) console.error(`  ${domain}: ${done}/${todo.length}`);
+        if (++done % 250 === 0) {
+          console.error(`  ${domain}: ${done}/${todo.length}`);
+          checkpoint();
+        }
       }),
     );
   } else unfinished = todo.length;
@@ -121,6 +126,6 @@ if (import.meta.main) {
     }
     regs = regs.filter((r) => want.has(r.domain));
   }
-  const fetcher = createFetcher();
+  const fetcher = createFetcher({ inflight: 2 }); // ≤ 2 starts per second per host, 2 open at once (shadcn.io answers in ~2 s)
   await pool(regs, 4, (r) => verifyDomain(r, fetcher, { force, label: allCode ? "code" : "gated" }));
 }
