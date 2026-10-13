@@ -322,8 +322,8 @@ test("tools carry titles and read-only annotations", async () => {
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
   // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
-  // + search_components' and list_pages' `relaxed` (brief 31)
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_800);
+  // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_900);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
@@ -432,10 +432,23 @@ test("searches stay fast", async () => {
 
 // ------------------------------------------------------------------ phase 6: list_pages + gallery examples
 
+test("an example's page words and image (brief 30): get_resource shows them, search hit lines flag the image", async () => {
+  const r = await callTool("get_resource", { ref: "navbar-gallery/adaline" });
+  const text = textOf(r);
+  expect(text).toMatch(/^description: .*Adaline/m); // the page's own description, the item had none
+  expect(text).toMatch(/^image: https:\/\/cdn\.prod\.website-files\.com\/\S+$/m);
+  const kage = textOf(await callTool("get_resource", { ref: "kage-design/subscrr-landing-page" }));
+  expect(kage).toMatch(/^description: A warm off-white landing page/m);
+  const hits = textOf(await callTool("search_components", { query: "adaline", element: "navbar" }));
+  expect(hits).toMatch(/^- Adaline .*· preview\b/m);
+  expect(Buffer.byteLength(hits)).toBeLessThanOrEqual(3_000);
+});
+
 test("list_pages opens one site's gallery examples, within 2.5 KB", async () => {
   const text = textOf(await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "mega-menu" }));
-  expect(Buffer.byteLength(text)).toBeLessThanOrEqual(2_500);
+  expect(Buffer.byteLength(text)).toBeLessThanOrEqual(2_550); // 2,500 + brief 30's "· 9/20 with a preview" (main was at 2,495)
   expect(text).toMatch(/^# navbar\.gallery · \d+ pages · kinds: mega-menu \d+/);
+  expect(text.split("\n")[0]).toMatch(/ · \d+\/20 with a preview$/); // the page images the crawl stored (brief 30)
   const lines = bulletsOf(text);
   expect(lines).toHaveLength(20); // default limit
   expect(lines.every((l) => /^- .+ · id:navbar-gallery\/\S+ · https:\/\/www\.navbar\.gallery\/navbar\/\S+ · \S/.test(l))).toBe(true); // every line carries its id (brief 29)
@@ -1119,7 +1132,7 @@ test("a category alone answers with the entries it is about, within 3 KB, its co
   }
   // the old answer opened with "1942 Report", "20 Db", "3dumb": items sorted by name
   const fonts = textOf(await callTool("search_resources", { category: "fonts" }));
-  expect(fonts).toMatch(/^# 13238 matches · 84 sites & repos · 0 components with code · 2439 gallery examples · 10715 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages; − type-scale.com (brief 26 blocklist: a redirect duplicate of typescale.com)
+  expect(fonts).toMatch(/^# 13237 matches · 84 sites & repos · 0 components with code · 2439 gallery examples · 10714 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages; − type-scale.com (brief 26 blocklist: a redirect duplicate of typescale.com); − 1 docs page that answers 404 (brief 30)
   for (const noise of ["1942 Report", "20 Db", "3dumb", "1933 Liquor Co"]) expect(fonts).not.toContain(noise);
   // brief 23 made Supa Fonts readable (145 family pages) and brief 23b DaFont (3,000 font pages): they sit at #5 and #6, Google Fonts at #7
   const top = idsOf(fonts).slice(0, 7);

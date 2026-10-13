@@ -1,0 +1,1910 @@
+[
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/fur-pelt",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL fur background effect",
+    "line": "Fur Pelt (originkit.dev) — A WebGL fur background of lit strands clumped into tufts that catch the light, flow across the frame, and swirl into a cowlick under the cursor. · https://www.originkit.dev/components/fur-pelt → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/error9",
+    "element": "404",
+    "grade": 1,
+    "reason": "404 page block",
+    "line": "Error9 (beste.dev) — Left-aligned 404 for documentation and marketing sites: the requested path is shown struck through in monospace above a did-you-mean box linking to the closest matching page. · https://beste.dev/block/error9 → tagged: 404 / error page"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/swiggy-2025-countdown-pizza-animation",
+    "element": "card",
+    "grade": 0,
+    "reason": "Animation of placeholder and promo; card not main subject",
+    "line": "Swiggy 2025 Countdown Pizza Animation (60fps.design) — An auto-cycling search placeholder and bottom promo card transition on a food delivery home screen. Recorded from Swiggy on iOS, broken down frame by frame. · https://60fps.design/shots/swiggy-2025-countdown-pizza-animation → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "componentry-fun/liquid-chrome",
+    "element": "3d",
+    "grade": 0,
+    "reason": "Liquid metal shader background, not a 3D element",
+    "line": "Liquid Chrome (componentry.fun) — Premium fluid liquid metal shader background effect. · https://componentry.fun/docs/components/liquid-chrome → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "vantaui-com/quote-rail",
+    "element": "carousel",
+    "grade": 1,
+    "reason": "Carousel of customer quotes",
+    "line": "Quote Rail (vantaui.com) — A sleek carousel for rotating customer quotes with brand context. · https://www.vantaui.com/explore/blocks/quote-rail → tagged: Carousel"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/event38",
+    "element": "form",
+    "grade": 1,
+    "reason": "Waitlist signup form",
+    "line": "Event38 (beste.dev) — Waitlist signup form with email capture, queue position display, and similar events opt-in checkbox. Perfect for sold-out events and high-demand tickets. · https://beste.dev/block/event38 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/fitness2",
+    "element": "card",
+    "grade": 1,
+    "reason": "Celebration card component",
+    "line": "Fitness2 (beste.dev) — Amber PR celebration card with a trophy icon, lift label, bold new weight, and an emerald delta pill. · https://beste.dev/piece/fitness2 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/health30",
+    "element": "card",
+    "grade": 1,
+    "reason": "Telemedicine visit card",
+    "line": "Health30 (beste.dev) — Upcoming telemedicine visit card with a provider byline, amber starts-in pill, and a sky Join button. · https://beste.dev/piece/health30 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "shuip-plvo-dev-docs/rhf-address-field",
+    "element": "input",
+    "grade": 1,
+    "reason": "Address input field with autocomplete",
+    "line": "rhf-address-field (shuip.plvo.dev) — Compound address input with Google Places autocomplete, integrated with React Hook Form via typed lens binding from @hookform/lenses. · https://shuip.plvo.dev/components/react-hook-form/address-field → tagged: Text input"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "bencho-dev/todo-tower",
+    "element": "list",
+    "grade": 1,
+    "reason": "To-do list component",
+    "line": "Todo Tower (bencho.dev) — A to-do list stacked like bricks under real physics: check one off or pull one out and the rest come down after it, and a card left hanging off the edge… · https://bencho.dev/blocks/todo-tower → tagged: List"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/indicator12",
+    "element": "badge",
+    "grade": 1,
+    "reason": "Stock status chip is a badge",
+    "line": "Indicator12 (beste.dev) — Stock status chip with a dot and auto-phrased copy across in-stock, low, out, and preorder states. · https://beste.dev/piece/indicator12 → tagged: Badge / tag"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/particlesphere",
+    "element": "3d",
+    "grade": 1,
+    "reason": "Interactive 3D particle sphere",
+    "line": "Particlesphere (originkit.dev) — Spin an interactive 3D sphere of thousands of glowing particles that scatter away from your cursor and. Built for Framer, React, and AI tools through MCP. · https://www.originkit.dev/components/particlesphere → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/chatgpt-plus-get-started-value-prop-story-interaction",
+    "element": "chat",
+    "grade": 0,
+    "reason": "Onboarding showcase, not a chat UI",
+    "line": "Chatgpt Plus Get Started Value Prop Story Interaction (60fps.design) — A multi-step ChatGPT Plus onboarding showcase featuring smooth slide transitions and ambient 3D visuals. Recorded from ChatGPT on iOS. · https://60fps.design/shots/chatgpt-plus-get-started-value-prop-story-interaction → tagged: Chat"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/shuteye-sleep-demo-recordings-and-patterns-tip-overlay",
+    "element": "stats",
+    "grade": 0,
+    "reason": "Tip overlay is subject, not stats",
+    "line": "Shuteye Sleep Demo Recordings And Patterns Tip Overlay (60fps.design) — A persistent floating tip overlay anchored above the bottom tab bar remains fixed as the user scrolls through sleep statistics. Recorded from ShutEye on iOS. · https://60fps.design/shots/shuteye-sleep-demo-recordings-and-patterns-tip-overlay → tagged: Stats / KPIs"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "devl-dev/mini-calendars",
+    "element": "calendar",
+    "grade": 1,
+    "reason": "Compact inline calendar",
+    "line": "Mini (devl.dev) — Compact inline calendar with event dots under days. · https://devl.dev/c/calendars/mini → tagged: Calendar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/onboarding36",
+    "element": "calendar",
+    "grade": 0,
+    "reason": "Agenda list, not a calendar",
+    "line": "Onboarding36 (beste.dev) — A first-day agenda held in one bordered panel, with timestamped hairline rows naming what happens, who is needed, how long it takes, and which parts are optional. · https://beste.dev/block/onboarding36 → tagged: Calendar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "devl-dev/contact-sales-pricing",
+    "element": "card",
+    "grade": 1,
+    "reason": "Enterprise contact card",
+    "line": "Contact Sales (devl.dev) — Enterprise card with embedded contact form. · https://devl.dev/c/pricing/contact-sales → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "saaslandingpage-com/livechat",
+    "element": "chat",
+    "grade": 0,
+    "reason": "Product is chat software; page is landing page",
+    "line": "Livechat (saaslandingpage.com) — LiveChat is an integrated chat and help desk platform that lets companies of all sizes chat with their visitors and customers. The solution embeds into · https://saaslandingpage.com/livechat → tagged: Chat"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/gateway-flow",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL animated background",
+    "line": "Gateway Flow (originkit.dev) — An animated WebGL background of curved bezier rails funneling into a center point, each carrying a dot that travels inward and restarts. · https://www.originkit.dev/components/gateway-flow → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/search18",
+    "element": "dropdown",
+    "grade": 1,
+    "reason": "Search suggestions dropdown",
+    "line": "Search18 (beste.dev) — Ecommerce suggestions dropdown with a product thumbnail, name, and trailing price column. · https://beste.dev/piece/search18 → tagged: Dropdown menu"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/portfolio61",
+    "element": "accordion",
+    "grade": 1,
+    "reason": "Accordion FAQ section",
+    "line": "Portfolio61 (beste.dev) — Expandable accordion FAQ section with collapsible question-and-answer cards. Perfect for freelancers and consultants displaying project timeline, payment, and support questions. · https://beste.dev/block/portfolio61 → tagged: Accordion"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "www-cult-ui-com/gradient-heading",
+    "element": "text-effect",
+    "grade": 1,
+    "reason": "Gradient text heading effect",
+    "line": "Gradient Heading (cult-ui.com) — Gradient text heading for React and shadcn/ui with CVA variants for color, size, and weight, plus asChild, for hero headlines. · https://www.cult-ui.com/docs/components/gradient-heading → tagged: Text effect"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "pro-reactbits-dev/comparison",
+    "element": "features",
+    "grade": 0,
+    "reason": "Comparison block, not a features section",
+    "line": "Comparison (pro.reactbits.dev) — Feature, pricing and competitor comparisons · https://pro.reactbits.dev/docs/blocks/comparison → tagged: Features"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/supersonic-achievements-gyroscope",
+    "element": "card",
+    "grade": 1,
+    "reason": "Achievement card is central subject",
+    "line": "Supersonic Achievements Gyroscope (60fps.design) — An achievement card expands into a detailed modal featuring a gyroscope-controlled 3D parallax tilt effect. Recorded from Supersonic on iOS. · https://60fps.design/shots/supersonic-achievements-gyroscope → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/search11",
+    "element": "popover",
+    "grade": 1,
+    "reason": "Search popover",
+    "line": "Search11 (beste.dev) — Search popover mid-query with a spinner in the input and three shimmering skeleton rows. · https://beste.dev/piece/search11 → tagged: Popover"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/duolingo-mini-match-complete-circular-path-animation",
+    "element": "progress",
+    "grade": 1,
+    "reason": "Circular progress tracker",
+    "line": "Duolingo Mini Match Complete Circular Path Animation (60fps.design) — A gamified circular progress tracker that draws a path, ticks up a central counter, and pops stars into place sequentially. Recorded from Duolingo on iOS. · https://60fps.design/shots/duolingo-mini-match-complete-circular-path-animation → tagged: Progress"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "aura-build/financial-market-48",
+    "element": "dashboard",
+    "grade": 1,
+    "reason": "Dashboard template",
+    "line": "Financial Market 48 (aura.build) — A professional research and market intelligence dashboard template for financial institutions, featuring real-time signals, technical analysis, and macro commentary. · https://aura.build/s/financial-market-48 → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "a-fresh-website/prose",
+    "element": "modal",
+    "grade": 1,
+    "reason": "Discount popup modal",
+    "line": "Prose (a-fresh.website) — Discount popup design example from Prose’s site. Learn how smart popup UX boosts engagement and sales. · https://www.a-fresh.website/popups/prose → tagged: Modal / dialog"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "colorlib-com/colorlib-regform-36",
+    "element": "form",
+    "grade": 1,
+    "reason": "Registration form template",
+    "line": "Colorlib Regform 36 (colorlib.com) — The best free advanced registration form template that helps you gather a lot of additional user information conveniently. · https://colorlib.com/wp/template/colorlib-regform-36 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "componentry-fun/liquid-chrome",
+    "element": "background",
+    "grade": 1,
+    "reason": "Shader background effect",
+    "line": "Liquid Chrome (componentry.fun) — Premium fluid liquid metal shader background effect. · https://componentry.fun/docs/components/liquid-chrome → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/pixel-arc",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background component",
+    "line": "Pixel Arc (originkit.dev) — A WebGL background component that lights a grid of square pixels along a curved arc, animated by crossing waves and a glow that follows the cursor. · https://www.originkit.dev/components/pixel-arc → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "tanstack-com/123-active-donut-metric",
+    "element": "button",
+    "grade": 0,
+    "reason": "Donut chart; button only mentioned",
+    "line": "123 Active Donut Metric (tanstack.com) — Keep one browser share selected across pointer and button input while its wedge, detached ring, center value, and legend state move together. · https://tanstack.com/charts/catalog/charts/123-active-donut-metric → tagged: Button"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-watermelon-sh/auth-10",
+    "element": "form",
+    "grade": 1,
+    "reason": "Login page form block",
+    "line": "Auth 10 (ui.watermelon.sh) — Login Page 10 is a free React login page block built with Tailwind CSS. Preview it live, copy the code, or install it with the shadcn CLI. Made for sign in, sign up, and password reset screens. · https://ui.watermelon.sh/block/auth-10 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/usecase62",
+    "element": "card",
+    "grade": 1,
+    "reason": "Route cards block",
+    "line": "Usecase62 (beste.dev) — Three route cards ordered from slowest to quickest, each one a whole link with a pace label, a serif title, a paragraph and a dotted pair of details; the middle route inverts to ink to mark the usual choice. · https://beste.dev/block/usecase62 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "tanstack-com/123-active-donut-metric",
+    "element": "input",
+    "grade": 0,
+    "reason": "Donut chart, no text input",
+    "line": "123 Active Donut Metric (tanstack.com) — Keep one browser share selected across pointer and button input while its wedge, detached ring, center value, and legend state move together. · https://tanstack.com/charts/catalog/charts/123-active-donut-metric → tagged: Text input"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "mantine-dev/schema-validation",
+    "element": "form",
+    "grade": 1,
+    "reason": "Form schema validation docs",
+    "line": "Schema Validation (mantine.dev) — use-form schema based validation with zod, yup, joi and superstruct · https://mantine.dev/form/schema-validation → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/not-boring-habits-reward-rage-click-interaction",
+    "element": "3d",
+    "grade": 1,
+    "reason": "Interactive 3D trophy",
+    "line": "Not Boring Habits Reward Rage Click Interaction (60fps.design) — A highly tactile 3D trophy reward that wiggles, rotates, and bursts with confetti when repeatedly tapped. Recorded from Not Boring on iOS. · https://60fps.design/shots/not-boring-habits-reward-rage-click-interaction → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/ecommerce38",
+    "element": "alert",
+    "grade": 0,
+    "reason": "Back-in-stock signup, not an alert callout",
+    "line": "Ecommerce38 (beste.dev) — Product availability alerts with email and SMS signup options. Displays waitlist counter to create urgency and social proof. Perfect for out-of-stock product pages and inventory waitlists. · https://beste.dev/block/ecommerce38 → tagged: Alert / callout"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/op-art",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL line background",
+    "line": "Op Art (beste.dev) — A live WebGL background of dense parallel lines in the spirit of Bridget Riley: they ripple in slow waves, swell from hairline to heavy across the field and bulge around the cursor or a wandering focus. Ink and paper col · https://beste.dev/component/op-art → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/saas97",
+    "element": "form",
+    "grade": 0,
+    "reason": "Sessions list card, not a form",
+    "line": "Saas97 (beste.dev) — Security settings card showing active login sessions with device icons, browser info, location, and sign-out controls. Perfect for account security settings pages. · https://beste.dev/block/saas97 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/editor38",
+    "element": "button",
+    "grade": 0,
+    "reason": "Code folding region, button is minor",
+    "line": "Editor38 (beste.dev) — Expanded open line, a collapsed region button with chevron and line count, and the closing line. · https://beste.dev/piece/editor38 → tagged: Button"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/voiskey-navigation",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Navigation bar component",
+    "line": "Voiskey Navigation (kage.design) — A compact black navigation bar establishes the brand, keeps primary links sparse, and makes the desktop download action prominent. · https://kage.design/component/voiskey-navigation → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/isometric38",
+    "element": "loader",
+    "grade": 0,
+    "reason": "Washing machine illustration, not a loader",
+    "line": "Isometric38 (beste.dev) — A front loading washing machine on a low plinth. Behind the thick glass door the drum turns, lifting laundry in the accent color up its side and letting it tumble back down through the suds. · https://beste.dev/piece/isometric38 → tagged: Loader"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/editor50",
+    "element": "card",
+    "grade": 1,
+    "reason": "Picker card with skeleton",
+    "line": "Editor50 (beste.dev) — One card from a block picker. Its preview loads behind a sweeping skeleton while the title and description sit ready underneath, the way a picker fills a grid. · https://beste.dev/piece/editor50 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/terminal6",
+    "element": "list",
+    "grade": 1,
+    "reason": "Stacked task list",
+    "line": "Terminal6 (beste.dev) — Stacked task list with done, running, and pending status markers. · https://beste.dev/piece/terminal6 → tagged: List"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "html5up-net/highlights",
+    "element": "pagination",
+    "grade": 0,
+    "reason": "Single-page template, no pagination subject",
+    "line": "Highlights (html5up.net) — Just a fun little single pager I whipped up to test out my new scroll events plugin (github.com/n33/jquery.scrollex). Clean, simple, fully responsive, and loaded with all the usual pre-styled elements. Enjoy :) · https://html5up.net/highlights → tagged: Pagination"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/currency-converter-keyboard-morph-interaction",
+    "element": "list",
+    "grade": 0,
+    "reason": "Keyboard-to-list transition; list not main subject",
+    "line": "Currency Converter Keyboard Morph Interaction (60fps.design) — A seamless transition between a currency converter keyboard and a favorites list view using elegant spring-based sliding and layout morphing. · https://60fps.design/shots/currency-converter-keyboard-morph-interaction → tagged: List"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "cuedesign-space/scrollspy-line-navigation",
+    "element": "sidebar",
+    "grade": 0,
+    "reason": "Scrollspy indicator nav, not a sidebar",
+    "line": "Scrollspy Line Navigation (kit.cuedesign.space) — A fixed left-side nav of expanding line indicators that track scroll position and trigger custom eased smooth-scrolling to blog sections. · https://kit.cuedesign.space/components/scrollspy-line-navigation → tagged: Sidebar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/sudoku-level-picker-interaction",
+    "element": "accordion",
+    "grade": 1,
+    "reason": "Accordion-style level selector",
+    "line": "Sudoku Level Picker Interaction (60fps.design) — An accordion-style level selector where tapping an option smoothly expands its height to reveal details while collapsing the previously selected option. · https://60fps.design/shots/sudoku-level-picker-interaction → tagged: Accordion"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/portfolio61",
+    "element": "faq",
+    "grade": 1,
+    "reason": "FAQ section",
+    "line": "Portfolio61 (beste.dev) — Expandable accordion FAQ section with collapsible question-and-answer cards. Perfect for freelancers and consultants displaying project timeline, payment, and support questions. · https://beste.dev/block/portfolio61 → tagged: FAQ"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/showcase15",
+    "element": "card",
+    "grade": 1,
+    "reason": "Browser-chrome card showcase",
+    "line": "Showcase15 (beste.dev) — Browser-chrome card pairing a syntax-highlighted code editor with a live activity feed — pulsing status dot, color-coded events, and an open-log footer. Every label is editable; no media props required. · https://beste.dev/block/showcase15 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "pro-reactbits-dev/comparison",
+    "element": "pricing",
+    "grade": 0,
+    "reason": "General comparison block, not a pricing table",
+    "line": "Comparison (pro.reactbits.dev) — Feature, pricing and competitor comparisons · https://pro.reactbits.dev/docs/blocks/comparison → tagged: Pricing"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "a-fresh-website/abel",
+    "element": "modal",
+    "grade": 1,
+    "reason": "Discount popup modal",
+    "line": "Abel (a-fresh.website) — Discount popup design example from Pinn’s site. Learn how smart popup UX boosts engagement and sales. · https://www.a-fresh.website/popups/abel → tagged: Modal / dialog"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/supersonic-achievements-gyroscope",
+    "element": "modal",
+    "grade": 1,
+    "reason": "Card expands into detailed modal",
+    "line": "Supersonic Achievements Gyroscope (60fps.design) — An achievement card expands into a detailed modal featuring a gyroscope-controlled 3D parallax tilt effect. Recorded from Supersonic on iOS. · https://60fps.design/shots/supersonic-achievements-gyroscope → tagged: Modal / dialog"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "gettemplate-app/feedback",
+    "element": "testimonials",
+    "grade": 0,
+    "reason": "Submission form, not testimonials display",
+    "line": "Feedback (gettemplate.app) — Copy-paste Feedback / Testimonial Submission Form built with React and Tailwind CSS. Live preview, theme customization, and production-ready marketing form code for Next.js. · https://gettemplate.app/forms/feedback → tagged: Testimonials"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/automation16",
+    "element": "card",
+    "grade": 1,
+    "reason": "HTTP request card",
+    "line": "Automation16 (beste.dev) — Custom HTTP request card with a method pill, the endpoint URL, and a short list of request headers. · https://beste.dev/piece/automation16 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/ecommerce40",
+    "element": "card",
+    "grade": 0,
+    "reason": "Gift card means product, not UI card",
+    "line": "Ecommerce40 (beste.dev) — Gift card management interface with balance lookup, transaction history display, and quick reload functionality. Perfect for gift card landing pages and customer service portals. · https://beste.dev/block/ecommerce40 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/chatgpt-plus-get-started-value-prop-story-interaction",
+    "element": "stepper",
+    "grade": 0,
+    "reason": "Onboarding slides, not a stepper",
+    "line": "Chatgpt Plus Get Started Value Prop Story Interaction (60fps.design) — A multi-step ChatGPT Plus onboarding showcase featuring smooth slide transitions and ambient 3D visuals. Recorded from ChatGPT on iOS. · https://60fps.design/shots/chatgpt-plus-get-started-value-prop-story-interaction → tagged: Stepper"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "gettemplate-app/feedback",
+    "element": "form",
+    "grade": 1,
+    "reason": "Feedback submission form",
+    "line": "Feedback (gettemplate.app) — Copy-paste Feedback / Testimonial Submission Form built with React and Tailwind CSS. Live preview, theme customization, and production-ready marketing form code for Next.js. · https://gettemplate.app/forms/feedback → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/legal49",
+    "element": "alert",
+    "grade": 1,
+    "reason": "Severity notices are callouts",
+    "line": "Legal49 (beste.dev) — Color-coded regulatory notices with info, warning, and critical severity levels. Each notice has a colored left border, icon, and detailed content. · https://beste.dev/block/legal49 → tagged: Alert / callout"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/die-with-feature-grid-3",
+    "element": "card",
+    "grade": 0,
+    "reason": "Feature section; card is minor visual",
+    "line": "Die With Feature Grid 3 (kage.design) — A reversed split layout explains connection and discovery beside a tilted rankings-style interface card, giving the abstract social feature a concrete visual anchor. · https://kage.design/component/die-with-feature-grid-3 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/workflow22",
+    "element": "banner",
+    "grade": 0,
+    "reason": "Live stats panel, not a banner",
+    "line": "Workflow22 (beste.dev) — Minimal live-ops banner: pulsing live dot, a big in-flight workflow counter, a 24-bar throughput strip, and a three-stat footer. · https://beste.dev/block/workflow22 → tagged: Banner"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "bencho-dev/aspect",
+    "element": "tabs",
+    "grade": 0,
+    "reason": "Image crop demo; segmented control minor",
+    "line": "Aspect (bencho.dev) — A picture and a segmented control that crops it to 4:3, 1:1 or 3:4, keeping the same area in every shape so it reads as a crop rather than a resize. · https://bencho.dev/blocks/aspect → tagged: Tabs"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/careers14",
+    "element": "team",
+    "grade": 1,
+    "reason": "Team member grid",
+    "line": "Careers14 (beste.dev) — Team member photo grid with names and roles. Square portrait layout for showcasing leadership and team composition. · https://beste.dev/block/careers14 → tagged: Team"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "aura-build/interactiv-neon-78",
+    "element": "form",
+    "grade": 1,
+    "reason": "Sign-up form template",
+    "line": "Interactiv Neon 78 (aura.build) — A high-fidelity neon glassmorphism sign-up form template designed for modern SaaS and application login experiences. · https://aura.build/s/interactiv-neon-78 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/narrative-gallery",
+    "element": "card",
+    "grade": 0,
+    "reason": "Gallery carousel section, cards are parts",
+    "line": "Narrative Gallery (kage.design) — A short editorial heading introduces a large central media card, with blurred neighboring cards signaling more content and a small carousel control making the showcase interactive. · https://kage.design/component/narrative-gallery → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/flower-expansion",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL animated background",
+    "line": "Flower Expansion (originkit.dev) — An animated WebGL background that opens a flower out of two counter-rotating spiral lattices, with control over petal count, edge softness, wobble and colo · https://www.originkit.dev/components/flower-expansion → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/saas97",
+    "element": "card",
+    "grade": 1,
+    "reason": "Security settings card",
+    "line": "Saas97 (beste.dev) — Security settings card showing active login sessions with device icons, browser info, location, and sign-out controls. Perfect for account security settings pages. · https://beste.dev/block/saas97 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/player-scrubber",
+    "element": "timeline",
+    "grade": 0,
+    "reason": "Media scrubber, not a chronological timeline",
+    "line": "Player Scrubber (beste.dev) — A media timeline for audio and video with its own play button and clock, so it plays on its own or follows a real media element: chapters drawn as separate segments with small gaps that open and swell under the pointer,  · https://beste.dev/component/player-scrubber → tagged: Timeline"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/labs-winszn-navigation",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Navigation header",
+    "line": "Labs Winszn Navigation (kage.design) — A restrained, wide navigation header that balances a compact brand lockup, widely spaced text links, and one high-contrast rounded call-to-action. Its generous whitespace and subtle geometric detail make the navigation f · https://kage.design/component/labs-winszn-navigation → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/showcase30",
+    "element": "card",
+    "grade": 1,
+    "reason": "Browser-chrome card showcase",
+    "line": "Showcase30 (beste.dev) — Browser-chrome card rendering a live spreadsheet — formula bar with cell reference, typed columns, status-toned cells, and a selected total cell with outline ring. Every label is editable; no media props required. · https://beste.dev/block/showcase30 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "zepa-design/featured7-grid",
+    "element": "features",
+    "grade": 1,
+    "reason": "Feature section",
+    "line": "Featured7 Grid (zepa.design) — A warm off-white feature section framed like a blueprint — full-bleed top and bottom rules crossed by two inset vertical rails, with a hairline crosshair sitting on each of the four intersections. A bordered pill badge w · https://zepa.design/components/featured7-grid → tagged: Features"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/halide-page-flip-onboarding",
+    "element": "3d",
+    "grade": 1,
+    "reason": "3D page-flip transition",
+    "line": "Halide Page Flip Onboarding (60fps.design) — A tactile 3D page-flip transition guiding users through an onboarding flow. The onboarding flow uses a realistic 3D page-flip transition to move between steps. · https://60fps.design/shots/halide-page-flip-onboarding → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "aura-build/hr-leadership-37",
+    "element": "dashboard",
+    "grade": 1,
+    "reason": "Community dashboard template",
+    "line": "Hr Leadership 37 (aura.build) — A clean, feature-rich community dashboard template designed for professional networks to manage memberships, task rewards, and peer interactions. · https://aura.build/s/hr-leadership-37 → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/cred-swipe-to-pay-interaction",
+    "element": "slider",
+    "grade": 0,
+    "reason": "Swipe-to-pay control, not a range slider",
+    "line": "Cred Swipe To Pay Interaction (60fps.design) — A swipe-to-pay slider expands a glowing green track before transitioning into an ambient payment success confirmation. Recorded from CRED on iOS. · https://60fps.design/shots/cred-swipe-to-pay-interaction → tagged: Range slider"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "shoogle-dev/text-flip",
+    "element": "text-effect",
+    "grade": 1,
+    "reason": "Text flip animation",
+    "line": "Text Flip (shoogle.dev) — Explore Flip Text, a React text animation that flips characters or words into view for a bold, dynamic reveal. Adjust timing, direction, and stagger effects for headings, announcements, and landing pages. Built with Reac · https://shoogle.dev/shadcn-components/text-flip → tagged: Text effect"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "astryx-atmeta-com/usegridfocus",
+    "element": "background",
+    "grade": 0,
+    "reason": "Keyboard grid focus hook, not background",
+    "line": "UseGridFocus (astryx.atmeta.com) — Manages keyboard navigation within a 2D grid following the WAI-ARIA grid pattern. Supports arrow keys for cell-to-cell navigation, Home/End for row boundaries, Ctrl+Home/Ctrl+End for grid boundaries, and Page Up/Down for · https://astryx.atmeta.com/components/useGridFocus → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/die-with-feature-grid-3",
+    "element": "features",
+    "grade": 1,
+    "reason": "Feature section split layout",
+    "line": "Die With Feature Grid 3 (kage.design) — A reversed split layout explains connection and discovery beside a tilted rankings-style interface card, giving the abstract social feature a concrete visual anchor. · https://kage.design/component/die-with-feature-grid-3 → tagged: Features"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/onboarding14",
+    "element": "card",
+    "grade": 1,
+    "reason": "Onboarding card",
+    "line": "Onboarding14 (beste.dev) — Combined onboarding card for creating a workspace with name and URL slug, plus a team invite section with email inputs. Perfect for SaaS apps that require team collaboration setup. · https://beste.dev/block/onboarding14 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/shuteye-sleep-demo-recordings-and-patterns-tip-overlay",
+    "element": "tabs",
+    "grade": 0,
+    "reason": "Tab bar only mentioned",
+    "line": "Shuteye Sleep Demo Recordings And Patterns Tip Overlay (60fps.design) — A persistent floating tip overlay anchored above the bottom tab bar remains fixed as the user scrolls through sleep statistics. Recorded from ShutEye on iOS. · https://60fps.design/shots/shuteye-sleep-demo-recordings-and-patterns-tip-overlay → tagged: Tabs"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "loading-ui-com/ring",
+    "element": "loader",
+    "grade": 1,
+    "reason": "Circular loader",
+    "line": "ring (loading-ui.com) — A circular indeterminate loader for inline actions, page transitions, and general pending states. · https://loading-ui.com/docs/components/ring → tagged: Loader"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/dropbox-brand-guidelines-menu-interaction",
+    "element": "button",
+    "grade": 0,
+    "reason": "Menu transition; close button minor",
+    "line": "Dropbox Brand Guidelines Menu Interaction (60fps.design) — Tapping the close button scales the active page content down into its corresponding tile within a vibrant brand navigation grid. · https://60fps.design/appsites/dropbox-brand-guidelines-menu-interaction → tagged: Button"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/sentry-landing-page",
+    "element": "background",
+    "grade": 0,
+    "reason": "Full landing page; background only a part",
+    "line": "Sentry (kage.design) — A deep purple-black starfield sets a space theme that carries through cartoon mascots and retro illustration, while a repeating two-tone headline pattern (white first line, hot-pink second line) gives every section the s · https://kage.design/designs/sentry-landing-page → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "creative-tim-com-twcomponents/widgets-04",
+    "element": "stats",
+    "grade": 1,
+    "reason": "Stats widgets with metrics",
+    "line": "Widgets 04 (creative-tim.com) — Stats widgets showcasing key metrics with icons and percentage changes. Clean layout perfect for analytics dashboards, admin panels, and business intelligence tools. · https://www.creative-tim.com/ui/block/widgets-04 → tagged: Stats / KPIs"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/crouton-pick-meal-type-menu",
+    "element": "dropdown",
+    "grade": 1,
+    "reason": "Context menu with submenus",
+    "line": "Crouton Pick Meal Type Menu (60fps.design) — An elegant iOS context menu that expands inline submenus and animates selected items into a meal planner list with smooth layout transitions. From Crouton. · https://60fps.design/shots/crouton-pick-meal-type-menu → tagged: Dropdown menu"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/wire-terrain",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL animated background",
+    "line": "Wire Terrain (originkit.dev) — An animated WebGL background that flies endlessly down a wireframe valley toward a banded horizon sun, with hidden-line ridges and pointer-steered camera. · https://www.originkit.dev/components/wire-terrain → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "saaslandingpage-com/amperos-about-us",
+    "element": "stats",
+    "grade": 0,
+    "reason": "About page; metrics minor part",
+    "line": "Amperos About Us (saaslandingpage.com) — Amperos’s About page highlights key operational metrics, details their mission to modernize healthcare revenue cycle management, introduces the leadership · https://saaslandingpage.com/amperos-about-us → tagged: Stats / KPIs"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/onboarding9",
+    "element": "stepper",
+    "grade": 1,
+    "reason": "Step wizard",
+    "line": "Onboarding9 (beste.dev) — Animated step wizard with square numbered indicators and content cards for each step. Perfect for product walkthroughs that guide users through key features. · https://beste.dev/block/onboarding9 → tagged: Stepper"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/duolingo-perfect-lesson",
+    "element": "card",
+    "grade": 1,
+    "reason": "Staggered card entrance animation",
+    "line": "Duolingo Perfect Lesson (60fps.design) — Staggered card entrance with playful mascot animations and confetti celebrating a perfect lesson. Recorded from Duolingo on iOS, broken down frame by frame. · https://60fps.design/shots/duolingo-perfect-lesson → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/legal28",
+    "element": "card",
+    "grade": 1,
+    "reason": "Terms acceptance card",
+    "line": "Legal28 (beste.dev) — Formal terms and conditions acceptance card with individual checkboxes for each agreement. Shows required vs optional consents, links to full documents, and a submit button. Ideal for sign-up flows. · https://beste.dev/block/legal28 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "reelfolio-io/looporbit06template",
+    "element": "card",
+    "grade": 0,
+    "reason": "Video loop template, not a UI card",
+    "line": "LoopOrbit06Template (reelfolio.io) — Cards orbit the camera, always turned toward it. Render the Orbit 06 loop with one API call: settings, defaults and a ready-to-send request body. · https://reelfolio.io/docs/templates/LoopOrbit06Template → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/apple-find-my-replace-battery-animation",
+    "element": "3d",
+    "grade": 1,
+    "reason": "3D exploded-view animation",
+    "line": "Apple Find My Replace Battery Animation (60fps.design) — A looping 3D exploded-view instruction animation guiding users on how to replace an AirTag battery. Recorded from Find My on iOS, broken down frame by frame. · https://60fps.design/shots/apple-find-my-replace-battery-animation → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "gettemplate-app/return-refund-request",
+    "element": "form",
+    "grade": 1,
+    "reason": "Refund request form",
+    "line": "Return Refund Request (gettemplate.app) — Copy-paste Return / Refund Request Form built with React and Tailwind CSS. Live preview, theme customization, and production-ready e-commerce form code for Next.js. · https://gettemplate.app/forms/return-refund-request → tagged: Form"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/data-strings",
+    "element": "background",
+    "grade": 1,
+    "reason": "Canvas background",
+    "line": "Data Strings (originkit.dev) — A generative canvas background of hundreds of bezier strands that animate in from a shared origin, glow where they overlap, and recoil from the cursor. · https://www.originkit.dev/components/data-strings → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "devl-dev/revenue-area-charts",
+    "element": "chart",
+    "grade": 1,
+    "reason": "Stacked area chart",
+    "line": "Revenue Area (devl.dev) — Stacked area chart with legend toggles and hover crosshair. · https://devl.dev/c/charts/revenue-area → tagged: Chart"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "componentry-fun/case-study-flip-stack",
+    "element": "card",
+    "grade": 1,
+    "reason": "Case study cards",
+    "line": "Case Study Flip Stack (componentry.fun) — Editorial case study cards that fold upward on scroll to reveal the next story. · https://componentry.fun/docs/components/case-study-flip-stack → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-unlumen-com-components/questionnaire",
+    "element": "stepper",
+    "grade": 1,
+    "reason": "Multi-step questionnaire with checkpoints",
+    "line": "Questionnaire (ui.unlumen.com) — A motion-enhanced multi-step questionnaire with animated checkpoints, direction-aware blur transitions, validation, and keyboard shortcuts. · https://ui.unlumen.com/components/questionnaire → tagged: Stepper"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/toolbar9",
+    "element": "button",
+    "grade": 1,
+    "reason": "Two-button undo/redo toolbar",
+    "line": "Toolbar9 (beste.dev) — Two-button undo / redo toolbar. Buttons fade when their action is unavailable. · https://beste.dev/piece/toolbar9 → tagged: Button"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/frigade-assist-api-navigation",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Site navigation header",
+    "line": "Frigade Assist Api Navigation (kage.design) — A compact two-tier site header pairs a full-width announcement strip with a clean, centered navigation row. The component works through restrained spacing, clear hierarchy, and a strongly contrasting primary CTA that rem · https://kage.design/component/frigade-assist-api-navigation → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/art-of-fauna-image-text-flip-animation",
+    "element": "3d",
+    "grade": 1,
+    "reason": "3D flip animation",
+    "line": "Art Of Fauna Image Text Flip Animation (60fps.design) — A staggered 3D horizontal flip animation that transitions an illustration into readable text blocks. Recorded from Art of Fauna on iOS. · https://60fps.design/shots/art-of-fauna-image-text-flip-animation → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/location2",
+    "element": "map",
+    "grade": 1,
+    "reason": "Street map panel",
+    "line": "Location2 (beste.dev) — Compact street-map panel with city blocks, a park, a dotted walking route, and a tone marker pin, captioned by a place name and address line. · https://beste.dev/piece/location2 → tagged: Map"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "devl-dev/undo-toasts",
+    "element": "toast",
+    "grade": 1,
+    "reason": "Snackbar toast with undo",
+    "line": "Undo (devl.dev) — Snackbar with undo action and timer. · https://devl.dev/c/toasts/undo → tagged: Toast / notification"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/travel6",
+    "element": "card",
+    "grade": 1,
+    "reason": "Destination card grid",
+    "line": "Travel6 (beste.dev) — Responsive card grid showcasing destinations with images, ratings, pricing, and interactive favorites. Perfect for travel booking sites displaying popular vacation spots with quick comparison. · https://beste.dev/block/travel6 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "tanstack-com/123-active-donut-metric",
+    "element": "cursor",
+    "grade": 0,
+    "reason": "Donut chart, not a cursor",
+    "line": "123 Active Donut Metric (tanstack.com) — Keep one browser share selected across pointer and button input while its wedge, detached ring, center value, and legend state move together. · https://tanstack.com/charts/catalog/charts/123-active-donut-metric → tagged: Cursor"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "startbootstrap-com/sb-admin-angular",
+    "element": "dashboard",
+    "grade": 1,
+    "reason": "Admin dashboard template",
+    "line": "Sb Admin Angular (startbootstrap.com) — A free, open source, Angular 9 admin dashboard template complete with a workflow environment and dynamic components. A perfect starting point for creating web apps and dashboards. · https://startbootstrap.com/template/sb-admin-angular → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "devl-dev/share-link-modals",
+    "element": "table",
+    "grade": 0,
+    "reason": "Share modal; table is minor part",
+    "line": "Share Link (devl.dev) — Permission selector, copy field, member access table. · https://devl.dev/c/modals/share-link → tagged: Table / data grid"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "aura-build/hr-leadership-37",
+    "element": "features",
+    "grade": 0,
+    "reason": "Dashboard template, not features section",
+    "line": "Hr Leadership 37 (aura.build) — A clean, feature-rich community dashboard template designed for professional networks to manage memberships, task rewards, and peer interactions. · https://aura.build/s/hr-leadership-37 → tagged: Features"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "originkit-dev/helix-shaft",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background",
+    "line": "Helix Shaft (originkit.dev) — A WebGL background of glowing lamp strands spiralling down a shaft, with control over strand count, twist, spread, glow, speed and travel direction. · https://www.originkit.dev/components/helix-shaft → tagged: Background"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "60fps-design/abode-invite-friends-pop-animation",
+    "element": "drawer",
+    "grade": 1,
+    "reason": "Bottom sheet animation",
+    "line": "Abode Invite Friends Pop Animation (60fps.design) — A playful bottom sheet slides up with springy, staggered entry animations for its illustrations, text, and buttons. Recorded from Abode on iOS. · https://60fps.design/shots/abode-invite-friends-pop-animation → tagged: Drawer / sheet"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "kage-design/bilt-gallery-2",
+    "element": "card",
+    "grade": 1,
+    "reason": "Image cards gallery",
+    "line": "Bilt Gallery 2 (kage.design) — Three large image cards show different everyday-use scenarios, each with a dark bottom caption bar that makes the offer immediately legible. · https://kage.design/component/bilt-gallery-2 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "ui-beste-co/about11",
+    "element": "hero",
+    "grade": 1,
+    "reason": "Wide hero block",
+    "line": "About11 (beste.dev) — Wide hero image with gradient overlay text, inline stats, and a stacked avatar strip of team members. · https://beste.dev/block/about11 → tagged: Hero"
+  },
+  {
+    "round": "b30-tags-1",
+    "rule": "rule 1: first-sentence head phrase (superseded)",
+    "id": "tanstack-com/174-shadcn-radar-grid-circle-fill",
+    "element": "chart",
+    "grade": 1,
+    "reason": "Radar chart example",
+    "line": "174 Shadcn Radar Grid Circle Fill (tanstack.com) — Reproduce shadcn/ui's chart-radar-grid-circle-fill example with TanStack Charts. · https://tanstack.com/charts/catalog/charts/174-shadcn-radar-grid-circle-fill → tagged: Chart"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "elements-ai-sdk-dev/mic-selector",
+    "element": "dropdown",
+    "grade": 1,
+    "reason": "Composable audio input dropdown selector component",
+    "line": "Mic Selector (elements.ai-sdk.dev) — A composable dropdown component for selecting audio input devices with permission handling and device change detection. · https://elements.ai-sdk.dev/components/mic-selector → tagged: Dropdown menu"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/reeded-light",
+    "element": "background",
+    "grade": 1,
+    "reason": "Live WebGL background component",
+    "line": "Reeded Light (beste.dev) — A live WebGL background of light seen through reeded glass: a procedural field with a glow pooled at the source corner, a broad haze and a narrow accent band slowly bends behind a row of rounded glass reeds, each magnify · https://beste.dev/component/reeded-light → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "beui-saura3h-xyz/prediction-market",
+    "element": "card",
+    "grade": 1,
+    "reason": "Animated market listing cards are the main subject",
+    "line": "Prediction Market (beui.saura3h.xyz) — Animated market listing cards with outcome CTAs, probabilities and bookmarks, plus a trade ticket with buy/sell modes and rolling amount entry. Free, open-source React and Next.js motion component. Copy-paste the source  · https://beui.saura3h.xyz/components/blocks/prediction-market → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "bencho-dev/tilt",
+    "element": "card",
+    "grade": 1,
+    "reason": "Photo card component with pointer interaction",
+    "line": "Tilt (bencho.dev) — A photo card that sinks under your pointer instead of rising to meet it, with a shadow at the point you press and light catching the far edge. · https://bencho.dev/blocks/tilt → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/legal18",
+    "element": "contact",
+    "grade": 1,
+    "reason": "Contact information block for reaching legal teams",
+    "line": "Legal18 (beste.dev) — Displays legal department contact information including address, email, phone, and hours. Perfect for providing users a way to reach legal teams with inquiries. · https://beste.dev/block/legal18 → tagged: Contact"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/striped-waves",
+    "element": "background",
+    "grade": 1,
+    "reason": "Fullscreen WebGL background component",
+    "line": "Striped Waves (originkit.dev) — A fullscreen WebGL background of twisted wires drifting through a slow wave, with six shape presets, a three-color palette and an optional pointer glow. · https://www.originkit.dev/components/striped-waves → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/seatgeek-ticket-and-section-picker",
+    "element": "map",
+    "grade": 1,
+    "reason": "Interactive stadium seat map with price badges",
+    "line": "Seatgeek Ticket And Section Picker (60fps.design) — An interactive stadium seat map featuring springy price badges and a synchronized bottom sheet listing. Recorded from SeatGeek on iOS. · https://60fps.design/shots/seatgeek-ticket-and-section-picker → tagged: Map"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/saas87",
+    "element": "stats",
+    "grade": 1,
+    "reason": "Metric cards grid showing key stats",
+    "line": "Saas87 (beste.dev) — Metric cards grid showing key stats (users, revenue, conversion, sessions) with trend indicators and time range selector. Perfect for admin dashboards and analytics overviews. · https://beste.dev/block/saas87 → tagged: Stats / KPIs"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/moire-lattice",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background component",
+    "line": "Moire Lattice (originkit.dev) — A WebGL background of two overlaid dot grids with a slight twist between them, whose interference prints moiré rosettes that bloom under the cursor. · https://www.originkit.dev/components/moire-lattice → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "gettemplate-app/content-download",
+    "element": "form",
+    "grade": 1,
+    "reason": "Lead magnet form component",
+    "line": "Content Download (gettemplate.app) — Copy-paste Content Download / Lead Magnet Form built with React and Tailwind CSS. Live preview, theme customization, and production-ready marketing form code for Next.js. · https://gettemplate.app/forms/content-download → tagged: Form"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/fitness4",
+    "element": "card",
+    "grade": 1,
+    "reason": "Check-in streak card component",
+    "line": "Fitness4 (beste.dev) — Check-in streak card with a flame icon, the day count, and a seven-day attendance row. · https://beste.dev/piece/fitness4 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/logo7",
+    "element": "logo-cloud",
+    "grade": 1,
+    "reason": "Overlapping brand logos social proof logo cloud",
+    "line": "Logo7 (beste.dev) — Overlapping circle-cropped brand logos with a +N overflow chip and a two-line social-proof copy. · https://beste.dev/piece/logo7 → tagged: Logo cloud"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/isometric113",
+    "element": "badge",
+    "grade": 1,
+    "reason": "Price tag illustration with percent sign tag",
+    "line": "Isometric113 (beste.dev) — A price tag in the accent color hangs from a peg on a short string, marked with a large percent sign. It gets a nudge, swings a few times and settles. · https://beste.dev/piece/isometric113 → tagged: Badge / tag"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "creative-tim-com-twcomponents/ai-document-qa-01",
+    "element": "file-upload",
+    "grade": 0,
+    "reason": "AI document Q&A chat block; upload is only one panel",
+    "line": "Ai Document Qa 01 (creative-tim.com) — Left panel shows document upload area with a list of loaded mock document chunks as cards (title and snippet). Right panel is a chat where AI answers reference specific chunks shown as footnote-style citations with [1] [ · https://www.creative-tim.com/ui/block/ai-document-qa-01 → tagged: File upload"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "beui-saura3h-xyz/action-swap",
+    "element": "button",
+    "grade": 1,
+    "reason": "CTA button primitive with motion",
+    "line": "Action Swap (beui.saura3h.xyz) — CTA button and slot primitives for swapping text and icons with blur motion. Free, open-source React and Next.js motion component. Copy-paste the source or install with shadcn. · https://beui.saura3h.xyz/components/motion/action-swap → tagged: Button"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-halaska-com/snippet",
+    "element": "command-palette",
+    "grade": 0,
+    "reason": "Code command line snippet, not a command palette",
+    "line": "Snippet (ui.halaska.com) — A single-line command with a prompt character and a copy button. · https://ui.halaska.com/components/snippet → tagged: Command palette"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/hover-image-reveal",
+    "element": "list",
+    "grade": 1,
+    "reason": "Hover-triggered image reveal list",
+    "line": "Hover Image Reveal (originkit.dev) — A hover-triggered image reveal list for Framer: move through named rows and a cursor-following image window switches to match, with spring motion and full style controls. · https://www.originkit.dev/components/hover-image-reveal → tagged: List"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/travel10",
+    "element": "card",
+    "grade": 1,
+    "reason": "Pre-trip card component",
+    "line": "Travel10 (beste.dev) — Pre-trip card with the destination, a focal day count, and a thin progress line toward departure. · https://beste.dev/piece/travel10 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "tabbied-com/crescendo",
+    "element": "table",
+    "grade": 0,
+    "reason": "Generative multiplication-table art, not a data table",
+    "line": "Crescendo (tabbied.com) — The classic multiplication-table doodle with the numbers stripped away: tone deepens smoothly with row times column, re-rolling its grid on every redraw. · https://tabbied.com/patterns/crescendo → tagged: Table / data grid"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/shapes44",
+    "element": "button",
+    "grade": 1,
+    "reason": "Play button with progress bar, button is main element",
+    "line": "Shapes44 (beste.dev) — Round play button next to a 40% progress bar with elapsed and total time lines. · https://beste.dev/piece/shapes44 → tagged: Button"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/infinite-hole",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background component",
+    "line": "Infinite Hole (originkit.dev) — An animated WebGL background of framed boxes spiralling into a bottomless wavy funnel, with a seamless loop, adjustable depth, palette and camera framing. · https://www.originkit.dev/components/infinite-hole → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "elements-ai-sdk-dev/voice-selector",
+    "element": "modal",
+    "grade": 1,
+    "reason": "Composable dialog for selecting AI voices",
+    "line": "Voice Selector (elements.ai-sdk.dev) — A composable dialog component for selecting AI voices with metadata display and search functionality. · https://elements.ai-sdk.dev/components/voice-selector → tagged: Modal / dialog"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "futureui-studio/frozen-fracture-backgrounds",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL frost background component",
+    "line": "Frozen Fracture (futureui.studio) — WebGL2 ice crystal frost background with dendritic growth and prismatic refraction. A free animated React component you can copy and customize. Part of the FutureUI backgrounds collection. · https://futureui.studio/components/backgrounds/frozen-fracture → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/legal50",
+    "element": "card",
+    "grade": 1,
+    "reason": "Tabbed multi-section policy card",
+    "line": "Legal50 (beste.dev) — Multi-section policy card using tabs to switch between data use, security, cookies, and user rights content. Compact way to present multiple policies. · https://beste.dev/block/legal50 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/about8",
+    "element": "stats",
+    "grade": 1,
+    "reason": "Four-column stats grid",
+    "line": "About8 (beste.dev) — Four-column stats grid with large numbers, titles, and supporting descriptions. Perfect for impact and results sections. · https://beste.dev/block/about8 → tagged: Stats / KPIs"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/travel3",
+    "element": "card",
+    "grade": 1,
+    "reason": "Day-of-trip card with timeline",
+    "line": "Travel3 (beste.dev) — Day-of-trip card with a destination header and a vertical timeline of timed stops linked by a rail. · https://beste.dev/piece/travel3 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/duolingo-mini-match-complete-circular-path-animation",
+    "element": "progress",
+    "grade": 1,
+    "reason": "Gamified circular progress tracker animation",
+    "line": "Duolingo Mini Match Complete Circular Path Animation (60fps.design) — A gamified circular progress tracker that draws a path, ticks up a central counter, and pops stars into place sequentially. Recorded from Duolingo on iOS. · https://60fps.design/shots/duolingo-mini-match-complete-circular-path-animation → tagged: Progress"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/onboarding6",
+    "element": "timeline",
+    "grade": 1,
+    "reason": "Vertical step timeline layout",
+    "line": "Onboarding6 (beste.dev) — Vertical timeline layout with step indicators, descriptions, and a connecting progress line. Perfect for workspace setup flows with detailed step explanations. · https://beste.dev/block/onboarding6 → tagged: Timeline"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "aura-build/minimalist-blank-42",
+    "element": "dashboard",
+    "grade": 1,
+    "reason": "Dark dashboard management template",
+    "line": "Minimalist Blank 42 (aura.build) — A high-performance dark-themed management dashboard template for tracking physical stock, warehouse zones, and industrial supply logistics. · https://aura.build/s/minimalist-blank-42 → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/about43",
+    "element": "hero",
+    "grade": 1,
+    "reason": "Oversized about statement hero section",
+    "line": "About43 (beste.dev) — An oversized about statement hero above three heterogeneous zones: portrait, values and a CTA with stats. · https://beste.dev/block/about43 → tagged: Hero"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "colorlib-com/youragent",
+    "element": "ai-agent-ui",
+    "grade": 0,
+    "reason": "Realtor website template; agent means real estate agent",
+    "line": "Youragent (colorlib.com) — YourAgent is your best solution when it comes to picking the right free realtor website template for your thriving real estate business. · https://colorlib.com/wp/template/youragent → tagged: AI agent UI"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-watermelon-sh/tree-menu",
+    "element": "navbar",
+    "grade": 0,
+    "reason": "Tree sidebar navigation menu, not a navbar",
+    "line": "Tree Menu (ui.watermelon.sh) — A nested tree navigation menu with animated level transitions and breadcrumb navigation. · https://ui.watermelon.sh/animated-components/tree-menu → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "opensourceui-in/linked-in-profile",
+    "element": "card",
+    "grade": 1,
+    "reason": "LinkedIn profile card component",
+    "line": "Linked In Profile (opensourceui.in) — LinkedIn profile card with cover photo, avatar, headline, stats, bio, and Connect/Message buttons. Professional social, component-sized. Free reusable copy-paste LinkedInProfileCard from the Opensource UI library for Rea · https://opensourceui.in/components/linked-in-profile → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/careers54",
+    "element": "features",
+    "grade": 1,
+    "reason": "Benefits grid and cards section, feature-style",
+    "line": "Careers54 (beste.dev) — A working-here section pairing a six-item icon benefits grid and a captioned full-bleed photograph with two closing cards that set what you get against what the company deliberately does not offer. · https://beste.dev/block/careers54 → tagged: Features"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-aceternity-com/squiggly-text",
+    "element": "text-effect",
+    "grade": 1,
+    "reason": "Squiggly text effect",
+    "line": "squiggly-text (ui.aceternity.com) — A squiggly text effect using SVG turbulence and displacement filters, animated with Motion. · https://ui.aceternity.com/components/squiggly-text → tagged: Text effect"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "reelfolio-io/loopdeck12template",
+    "element": "card",
+    "grade": 1,
+    "reason": "Stacked card deck animation template",
+    "line": "LoopDeck12Template (reelfolio.io) — Cards flip through in a stacked deck. Render the Deck 12 loop with one API call: settings, defaults and a ready-to-send request body. · https://reelfolio.io/docs/templates/LoopDeck12Template → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-watermelon-sh/trade-summary",
+    "element": "card",
+    "grade": 1,
+    "reason": "Trade summary card component",
+    "line": "Trade Summary (ui.watermelon.sh) — Concise trade summary card showing positions, performance, and key metrics. · https://ui.watermelon.sh/animated-components/trade-summary → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "tabbied-com/contourlines",
+    "element": "map",
+    "grade": 0,
+    "reason": "Generative contour-line pattern; map only a simile",
+    "line": "Contourlines (tabbied.com) — Rings traced like a survey map, alternating between ink colors, spacing held constant for the whole plate. · https://tabbied.com/patterns/contourlines → tagged: Map"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "zepa-design/featured8-grid",
+    "element": "dashboard",
+    "grade": 0,
+    "reason": "Decorative blueprint-frame featured grid, not a dashboard",
+    "line": "Featured8 Grid (zepa.design) — A warm off-white dashboard grid on a blueprint frame — two inset vertical rails crossed by a single bottom rule, with a hairline crosshair on each intersection. A bordered pill badge with a red PRO chip sits above a heav · https://zepa.design/components/featured8-grid → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/ai20",
+    "element": "card",
+    "grade": 1,
+    "reason": "Inline citation card component",
+    "line": "Ai20 (beste.dev) — Inline citation card with a numbered violet circle, a quoted excerpt, and the source path. · https://beste.dev/piece/ai20 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/error9",
+    "element": "404",
+    "grade": 1,
+    "reason": "404 error page for docs sites",
+    "line": "Error9 (beste.dev) — Left-aligned 404 for documentation and marketing sites: the requested path is shown struck through in monospace above a did-you-mean box linking to the closest matching page. · https://beste.dev/block/error9 → tagged: 404 / error page"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/education24",
+    "element": "card",
+    "grade": 1,
+    "reason": "Upcoming workshop card component",
+    "line": "Education24 (beste.dev) — Upcoming workshop card with a pulsing live pill, a date and time line, an enrollment count, and a CTA. · https://beste.dev/piece/education24 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/glass-whorl",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background component",
+    "line": "Glass Whorl (originkit.dev) — An animated WebGL background: a spiral two-tone field under a thick glossy slab, with a pointer that stirs a vortex, magnifies and trails a wake. · https://www.originkit.dev/components/glass-whorl → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/filter-tree",
+    "element": "checkbox",
+    "grade": 1,
+    "reason": "Hierarchical checkbox tree with indeterminate states",
+    "line": "Filter Tree (beste.dev) — Hierarchical checkbox tree for nested categories with expand/collapse rows. Checking a parent checks its whole subtree, and partially selected parents turn indeterminate. · https://beste.dev/component/filter-tree → tagged: Checkbox / radio"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/saas55",
+    "element": "card",
+    "grade": 1,
+    "reason": "Integration management card component",
+    "line": "Saas55 (beste.dev) — Integration management card showing connected apps with logos, sync status, and connect/disconnect actions. Perfect for settings pages managing third-party integrations. · https://beste.dev/block/saas55 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/satin-ribbon",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL satin ribbon background",
+    "line": "Satin Ribbon (originkit.dev) — An animated WebGL background of flowing satin ribbons with reflective sheen and filament threads, lit by the pointer. Configurable colours, band count and · https://www.originkit.dev/components/satin-ribbon → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/ai12",
+    "element": "card",
+    "grade": 1,
+    "reason": "AI code output card component",
+    "line": "Ai12 (beste.dev) — AI code output card with a language tag, copy and regenerate actions, and a monospace block below. · https://beste.dev/piece/ai12 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "astryx-atmeta-com/layoutpanel",
+    "element": "sidebar",
+    "grade": 1,
+    "reason": "Sidebar panel for navigation and settings",
+    "line": "LayoutPanel (astryx.atmeta.com) — Sidebar for navigation, settings, or inspector panels. · https://astryx.atmeta.com/components/LayoutPanel → tagged: Sidebar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "reelfolio-io/riffletemplate",
+    "element": "card",
+    "grade": 1,
+    "reason": "Stacked card deck animation template",
+    "line": "RiffleTemplate (reelfolio.io) — Cards drop from the top and stack into a pile as the deck builds. Render the Riffle showreel with one API call: settings, defaults and a ready-to-send request body. · https://reelfolio.io/docs/templates/RiffleTemplate → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "animation-svelte-vercel-app/words-fade-in",
+    "element": "text-effect",
+    "grade": 1,
+    "reason": "Word-by-word fade-in text animation",
+    "line": "Words Fade In (animation-svelte.vercel.app) — Text animation which fades in word by word · https://animation-svelte.vercel.app/magic/words-fade-in → tagged: Text effect"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "loading-ui-com/ring",
+    "element": "loader",
+    "grade": 1,
+    "reason": "Circular indeterminate loader component",
+    "line": "ring (loading-ui.com) — A circular indeterminate loader for inline actions, page transitions, and general pending states. · https://loading-ui.com/docs/components/ring → tagged: Loader"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/shuteye-sleep-report-creation-animation",
+    "element": "loader",
+    "grade": 1,
+    "reason": "Onboarding loading screen with circular progress",
+    "line": "Shuteye Sleep Report Creation Animation (60fps.design) — An onboarding loading screen featuring a circular progress bar, floating user avatars, and staggered, springy stat cards. Recorded from ShutEye on iOS. · https://60fps.design/shots/shuteye-sleep-report-creation-animation → tagged: Loader"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "www-cult-ui-com/expandable",
+    "element": "card",
+    "grade": 1,
+    "reason": "Expandable card component",
+    "line": "Expandable (cult-ui.com) — Compound expandable card for React and shadcn/ui that animates between condensed and expanded states to reveal extra details. · https://www.cult-ui.com/docs/components/expandable → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/social23",
+    "element": "team",
+    "grade": 1,
+    "reason": "Team members grouped by online status",
+    "line": "Social23 (beste.dev) — Team members grouped by status (online, away, busy, offline) with colored indicators and status messages. Perfect for workspace sidebars showing who is available. · https://beste.dev/block/social23 → tagged: Team"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/gentle-breathwork-selection-illustration-animation",
+    "element": "carousel",
+    "grade": 1,
+    "reason": "Horizontal swipe carousel of breathwork modes",
+    "line": "Gentle Breathwork Selection Illustration Animation (60fps.design) — Horizontal carousel swipe between breathwork modes featuring hypnotically looping geometric line-art illustrations. Recorded from Gentle on iOS. · https://60fps.design/shots/gentle-breathwork-selection-illustration-animation → tagged: Carousel"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-watermelon-sh/announcement-9",
+    "element": "banner",
+    "grade": 1,
+    "reason": "Announcement bar banner block",
+    "line": "Announcement 9 (ui.watermelon.sh) — Announcement Bar 9 is a free React announcement bar block built with Tailwind CSS. Preview it live, copy the code, or install it with the shadcn CLI. Made for launch banners and promo strips. · https://ui.watermelon.sh/block/announcement-9 → tagged: Banner"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-watermelon-sh/navigation-2",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Responsive navbar block",
+    "line": "Navigation 2 (ui.watermelon.sh) — Navbar 2 is a free React navbar block built with Tailwind CSS. Preview it live, copy the code, or install it with the shadcn CLI. Made for responsive headers, mega menus, and mobile menus. · https://ui.watermelon.sh/block/navigation-2 → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/editor50",
+    "element": "card",
+    "grade": 1,
+    "reason": "Block picker card component",
+    "line": "Editor50 (beste.dev) — One card from a block picker. Its preview loads behind a sweeping skeleton while the title and description sit ready underneath, the way a picker fills a grid. · https://beste.dev/piece/editor50 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/claude-voice-selection-border-pulse-interaction",
+    "element": "carousel",
+    "grade": 1,
+    "reason": "Horizontal voice selector carousel",
+    "line": "Claude Voice Selection Border Pulse Interaction (60fps.design) — A horizontal voice selector carousel with an audio-reactive pulsing gradient border on active cards. Recorded from Claude on iOS, broken down frame by frame. · https://60fps.design/shots/claude-voice-selection-border-pulse-interaction → tagged: Carousel"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "pro-reactbits-dev/orbital-type",
+    "element": "globe",
+    "grade": 1,
+    "reason": "Spinning globe wrapped in text rings",
+    "line": "Orbital Type (pro.reactbits.dev) — A turning globe wrapped in rings of text you can spin by hand · https://pro.reactbits.dev/docs/components/orbital-type → tagged: Globe"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/medium-clap-count-pop",
+    "element": "badge",
+    "grade": 1,
+    "reason": "Clap counter badge component",
+    "line": "Medium Clap Count Pop (60fps.design) — An energetic, springy clap counter badge that pops up and releases floating particle sparks when holding the clap button. Recorded from Medium on iOS. · https://60fps.design/shots/medium-clap-count-pop → tagged: Badge / tag"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/cog-train",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL gear-train background",
+    "line": "Cog Train (originkit.dev) — A WebGL gear-train background where every cog meshes for real and spins at its own tooth-count ratio, with pointer sweeps that crank the whole machine. · https://www.originkit.dev/components/cog-train → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "threeui-com/meridian-keycap-secondary",
+    "element": "button",
+    "grade": 1,
+    "reason": "Secondary keycap button component",
+    "line": "Meridian Keycap Secondary (threeui.com) — Rectangle Buttons — Meridian Keycap Secondary: The selected Meridian secondary action using the same tactile keycap geometry in its graphite night-side… · https://threeui.com/buttons/rectangle-buttons/meridian-keycap-secondary → tagged: Button"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "supaframe-io/stripe-payments-for-appointment-booking",
+    "element": "card",
+    "grade": 0,
+    "reason": "Stripe card payments for bookings; card is not a UI card",
+    "line": "Stripe Payments For Appointment Booking (supaframe.io) — Accept Stripe card payments for appointment bookings. Let customers pay securely by card and auto-confirm bookings after payment. · https://supaframe.io/updates/stripe-payments-for-appointment-booking → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "kage-design/gojo-navigation",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Floating compact navigation bar",
+    "line": "Gojo Navigation (kage.design) — A compact navigation bar floats over a softly blurred, full-bleed hero background, using high-contrast branding at the edges and restrained centered links. The rounded container, generous side padding, and single CTA cre · https://kage.design/component/gojo-navigation → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/search2",
+    "element": "input",
+    "grade": 1,
+    "reason": "Focused search text input",
+    "line": "Search2 (beste.dev) — Focused search input with a typed query, blinking caret, hit counter, and clear button. · https://beste.dev/piece/search2 → tagged: Text input"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/auth54",
+    "element": "form",
+    "grade": 1,
+    "reason": "Full-height sign-in form with fields",
+    "line": "Auth54 (beste.dev) — A full-height sign-in split: wordmark, a serif greeting that settles in word by word, email and password fields with a full-width sliding-marker pill and a switch-to-booking line on the left, and a photograph that zooms  · https://beste.dev/block/auth54 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/the-outsiders-sleep-expand-value-prop-interaction",
+    "element": "list",
+    "grade": 1,
+    "reason": "Scroll-driven value proposition list",
+    "line": "The Outsiders Sleep Expand Value Prop Interaction (60fps.design) — A scroll-driven value proposition list that progressively reveals features and a call-to-action button with smooth fade-in and slide-up transitions. · https://60fps.design/shots/the-outsiders-sleep-expand-value-prop-interaction → tagged: List"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "motionsites-org/engraved-certificate",
+    "element": "card",
+    "grade": 1,
+    "reason": "Certificate card component in Canvas 2D",
+    "line": "Engraved Certificate (motionsites.org) — ThreeUI certificate card in Canvas 2D. A responsive engraved certificate: plate field, dual guilloche rosettes, and a drifting harmonic pass that auto-cycles through four cam states. Use it for course completion certific · https://motionsites.org/prompts/engraved-certificate → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "devl-dev/invoices-tables",
+    "element": "table",
+    "grade": 1,
+    "reason": "Semantic invoices table with status pills",
+    "line": "Invoices (devl.dev) — Semantic table with status pills and right-aligned tabular amounts. · https://devl.dev/c/tables/invoices → tagged: Table / data grid"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "kage-design/convex-landing-page",
+    "element": "hero",
+    "grade": 0,
+    "reason": "Full developer landing page; hero is only one section",
+    "line": "Convex (kage.design) — A full-width developer-platform landing page alternates a near-black hero and product sections with warm cream, olive, rust, and brown bands. The page starts with a compact split hero, oversized condensed headline, embed · https://kage.design/designs/convex-landing-page → tagged: Hero"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/search9",
+    "element": "prompt-input",
+    "grade": 1,
+    "reason": "Gradient-bordered AI prompt input",
+    "line": "Search9 (beste.dev) — Gradient-bordered prompt input with a sparkle icon and a tinted Ask AI action button. · https://beste.dev/piece/search9 → tagged: Prompt input"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "colorlib-com/colorlib-regform-25",
+    "element": "form",
+    "grade": 1,
+    "reason": "Book a room registration form",
+    "line": "Colorlib Regform 25 (colorlib.com) — An easy-to-use free book a room form with a minimalist design that adapts to your branding. Works with or without Bootstrap. · https://colorlib.com/wp/template/colorlib-regform-25 → tagged: Form"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/browser16",
+    "element": "badge",
+    "grade": 1,
+    "reason": "HTTP status code chip badge",
+    "line": "Browser16 (beste.dev) — HTTP code chip that tints emerald, sky, amber, or rose based on the 2xx/3xx/4xx/5xx family. · https://beste.dev/piece/browser16 → tagged: Badge / tag"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "gettemplate-app/language-region-settings",
+    "element": "form",
+    "grade": 1,
+    "reason": "Language and region settings form",
+    "line": "Language Region Settings (gettemplate.app) — Copy-paste Language & Region Settings Form built with React and Tailwind CSS. Live preview, theme customization, and production-ready settings form code for Next.js. · https://gettemplate.app/forms/language-region-settings → tagged: Form"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/comingsoon23",
+    "element": "card",
+    "grade": 1,
+    "reason": "Pre-launch offer card with email form",
+    "line": "Comingsoon23 (beste.dev) — A bordered pre-launch offer card with a square eyebrow, a heading, a checked benefit list, a seats-claimed progress bar, and a working rounded email-capture form with a success state. · https://beste.dev/block/comingsoon23 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "pro-reactbits-dev/tessera-trail",
+    "element": "cursor",
+    "grade": 1,
+    "reason": "Cursor trail of letter tiles",
+    "line": "Tessera Trail (pro.reactbits.dev) — A cursor trail of bouncy letter tiles · https://pro.reactbits.dev/docs/components/tessera-trail → tagged: Cursor"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/namma-yatri-value-prop-swipe-interaction",
+    "element": "carousel",
+    "grade": 1,
+    "reason": "Horizontal onboarding swipe carousel",
+    "line": "Namma Yatri Value Prop Swipe Interaction (60fps.design) — A smooth, springy horizontal onboarding carousel with morphing page indicators and sliding illustrations. Recorded from Namma Yatri on iOS. · https://60fps.design/shots/namma-yatri-value-prop-swipe-interaction → tagged: Carousel"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/isometric236",
+    "element": "progress",
+    "grade": 1,
+    "reason": "Gauge meter filling with track progress",
+    "line": "Isometric236 (beste.dev) — A thick gauge stands on a desk. Its needle turns about a raised hub from the slow end to the fast end while the reached part of the track fills in the accent color, the score sits under the hub and three metric bars fill · https://beste.dev/piece/isometric236 → tagged: Progress"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "buouui-com/particle-bubble",
+    "element": "background",
+    "grade": 1,
+    "reason": "Particle bubble background component",
+    "line": "Particle Bubble (buouui.com) — Display A Particle Bubble Background made by TailwindCSS · https://buouui.com/docs/animations/particle-bubble → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/particlesphere",
+    "element": "3d",
+    "grade": 1,
+    "reason": "Interactive 3D particle sphere",
+    "line": "Particlesphere (originkit.dev) — Spin an interactive 3D sphere of thousands of glowing particles that scatter away from your cursor and. Built for Framer, React, and AI tools through MCP. · https://www.originkit.dev/components/particlesphere → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/stardust",
+    "element": "background",
+    "grade": 1,
+    "reason": "Drifting particle background component",
+    "line": "Stardust (originkit.dev) — Add a drifting Stardust particle background to your site. Tune density, size, speed, drift angle, and color for a glowing, ambient canvas effect. · https://www.originkit.dev/components/stardust → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/usecase10",
+    "element": "card",
+    "grade": 1,
+    "reason": "Two-column card with bullets and CTAs",
+    "line": "Usecase10 (beste.dev) — Two-column card with text content, bullet list, and CTA buttons alongside a full-height image. Perfect for feature highlights or promotional sections. · https://beste.dev/block/usecase10 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/kineticgrid",
+    "element": "background",
+    "grade": 1,
+    "reason": "Interactive cursor-reactive grid background",
+    "line": "Kineticgrid (originkit.dev) — An interactive grid background that dynamically reacts to cursor movement with smooth attraction. Copy it into Framer or React — or reach it via MCP. · https://www.originkit.dev/components/kineticgrid → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/education16",
+    "element": "card",
+    "grade": 1,
+    "reason": "Student Q&A card component",
+    "line": "Education16 (beste.dev) — Student Q&A card with an avatar header, resolved pill, clipped question body, and a reply count. · https://beste.dev/piece/education16 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/lightfall",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL light streak background",
+    "line": "Lightfall (originkit.dev) — A WebGL background of colored light streaks falling through a glowing perspective tunnel, with control over speed, streak count, length, glow and palette. · https://www.originkit.dev/components/lightfall → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "aura-build/quietpilot-operationa-34",
+    "element": "dashboard",
+    "grade": 1,
+    "reason": "Dark operations dashboard template",
+    "line": "Quietpilot Operationa 34 (aura.build) — A sophisticated dark-themed dashboard template for event management and operational logistics featuring 5 unique data visualization panels. · https://aura.build/s/quietpilot-operationa-34 → tagged: Dashboard"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/health28",
+    "element": "card",
+    "grade": 1,
+    "reason": "Prescription card component",
+    "line": "Health28 (beste.dev) — Prescription card with a dose line, a supply bar that flips rose when low, and the refill date. · https://beste.dev/piece/health28 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "www-vengenceui-com/circular-gallery",
+    "element": "3d",
+    "grade": 1,
+    "reason": "3D ring image gallery with drag-spin",
+    "line": "circular-gallery (vengenceui.com) — Relaxing 3D ring of images with drag-spin, parallax tilt, and center preview. Preview the component and install it in your React or Next.js project. · https://www.vengenceui.com/components/circular-gallery → tagged: 3D"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/liquid-slides",
+    "element": "carousel",
+    "grade": 1,
+    "reason": "WebGL photo slideshow carousel",
+    "line": "Liquid Slides (beste.dev) — A WebGL photo slideshow that swaps images through a noise-displaced liquid wipe with a wet rim and a slight color split, under a thin timeline that reads like stories: shown slides stay full, the current one fills with t · https://beste.dev/component/liquid-slides → tagged: Carousel"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/membrane-bloom",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL background component",
+    "line": "Membrane Bloom (originkit.dev) — A WebGL background component: orbiting metaballs form a lit translucent membrane with caustic hairlines and black cores, with colour, density and lighting · https://www.originkit.dev/components/membrane-bloom → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "devl-dev/permissions-settings",
+    "element": "sidebar",
+    "grade": 1,
+    "reason": "Role sidebar with permissions matrix",
+    "line": "Permissions (devl.dev) — Role sidebar with a sticky-header capability matrix grid. · https://devl.dev/c/settings/permissions → tagged: Sidebar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "reelfolio-io/loopdeck06template",
+    "element": "card",
+    "grade": 1,
+    "reason": "Stacked card deck animation template",
+    "line": "LoopDeck06Template (reelfolio.io) — Cards flip through in a stacked deck. Render the Deck 06 loop with one API call: settings, defaults and a ready-to-send request body. · https://reelfolio.io/docs/templates/LoopDeck06Template → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "saaslandingpage-com/rulebase-blog",
+    "element": "testimonials",
+    "grade": 1,
+    "reason": "Media page led by customer video testimonials",
+    "line": "Rulebase Blog (saaslandingpage.com) — Rulebase’s media page combines customer video testimonials with an organized collection of case studies and blog posts exploring the intersection of AI, · https://saaslandingpage.com/rulebase-blog → tagged: Testimonials"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "creative-tim-com-twcomponents/two-column-content-layout",
+    "element": "card",
+    "grade": 1,
+    "reason": "Dark promotional cards beside feature lists",
+    "line": "Two Column Content Layout (creative-tim.com) — Alternating two-column layout pairing dark promotional cards with numbered feature lists. Includes icon header and descriptions, perfect for feature comparisons and service showcases. · https://www.creative-tim.com/ui/block/two-column-content-layout → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "originkit-dev/glowing-dome-liquid",
+    "element": "background",
+    "grade": 1,
+    "reason": "WebGL dome background component",
+    "line": "Glowing Dome Liquid (originkit.dev) — A WebGL2 background: a top-lit dome of noise-warped ribbons flowing like liquid metal, with iridescent fringes on the folds, a rim halo and film grain. · https://www.originkit.dev/components/glowing-dome-liquid → tagged: Background"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "componentry-fun/letter-cascade",
+    "element": "text-effect",
+    "grade": 1,
+    "reason": "Kinetic letter text animation",
+    "line": "Letter Cascade (componentry.fun) — Kinetic text animation where letters scatter outward with spring physics and blur, then elegantly reassemble. · https://componentry.fun/docs/components/letter-cascade → tagged: Text effect"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "kage-design/labs-winszn-navigation",
+    "element": "navbar",
+    "grade": 1,
+    "reason": "Wide navigation header component",
+    "line": "Labs Winszn Navigation (kage.design) — A restrained, wide navigation header that balances a compact brand lockup, widely spaced text links, and one high-contrast rounded call-to-action. Its generous whitespace and subtle geometric detail make the navigation f · https://kage.design/component/labs-winszn-navigation → tagged: Navbar"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "ui-beste-co/commerce33",
+    "element": "card",
+    "grade": 1,
+    "reason": "Product card with stock bar",
+    "line": "Commerce33 (beste.dev) — Product card with a photo whose stock bar shrinks a few units at a time as the Only N left badge warms from neutral to amber to rose, sells out, then restocks. · https://beste.dev/piece/commerce33 → tagged: Card"
+  },
+  {
+    "round": "b30-tags-2",
+    "rule": "rule 2: one element, the head noun (shipped)",
+    "id": "60fps-design/unfold-accept-payments-bio-sites-intro-animation",
+    "element": "features",
+    "grade": 1,
+    "reason": "Feature showcase with animated payment cards",
+    "line": "Unfold Accept Payments Bio Sites Intro Animation (60fps.design) — An animated feature showcase where payment cards and badges slide and fade into place around a central mobile mockup with a springy settle. From Unfold. · https://60fps.design/shots/unfold-accept-payments-bio-sites-intro-animation → tagged: Features"
+  }
+]

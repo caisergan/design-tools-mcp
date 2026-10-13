@@ -10,7 +10,9 @@
 // site already has registry items gets neither: the site's items carry install urls and docs pages. An agent-skill repo's
 // SKILL.md files are `docs` items (tools/repo-skills.mjs: the frontmatter cached in catalog/corpus/repos/<o>__<r>/skills.json).
 // Tags come from tools/tag.mjs (taxonomy aliases); an entry whose 2B record types it an asset set (icon-set, asset-library)
-// is re-tagged without elements when tag.mjs recordAssetGate's guard agrees. Output: catalog/items/<entry-id>.json
+// is re-tagged without elements when tag.mjs recordAssetGate's guard agrees. A site's items with a url and no description then
+// take what their page's <head> says (tools/page-info.mjs over the tools/page-meta.mjs cache): a description, an og image,
+// out when the page is gone, elements from the description where that is safe. Output: catalog/items/<entry-id>.json
 // (generated, never edit).
 //
 //   bun tools/items.mjs            build + write catalog/items/, print items per entry and the change since last build
@@ -23,6 +25,8 @@ import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-it
 import { apiItems } from "./api-21st.mjs";
 import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl, loadRepoOverrides, repoOverrideOf } from "./repo-trees.mjs";
 import { loadSkills, skillItems } from "./repo-skills.mjs";
+import { applyPageInfo, loadPageMeta } from "./page-info.mjs";
+import { digestFile } from "./metadata.mjs";
 
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
@@ -338,6 +342,24 @@ export const repoStats = new Map();
  * whose elements changed; lost: element → items that lost it).
  */
 export const assetGateStats = new Map();
+/** Per-entry outcome of the page records (tools/page-info.mjs) in the last buildItems() run: entry id → stats. */
+export const pageInfoStats = new Map();
+/** Hosts whose pages answered 404 / 410 for more than DEAD_SHARE of their items: kept, for a pattern review. */
+export const deadHostStats = [];
+
+/** An entry's own lines (catalog description, title, about, its homepage's meta description): never an item's description. */
+function siteLines(entry) {
+  const lines = [entry.desc, entry.title, entry.about];
+  const file = digestFile(entry.id);
+  if (existsSync(file)) {
+    try {
+      lines.push(loadJSON(file)?.pages?.[0]?.description);
+    } catch {
+      /* no digest line */
+    }
+  }
+  return lines.filter(Boolean);
+}
 
 /**
  * The record type's asset gate (tools/tag.mjs recordAssetGate) on one entry's items: the overrides to re-tag them with
@@ -484,15 +506,24 @@ function domainItems(domain, parent, overrides, { templateUrls = true, warn = tr
 
 /**
  * entries = catalog.json items → Map(entry id → items[]); `only` limits the build to one corpus folder;
- * `templateUrls: false` leaves the registry-urls.json cache out (tools/registry-urls.mjs decides what to check).
+ * `templateUrls: false` leaves the registry-urls.json cache out (tools/registry-urls.mjs decides what to check);
+ * `pageInfo: false` leaves the page records out (tools/page-info.mjs).
  */
-export function buildItems(entries, { overrides = loadTagOverrides(), only = null, templateUrls = true } = {}) {
+export function buildItems(entries, { overrides = loadTagOverrides(), only = null, templateUrls = true, pageInfo = true } = {}) {
   const parents = parentsByDomain(entries);
   const byEntry = new Map();
   sitemapStats.clear();
   templateStats.clear();
   repoStats.clear();
   assetGateStats.clear();
+  pageInfoStats.clear();
+  deadHostStats.length = 0;
+  const pageCaches = new Map(); // host → page-meta records, read once per build
+  const pagesOf = (host) => {
+    if (!pageCaches.has(host)) pageCaches.set(host, loadPageMeta(host));
+    return pageCaches.get(host);
+  };
+  const profiles = new Map();
   const itemFixes = loadJSON(FILE.overrides, {})?.item_fixes || {};
   if (!existsSync(SITES)) return byEntry;
   for (const domain of readdirSync(SITES).sort()) {
@@ -505,6 +536,13 @@ export function buildItems(entries, { overrides = loadTagOverrides(), only = nul
       const before = all;
       all = domainItems(domain, parent, gated, { templateUrls, warn: false });
       noteAssetGate(parent, before, all);
+    }
+    if (pageInfo) {
+      const pattern = loadPattern(domain, { strict: false });
+      const got = applyPageInfo(all, { pagesOf, parent, siteLines: siteLines(parent), pattern, overrides: gated || overrides, reg: regOf(parent), profiles });
+      all = got.items;
+      pageInfoStats.set(parent.id, { domain, ...got.stats });
+      deadHostStats.push(...got.deadHosts.map((d) => ({ ...d, entry: parent.id })));
     }
     for (const i of all) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
     if (all.length) byEntry.set(parent.id, all);
@@ -575,6 +613,20 @@ function report(byEntry, previous) {
         `  ${g.gate ? "gated" : "kept "} ${id} (${g.type}) · ${g.why}` +
           (g.gate ? ` → ${g.after} · ${g.changed} items changed${Object.keys(g.lost).length ? ` (lost: ${Object.entries(g.lost).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")})` : ""}` : ""),
       );
+  }
+  const pages = [...pageInfoStats.values()];
+  if (pages.length) {
+    const sum = (f) => pages.reduce((t, s) => t + f(s), 0);
+    const from = {};
+    const none = {};
+    for (const s of pages) {
+      for (const [k, v] of Object.entries(s.described)) from[k] = (from[k] || 0) + v;
+      for (const [k, v] of Object.entries(s.none)) none[k] = (none[k] || 0) + v;
+    }
+    const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+    console.log(`page records (tools/page-info.mjs): descriptions ${sum((s) => Object.values(s.described).reduce((a, b) => a + b, 0))} (${list(from)}) · images ${sum((s) => s.images)} · dead pages out ${sum((s) => s.dead)} · registry urls dropped ${sum((s) => s.dead_urls)} · newly tagged ${sum((s) => s.tagged.length)}`);
+    if (Object.keys(none).length) console.log(`  no description taken: ${list(none)}`);
+    for (const d of deadHostStats) console.log(`  kept for a pattern review: ${d.host} (${d.entry}) — ${d.dead} of ${d.read} read pages answered 404/410`);
   }
   const nav = all.filter((i) => i.elements.includes("navbar"));
   console.log(`navbar: ${nav.length} items · ${new Set(nav.filter((i) => i.from === "registry").map((i) => i.parent)).size} registries · ${nav.filter((i) => i.from === "llms").length} docs pages · ${nav.filter((i) => i.from === "sitemap").length} sitemap pages`);
