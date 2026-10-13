@@ -814,13 +814,13 @@ returns one runnable command.
 
 ---
 
-## Phase 6 — Deep mapping: adapters 3–6, previews  **[#7]**  ~2–3 days
+## Phase 6 — Deep mapping: adapters 3–6, previews  **[#7]**  ~2–3 days — **done 2026-10-13** (results in 6.8–6.15)
 
 Adds items (3.1) from sources that need the network. Everything lands in the same item table, so search, filters
 and tools from Phase 3 pick it up without changes. Coverage order: curated entries first, then readable, then the
 rest. No LLM reads individual pages.
 
-### 6.1 Sitemap adapter (3) + `list_pages`
+### 6.1 Sitemap adapter (3) + `list_pages` — **done 2026-10-07** (6.8)
 - `bun tools/fetch.mjs --sitemaps`: fetch the **full** sitemap (the probe stored only the first 8 KB), follow
   `<sitemapindex>` to sub-sitemaps and the `Sitemap:` lines in robots.txt → `corpus/sites/<domain>/sitemap.json`.
   Refresh by `lastmod` diff. ≤ 2 requests/s per host, everything cached, a host is skipped after repeated 403/429.
@@ -837,12 +837,12 @@ rest. No LLM reads individual pages.
 GitHub tree API (one request per repo) → files under `components/`, `src/components/`, `registry/`, `ui/` become
 `code` items; `get_component` reads them through the existing repo path (safe-path rules from 1.1).
 
-### 6.3 Public-API adapter (5)
+### 6.3 Public-API adapter (5) — **done 2026-10-07** (6.8)
 21st.dev: walk the sitemap's `/@{author}/components/{name}` URLs and read `/r/{author}/{name}` — the 403 body
 carries name, title and description. Items are `access: gated` (install needs the user's 21st.dev key). Other
 marketplaces with a similar endpoint get the same adapter.
 
-### 6.4 Headless adapter (6) — opt-in — **in progress 2026-10-12** (6.13)
+### 6.4 Headless adapter (6) — opt-in — **done 2026-10-13** (6.13: brief 23 + the 23b batches)
 `chrome-devtools-axi` renders the component index of bot-walled sites (uiverse.io, land-book.com) and collects
 links that match the site's pattern. Skip a site after one failure. The 432 entries that expose nothing stay single
 entries until this reaches them.
