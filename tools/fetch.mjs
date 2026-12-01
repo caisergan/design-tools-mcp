@@ -21,11 +21,28 @@ const anyMode = flag("llms") || flag("repos") || flag("registries") || flag("sit
 // No mode flag: the original three. `--sitemaps` (alone or with others) adds the domain sitemap run.
 const want = (m) => (anyMode ? flag(m) : m !== "sitemaps");
 
-async function download(url, dest, { maxBytes = MAX_MB * 1e6 } = {}) {
+const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
+
+/** Validate a downloaded JSON payload before writing it to corpus (rejects HTML error pages and broken JSON). */
+export function validateJsonPayload(text, contentType = "") {
+  const s = String(text ?? "");
+  if (/text\/html|application\/xhtml/i.test(contentType) || /^\s*(?:<!doctype\b|<html\b|<head\b|<body\b|<)/i.test(s)) {
+    return { ok: false, reason: "html-not-json" };
+  }
+  try {
+    const data = JSON.parse(s);
+    if (!data || typeof data !== "object") return { ok: false, reason: "invalid-json" };
+    return { ok: true, data };
+  } catch {
+    return { ok: false, reason: "invalid-json" };
+  }
+}
+
+export async function download(url, dest, { maxBytes = MAX_MB * 1e6, expectJson = false, fetchImpl = fetch } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(url, { redirect: "follow", signal: ctrl.signal, headers: { "user-agent": UA } });
+    const res = await fetchImpl(url, { redirect: "follow", signal: ctrl.signal, headers: { "user-agent": UA } });
     if (!res.ok) return { ok: false, status: res.status };
     if (Number(res.headers.get("content-length") || 0) > maxBytes) {
       await res.body?.cancel().catch(() => {});
@@ -33,9 +50,16 @@ async function download(url, dest, { maxBytes = MAX_MB * 1e6 } = {}) {
     }
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > maxBytes) return { ok: false, reason: "too-large" };
+    const text = buf.toString("utf8");
+    let data;
+    if (expectJson) {
+      const check = validateJsonPayload(text, res.headers.get("content-type") || "");
+      if (!check.ok) return { ok: false, reason: check.reason };
+      data = check.data;
+    }
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, buf);
-    return { ok: true, bytes: buf.length, text: buf.toString("utf8") };
+    return { ok: true, bytes: buf.length, text, ...(data !== undefined ? { data } : {}) };
   } catch (e) {
     return { ok: false, reason: e?.name === "TimeoutError" ? "timeout" : String(e?.message || e) };
   } finally {
@@ -45,14 +69,16 @@ async function download(url, dest, { maxBytes = MAX_MB * 1e6 } = {}) {
 
 const META = join(FILE.corpus, ".meta.json");
 let manifest = [];
-const meta = loadJSON(META, {}); // corpus-relative path -> { name, kind, note }
+let meta = null; // corpus-relative path -> { name, kind, note } (loaded lazily so importing helpers needs no corpus)
+const getMeta = () => (meta ??= loadJSON(META, {}));
 const added = new Set();
 const rel = (p) => p.slice(FILE.corpus.length + 1);
 
 function record(item, kind, path, bytes, note = "") {
+  const m = getMeta();
   const r = rel(path);
   added.add(r);
-  meta[r] = { name: item.name, kind, note: note || meta[r]?.note || "" };
+  m[r] = { name: item.name, kind, note: note || m[r]?.note || "" };
 }
 
 function inferKind(r) {
@@ -85,9 +111,10 @@ const heading = (p) => {
 
 /** Rewrite MANIFEST.md from what is actually on disk, so partial runs stay accurate. */
 function writeManifest() {
+  const metaMap = getMeta();
   const rows = walk(FILE.corpus).map((p) => {
     const r = rel(p);
-    const m = meta[r] || {};
+    const m = metaMap[r] || {};
     return {
       name: m.name || r.split("/")[1] || r,
       kind: m.kind || inferKind(r),
@@ -101,7 +128,7 @@ function writeManifest() {
   const counts = {};
   for (const r of rows) counts[r.kind] = (counts[r.kind] || 0) + 1;
   const total = rows.reduce((n, r) => n + r.bytes, 0);
-  saveText(META, JSON.stringify(meta, null, 2) + "\n");
+  saveText(META, JSON.stringify(metaMap, null, 2) + "\n");
   saveText(
     FILE.manifest,
     [
@@ -172,15 +199,14 @@ async function fetchRegistry(item, dir) {
   const p = item.probe;
   const index = p.registry || p.registry_index || p.registry_root;
   // registry indexes are the enumeration source: allow far larger files than component payloads
-  const r = await download(index.url, join(dir, "registry.json"), { maxBytes: 16e6 });
-  if (!r.ok) return false;
-  let data;
-  try {
-    data = JSON.parse(r.text);
-  } catch {
-    record(item, "registry", join(dir, "registry.json"), r.bytes, "unparsed");
-    return true;
+  const r = await download(index.url, join(dir, "registry.json"), { maxBytes: 16e6, expectJson: true });
+  if (!r.ok) {
+    if (r.reason === "html-not-json" || r.reason === "invalid-json") {
+      console.error(`warn: ${index.url}: rejected (${r.reason}) — not saved`);
+    }
+    return false;
   }
+  const data = r.data;
   const items = Array.isArray(data) ? data : data.items || [];
   const firstName = items.find((i) => i?.name)?.name;
   const found = firstName ? await resolveItemBase(index.url, firstName) : null;
@@ -195,16 +221,17 @@ async function fetchRegistry(item, dir) {
   for (const entry of items.slice(0, MAX_ITEMS)) {
     if (!entry?.name) continue;
     const dest = join(dir, "items", `${slug(entry.name)}.json`);
-    const it = await download(`${base}/${entry.name}.json`, dest);
-    if (!it.ok) continue;
-    record(item, "registry-item", dest, it.bytes, entry.name);
-    // registry items carry the actual component source inline — write it out so it is greppable
-    let def;
-    try {
-      def = JSON.parse(it.text);
-    } catch {
+    const itemUrl = `${base}/${encodeItemPath(entry.name)}.json`;
+    const it = await download(itemUrl, dest, { expectJson: true });
+    if (!it.ok) {
+      if (it.reason === "html-not-json" || it.reason === "invalid-json") {
+        console.error(`warn: ${itemUrl}: rejected (${it.reason}) — not saved`);
+      }
       continue;
     }
+    record(item, "registry-item", dest, it.bytes, entry.name);
+    // registry items carry the actual component source inline — write it out so it is greppable
+    const def = it.data;
     for (const f of def.files || []) {
       const rel = f?.path || f?.target; // Svelte registries use `target` instead of `path`
       if (typeof f?.content !== "string" || typeof rel !== "string" || rel.includes("..")) continue;

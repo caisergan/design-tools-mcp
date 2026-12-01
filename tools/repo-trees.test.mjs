@@ -325,3 +325,66 @@ test("the shipped overrides.json repo_trees section is valid against the catalog
   expect(warnings).toEqual([]);
   expect(byRepo.size).toBe(Object.keys(section).length);
 });
+
+test("monorepo support: scoped @ packages, 2-level packages/<group>/<pkg>/src, and framework packages/react/src/<Component>", () => {
+  // @ is safe in scoped npm paths while traversal / special chars remain rejected
+  const scopedPath = "packages/@mantine/core/src/components/Button/Button.tsx";
+  expect(rawFileUrl({ owner: "mantinedev", repo: "mantine", ref: "HEAD", path: scopedPath })).toBe(
+    `https://raw.githubusercontent.com/mantinedev/mantine/HEAD/${scopedPath}`,
+  );
+  const bUrl = blobUrl("mantinedev", "mantine", "HEAD", scopedPath);
+  expect(blobParts(bUrl)).toEqual({ owner: "mantinedev", repo: "mantine", ref: "HEAD", path: scopedPath });
+  for (const bad of ["packages/@mantine/../secret.tsx", "packages/@mantine/core/a?b=1", "packages/@mantine/core/a#b", "packages/@mantine/core/a%2e.tsx", "packages/@mantine/core/a b.tsx"])
+    expect(rawFileUrl({ owner: "mantinedev", repo: "mantine", ref: "HEAD", path: bad })).toBeNull();
+
+  // Radix UI layout: packages/<group>/<pkg>/src/*.tsx
+  const radixPaths = [
+    "packages/react/accordion/src/accordion.tsx",
+    "packages/react/dialog/src/dialog.tsx",
+    "packages/react/dialog/src/dialog.test.tsx",
+    "packages/react/use-size/src/use-size.tsx",
+    "apps/ssr-testing/app/dialog/page.tsx",
+  ];
+  expect(rootOf("packages/react/accordion/src/accordion.tsx")).toMatchObject({ root: "packages/react/accordion/src", tier: 2 });
+  expect(slugs(radixPaths)).toEqual(["accordion", "dialog"]);
+
+  // Mantine layout: packages/@mantine/<pkg>/src/components/... and single-file scoped packages, excluding @docs / @mantine-tests / dev-icons / core internals
+  const mantinePaths = [
+    "packages/@mantine/core/src/components/Accordion/Accordion.tsx",
+    "packages/@mantine/core/src/components/Accordion/Accordion.test.tsx",
+    "packages/@mantine/core/src/components/Accordion/index.ts",
+    "packages/@mantine/core/src/core/Box/Box.tsx",
+    "packages/@mantine/dates/src/components/DatePicker/DatePicker.tsx",
+    "packages/@mantine/carousel/src/Carousel.tsx",
+    "packages/@docs/demos/src/demos/carousel/Carousel.demo.autoplay.tsx",
+    "packages/@mantine-tests/core/src/render.tsx",
+    "packages/@mantinex/dev-icons/src/ReactIcon.tsx",
+    "packages/@mantine/core/src/components/DataTable/DataTable.test-utils.tsx",
+  ];
+  expect(rootOf("packages/@mantine/core/src/components/Accordion/Accordion.tsx")).toMatchObject({ root: "packages/@mantine/core/src/components", tier: 2 });
+  expect(rootOf("packages/@mantine/carousel/src/Carousel.tsx")).toMatchObject({ root: "packages/@mantine/carousel/src", tier: 2 });
+  expect(rootOf("packages/@docs/demos/src/demos/carousel/Carousel.demo.autoplay.tsx")).toBeNull();
+  expect(rootOf("packages/@mantine-tests/core/src/render.tsx")).toBeNull();
+  expect(rootOf("packages/@mantinex/dev-icons/src/ReactIcon.tsx")).toBeNull();
+  expect(slugs(mantinePaths).sort()).toEqual(["accordion", "carousel", "date-picker"]);
+
+  // MUI Base UI layout: packages/react/src/<Component>/... (tier 2.5 — yields to packages/react/src/components when present)
+  const baseUiPaths = [
+    "packages/react/src/dialog/index.ts",
+    "packages/react/src/dialog/root/DialogRoot.tsx",
+    "packages/react/src/dialog/popup/DialogPopup.tsx",
+    "packages/react/src/accordion/index.ts",
+    "packages/react/src/accordion/root/AccordionRoot.tsx",
+    "packages/react/src/utils/useEvent.tsx",
+    "packages/react/src/internal/helper.tsx",
+  ];
+  expect(rootOf("packages/react/src/dialog/root/DialogRoot.tsx")).toMatchObject({ root: "packages/react/src", tier: 2.5 });
+  expect(slugs(baseUiPaths).sort()).toEqual(["accordion", "dialog"]);
+
+  // Chakra UI layout: packages/react/src/components (tier 2) still beats packages/react/src/styled-system (tier 2.5)
+  const chakraPaths = [
+    "packages/react/src/components/accordion/accordion.tsx",
+    "packages/react/src/styled-system/factory.tsx",
+  ];
+  expect(slugs(chakraPaths)).toEqual(["accordion"]);
+});

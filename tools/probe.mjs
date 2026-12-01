@@ -11,7 +11,7 @@
 // was disabled or never answered (every request a network error, a timeout or a stopped host).
 // A repo's README is found whatever its file name (tools/readme.mjs: the cached tree, GitHub's API, the common casings).
 import { existsSync } from "node:fs";
-import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard } from "./lib.mjs";
+import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard, itemBaseCandidates } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
 import { metaOf, attrs, disabledHost } from "./crawl.mjs";
 import { digestFile } from "./metadata.mjs";
@@ -112,13 +112,16 @@ const isText = (r) =>
   r.status === 200 && !/html/i.test(r.type || "") && !/^\s*<(!doctype|html)/i.test(r.head || "");
 const isJson = (r) => r.status === 200 && /^\s*[{[]/.test(r.head || "");
 const isXml = (r) => r.status === 200 && (/xml/i.test(r.type || "") || /^\s*<\?xml/.test(r.head || ""));
+const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
 
 function jsonSummary(r) {
   try {
     const data = JSON.parse(r.body);
     const list = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : null;
     if (list) {
-      const first = list.find((i) => i?.name)?.name;
+      const first =
+        list.find((i) => i?.name && i.name !== "index" && !(Array.isArray(i.files) && i.files.length === 0))?.name ||
+        list.find((i) => i?.name)?.name;
       return { items: list.length, first };
     }
     if (data.$schema) return { schema: data.$schema };
@@ -139,57 +142,81 @@ export async function probeItem(item, get = probeFetcher(), { tree, api = null }
   let answered = false;
   const unanswered = [];
   const out = { mcp: /\/mcp\b/.test(item.url) || undefined };
-  const origin = new URL(item.url).origin;
+  const parsedUrl = new URL(item.url);
+  const origin = parsedUrl.origin;
+  const subPath = parsedUrl.pathname.replace(/\/+$/, "");
 
   const targets = [];
   if (item.kind === "repo") {
     const { owner, repo } = repoParts(item.url);
     const raw = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD`;
     const readme = await findReadme({ owner, repo, tree: tree === undefined ? loadTree(item) : tree, api, get: (url) => get(url, 8192) });
-    if (readme.path) targets.push(["readme", `${raw}/${readme.path}`, isText]);
+    if (readme.path) targets.push(["readme", [`${raw}/${readme.path}`], isText]);
     else if (readme.unanswered) unanswered.push("readme");
-    targets.push(["skill", `${raw}/SKILL.md`, isText], ["registry", `${raw}/registry.json`, isJson]);
+    targets.push(["skill", [`${raw}/SKILL.md`], isText], ["registry", [`${raw}/registry.json`], isJson]);
   } else {
     targets.push(
-      ["llms", `${origin}/llms.txt`, isText],
-      ["registry", `${origin}/r/registry.json`, isJson],
-      ["registry_index", `${origin}/r/index.json`, isJson],
-      ["registry_root", `${origin}/registry.json`, isJson],
-      ["skill_index", `${origin}/.well-known/skills/index.json`, isJson],
-      ["sitemap", `${origin}/sitemap.xml`, isXml],
+      ["llms", [`${origin}/llms.txt`], isText],
+      ["registry", subPath ? [`${origin}${subPath}/r/registry.json`, `${origin}/r/registry.json`] : [`${origin}/r/registry.json`], isJson],
+      ["registry_index", subPath ? [`${origin}${subPath}/r/index.json`, `${origin}/r/index.json`] : [`${origin}/r/index.json`], isJson],
+      ["registry_root", [`${origin}/registry.json`], isJson],
+      ["skill_index", [`${origin}/.well-known/skills/index.json`], isJson],
+      ["sitemap", [`${origin}/sitemap.xml`], isXml],
     );
   }
 
-  for (const [key, first, validate] of targets) {
-    // registry indexes can be multi-MB; everything else only needs a head
-    let url = first;
-    let r = await get(url, key.includes("registry") ? 4 * 1024 * 1024 : 8192);
-    // a README that is a git symlink: its target is the endpoint (one hop)
-    const link = key === "readme" && validate(r) ? symlinkTarget(url.split("/HEAD/")[1], r.body) : null;
-    if (link) r = await get((url = `${url.split("/HEAD/")[0]}/HEAD/${link}`), 8192);
-    if (r.status) answered = true;
-    else unanswered.push(key, ...(key === "llms" ? ["llms_full"] : []));
-    if (!validate(r)) continue;
-    const rec = { url: r.url, status: r.status, bytes: r.declared || r.body.length };
-    if (key === "llms") {
-      rec.title = (/^#\s+(.+)$/m.exec(r.body) || [])[1]?.trim();
-      rec.links = (r.body.match(/^\s*-\s*\[/gm) || []).length;
-      const full = await get(`${origin}/llms-full.txt`, 4096);
-      if (!full.status) unanswered.push("llms_full");
-      if (isText(full)) out.llms_full = { url: `${origin}/llms-full.txt`, bytes: full.declared || full.body.length };
-    }
-    if (key.startsWith("registry")) {
-      Object.assign(rec, jsonSummary(r));
-      // can an agent actually pull the source, or is the registry gated?
-      if (rec.items && rec.first) {
-        const base = r.url.replace(/\/[^/]+\.json$/, "");
-        const one = await get(`${base}/${rec.first}.json`, 2048);
-        rec.item_status = one.status;
-        if (one.status === 200 && !isJson(one)) rec.item_status = "not-json";
+  for (const [key, urls, validate] of targets) {
+    let keyUnanswered = false;
+    for (const first of urls) {
+      // registry indexes can be multi-MB; everything else only needs a head
+      let url = first;
+      let r = await get(url, key.includes("registry") ? 4 * 1024 * 1024 : 8192);
+      // a README that is a git symlink: its target is the endpoint (one hop)
+      const link = key === "readme" && validate(r) ? symlinkTarget(url.split("/HEAD/")[1], r.body) : null;
+      if (link) r = await get((url = `${url.split("/HEAD/")[0]}/HEAD/${link}`), 8192);
+      if (r.status) answered = true;
+      else keyUnanswered = true;
+      if (!validate(r)) continue;
+      const rec = { url: r.url, status: r.status, bytes: r.declared || r.body.length };
+      if (key === "llms") {
+        rec.title = (/^#\s+(.+)$/m.exec(r.body) || [])[1]?.trim();
+        rec.links = (r.body.match(/^\s*-\s*\[/gm) || []).length;
+        const full = await get(`${origin}/llms-full.txt`, 4096);
+        if (!full.status) unanswered.push("llms_full");
+        if (isText(full)) out.llms_full = { url: `${origin}/llms-full.txt`, bytes: full.declared || full.body.length };
       }
+      if (key.startsWith("registry")) {
+        Object.assign(rec, jsonSummary(r));
+        // can an agent actually pull the source, or is the registry gated?
+        if (rec.items && rec.first) {
+          const candidates = item.kind === "repo" ? [r.url.replace(/\/[^/]+\.json$/, "")] : itemBaseCandidates(r.url);
+          const itemPath = encodeItemPath(rec.first);
+          let firstRes = null;
+          for (const cand of candidates) {
+            const one = await get(`${cand}/${itemPath}.json`, 2048);
+            if (!firstRes) firstRes = one;
+            if (one.status === 200 && isJson(one)) {
+              rec.item_status = 200;
+              rec.item_base = cand;
+              break;
+            }
+            if (one.status === 401 || one.status === 403) {
+              rec.item_status = one.status;
+              rec.item_base = cand;
+              break;
+            }
+            if (one.refused || one.stopped !== undefined) break;
+          }
+          if (rec.item_status === undefined && firstRes) {
+            rec.item_status = firstRes.status === 200 && !isJson(firstRes) ? "not-json" : firstRes.status;
+          }
+        }
+      }
+      if (key === "skill_index") Object.assign(rec, jsonSummary(r));
+      out[key] = rec;
+      break;
     }
-    if (key === "skill_index") Object.assign(rec, jsonSummary(r));
-    out[key] = rec;
+    if (!out[key] && keyUnanswered) unanswered.push(key, ...(key === "llms" ? ["llms_full"] : []));
   }
   Object.defineProperty(out, "answered", { value: answered, enumerable: false });
   Object.defineProperty(out, "unanswered", { value: unanswered, enumerable: false });

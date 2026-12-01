@@ -1,7 +1,10 @@
 #!/usr/bin/env bun
 // Item layer (MCP-PLAN 3.1–3.4): the pure rules, then checks over the generated catalog/items/.
 import { test, expect } from "bun:test";
-import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess } from "./items.mjs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, loadAccessChecks, defHasSource, localItemStatus } from "./items.mjs";
 import { SKIP_TYPE } from "./tag.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
@@ -80,6 +83,99 @@ test("a name its registry labels paid is gated, even when its JSON is served", (
     expect(registryAccess(open, "card", null, meta)).toEqual({ access: "code", install_url: "https://bundui.io/r/card.json" });
 });
 
+test("registryAccess uses verified registry-access.json base and probed item_base when indexDir returned 404/0", () => {
+  const checkedShadcn = { base: "https://ui.shadcn.com/r/styles/new-york-v4", items: { sidebar: "code" } };
+  const shadcnReg = { url: "https://ui.shadcn.com/r/index.json", item_status: 404 };
+  // verified remote code item gets checked.base
+  expect(registryAccess(shadcnReg, "sidebar", checkedShadcn)).toEqual({
+    access: "code",
+    install_url: "https://ui.shadcn.com/r/styles/new-york-v4/sidebar.json",
+  });
+  // local item with source also gets checked.base even if not listed in checked.items
+  expect(registryAccess(shadcnReg, "accordion", checkedShadcn, null, { local: true })).toEqual({
+    access: "code",
+    install_url: "https://ui.shadcn.com/r/styles/new-york-v4/accordion.json",
+  });
+  // unchecked & non-local item stays without an unverified install_url
+  expect(registryAccess(shadcnReg, "toast", checkedShadcn)).toEqual({ access: "code", install_url: null });
+  // http:// non-localhost base upgrades to https:// (e.g. efferd.com)
+  const efferdReg = { url: "http://efferd.com/r/registry.json", item_status: 404 };
+  const checkedEfferd = { base: "http://efferd.com/r/", items: { "header-1": "code", "hero-pro": "gated" } };
+  expect(registryAccess(efferdReg, "header-1", checkedEfferd)).toEqual({
+    access: "code",
+    install_url: "https://efferd.com/r/header-1.json",
+  });
+  expect(registryAccess(efferdReg, "hero-pro", checkedEfferd)).toEqual({ access: "gated", install_url: null });
+  // probed item_base wins over indexDir when probe verified an alternate layout
+  const probed = { url: "https://tweakcn.com/r/registry.json", item_status: 200, item_base: "https://tweakcn.com/r/themes" };
+  expect(registryAccess(probed, "modern-minimal")).toEqual({
+    access: "code",
+    install_url: "https://tweakcn.com/r/themes/modern-minimal.json",
+  });
+  // slash-containing names keep path separators while encoding unsafe characters
+  const slashReg = { url: "https://pdfcn.dev/r/registry.json", item_status: 200 };
+  expect(registryAccess(slashReg, "takumi/alert")).toEqual({
+    access: "code",
+    install_url: "https://pdfcn.dev/r/takumi/alert.json",
+  });
+  expect(registryAccess(slashReg, "takumi/my card")).toEqual({
+    access: "code",
+    install_url: "https://pdfcn.dev/r/takumi/my%20card.json",
+  });
+});
+
+test("loadAccessChecks reads both base and results from registry-access.json", () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-access-"));
+  try {
+    const okFile = join(dir, "registry-access.json");
+    writeFileSync(okFile, JSON.stringify({ base: "https://tweakcn.com/r/themes", results: { "modern-minimal": "code" } }));
+    expect(loadAccessChecks("tweakcn.com", { file: okFile })).toEqual({
+      base: "https://tweakcn.com/r/themes",
+      items: { "modern-minimal": "code" },
+    });
+    const badFile = join(dir, "bad.json");
+    writeFileSync(badFile, "<html>broken");
+    const warns = [];
+    expect(loadAccessChecks("bad.com", { file: badFile, warn: (m) => warns.push(m) })).toBeNull();
+    expect(warns).toHaveLength(1);
+    expect(loadAccessChecks("missing.com", { file: join(dir, "missing.json") })).toBeNull();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("defHasSource and localItemStatus catch empty stubs and corrupt HTML files", () => {
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "export const A = () => null;" }] })).toBe(true);
+  expect(defHasSource({ css: { "@keyframes a": { to: { opacity: "1" } } } })).toBe(true);
+  expect(defHasSource({ cssVars: { light: { primary: "0 0% 9%" } } })).toBe(true);
+  expect(defHasSource({ files: [] })).toBe(false);
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "   " }], cssVars: {} })).toBe(false);
+  expect(defHasSource({ cssVars: { light: {}, dark: {} } })).toBe(false);
+  expect(defHasSource(null)).toBe(false);
+
+  const dir = mkdtempSync(join(tmpdir(), "design-local-"));
+  try {
+    mkdirSync(join(dir, "src", "extracted", "ui"), { recursive: true });
+    writeFileSync(join(dir, "src", "extracted", "ui", "card.tsx"), "export const Card = () => <div />;");
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(join(dir, "items", "inline-ok.json"), JSON.stringify({ name: "inline-ok", files: [{ path: "x.tsx", content: "export default 1;" }] }));
+    writeFileSync(join(dir, "items", "meta-deps.json"), JSON.stringify({ name: "meta-deps", files: [], registryDependencies: ["button"] }));
+    writeFileSync(join(dir, "items", "font-item.json"), JSON.stringify({ name: "font-item", font: { family: "Inter" } }));
+    writeFileSync(join(dir, "items", "empty-stub.json"), JSON.stringify({ name: "empty-stub", files: [], dependencies: ["lucide-react"] }));
+    writeFileSync(join(dir, "items", "corrupt-html.json"), "<!doctype html><html><body>429 Checkpoint</body></html>");
+
+    expect(localItemStatus(dir, "extracted")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "inline-ok")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "meta-deps")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "font-item")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "empty-stub")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "corrupt-html")).toEqual({ local: false, emptyStub: true, corrupt: true });
+    expect(localItemStatus(dir, "missing")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("catalog/items exists", () => {
   expect(items.length).toBeGreaterThan(20_000);
 });
@@ -105,6 +201,39 @@ test("item ids are unique and point at their parent", () => {
 test("pinned navbars are items tagged navbar", () => {
   const nav = new Set(items.filter((i) => i.elements.includes("navbar")).map((i) => i.id));
   for (const id of ["ui-aceternity-com/floating-navbar", "shadcn-io/navbar-mega-menu-featured", "tailark-com/navigation-menu"]) expect(nav.has(id)).toBe(true);
+});
+
+test("generated items: verified registry-access bases fill install_url, corrupt/empty stubs are downgraded, preline.co keeps trailing slash", () => {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  // Verified registry-access.json base supplies https install_url across the 6 previously null-base registries
+  for (const [parent, prefix] of [
+    ["ui-aceternity-com", "https://ui.aceternity.com/registry/"],
+    ["tweakcn-com", "https://tweakcn.com/r/themes/"],
+    ["efferd-com", "https://efferd.com/r/"],
+    ["eldoraui-site", "https://eldoraui.site/r/"],
+    ["kibo-ui-com", "https://kibo-ui.com/r/"],
+    ["ui-shadcn-com", "https://ui.shadcn.com/r/styles/new-york-v4/"],
+  ]) {
+    const withUrl = items.filter((i) => i.parent === parent && i.access === "code" && i.install_url?.startsWith(prefix));
+    expect(withUrl.length).toBeGreaterThan(20);
+  }
+  // Corrupt HTML items on amicro.vercel.app are downgraded to page (not local code); valid card-carousel stays code
+  expect(byId.get("amicro-vercel-app/uptime-chart")).toMatchObject({ access: "page" });
+  expect(byId.get("amicro-vercel-app/uptime-chart")?.install_url).toBeUndefined();
+  expect(byId.get("amicro-vercel-app/uptime-chart")?.local).toBeUndefined();
+  expect(byId.get("amicro-vercel-app/card-carousel")).toMatchObject({ access: "code", local: true });
+  // Empty stubs (local and inline) are downgraded to page without install_url
+  for (const id of ["www-launchuicomponents-com/card", "platejs-org/tailwind-scrollbar-hide", "efferd-com/index"]) {
+    const it = byId.get(id);
+    if (it) {
+      expect(it.access).toBe("page");
+      expect(it.install_url).toBeUndefined();
+    }
+  }
+  // preline.co trailing-slash sitemap URLs are preserved
+  const preline = items.filter((i) => i.parent === "preline-co");
+  expect(preline.length).toBeGreaterThan(100);
+  expect(preline.every((i) => i.url.endsWith("/"))).toBe(true);
 });
 
 test("the packed on-disk index unpacks to exactly what buildIndex returned, descriptions aside", async () => {

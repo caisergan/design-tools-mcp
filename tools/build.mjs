@@ -26,9 +26,59 @@ const TAG = {
   mcp: (url) => `MCP \`${url}\``,
 };
 
+/** True when `endpointUrl` lives under `entryUrl`'s own non-root path (e.g. https://coss.com/ui → https://coss.com/ui/r/registry.json). */
+export function isOwnSubpathEndpoint(entryUrl, endpointUrl) {
+  if (typeof entryUrl !== "string" || typeof endpointUrl !== "string") return false;
+  try {
+    const entry = new URL(entryUrl);
+    const ep = new URL(endpointUrl);
+    const entryHost = entry.hostname.toLowerCase().replace(/^www\./, "");
+    const epHost = ep.hostname.toLowerCase().replace(/^www\./, "");
+    if (entryHost !== epHost) return false;
+    const entryPath = entry.pathname.replace(/\/+$/, "");
+    if (!entryPath) return false;
+    return ep.pathname.startsWith(`${entryPath}/`);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Strip host-wide registry / llms probe fields from `kind === "page"` entries unless the probed endpoint sits under
+ * the page's own sub-path (e.g. `coss.com/ui` owning `/ui/r/registry.json`). Only `site` and `repo` entries own
+ * domain-root registries and llms.txt endpoints; page-specific fields (`preview`, `mcp`, `skill`, …) stay untouched.
+ */
+export function filterPageProbe(it, probe) {
+  if (!probe || typeof probe !== "object") return probe;
+  if (it?.kind !== "page") return probe;
+  const out = {};
+  let hasOwnReg = false;
+  for (const [k, v] of Object.entries(probe)) {
+    if (k === "registry" || k === "registry_index" || k === "registry_root") {
+      if (isOwnSubpathEndpoint(it.url, v?.url)) {
+        out[k] = v;
+        hasOwnReg = true;
+      }
+      continue;
+    }
+    if (k === "llms" || k === "llms_full") {
+      if (isOwnSubpathEndpoint(it.url, v?.url)) out[k] = v;
+      continue;
+    }
+    if (k === "registry_items" || k === "registry_status" || k === "registry_item_status") continue;
+    out[k] = v;
+  }
+  if (hasOwnReg) {
+    for (const k of ["registry_items", "registry_status", "registry_item_status"]) {
+      if (probe[k] !== undefined) out[k] = probe[k];
+    }
+  }
+  return out;
+}
+
 /** Compact capability flags: what an agent can actually pull from this entry. */
 export function flags(it) {
-  const p = it.probe || {};
+  const p = filterPageProbe(it, it.probe) || {};
   const reg = p.registry || p.registry_index || p.registry_root;
   const f = [];
   if (reg) f.push(`registry:${reg.items ?? "?"}${reg.item_status === 401 || reg.item_status === 403 ? " (some gated)" : ""}`);
@@ -487,13 +537,24 @@ export function loadItems({ clean = false, metadata = true, metadataDir = METADA
     const seen = new Map(prev.items.map((i) => [i.url, i]));
     for (const it of items) {
       const old = seen.get(it.url) || seen.get(rawUrl.get(it.url));
-      if (old) it.probe = old.probe;
+      if (old?.probe) {
+        const filtered = filterPageProbe(it, old.probe);
+        if (filtered && Object.keys(filtered).length) it.probe = filtered;
+      }
       it.corpus = old?.corpus;
     }
   }
   const probe = loadJSON(FILE.probe);
   const cached = (store, it) => store?.items?.[it.url] || store?.items?.[rawUrl.get(it.url)];
-  if (probe) for (const it of items) if (cached(probe, it)) it.probe = cached(probe, it);
+  if (probe) {
+    for (const it of items) {
+      const p = cached(probe, it);
+      if (!p) continue;
+      const filtered = filterPageProbe(it, p);
+      if (filtered && Object.keys(filtered).length) it.probe = filtered;
+      else delete it.probe;
+    }
+  }
   const reach = loadJSON(FILE.reachability);
   if (reach) for (const it of items) if (cached(reach, it)) it.reach = cached(reach, it);
   if (metadata) {

@@ -290,6 +290,23 @@ const urlKeyOf = (raw) => {
   }
 };
 
+/** Normalize a sitemap `<loc>` like normalizeUrl, preserving a trailing `/` on non-root paths (e.g. preline.co). */
+export function sitemapUrl(raw) {
+  const n = normalizeUrl(raw);
+  if (!n) return null;
+  try {
+    const parsed = new URL(String(raw).trim().split(/\]\(|%5D%28/i)[0].replace(/[)\]>]+$/, ""));
+    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
+      const u = new URL(n);
+      if (!u.pathname.endsWith("/")) u.pathname += "/";
+      return u.toString();
+    }
+  } catch {
+    /* fall back to normalizeUrl */
+  }
+  return n;
+}
+
 const NAME_WORDS = /[-_.%\s]+/;
 const words = (s) =>
   String(s ?? "")
@@ -352,15 +369,16 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
 
   // candidate URLs: the sitemap first, then the urls_from pages — and, on a site without a sitemap, the
   // variants_from/elements_from links too: those filter pages are the only place such items are listed.
+  // Sitemap <loc> URLs preserve trailing slashes on non-root paths while deduping on normalizeUrl().
   const candidates = [];
   const seenUrl = new Set();
-  const push = (raw) => {
+  const push = (raw, { keepSlash = false } = {}) => {
     const n = normalizeUrl(raw);
     if (!n || seenUrl.has(n)) return;
     seenUrl.add(n);
-    candidates.push(n);
+    candidates.push(keepSlash ? sitemapUrl(raw) : n);
   };
-  for (const u of sitemap?.urls || []) push(u?.loc ?? u?.url);
+  for (const u of sitemap?.urls || []) push(u?.loc ?? u?.url, { keepSlash: true });
 
   const fv = filters?.variants || {};
   const fe = filters?.elements || {};

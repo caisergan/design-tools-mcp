@@ -2,7 +2,7 @@
 // Page records → item fields (brief 30 part 2): site suffixes, boilerplate, the description an item takes, its image, dead
 // pages, and tagging from a description's head noun. No network, no corpus: records are built here.
 import { test, expect } from "bun:test";
-import { siteSuffixes, stripSuffix, hostProfile, pageDescription, pageImage, headPhrase, descTags, applyPageInfo, BOILER_MIN } from "./page-info.mjs";
+import { siteSuffixes, stripSuffix, hostProfile, pageDescription, pageImage, headPhrase, descTags, applyPageInfo, isSoft404Text, BOILER_MIN } from "./page-info.mjs";
 
 const page = (over = {}) => ({ status: 200, at: "2026-10-13", ...over });
 const NO_OVERRIDES = { assetDomains: new Set(), components: {} };
@@ -116,4 +116,73 @@ test("applyPageInfo: descriptions, images, dead pages out (registry items keep t
     reg: "kit.example",
   });
   expect(again.stats.tagged).toEqual([]);
+});
+
+test("isSoft404Text / pageDescription: rejects soft-404 error strings while keeping legitimate 404-page gallery descriptions", () => {
+  const rejected = [
+    "404",
+    "Error 404",
+    "404 Not Found",
+    "404: This page could not be found",
+    "404 - Page Not Found",
+    "Page not found",
+    "Component Not Found",
+    "This page does not exist.",
+    "Sorry, this page doesn't exist or was moved.",
+    "The page you are looking for cannot be found.",
+    "500 Internal Server Error",
+    "Access Denied",
+    "Just a moment...",
+  ];
+  for (const text of rejected) expect(isSoft404Text(text)).toBe(true);
+
+  const kept = [
+    "A curated gallery of creative 404 error page designs",
+    "Find inspiration for your next 404 page design with our curated collection of error pages that transform user frustration into delightful experiences.",
+    "A convenient free page not found template with a responsive, framework-free structure that also works inside Bootstrap sites.",
+    "A page not found tells someone we cannot find the page they were trying to view. They are also known as 404 pages.",
+    "404 Page 1 is a free React 404 page block built with Tailwind CSS.",
+    "Access Denied With Request Path shadcn/tailwind block",
+  ];
+  for (const text of kept) expect(isSoft404Text(text)).toBe(false);
+
+  const pages = {
+    a: page({ title: "404: This page could not be found", description: "Boilerplate site description repeated everywhere." }),
+    b: page({ title: "Component Not Found | 21st", description: "Generic site fallback description that only appeared twice." }),
+    c: page({ title: "404 Gallery | 404s.design", description: "A curated gallery of creative 404 error page designs" }),
+    d: page({ title: "Other | Site", description: "Boilerplate site description repeated everywhere." }),
+    e: page({ title: "Not Found | Kit", description: "Animated 404 pages in five styles with glitch scramble and spotlight." }),
+  };
+  const profile = hostProfile(pages, { names: ["21st", "404s.design", "Site", "Kit"] });
+  expect(pageDescription(pages.a, profile, { name: "Pin Code Validator" })).toEqual({ none: "soft-404" });
+  expect(pageDescription(pages.b, profile, { name: "Mobile Menu" })).toEqual({ none: "soft-404" });
+  expect(pageDescription(pages.c, profile, { name: "Stripe 404" })).toEqual({
+    text: "A curated gallery of creative 404 error page designs",
+    from: "description",
+  });
+  // An item actually named "Not Found" still keeps its real description even if its stripped title is "Not Found"
+  expect(pageDescription(pages.e, profile, { name: "Not Found" })).toEqual({
+    text: "Animated 404 pages in five styles with glitch scramble and spotlight.",
+    from: "description",
+  });
+});
+
+test("applyPageInfo: trailing-slash URLs reuse live slashless cache records but ignore slashless 404s", () => {
+  const parent = { id: "preline-co", name: "Preline", domain: "preline.co", type: "component-library", categories: ["components"] };
+  const caches = {
+    "preline.co": {
+      "https://preline.co/blocks/live-card": page({ description: "Responsive pricing grid block with toggle and tier highlights." }),
+      "https://preline.co/blocks/application-pages": page({ status: 404 }),
+    },
+  };
+  const items = [
+    { id: "preline-co/live-card", parent: "preline-co", name: "Live Card", url: "https://preline.co/blocks/live-card/", elements: [], variants: {}, access: "page", from: "sitemap" },
+    { id: "preline-co/application-pages", parent: "preline-co", name: "Application Pages", url: "https://preline.co/blocks/application-pages/", elements: [], variants: {}, access: "page", from: "sitemap" },
+  ];
+  const { items: out, stats, deadHosts } = applyPageInfo(items, { pagesOf: (h) => caches[h] || {}, parent, siteLines: [], overrides: NO_OVERRIDES, reg: "preline.co" });
+  expect(out).toHaveLength(2);
+  expect(out[0].description).toBe("Responsive pricing grid block with toggle and tier highlights.");
+  expect(out[1].url).toBe("https://preline.co/blocks/application-pages/");
+  expect(stats.dead).toBe(0);
+  expect(deadHosts).toEqual([]);
 });

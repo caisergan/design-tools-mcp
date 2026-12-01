@@ -132,7 +132,7 @@ export const slug = (s) =>
     .slice(0, 72);
 
 /** A caller-supplied relative path is only a file name / sub-path: no `..`, no absolute path, no NUL. */
-export const SAFE_REL_PATH = /^[\w.\-]+(\/[\w.\-]+)*$/;
+export const SAFE_REL_PATH = /^[@\w.\-]+(\/[@\w.\-]+)*$/;
 export const isSafeRelPath = (rel) =>
   typeof rel === "string" && SAFE_REL_PATH.test(rel) && !rel.split("/").some((part) => part === ".." || part === ".");
 

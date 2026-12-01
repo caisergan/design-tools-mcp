@@ -194,13 +194,15 @@ const SKIP_DIR =
 // File names that are never components: routes, entry points, helpers, providers, generated indexes.
 const SKIP_FILE =
   /^(index|__.*__|.*[-_]chunk[-_]?\d+|.*[-_]icons|.*[-_]logos?|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
-const TEST_FILE = /\.(test|spec|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$/i;
+const TEST_FILE = /\.(test|spec|test-utils|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$/i;
 const HOOK_FILE = /^use[-_A-Z]/;
 // A website around the library: components under these prefixes are its chrome, not its components (registries excepted).
 // Build output, vendored packages and dot folders, wherever they sit.
 const NEVER_DIR = /^(node_modules|vendor|dist|build|out|coverage|\..+)$/i;
-// …and a folder word on the way to the root that says the same (packages-internal/core-docs, packages/astro-example)
-const CHROME_WORD = /(^|[-_])(docs?|website|www|site|internal|examples?|demos?|playground|sandbox|starters?|templates?|e2e|tests?|fixtures?)($|[-_])/i;
+// …and a folder word on the way to the root that says the same (packages-internal/core-docs, packages/astro-example, packages/@docs/…)
+const CHROME_WORD = /(^|[-_@])(docs?|website|www|site|internal|examples?|demos?|playground|sandbox|starters?|templates?|e2e|tests?|fixtures?|playwright|cypress)($|[-_])/i;
+const SKIP_PKG = /^(docs?|website|www|web|site|config|eslint.*|tsconfig|typescript-config|utils?|icons?|.*-icons?|logos?|.*-logos?|hooks|types|codemod.*|.*-codemod)$/i;
+const FRAMEWORK_PKG = /^(react|vue|svelte|solid|angular)$/i;
 const SITE_PREFIX = /^(?:(?:apps|sites?)\/[^/]+\/|docs?\/|website\/|www\/|site\/|examples?\/|demos?\/|playground\/|sandbox\/|templates?\/|starters?\/|src\/app\/|app\/)/i;
 // shadcn/ui primitives a repo copies in as its own dependencies
 const SHADCN_PRIMITIVES = new Set(
@@ -238,12 +240,18 @@ export function rootOf(path) {
   if (dirs.slice(0, firstRoot < 0 ? dirs.length : firstRoot).some((d) => CHROME_WORD.test(d))) return null;
   const comp = dirs.findIndex((d) => COMPONENT_DIR.test(d));
   if (dirs[0] === "packages") {
-    // a package's component folder, or the files of a one-component package (packages/combobox/src/*.tsx); the package's
-    // own name is not its component folder (packages/ui/src/components/…)
-    if (dirs.length < 3 || /^(docs?|website|www|web|site|config|eslint.*|tsconfig|typescript-config|utils|icons?|hooks|types)$/i.test(dirs[1])) return null;
-    const inPkg = dirs.findIndex((d, k) => k >= 2 && COMPONENT_DIR.test(d));
+    // a package's component folder, a one-component package (packages/<pkg>/src/*.tsx or packages/<group>/<pkg>/src/*.tsx),
+    // or a framework-grouped multi-component package (packages/react/src/<Component>/…); the package's own name is not its
+    // component folder (packages/ui/src/components/…)
+    if (dirs.length < 3 || SKIP_PKG.test(dirs[1])) return null;
+    const twoLevel = dirs.length >= 4 && dirs[2] !== "src" && dirs[3] === "src";
+    if (twoLevel && SKIP_PKG.test(dirs[2])) return null;
+    const inPkg = dirs.findIndex((d, k) => k >= (twoLevel ? 3 : 2) && COMPONENT_DIR.test(d));
     if (inPkg >= 2) return { ...at(inPkg), tier: 2 };
-    return dirs[2] === "src" && dirs.length === 3 ? { ...at(2), tier: 2 } : null;
+    if (dirs[2] === "src" && dirs.length === 3) return { ...at(2), tier: 2 };
+    if (twoLevel && dirs.length === 4) return { ...at(3), tier: 2 };
+    if (dirs[2] === "src" && dirs.length >= 4 && FRAMEWORK_PKG.test(dirs[1])) return { ...at(2), tier: 2.5 };
+    return null;
   }
   if (comp >= 0) return { ...at(comp), tier: 3 };
   if (dirs[0] === "src" && dirs.length === 1) return { ...at(0), tier: 4 };
@@ -268,7 +276,7 @@ export function treeComponents(paths, { cap = REPO_ITEM_CAP, roots = null, exclu
     if (r) placed.push({ p, ...r });
   }
   // the best tier that gives items: a registry folder of hooks only falls through to the components next to it
-  for (const tier of [...new Set(placed.map((x) => x.tier))].sort()) {
+  for (const tier of [...new Set(placed.map((x) => x.tier))].sort((a, b) => a - b)) {
     const out = componentsUnder(sorted, new Set(placed.filter((x) => x.tier === tier).map((x) => x.root)), cap, tier);
     if (out.items.length) return { ...out, tier };
   }

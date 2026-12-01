@@ -121,6 +121,34 @@ export function hostProfile(pages, { names = [] } = {}) {
 
 const extraWords = (text, known) => words(text).filter((w) => !known.has(w) && !STOP.has(w) && !/^\d+$/.test(w));
 
+const SOFT_404_PATTERNS = [
+  // Standalone 404 / error headlines (never legitimate descriptions of 404-page design galleries or templates)
+  /^(?:error\s+)?404(?:\s*[:\-–—|]\s*(?:not\s+found|page\s+not\s+found|error|this\s+page\b|the\s+page\b|oops\b|sorry\b|we\s+could)|(?:\s+(?:error|page\s+not\s+found|not\s+found))?)$/i,
+  /^(?:(?:this\s+|the\s+)?(?:page|component|site|resource|item|document|file|route|content)\s+)?not\s+found$/i,
+  /^(?:(?:this\s+|the\s+)?page\s+)?(?:could\s+not|cannot|can['’]?t)\s+be\s+found$/i,
+  // Explicit error-page boilerplate messages
+  /\b(?:this|the)\s+(?:page|url|link|resource|component|document|site)\s+(?:you(?:'re|\s+are|\s+were)?\s+(?:looking\s+for\s+)?)?(?:could\s+not\s+be\s+found|cannot\s+be\s+found|can['’]?t\s+be\s+found|was\s+not\s+found|is\s+not\s+found|does\s+not\s+exist|doesn['’]?t\s+exist|no\s+longer\s+exists|is\s+(?:currently\s+)?unavailable)\b/i,
+  /\bpage\s+(?:could\s+not|cannot|can['’]?t)\s+be\s+found\b/i,
+  /\bpage\s+(?:does\s+not|doesn['’]?t)\s+exist\b/i,
+  /^(?:sorry[,!]?\s+|oops[,!]?\s+)?we\s+(?:could\s+not|couldn['’]?t|cannot|can['’]?t)\s+find\s+(?:the|this|that)\s+page\b/i,
+  /^(?:sorry|oops)[!,.]?\s+(?:this\s+page|the\s+page|that\s+page|something\s+went\s+wrong|page\s+not\s+found)\b/i,
+  // HTTP 4xx/5xx & WAF interstitial boilerplate
+  /^(?:error\s+)?(?:403|500|502|503|504)(?:\s*[:\-–—]?\s*(?:forbidden|internal\s+server\s+error|bad\s+gateway|service\s+unavailable|gateway\s+timeout|error))?$/i,
+  /\b500\s*[:\-–—]?\s*internal\s+server\s+error\b/i,
+  /^(?:internal\s+server\s+error|service\s+unavailable|bad\s+gateway|gateway\s+timeout|access\s+denied|permission\s+denied|forbidden|just\s+a\s+moment|attention\s+required|checking\s+your\s+browser|something\s+went\s+wrong|page\s+unavailable|site\s+unavailable)$/i,
+  /\b(?:vercel\s+security\s+checkpoint|verifying\s+your\s+browser)\b/i,
+];
+
+/** True when `text` is a soft-404 / error-page boilerplate message (not a description of a 404-page design or gallery). */
+export function isSoft404Text(text) {
+  const clean = String(text || "")
+    .replace(/\s+/g, " ")
+    .replace(/[.!…\s]+$/, "")
+    .trim();
+  if (!clean) return false;
+  return SOFT_404_PATTERNS.some((re) => re.test(clean));
+}
+
 /**
  * The description an item takes from its page record, or { none: why }. `name`: the item's name; `siteLines`: the
  * site's own descriptions (catalog entry, homepage); `siteWords`: the words of the site's name and domain.
@@ -130,8 +158,15 @@ export function pageDescription(rec, profile, { name = "", siteLines = [], siteW
   if (rec?.status !== 200 || rec.wall || rec.type) return { none: "no page" };
   const { suffixes, texts } = profile;
   const lines = new Set(siteLines.map(norm).filter(Boolean));
-  const title = norm(stripSuffix(rec.title, suffixes));
-  const ogTitle = norm(stripSuffix(rec.og_title, suffixes));
+  const rawTitle = stripSuffix(rec.title, suffixes);
+  const rawOgTitle = stripSuffix(rec.og_title, suffixes);
+  // If the page's own <title> is a soft-404 error headline (for a non-404 item), reject the whole page's metadata
+  // (e.g. jahed.21st.dev returns "Component Not Found" with a generic site meta description).
+  if (!/\b(?:404|not[\s-]?found|error)\b/i.test(name) && (isSoft404Text(rawTitle) || isSoft404Text(rawOgTitle))) {
+    return { none: "soft-404" };
+  }
+  const title = norm(rawTitle);
+  const ogTitle = norm(rawOgTitle);
   const known = new Set([...words(name), ...siteWords.flatMap(words)]);
   const reasons = [];
   const ok = [];
@@ -140,7 +175,8 @@ export function pageDescription(rec, profile, { name = "", siteLines = [], siteW
     const text = stripSuffix(rec[from], suffixes);
     const key = norm(text);
     let why = null;
-    if ((texts.get(key) || 0) >= BOILER_MIN) why = "boilerplate";
+    if (isSoft404Text(text)) why = "soft-404";
+    else if ((texts.get(key) || 0) >= BOILER_MIN) why = "boilerplate";
     else if (lines.has(key)) why = "site line";
     else if (key === title || key === ogTitle || !extraWords(text, new Set([...known, ...words(rec.title), ...words(rec.og_title)])).length) why = "title again";
     else if (words(text).length < MIN_WORDS) why = "too short";
@@ -157,6 +193,10 @@ export function pageDescription(rec, profile, { name = "", siteLines = [], siteW
     if (!rec[from]) continue;
     const text = stripSuffix(rec[from], suffixes);
     const key = norm(text);
+    if (isSoft404Text(text)) {
+      reasons.push("soft-404");
+      continue;
+    }
     if ((texts.get(key) || 0) >= BOILER_MIN || lines.has(key)) continue;
     const extra = extraWords(text, known).length;
     if (extra >= MIN_EXTRA) titles.push({ text, from, extra });
@@ -165,7 +205,7 @@ export function pageDescription(rec, profile, { name = "", siteLines = [], siteW
     titles.sort((a, b) => b.extra - a.extra);
     return { text: titles[0].text, from: titles[0].from };
   }
-  return { none: reasons[0] || "no description" };
+  return { none: reasons.includes("soft-404") ? "soft-404" : reasons[0] || "no description" };
 }
 
 /** The image an item takes from its page record (not a site-wide one), or null. */
@@ -223,7 +263,15 @@ export function applyPageInfo(items, { pagesOf, parent, siteLines = [], pattern 
     } catch {
       return null;
     }
-    const rec = pagesOf(host)[pageUrl(i.url)];
+    const u = pageUrl(i.url);
+    const pages = pagesOf(host);
+    let rec = pages[u];
+    // Existing page-meta caches were keyed without trailing slashes: reuse live (non-404/410) slashless records,
+    // but never treat a slashless 404 (e.g. preline.co) as proving the trailing-slash URL is dead.
+    if (!rec && u.endsWith("/")) {
+      const alt = pages[u.slice(0, -1)];
+      if (alt && !isDead(alt)) rec = alt;
+    }
     return rec ? { host, rec } : null;
   };
   // dead pages per host: a host past DEAD_SHARE keeps its items (a changed url scheme, reported)

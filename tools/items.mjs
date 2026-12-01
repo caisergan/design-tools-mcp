@@ -17,7 +17,7 @@
 //
 //   bun tools/items.mjs            build + write catalog/items/, print items per entry and the change since last build
 //   bun tools/items.mjs --dry      build + print the report only
-import { readdirSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
 import { tagItem, loadTagOverrides, SKIP_TYPE, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
@@ -70,28 +70,129 @@ export const paidByMeta = (meta) =>
   (["paid", "isPaid", "pro", "isPro", "premium", "isPremium"].some((k) => meta[k] === true) ||
     ["tier", "access", "plan", "license"].some((k) => /^(pro|paid|premium)$/i.test(String(meta[k] ?? ""))));
 
+const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
+const normalizeInstallBase = (base) => {
+  const clean = String(base).replace(/\/+$/, "");
+  return /^http:\/\/(?!localhost\b|127\.0\.0\.1\b|\[::1\])/i.test(clean) ? clean.replace(/^http:\/\//i, "https://") : clean;
+};
+
+const hasNonEmptyValues = (obj) => {
+  if (typeof obj === "string") return obj.trim().length > 0;
+  if (!obj || typeof obj !== "object") return false;
+  return Object.values(obj).some((v) =>
+    typeof v === "string" ? v.trim().length > 0 : v && typeof v === "object" ? hasNonEmptyValues(v) : Boolean(v),
+  );
+};
+
+/** True when a registry item definition carries real inline source (non-empty file content, css, or cssVars). */
+export function defHasSource(def) {
+  if (!def || typeof def !== "object" || Array.isArray(def)) return false;
+  if (Array.isArray(def.files) && def.files.some((f) => typeof f?.content === "string" && f.content.trim().length > 0)) return true;
+  if (hasNonEmptyValues(def.css)) return true;
+  if (hasNonEmptyValues(def.cssVars)) return true;
+  return false;
+}
+
+function dirHasFiles(dir) {
+  if (!existsSync(dir)) return false;
+  try {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (dirHasFiles(p)) return true;
+      } else if (e.isFile() && statSync(p).size > 0) return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Inspect local corpus files for one registry item: extracted `src/<slug>/` files, or `items/<slug>.json`.
+ * Empty stubs (no inline content/css/cssVars and no font/registryDependencies) and corrupt non-JSON payloads
+ * (such as cached HTML error pages) are flagged as `emptyStub: true` so they are never advertised as code.
+ */
+export function localItemStatus(dir, name) {
+  const s = slug(name);
+  if (dirHasFiles(join(dir, "src", s))) return { local: true, emptyStub: false };
+  const itemFile = join(dir, "items", `${s}.json`);
+  if (!existsSync(itemFile)) return { local: false, emptyStub: false };
+  let def;
+  try {
+    def = JSON.parse(readFileSync(itemFile, "utf8"));
+  } catch {
+    return { local: false, emptyStub: true, corrupt: true };
+  }
+  if (!def || typeof def !== "object" || Array.isArray(def)) return { local: false, emptyStub: true, corrupt: true };
+  if (defHasSource(def)) return { local: true, emptyStub: false };
+  if (def.font || (Array.isArray(def.registryDependencies) && def.registryDependencies.length > 0)) {
+    return { local: false, emptyStub: false };
+  }
+  return { local: false, emptyStub: true };
+}
+
+const isInlineEmptyStub = (raw, local) =>
+  !local &&
+  Array.isArray(raw?.files) &&
+  raw.files.length === 0 &&
+  !defHasSource(raw) &&
+  !raw.font &&
+  !(Array.isArray(raw.registryDependencies) && raw.registryDependencies.length > 0);
+
 /**
  * Access and install url of one registry name. A name its registry labels paid (`meta`, paidByMeta) is `gated`. A registry
  * the probe saw gated keeps `gated` unless registry-access.json verified that name's JSON as free (then `code`, installed
- * from the registry's own base); one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found that
- * name gated.
+ * from the registry's verified base); one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found
+ * that name gated. `checked` accepts either `{ base, items }` (from loadAccessChecks) or a plain `{ name: "code"|"gated" }` map.
  */
-export function registryAccess(reg, name, checked = null, meta = null) {
+export function registryAccess(reg, name, checked = null, meta = null, { local = false } = {}) {
   if (paidByMeta(meta)) return { access: "gated", install_url: null };
+  const checkedMap =
+    checked && typeof checked === "object"
+      ? checked.items && typeof checked.items === "object"
+        ? checked.items
+        : checked.results && typeof checked.results === "object"
+          ? checked.results
+          : checked
+      : null;
+  const checkedBase =
+    checked && typeof checked === "object" && typeof checked.base === "string" && /^https?:\/\//i.test(checked.base)
+      ? checked.base
+      : null;
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
-  const free = gated && checked?.[name] === "code";
-  const pro = !gated && checked?.[name] === "gated";
-  const base = (reg?.item_status === 200 || free) && !pro && reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
-  return { access: (gated && !free) || pro ? "gated" : "code", install_url: base ? `${base}/${name}.json` : null };
+  const verdict = checkedMap?.[name];
+  const verifiedCode = verdict === "code" || verdict === 200;
+  const free = gated && verifiedCode;
+  const pro = !gated && verdict === "gated";
+  const access = (gated && !free) || pro ? "gated" : "code";
+  if (access !== "code") return { access, install_url: null };
+  const probedItemBase = typeof reg?.item_base === "string" && /^https?:\/\//i.test(reg.item_base) ? reg.item_base : null;
+  const indexDir = reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
+  const probeBase =
+    reg?.item_status === 200
+      ? probedItemBase || indexDir
+      : free
+        ? probedItemBase || checkedBase || indexDir
+        : null;
+  const base = probeBase || (checkedBase && (verifiedCode || local) ? checkedBase : null);
+  return {
+    access: "code",
+    install_url: base ? `${normalizeInstallBase(base)}/${encodeItemPath(name)}.json` : null,
+  };
 }
 
-function loadAccessChecks(domain) {
-  const file = registryAccessFile(domain);
+export function loadAccessChecks(domain, { file = registryAccessFile(domain), warn = console.error } = {}) {
   if (!existsSync(file)) return null;
   try {
-    return loadJSON(file)?.results || null;
+    const data = loadJSON(file);
+    if (!data || typeof data !== "object") return null;
+    const items = data.results && typeof data.results === "object" && !Array.isArray(data.results) ? data.results : null;
+    const base = typeof data.base === "string" && /^https?:\/\//i.test(data.base) ? data.base : null;
+    if (!items && !base) return null;
+    return { base, items: items || {} };
   } catch (e) {
-    console.error(`warn: ${file}: ${e.message} — access checks ignored`);
+    warn(`warn: ${file}: ${e.message} — access checks ignored`);
     return null;
   }
 }
@@ -126,8 +227,13 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       continue;
     }
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
-    const local = existsSync(join(dir, "items", `${slug(raw.name)}.json`));
-    const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
+    const status = localItemStatus(dir, raw.name);
+    const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
+    let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
+    if (emptyStub && access === "code") {
+      access = "page";
+      install_url = null;
+    }
     out.set(id, {
       id,
       parent: parent.id,
@@ -142,7 +248,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       ...(stack ? { stacks: [stack] } : {}),
       ...(raw.type ? { type: raw.type } : {}),
       ...(install_url ? { install_url } : {}),
-      ...(local ? { local: true } : {}),
+      ...(status.local ? { local: true } : {}),
       from: "registry",
     });
   }
@@ -155,7 +261,13 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       const id = `${parent.id}/${slug(raw.name)}`;
       if (out.has(id)) continue;
       const t = tagItem({ reg: domain, name: demoBase(raw.name) || raw.name, title: raw.title || "", type: "" }, { overrides: ov });
-      const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
+      const status = localItemStatus(dir, raw.name);
+      const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
+      let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
+      if (emptyStub && access === "code") {
+        access = "page";
+        install_url = null;
+      }
       out.set(id, {
         id,
         parent: parent.id,
@@ -168,6 +280,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
         granularity: "example",
         ...(raw.type ? { type: raw.type } : {}),
         ...(install_url ? { install_url } : {}),
+        ...(status.local ? { local: true } : {}),
         from: "registry",
       });
     }

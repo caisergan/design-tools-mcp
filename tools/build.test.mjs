@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Naming + url rules of the catalog build (pure functions, no files touched).
 import { test, expect } from "bun:test";
-import { displayName, addSites } from "./build.mjs";
+import { displayName, addSites, flags, filterPageProbe, isOwnSubpathEndpoint } from "./build.mjs";
 import { normalizeUrl, urlKey } from "./lib.mjs";
 
 const entry = (url, name, title = "") => {
@@ -80,4 +80,51 @@ test("overrides sites: a domain known only through deep pages gets a site entry 
     origins: ["awesome-lists", "x-community"],
   });
   expect(items.map((i) => i.id)).toEqual(["https://other.dev/a", "shop-dev", "https://shop.dev/mockups/1-beanie", "https://shop.dev/mockups/2-screen", "has-site-dev", "https://has-site.dev/deep"]);
+});
+
+test("kind === page entries never inherit domain-wide registry/llms flags, while keeping owned sub-path registries", () => {
+  expect(isOwnSubpathEndpoint("https://coss.com/ui", "https://coss.com/ui/r/registry.json")).toBe(true);
+  expect(isOwnSubpathEndpoint("https://coss.com/ui", "https://coss.com/r/registry.json")).toBe(false);
+  expect(isOwnSubpathEndpoint("https://coss.com/ui", "https://coss.com/ui-kit/r/registry.json")).toBe(false);
+  expect(isOwnSubpathEndpoint("https://skills.sh/blader/humanizer", "https://skills.sh/r/registry.json")).toBe(false);
+
+  const skillPage = {
+    ...entry("https://skills.sh/blader/humanizer", "Humanizer"),
+    probe: {
+      registry: { url: "https://skills.sh/r/registry.json", items: 50, item_status: 404 },
+      registry_items: 50,
+      registry_status: 200,
+      registry_item_status: 404,
+      llms: { url: "https://skills.sh/llms.txt", status: 200 },
+      preview: { url: "https://skills.sh/blader/humanizer/og.png", type: "image/png" },
+    },
+    reach: { ok: false, reason: "no-endpoint" },
+  };
+  expect(filterPageProbe(skillPage, skillPage.probe)).toEqual({
+    preview: { url: "https://skills.sh/blader/humanizer/og.png", type: "image/png" },
+  });
+  expect(flags(skillPage)).toBe(" `unreadable:no-endpoint`");
+
+  // coss.com/ui owns its sub-path registry /ui/r/registry.json, while host-root llms.txt belongs to coss.com
+  const cossUi = {
+    ...entry("https://coss.com/ui", "coss ui"),
+    probe: {
+      registry: { url: "https://coss.com/ui/r/registry.json", items: 608, item_status: 200, item_base: "https://coss.com/ui/r" },
+      llms: { url: "https://coss.com/llms.txt", status: 200 },
+      llms_full: { url: "https://coss.com/llms-full.txt", status: 200 },
+      preview: { url: "https://coss.com/ui/og.png", type: "image/png" },
+    },
+  };
+  expect(filterPageProbe(cossUi, cossUi.probe)).toEqual({
+    registry: { url: "https://coss.com/ui/r/registry.json", items: 608, item_status: 200, item_base: "https://coss.com/ui/r" },
+    preview: { url: "https://coss.com/ui/og.png", type: "image/png" },
+  });
+  expect(flags(cossUi)).toBe(" `registry:608`");
+
+  // site and repo entries keep host-wide registry and llms flags untouched
+  const rootSite = {
+    ...entry("https://skills.sh", "skills.sh"),
+    probe: { registry: { url: "https://skills.sh/r/registry.json", items: 50 }, llms: { url: "https://skills.sh/llms.txt" } },
+  };
+  expect(flags(rootSite)).toBe(" `registry:50 llms.txt`");
 });
