@@ -56,6 +56,10 @@ export const ComponentHit = obj({
   elements: strs,
   kinds: strs,
   stacks: strs,
+  platforms: strs,
+  role: str,
+  styles: strs,
+  code_twin: nstr,
   also: strs,
   also_more: int,
   preview: bool, // its page names an image of it (brief 30): get_resource include_preview shows it
@@ -120,6 +124,7 @@ export const Component = obj({
   local: bool,
   install_url: nstr,
   install_command: nstr,
+  code_twin: nstr,
   image: nstr, // the og image its page names (brief 30); include_preview embeds it
 });
 
@@ -136,6 +141,7 @@ export const ComponentSource = obj({
   install_url: nstr,
   install_command: nstr,
   page_url: nstr,
+  code_twin: nstr,
   source: nstr,
   stack: nstr,
   stacks: strs,
@@ -206,7 +212,17 @@ export const OUTPUT_SCHEMAS = {
   }),
   search_components: obj({
     query: str,
-    filters: filters(["element", "variant", "registry", "access", "stack"]),
+    filters: obj({
+      element: nstr,
+      variant: nstr,
+      registry: nstr,
+      access: nstr,
+      stack: nstr,
+      platform: nstr,
+      style: nstr,
+      role: nstr,
+      exclude_registries: strs,
+    }),
     total: int,
     focus: nstr,
     kinds: KindCounts,

@@ -10,7 +10,8 @@ import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls, repoParts } from "./lib.mjs";
-import { buildIndex, writeIndexFiles, descriptionsFile } from "./search.mjs";
+import { buildIndex, writeIndexFiles, descriptionsFile, PLATFORMS, STYLES, ROLES } from "./search.mjs";
+import { loadTree, treeComponents, loadRepoOverrides, repoOverrideOf, repoTreeOptions, rawFileUrl } from "./repo-trees.mjs";
 import { schemaProblems as validateSchema } from "./json-schema.mjs";
 
 const SERVER = join(ROOT, "tools", "mcp.mjs");
@@ -323,7 +324,8 @@ test("tools carry titles and read-only annotations", async () => {
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
   // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
   // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_900);
+  // + search_components platform/style/role/exclude_registries filters, hit metadata & docs<->code code_twin (Wave 2A)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(14_700);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
@@ -1040,12 +1042,14 @@ test("an unknown uri, id or category is JSON-RPC -32002 with the closest ids", a
 // `tool {arg:"value", …}` calls in prompt text
 const callsIn = (text) => [...text.matchAll(/\b([a-z]+(?:_[a-z]+)+) \{([^{}]*)\}/g)].map(([, name, args]) => ({ name, args: [...args.matchAll(/(?:^|,\s*)(\w+):/g)].map((m) => m[1]) }));
 
-test("prompts/list: three workflows with their arguments", async () => {
+test("prompts/list: five workflows with their arguments", async () => {
   const { prompts } = (await server.rpc("prompts/list", {})).result;
   expect(prompts.map((p) => [p.name, p.arguments.map((a) => `${a.name}${a.required ? "*" : ""}`)])).toEqual([
     ["build-section", ["section*", "stack"]],
     ["pick-typography", ["mood*"]],
     ["design-rules", ["project"]],
+    ["build-mobile-app", ["app*", "platform", "style"]],
+    ["pick-design-direction", ["project*", "mood", "exclude"]],
   ]);
   for (const p of prompts) expect(p.title && p.description).toBeTruthy();
 });
@@ -1062,6 +1066,10 @@ test("prompts/get renders each prompt with real tool names and arguments", async
     ["pick-typography", { mood: "editorial" }, ['search_resources {query:"editorial fonts", category:"fonts"}', "font pairing"]],
     ["design-rules", {}, ['search_resources {category:"design-rules"}', "get_content"]],
     ["design-rules", { project: "a fintech dashboard" }, ["Apply them to a fintech dashboard"]],
+    ["build-mobile-app", { app: "fintech wallet" }, ['search_resources {query:"fintech wallet mobile app inspiration"}', 'platform:"mobile"', 'element:"tab-bar"', 'element:"bottom-sheet"']],
+    ["build-mobile-app", { app: "fitness tracker", platform: "ios", style: "ios-native" }, ['platform:"ios", style:"ios-native"', 'query:"ios mobile design"']],
+    ["pick-design-direction", { project: "personal finance app" }, ['category:"design-rules"', 'category:"fonts"', 'role:"animation"']],
+    ["pick-design-direction", { project: "AI writing tool", mood: "brutalist", exclude: "shadcn.io" }, ['style:"brutalist", exclude_registries:["shadcn.io"]', 'role:"animation", exclude_registries:["shadcn.io"]']],
   ];
   for (const [name, args, wants] of cases) {
     const { result, error } = await server.rpc("prompts/get", { name, arguments: args });
@@ -1109,6 +1117,10 @@ test("completion/complete: element ids, stacks, categories and component ids", a
   expect(all.values).toHaveLength(100);
   expect(all.hasMore).toBe(true);
   expect((await values({ type: "ref/prompt", name: "pick-typography" }, "mood", "ed")).values).toEqual([]);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "platform", "react")).values).toEqual(["react-native"]);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "platform", "")).values).toEqual(PLATFORMS);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "style", "brut")).values).toEqual(["brutalist"]);
+  expect((await values({ type: "ref/prompt", name: "pick-design-direction" }, "mood", "")).values).toEqual(STYLES);
   const bad = await server.rpc("completion/complete", { ref: { type: "ref/prompt", name: "nope" }, argument: { name: "x", value: "" } });
   expect(bad.error.code).toBe(-32602);
 });
@@ -1637,7 +1649,17 @@ test("search_components: filters that together match nothing answer with the clo
   expect(text.split("\n")[0]).toMatch(/^No component matches element="navbar" variant="mega-menu" access="code" stack="ts-tw" together\. Dropped stack="ts-tw": \d+ match without it\./);
   const sc = r.structuredContent;
   expect(sc.relaxed).toEqual({ dropped: ["stack"], matches: sc.total });
-  expect(sc.filters).toEqual({ element: "navbar", variant: "mega-menu", registry: null, access: "code", stack: "ts-tw" }); // what was asked
+  expect(sc.filters).toEqual({
+    element: "navbar",
+    variant: "mega-menu",
+    registry: null,
+    access: "code",
+    stack: "ts-tw",
+    platform: null,
+    style: null,
+    role: null,
+    exclude_registries: [],
+  }); // what was asked
   expect(sc.hits.length).toBeGreaterThan(0);
   for (const h of sc.hits) {
     expect(h.access).toBe("code");
@@ -1693,4 +1715,278 @@ test("search_components diversifies cross-registry results: no single registry o
   // free-text query spreads across registries instead of 4 numbered blocks from one repo
   const onboarding = (await callTool("search_components", { query: "onboarding", access: "code", limit: 10 })).structuredContent;
   expect(new Set(onboarding.hits.map((h) => h.registry)).size).toBeGreaterThanOrEqual(8);
+});
+
+// ------------------------------------------------------------------ Wave 2A: diversity hardening, platform/style/role filters, repo-tree list_components, Brief 32 #2/#6, mobile workflows
+
+test("diversifyComponents: novelty themes capped at 1 unless asked, no (parent, name) dupes, no strong→weak repeat, lossless paging", async () => {
+  const NOVELTY = new Set(["www-8bitcn-com", "www-warcraftcn-com", "github-com-baxy5-scificn-ui"]);
+
+  // Generic card & button queries: at most 1 novelty theme on page 1, creative registry:ui not penalized
+  for (const args of [
+    { element: "card", access: "code", limit: 10 },
+    { query: "card", access: "code", limit: 10 },
+    { query: "button", access: "code", limit: 10 },
+  ]) {
+    const r = await callTool("search_components", args);
+    const hits = r.structuredContent.hits;
+    expect(hits).toHaveLength(10);
+    expect(Buffer.byteLength(textOf(r))).toBeLessThanOrEqual(3_000);
+    expect(hits.filter((h) => NOVELTY.has(h.registry)).length).toBeLessThanOrEqual(1);
+    expect(new Set(hits.map((h) => h.registry)).size).toBe(10);
+  }
+
+  // Explicit retro query or style:"retro" lifts the novelty cap
+  const retro = (await callTool("search_components", { query: "retro button", access: "code", limit: 10 })).structuredContent;
+  expect(retro.hits.filter((h) => NOVELTY.has(h.registry)).length).toBeGreaterThanOrEqual(2);
+  const retroStyled = (await callTool("search_components", { element: "button", style: "retro", access: "code", limit: 10 })).structuredContent;
+  expect(retroStyled.hits.filter((h) => NOVELTY.has(h.registry)).length).toBeGreaterThanOrEqual(2);
+
+  // Mobile navigation: no same-(parent, name) duplicates (mobile-drawer & mobile-drawer-base) on page 1
+  const mobNav = await callTool("search_components", { query: "mobile navigation", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(mobNav))).toBeLessThanOrEqual(3_000);
+  const pnKeys = mobNav.structuredContent.hits.map((h) => `${h.registry}|${h.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}`);
+  expect(new Set(pnKeys).size).toBe(pnKeys.length);
+  const mobNavIds = mobNav.structuredContent.hits.map((h) => h.id);
+  expect(mobNavIds.includes("fluid-functionalism-vercel-app/mobile-drawer") && mobNavIds.includes("fluid-functionalism-vercel-app/mobile-drawer-base")).toBe(false);
+
+  // Swipeable card: seenReg carries across strong → weak so kibo-ui-com does not immediately repeat
+  const swipe = await callTool("search_components", { query: "swipeable card", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(swipe))).toBeLessThanOrEqual(3_000);
+  const swipeRegs = swipe.structuredContent.hits.map((h) => h.registry);
+  expect(new Set(swipeRegs).size).toBe(10);
+  expect(swipeRegs.filter((r) => r === "kibo-ui-com").length).toBe(1);
+
+  // 100% lossless paging across diversified results
+  const seen = new Set();
+  let total = null;
+  for (let offset = 0; ; offset += 10) {
+    const sc = (await callTool("search_components", { platform: "ios", access: "code", limit: 10, offset })).structuredContent;
+    total ??= sc.total;
+    for (const h of sc.hits) seen.add(h.id);
+    if (sc.next_offset === null) break;
+  }
+  expect(total).toBeGreaterThan(10);
+  expect(seen.size).toBe(total);
+});
+
+test("search_components: platform, style, role, exclude_registries filters, smart excludeNonUi, badges and ≤ 3 KB budgets", async () => {
+  const tools = (await server.rpc("tools/list", {})).result.tools;
+  const scSchema = tools.find((t) => t.name === "search_components").inputSchema.properties;
+  expect(scSchema.platform.enum).toEqual(PLATFORMS);
+  expect(scSchema.style.enum).toEqual(STYLES);
+  expect(scSchema.role.enum).toEqual(ROLES);
+
+  // Platform-only calls (mobile, react-native, ios, flutter)
+  for (const [platform, badge] of [
+    ["mobile", /\[(react-native|ios|flutter|android|mobile)/],
+    ["react-native", /\[react-native/],
+    ["ios", /\[ios/],
+    ["flutter", /\[flutter/],
+  ]) {
+    const r = await callTool("search_components", { platform, access: "code", limit: 10 });
+    const text = textOf(r);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(r.structuredContent.hits.length).toBeGreaterThan(0);
+    expect(r.structuredContent.hits.every((h) => h.platforms.includes(platform))).toBe(true);
+    expect(text).toMatch(badge);
+  }
+
+  // Style-only and role filters
+  const brutal = await callTool("search_components", { style: "brutalist", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(brutal))).toBeLessThanOrEqual(3_000);
+  expect(brutal.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(brutal.structuredContent.hits.every((h) => h.styles.includes("brutalist"))).toBe(true);
+  expect(textOf(brutal)).toContain("brutalist");
+
+  const blocks = await callTool("search_components", { element: "hero", role: "block", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(blocks))).toBeLessThanOrEqual(3_000);
+  expect(blocks.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(blocks.structuredContent.hits.every((h) => h.role === "block")).toBe(true);
+  expect(textOf(blocks)).toContain("[block");
+
+  // exclude_registries skips ids and domains and is NEVER dropped by relaxation
+  const ex = ["fluid-functionalism-vercel-app", "uibeats.com", "shadcn.io"];
+  const filtered = (await callTool("search_components", { query: "card", access: "code", exclude_registries: ex, limit: 10 })).structuredContent;
+  expect(filtered.filters.exclude_registries).toEqual(ex);
+  for (const h of filtered.hits) {
+    expect(h.registry).not.toBe("fluid-functionalism-vercel-app");
+    expect(h.registry).not.toBe("uibeats-com");
+    expect(h.registry).not.toBe("shadcn-io");
+  }
+  const relaxedEx = (
+    await callTool("search_components", {
+      element: "navbar",
+      variant: "mega-menu",
+      access: "code",
+      stack: "ts-tw",
+      exclude_registries: ["www-launchuicomponents-com"],
+    })
+  ).structuredContent;
+  expect(relaxedEx.relaxed?.dropped).toEqual(["stack"]);
+  expect(relaxedEx.hits.every((h) => h.registry !== "www-launchuicomponents-com")).toBe(true);
+
+  // Smart default excludeNonUi hides video/TUI/asset/utility on generic queries, shows them when requested
+  const genericCard = (await callTool("search_components", { query: "card", access: "code", limit: 30 })).structuredContent;
+  for (const h of genericCard.hits) {
+    expect(["asset", "utility"]).not.toContain(h.role);
+    expect(h.platforms.every((p) => p !== "video" && p !== "terminal")).toBe(true);
+  }
+  const video = (await callTool("search_components", { platform: "video", limit: 10 })).structuredContent;
+  expect(video.hits.length).toBeGreaterThan(0);
+  expect(video.hits.every((h) => h.platforms.includes("video"))).toBe(true);
+  const remocn = (await callTool("search_components", { query: "remocn", limit: 10 })).structuredContent;
+  expect(remocn.hits.some((h) => h.registry === "remocn-dev")).toBe(true);
+  const assets = (await callTool("search_components", { role: "asset", limit: 5 })).structuredContent;
+  expect(assets.hits.length).toBeGreaterThan(0);
+  expect(assets.hits.every((h) => h.role === "asset")).toBe(true);
+
+  // Compact budgets across realistic web & mobile queries
+  for (const args of [
+    { query: "bottom sheet", access: "code" },
+    { query: "navbar", access: "code" },
+    { query: "react native button" },
+    { query: "neobrutalism card" },
+  ]) {
+    expect(Buffer.byteLength(textOf(await callTool("search_components", args)))).toBeLessThanOrEqual(3_000);
+  }
+
+  // Plain React web primitive carries zero redundant [web] / [component] badge clutter
+  const plainCard = textOf(await callTool("search_components", { query: "card", registry: "shadcn-io", limit: 3 }));
+  expect(plainCard).not.toContain("[web");
+  expect(plainCard).not.toContain("[component");
+
+  // Bad enum values rejected cleanly
+  for (const [args, msg] of [
+    [{ platform: "blackberry" }, '"platform" must be one of:'],
+    [{ style: "baroque" }, '"style" must be one of:'],
+    [{ role: "widget" }, '"role" must be one of:'],
+  ]) {
+    const bad = await callTool("search_components", args);
+    expect(bad.isError).toBe(true);
+    expect(textOf(bad)).toContain(msg);
+  }
+});
+
+test("search_resources: entry root-domain dedup (Mobbin ≤ 2) and cross-group ## Components floor at limit=10", async () => {
+  const fin = await callTool("search_resources", { query: "fintech mobile app inspiration" });
+  expect(Buffer.byteLength(textOf(fin))).toBeLessThanOrEqual(3_000);
+  const mobbinHits = fin.structuredContent.resources.filter((r) => /mobbin\.(com|design)/i.test(r.url));
+  expect(mobbinHits.length).toBeLessThanOrEqual(2);
+  expect(fin.structuredContent.resources.length).toBeGreaterThanOrEqual(5);
+
+  // Default limit=10 reserves real UI code hits in ## Components for "react native components"
+  const rn = await callTool("search_resources", { query: "react native components" });
+  expect(Buffer.byteLength(textOf(rn))).toBeLessThanOrEqual(3_000);
+  expect(textOf(rn)).toContain("## Components");
+  expect(rn.structuredContent.components.length).toBeGreaterThanOrEqual(1);
+  expect(rn.structuredContent.components.every((c) => c.access === "code")).toBe(true);
+  // limit=5 (eval top-5) stays undisturbed — cross-group floor only runs at L >= 6
+  const rn5 = await callTool("search_resources", { query: "react native components", limit: 5 });
+  expect(rn5.structuredContent.components).toEqual([]);
+});
+
+test("list_components: repo-tree fallback lists components for mobile and non-shadcn GitHub repos (structured & plain)", async () => {
+  // Wix react-native-ui-lib: filtered + paged
+  const wix = await callTool("list_components", { ref: "github-com-wix-react-native-ui-lib", query: "button" });
+  expect(wix.structuredContent.source).toBe("local");
+  expect(wix.structuredContent.install_base).toBeNull();
+  expect(wix.structuredContent.total).toBeGreaterThanOrEqual(60);
+  expect(wix.structuredContent.matches).toBeGreaterThanOrEqual(2);
+  expect(textOf(wix)).toContain("id:github-com-wix-react-native-ui-lib/button");
+  expect(textOf(wix)).toContain('read with get_component("<id>")');
+  expect(textOf(await plainCall("list_components", { ref: "github-com-wix-react-native-ui-lib", query: "button" }))).toBe(textOf(wix));
+
+  // React Native Reusables & Cosmic UI: primitive-exempt repos show full component sets including button/card
+  const rnr = await callTool("list_components", { ref: "github-com-mrzachnugent-react-native-reusables", limit: 50 });
+  expect(rnr.structuredContent.total).toBeGreaterThanOrEqual(30);
+  expect(rnr.structuredContent.components.map((c) => c.id)).toContain("github-com-mrzachnugent-react-native-reusables/button");
+  expect(rnr.structuredContent.components.map((c) => c.id)).toContain("github-com-mrzachnugent-react-native-reusables/card");
+
+  const cosmic = await callTool("list_components", { ref: "github-com-rizkimuhammada-cosmic-ui", limit: 50 });
+  expect(cosmic.structuredContent.total).toBeGreaterThanOrEqual(30);
+  expect(cosmic.structuredContent.components.map((c) => c.id)).toContain("github-com-rizkimuhammada-cosmic-ui/button");
+
+  // Swiftcn UI: SwiftPM path with space is cleanly %20-encoded
+  const swift = await callTool("list_components", { ref: "github-com-mobilecn-ui-swiftcn-ui", limit: 20 });
+  expect(swift.structuredContent.total).toBeGreaterThanOrEqual(10);
+  expect(swift.structuredContent.components.every((c) => c.url.includes("Swiftcn%20Playground.swiftpm"))).toBe(true);
+
+  // Gallery site with neither shadcn registry nor mapped code items still says "has no shadcn registry"
+  const gal = await callTool("list_components", { ref: "navbar.gallery" });
+  expect(textOf(gal)).toContain("has no shadcn registry");
+});
+
+test("Brief 32 #2 (docs <-> code pointer) and #6 (missing root SKILL.md lists repo skill IDs)", async () => {
+  const twinId = "github-com-tremorlabs-tremor/bar-chart";
+  const comp = await callTool("get_component", { ref: "tremor-so/bar-chart" });
+  expect(comp.structuredContent.status).toBe("page");
+  expect(comp.structuredContent.code_twin).toBe(twinId);
+  expect(textOf(comp)).toContain(`its code: get_component("${twinId}")`);
+
+  const res = await callTool("get_resource", { ref: "tremor-so/bar-chart" });
+  expect(res.structuredContent.component.code_twin).toBe(twinId);
+  expect(textOf(res)).toContain(`code: get_component("${twinId}") (paired project repo)`);
+
+  const sc = await callTool("search_components", { query: "bar chart", registry: "tremor-so", limit: 5 });
+  const bar = sc.structuredContent.hits.find((h) => h.id === "tremor-so/bar-chart");
+  expect(bar?.code_twin).toBe(twinId);
+  expect(textOf(sc)).toContain(`code: ${twinId}`);
+
+  // Brief 32 #6: missing root SKILL.md on an agent-skill repo lists its mapped skill IDs offline (no 404 dead end)
+  const sk = await callTool("get_content", { ref: "github-com-emilkowalski-skills", file: "SKILL.md" });
+  expect(sk.structuredContent.mode).toBe("none");
+  expect(textOf(sk)).toContain("skills in this repo (");
+  expect(textOf(sk)).toContain('get_content("github-com-emilkowalski-skills/');
+  expect(textOf(sk)).toContain("files in this repo:");
+});
+
+test("Wave-1 follow-ups & mobile get_install_command guidance", async () => {
+  // repoTreeOptions(override, entry) keeps primitives for react-native-reusables and cosmic-ui
+  const entries = realCatalog().items;
+  const byRepo = loadRepoOverrides(entries.filter((e) => e.kind === "repo")).byRepo;
+  for (const id of ["github-com-mrzachnugent-react-native-reusables", "github-com-rizkimuhammada-cosmic-ui"]) {
+    const entry = entries.find((e) => e.id === id);
+    const tree = loadTree(entry);
+    const opts = repoTreeOptions(repoOverrideOf(entry, byRepo), entry);
+    expect(opts.keepPrimitives).toBe(true);
+    const extracted = treeComponents(tree.paths || [], opts).items.map((c) => c.slug);
+    expect(extracted).toContain("button");
+    expect(extracted).toContain("dialog");
+  }
+
+  // rawFileUrl encodes spaces in SwiftPM paths cleanly
+  expect(
+    rawFileUrl({
+      owner: "Mobilecn-UI",
+      repo: "swiftcn-ui",
+      ref: "515a26e0861f28fdaa1808e22789573d46f8c60e",
+      path: "Swiftcn Playground.swiftpm/Components/CustomButton.swift",
+    }),
+  ).toBe("https://raw.githubusercontent.com/Mobilecn-UI/swiftcn-ui/515a26e0861f28fdaa1808e22789573d46f8c60e/Swiftcn%20Playground.swiftpm/Components/CustomButton.swift");
+
+  // get_install_command gives actionable repo/mobile guidance without breaking schema
+  const inst = await callTool("get_install_command", {
+    items: [
+      "github-com-mrzachnugent-react-native-reusables/button",
+      "github-com-mobilecn-ui-swiftcn-ui/custom-button",
+    ],
+  });
+  expect(inst.structuredContent.command).toBeNull();
+  expect(inst.structuredContent.skipped.map((s) => [s.id, s.reason])).toEqual([
+    ["github-com-mrzachnugent-react-native-reusables/button", "no-registry"],
+    ["github-com-mobilecn-ui-swiftcn-ui/custom-button", "no-registry"],
+  ]);
+  expect(textOf(inst)).toContain("react-native repo");
+  expect(textOf(inst)).toContain('get_component("github-com-mrzachnugent-react-native-reusables/button") returns its files');
+  expect(textOf(inst)).toContain("git clone https://github.com/mrzachnugent/react-native-reusables.git");
+  expect(textOf(inst)).toContain("ios repo");
+  expect(textOf(inst)).toContain("git clone https://github.com/Mobilecn-UI/swiftcn-ui.git");
+
+  // Updated INSTRUCTIONS stay concise (≤ 14 lines) and name the new filters & prompts
+  const init = (await server.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } })).result;
+  expect(init.instructions.split("\n").length).toBeLessThanOrEqual(14);
+  for (const kw of ["platform", "style", "role", "exclude_registries", "build-mobile-app", "pick-design-direction"]) {
+    expect(init.instructions).toContain(kw);
+  }
 });

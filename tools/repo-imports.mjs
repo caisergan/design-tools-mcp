@@ -420,7 +420,7 @@ export function copyCommand({ owner, repo, ref }, paths, ownDir = null) {
   if (!paths.length || !paths.every(raw)) return null;
   if (paths.length === 1) return `curl -LO ${raw(paths[0])}`;
   const dir = commonDir(paths);
-  const degit = (d) => `npx degit ${owner}/${repo}/${d}#${ref} ${shellQuote(d.split("/").pop())}`;
+  const degit = (d) => `npx degit ${shellQuote(`${owner}/${repo}/${d}#${ref}`)} ${shellQuote(d.split("/").pop())}`;
   if (dir && dir === ownDir) return degit(dir);
   if (paths.length <= COPY_CURL_MAX && paths.every((p) => /^[\w./@+-]+$/.test(p))) return `curl -L --create-dirs -o '#1' '${raw("x").slice(0, -1)}{${paths.join(",")}}'`;
   return dir ? degit(dir) : null;
