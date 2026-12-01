@@ -18,7 +18,7 @@ const JSON_MODE = ARGS.has("--json");
 const CHECK_MODE = ARGS.has("--check");
 
 const BUDGETS = {
-  indexMaxBytes: 40 * 1024 * 1024, // 40 MB
+  indexMaxBytes: 40_000_000, // 40 MB (decimal, matching tools/index.mjs & Decision 10)
   loadIndexMaxMs: 500,
   searchMaxBytes: 3_000,
 };
@@ -158,7 +158,7 @@ const normKey = (s) =>
 const pct = (n, d) => (d ? (100 * n) / d : 0);
 const fmtPct = (v) => `${v.toFixed(1)}%`;
 const fmtMs = (v) => `${v.toFixed(1)} ms`;
-const fmtMB = (bytes) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+const fmtMB = (bytes) => `${(bytes / 1e6).toFixed(2)} MB`;
 
 function percentile(values, p) {
   if (!values.length) return 0;
@@ -209,10 +209,28 @@ function startServer() {
     env: { ...process.env, DESIGN_RESOURCES_STRUCTURED: "1" },
   });
   const stderrChunks = [];
+  const stderr = () => stderrChunks.join("").trim();
   proc.stderr.on("data", (chunk) => stderrChunks.push(chunk.toString("utf8")));
   const rl = createInterface({ input: proc.stdout });
   const pending = new Map();
   let nextId = 0;
+  let closedErr = null;
+
+  const failAll = (reason) => {
+    if (closedErr) return;
+    const errText = stderr();
+    closedErr = new Error(errText ? `${reason}\nserver stderr:\n${errText}` : reason);
+    for (const entry of pending.values()) {
+      clearTimeout(entry.timer);
+      entry.reject(closedErr);
+    }
+    pending.clear();
+  };
+
+  proc.on("error", (err) => failAll(`MCP server process error: ${err?.message || err}`));
+  proc.on("exit", (code, signal) =>
+    failAll(`MCP server exited unexpectedly (${signal ? `signal ${signal}` : `code ${code}`})`),
+  );
 
   rl.on("line", (line) => {
     let msg;
@@ -222,27 +240,27 @@ function startServer() {
       return;
     }
     if (msg.id !== undefined && pending.has(msg.id)) {
-      const resolve = pending.get(msg.id);
+      const entry = pending.get(msg.id);
       pending.delete(msg.id);
-      resolve(msg);
+      clearTimeout(entry.timer);
+      entry.resolve(msg);
     }
   });
 
   const rpc = (method, params) =>
     new Promise((resolve, reject) => {
+      if (closedErr) return reject(closedErr);
       const id = ++nextId;
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error(`RPC ${method} timed out after 60s`));
+        const errText = stderr();
+        reject(new Error(`RPC ${method} timed out after 60s${errText ? `\nserver stderr:\n${errText}` : ""}`));
       }, 60_000);
-      pending.set(id, (msg) => {
-        clearTimeout(timer);
-        resolve(msg);
-      });
+      pending.set(id, { resolve, reject, timer });
       proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
     });
 
-  return { proc, rpc, stderr: () => stderrChunks.join("") };
+  return { proc, rl, rpc, stderr };
 }
 
 // ---------------------------------------------------------------- benchmark runner
@@ -268,7 +286,7 @@ async function run() {
   }
 
   // 2. Spawn MCP server over stdio with DESIGN_RESOURCES_STRUCTURED=1
-  const { proc, rpc } = startServer();
+  const { proc, rl, rpc } = startServer();
 
   const callTool = async (name, args, { defaultLimitSearch = false } = {}) => {
     const t0 = performance.now();
@@ -521,6 +539,18 @@ async function run() {
 
     // -------------------------------------------------------- Suite 4: Wave-2 Filter Suite (feature-detected)
     if (capabilities.wave2Filters) {
+      const allowedEnum = (key) => {
+        const schema = scProps[key];
+        if (Array.isArray(schema?.enum)) return new Set(schema.enum);
+        if (Array.isArray(schema?.items?.enum)) return new Set(schema.items.enum);
+        return null;
+      };
+      const filterCases = (key) => {
+        const allowed = allowedEnum(key);
+        const list = WAVE2_FILTER_CASES[key] || [];
+        return allowed ? list.filter((c) => allowed.has(c[key])) : list;
+      };
+
       wave2 = {
         platform: [],
         style: [],
@@ -531,7 +561,7 @@ async function run() {
       };
 
       if (capabilities.platform) {
-        for (const args of WAVE2_FILTER_CASES.platform) {
+        for (const args of filterCases("platform")) {
           const r = await callTool("search_components", args, { defaultLimitSearch: true });
           const hits = (r.data?.hits || []).slice(0, 5);
           wave2.platform.push({
@@ -547,7 +577,7 @@ async function run() {
       }
 
       if (capabilities.style) {
-        for (const args of WAVE2_FILTER_CASES.style) {
+        for (const args of filterCases("style")) {
           const r = await callTool("search_components", args, { defaultLimitSearch: true });
           const hits = (r.data?.hits || []).slice(0, 5);
           wave2.style.push({
@@ -563,7 +593,7 @@ async function run() {
       }
 
       if (capabilities.role) {
-        for (const args of WAVE2_FILTER_CASES.role) {
+        for (const args of filterCases("role")) {
           const r = await callTool("search_components", args, { defaultLimitSearch: true });
           const hits = (r.data?.hits || []).slice(0, 5);
           wave2.role.push({
@@ -579,18 +609,27 @@ async function run() {
       }
 
       if (capabilities.exclude_registries) {
+        const exclSchema = scProps.exclude_registries || {};
+        const maxExcl =
+          Number.isInteger(exclSchema.maxItems) && exclSchema.maxItems > 0 ? Math.min(5, exclSchema.maxItems) : 5;
+        const expectsString =
+          exclSchema.type === "string" ||
+          (Array.isArray(exclSchema.anyOf) &&
+            exclSchema.anyOf.some((s) => s.type === "string") &&
+            !exclSchema.anyOf.some((s) => s.type === "array"));
         const base = await callTool("search_components", { query: "card" }, { defaultLimitSearch: true });
-        const top5Regs = [...new Set((base.data?.hits || []).map((h) => h.registry))].slice(0, 5);
+        const topRegs = [...new Set((base.data?.hits || []).map((h) => h.registry))].slice(0, maxExcl);
+        const exclArg = expectsString ? topRegs.join(",") : topRegs;
         const excl = await callTool(
           "search_components",
-          { query: "card", exclude_registries: top5Regs },
+          { query: "card", exclude_registries: exclArg },
           { defaultLimitSearch: true },
         );
         const exclHits = excl.data?.hits || [];
         const exclRegs = [...new Set(exclHits.map((h) => h.registry))];
-        const overlap = exclRegs.filter((reg) => top5Regs.includes(reg));
+        const overlap = exclRegs.filter((reg) => topRegs.includes(reg));
         wave2.excludeRegistries = {
-          excluded: top5Regs,
+          excluded: topRegs,
           returnedCount: exclHits.length,
           returnedRegistries: exclRegs,
           overlap,
@@ -601,6 +640,7 @@ async function run() {
       }
     }
   } finally {
+    rl.close();
     proc.kill();
   }
 
@@ -628,9 +668,9 @@ async function run() {
     },
     performance: {
       indexBytes,
-      indexMB: Number((indexBytes / (1024 * 1024)).toFixed(2)),
+      indexMB: Number((indexBytes / 1e6).toFixed(2)),
       descriptionsBytes: descBytes,
-      descriptionsMB: Number((descBytes / (1024 * 1024)).toFixed(2)),
+      descriptionsMB: Number((descBytes / 1e6).toFixed(2)),
       loadIndexMs: Number(loadIndexMs.toFixed(1)),
       queryCount: latencies.length,
       p50Ms: Number(percentile(latencies, 50).toFixed(1)),
