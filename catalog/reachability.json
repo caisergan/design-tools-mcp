@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T17:19:06.944Z",
+  "generated_at": "2026-12-01T18:08:02.304Z",
   "criteria": "MCP reachability: corpus copy, repo README/SKILL on raw.githubusercontent.com, shadcn registry item JSON (or inline payload), llms.txt / llms-full.txt as text",
   "items": {
     "https://styles.refero.design": {
@@ -14982,6 +14982,11 @@
       "reason": "dead",
       "detail": "home -> robots.txt unreadable (network) | https://saasuji.com/llms.txt -> robots.txt unreadable (network); https://saasuji.com/llms-full.txt -> robots.txt unreadable (network)",
       "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/chartjs/Chart.js": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T18:08:02.304Z"
     }
   }
 }

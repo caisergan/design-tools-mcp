@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T17:42:29.056Z",
+  "generated_at": "2026-12-01T18:08:04.060Z",
   "sources": [
     {
       "id": "curated",
@@ -21,10 +21,10 @@
     }
   ],
   "stats": {
-    "items": 2670,
+    "items": 2671,
     "pruned": 53,
     "unreadable": 1266,
-    "repos": 590,
+    "repos": 591,
     "registries": 191,
     "llms_txt": 397,
     "skills": 41,
@@ -32,8 +32,8 @@
       "design-rules": 171,
       "inspiration": 312,
       "motion": 224,
-      "sections": 134,
-      "components": 732,
+      "sections": 135,
+      "components": 733,
       "registries": 138,
       "design-tools": 173,
       "dev-ai-tools": 755,
@@ -7764,6 +7764,39 @@
       "metadata": "missing"
     },
     {
+      "id": "github-com-chartjs-chart-js",
+      "name": "chartjs/Chart.js",
+      "url": "https://github.com/chartjs/Chart.js",
+      "domain": "github.com",
+      "kind": "repo",
+      "desc": "Chart.js — Simple yet flexible HTML5 Canvas charting library for JavaScript",
+      "categories": [
+        "components"
+      ],
+      "mentions": 1,
+      "origin": "curated",
+      "origins": [
+        "curated"
+      ],
+      "elements": [
+        "chart"
+      ],
+      "elements_from": "hints",
+      "probe": {
+        "readme": {
+          "url": "https://raw.githubusercontent.com/chartjs/Chart.js/HEAD/README.md",
+          "status": 200,
+          "bytes": 977
+        }
+      },
+      "reach": {
+        "ok": true,
+        "how": "corpus:README.md",
+        "checked_at": "2026-12-01T18:08:02.304Z"
+      },
+      "metadata": "missing"
+    },
+    {
       "id": "github-com-react-hook-form-react-hook-form",
       "name": "React Hook Form",
       "url": "https://github.com/react-hook-form/react-hook-form",
@@ -10869,7 +10902,8 @@
         "how": "corpus:README.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "bentogrids-com",
@@ -14055,7 +14089,8 @@
         "how": "corpus:SKILL.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "github-com-hardikpandya-stop-slop",
@@ -14089,7 +14124,8 @@
         "how": "corpus:SKILL.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "github-com-google-labs-code-stitch-skills",
@@ -14118,7 +14154,8 @@
         "how": "corpus:README.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "github-com-jakubkrehel-skills",
@@ -14147,7 +14184,8 @@
         "how": "corpus:README.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "github-com-dmmulroy-anti-slop",
@@ -14176,7 +14214,8 @@
         "how": "corpus:README.md",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "missing",
+      "type": "agent-skill"
     },
     {
       "id": "bestfreefonts-com",
@@ -46476,13 +46515,14 @@
     },
     {
       "id": "efferd-com",
-      "name": "efferd",
+      "name": "Efferd",
       "url": "https://efferd.com",
       "domain": "efferd.com",
       "kind": "site",
-      "desc": "ready-to-use shadcn blocks that just work — modern, responsive, and built for speed.",
+      "desc": "231 shadcn/ui blocks for marketing and app UIs — auth, hero, CTA, pricing, dashboard — free set plus one-time Pro.",
       "categories": [
-        "registries"
+        "registries",
+        "sections"
       ],
       "mentions": 1,
       "origin": "awesome-lists",
@@ -46517,7 +46557,68 @@
         "how": "corpus:llms.txt",
         "checked_at": "2026-12-01T17:19:06.944Z"
       },
-      "metadata": "missing"
+      "metadata": "ok",
+      "about": "A library of shadcn/ui blocks: sections you install with the shadcn CLI into any React framework, using either Radix or Base UI primitives and your choice of icon set. Categories cover auth, hero, features, CTA, dashboard, app shell, header, footer, pricing, FAQs, integrations, logo cloud, contact, team, testimonials, blogs and 404 pages. Free blocks are available without an account; a one-time Pro plan unlocks the full set with lifetime updates.",
+      "elements": [
+        "navbar",
+        "hero",
+        "footer",
+        "cta",
+        "pricing",
+        "features",
+        "testimonials",
+        "faq",
+        "logo-cloud",
+        "team",
+        "contact",
+        "dashboard",
+        "form",
+        "404"
+      ],
+      "elements_from": "metadata",
+      "keywords": [
+        "shadcn block",
+        "react block",
+        "tailwind css",
+        "dashboard block",
+        "auth block",
+        "hero section",
+        "cta section",
+        "pricing block",
+        "faq section",
+        "logo cloud",
+        "header",
+        "footer",
+        "base ui",
+        "radix ui",
+        "shadcn cli",
+        "copy-paste"
+      ],
+      "type": "registry",
+      "contains": [
+        "231 registry items measured in the shadcn registry",
+        "14 auth blocks, 20 CTA blocks, 14 dashboards, 11 logo clouds, 9 hero sections",
+        "blocks for header, footer, pricing, FAQ, contact, team, testimonials and 404 pages",
+        "install with the @efferd shadcn CLI namespace or an MCP server",
+        "free tier plus one-time Pro plan ($147) with lifetime updates"
+      ],
+      "formats": [
+        "code",
+        "registry",
+        "cli",
+        "docs"
+      ],
+      "stack": [
+        "react",
+        "tailwind",
+        "radix",
+        "base-ui"
+      ],
+      "pricing": "freemium",
+      "related": {
+        "docs": "https://efferd.com/docs"
+      },
+      "confidence": 0.85
     },
     {
       "id": "ds-interlace-tools",

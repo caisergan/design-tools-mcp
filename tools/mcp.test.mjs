@@ -2049,3 +2049,36 @@ test("search_resources prevents gated flooding, keeps per-registry diversity, re
   expect(el.structuredContent.gallery.length).toBeGreaterThan(0);
   expect(Buffer.byteLength(textOf(el))).toBeLessThanOrEqual(3_000);
 });
+
+test("coss-com subpath registry: list_components, get_component, and get_install_command resolve via coss-com-ui", async () => {
+  // list_components on the root site coss-com finds the 608-item subpath registry owned by coss-com-ui
+  const listed = await callTool("list_components", { ref: "coss-com", query: "accordion", limit: 10 });
+  expect(listed.isError).not.toBe(true);
+  expect(listed.structuredContent.registry.id).toBe("coss-com");
+  expect(listed.structuredContent.registry.index_url).toBe("https://coss.com/ui/r/registry.json");
+  expect(listed.structuredContent.install_base).toBe("https://coss.com/ui/r");
+  expect(listed.structuredContent.total).toBeGreaterThan(500);
+  expect(listed.structuredContent.components.some((c) => c.name === "accordion")).toBe(true);
+
+  // get_component("coss-com/accordion") returns real component source and the /ui/r/accordion.json install URL
+  const comp = await callTool("get_component", { ref: "coss-com/accordion" });
+  expect(comp.isError).not.toBe(true);
+  expect(comp.structuredContent.status).toBe("ok");
+  expect(comp.structuredContent.registry).toBe("coss-com");
+  expect(comp.structuredContent.install_url).toBe("https://coss.com/ui/r/accordion.json");
+  expect(comp.structuredContent.install_command).toBe("npx shadcn@latest add https://coss.com/ui/r/accordion.json");
+  expect(comp.structuredContent.chars).toBeGreaterThan(100);
+  expect(textOf(comp)).toContain("Accordion");
+
+  // get_install_command(["coss-com/accordion"]) returns a ready shadcn command with zero skipped items
+  const inst = await callTool("get_install_command", { items: ["coss-com/accordion"] });
+  expect(inst.isError).not.toBe(true);
+  expect(inst.structuredContent.skipped).toEqual([]);
+  expect(inst.structuredContent.urls).toEqual(["https://coss.com/ui/r/accordion.json"]);
+  expect(inst.structuredContent.command).toBe("npx shadcn@latest add https://coss.com/ui/r/accordion.json");
+
+  // get_resource("coss-com") exposes the subpath registry metadata too
+  const res = await callTool("get_resource", { ref: "coss-com" });
+  expect(res.structuredContent.resource.registry?.url).toBe("https://coss.com/ui/r/registry.json");
+  expect(res.structuredContent.resource.registry?.items).toBeGreaterThan(500);
+});

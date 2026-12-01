@@ -1,6 +1,6 @@
 # UI / Design resources
 
-> 1303 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
+> 1304 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
 
 > 1367 further single-mention entries live in `catalog.json` (MCP `search_resources`).
 
@@ -54,6 +54,7 @@
 - [Radix Primitives](https://github.com/radix-ui/primitives): Unstyled, accessible React UI primitives — around 30 components plus utilities — for building design systems.
 - [Radix UI](https://radix-ui.com): Open-source React components: unstyled accessible primitives, a styled Themes library, a 15×15 icon set and a color system.
 - [adobe/react-spectrum](https://github.com/adobe/react-spectrum): React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe
+- [chartjs/Chart.js](https://github.com/chartjs/Chart.js): Chart.js — Simple yet flexible HTML5 Canvas charting library for JavaScript
 - [React Hook Form](https://github.com/react-hook-form/react-hook-form): React Hooks for form state management and validation on web and React Native.
 - [ruucm/shadergradient](https://github.com/ruucm/shadergradient): ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer
 - [mertJF/tailblocks](https://github.com/mertJF/tailblocks): Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections
@@ -1041,7 +1042,7 @@
 - [1st-Pouf](https://1st-pouf.worksonmy.dev): Claymorphism React UI kit with 38 components, 14 blocks and 14 templates, installed shadcn-style.
 - [7Ovr](https://7ovr.com): 589 shadcn/ui blocks and templates on Base UI — 243 free, the rest Pro — installed with the shadcn CLI.
 - [dominik-ui](https://dominikkoch.dev/ui): Personal shadcn registry of opinionated React components for AI apps: tabs, command palette and a loader.
-- [efferd](https://efferd.com): ready-to-use shadcn blocks that just work — modern, responsive, and built for speed.
+- [Efferd](https://efferd.com): 231 shadcn/ui blocks for marketing and app UIs — auth, hero, CTA, pricing, dashboard — free set plus one-time Pro.
 - [Interlace Design System](https://ds.interlace.tools): Shadcn registry of 146 React components with published contracts: RSC boundary, min viewport, keyboard path, semver.
 - [More Shadcn](https://more-shadcn.noair.fun): 43 copy-paste Svelte 5 components extending shadcn-svelte — audio, calendar, dock, stepper and more.
 - [neobrutalism-vue](https://github.com/michaelsieminski/neobrutalism-vue): 38 neobrutalist Vue components for Tailwind v4, installed from a shadcn-vue registry.

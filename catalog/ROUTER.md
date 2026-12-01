@@ -19,7 +19,7 @@
 
 > 1367 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
 
-## Components & UI kits · `components` (376)
+## Components & UI kits · `components` (377)
 
 - **The Component Gallery** — Reference of 60 interface components from 95 design systems, with 2,671 examples, names, markup a… · https://component.gallery `unreadable:no-endpoint`
 - **21st** — Community registry of 12,000+ React and Tailwind components, templates and themes, installable by… · https://21st.dev `llms.txt skill`
@@ -159,6 +159,7 @@
 - **Capture-Photo** — Copy-paste React camera component for capturing photos in the browser, with a CameraProvider for… · https://github.com/UretzkyZvi/capture-photo `repo`
 - **carouselcn** — Copy-paste carousel components and examples for React and Tailwind CSS with drag, loop, vertical… · https://github.com/mnove/carouselcn `registry:2 repo`
 - **Cascader-Shadcn** — Cascading dropdown component for shadcn/ui that selects hierarchical data such as locations, cate… · https://github.com/Ademking/cascader-shadcn `registry:1 repo`
+- **chartjs/Chart.js** — Simple yet flexible HTML5 Canvas charting library for JavaScript · https://github.com/chartjs/Chart.js `repo`
 - **Clerk** — Authentication and user management platform with a shadcn/ui component registry and llms.txt docu… · https://clerk.com `registry:12 llms-full skill`
 - **Clerk Elements shadcn/ui Examples (deprecated)** — Deprecated Clerk docs examples composing Clerk Elements with shadcn/ui to build custom sign-in, s… · https://clerk.com/docs/elements/examples/shadcn-ui `skill`
 - **clerk-shadcn-theme** — CSS theme that syncs Clerk's prebuilt components with shadcn/ui styles, with an optional dark mod… · https://github.com/stormynight9/clerk-shadcn-theme `repo`
@@ -1056,7 +1057,7 @@
 - **7Ovr** — 589 shadcn/ui blocks and templates on Base UI — 243 free, the rest Pro — installed with the shadc… · https://7ovr.com `registry:248 llms.txt`
 - **Chánh Đại** — Design engineer's portfolio with a shadcn registry of 42 components and 12 blocks for React and N… · https://chanhdai.com `registry:69 llms-full`
 - **dominik-ui** — Personal shadcn registry of opinionated React components for AI apps: tabs, command palette and a… · https://dominikkoch.dev/ui
-- **efferd** — ready-to-use shadcn blocks that just work — modern, responsive, and built for speed. · https://efferd.com `registry:249 llms.txt`
+- **Efferd** — 231 shadcn/ui blocks for marketing and app UIs — auth, hero, CTA, pricing, dashboard — free set p… · https://efferd.com `registry:249 llms.txt`
 - **hookagain** — Collection of reusable React hooks installable with the shadcn CLI. · https://github.com/ilyichv/hookagain `repo`
 - **Interlace Design System** — Shadcn registry of 146 React components with published contracts: RSC boundary, min viewport, key… · https://ds.interlace.tools `registry:146 llms.txt`
 - **More Shadcn** — 43 copy-paste Svelte 5 components extending shadcn-svelte — audio, calendar, dock, stepper and more. · https://more-shadcn.noair.fun `registry:43`

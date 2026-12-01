@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 // Naming + url rules of the catalog build (pure functions, no files touched).
 import { test, expect } from "bun:test";
-import { displayName, addSites, flags, filterPageProbe, isOwnSubpathEndpoint } from "./build.mjs";
-import { normalizeUrl, urlKey } from "./lib.mjs";
+import { displayName, addSites, applyOverrides, flags, filterPageProbe, isOwnSubpathEndpoint } from "./build.mjs";
+import { normalizeUrl, urlKey, isAssetUrl } from "./lib.mjs";
 
 const entry = (url, name, title = "") => {
   const u = new URL(url);
@@ -127,4 +127,38 @@ test("kind === page entries never inherit domain-wide registry/llms flags, while
     probe: { registry: { url: "https://skills.sh/r/registry.json", items: 50 }, llms: { url: "https://skills.sh/llms.txt" } },
   };
   expect(flags(rootSite)).toBe(" `registry:50 llms.txt`");
+});
+
+test("isAssetUrl never drops canonical GitHub repo URLs ending in .js/.css while still catching real assets", () => {
+  expect(isAssetUrl("https://github.com/chartjs/Chart.js")).toBe(false);
+  expect(isAssetUrl("https://github.com/animate-css/animate.css")).toBe(false);
+  expect(isAssetUrl("https://cdn.example.com/app.js")).toBe(true);
+  expect(isAssetUrl("https://cdn.example.com/styles.css")).toBe(true);
+  expect(isAssetUrl("https://github.com/chartjs/Chart.js/blob/master/src/index.js")).toBe(true);
+});
+
+test("applyOverrides applies explicit type even when metadata === missing", () => {
+  const missingRepo = {
+    ...entry("https://github.com/google-labs-code/stitch-skills", "google-labs-code/stitch-skills"),
+    id: "github-com-google-labs-code-stitch-skills",
+    categories: ["design-rules"],
+    metadata: "missing",
+  };
+  const okRepo = {
+    ...entry("https://github.com/o/r", "o/r"),
+    id: "github-com-o-r",
+    categories: ["components"],
+    metadata: "ok",
+    type: "tool",
+  };
+  const overrides = {
+    items: {
+      "github-com-google-labs-code-stitch-skills": { type: "agent-skill" },
+      "github-com-o-r": { type: "component-library", name: "Override Name" },
+    },
+  };
+  applyOverrides([missingRepo, okRepo], { file: overrides, afterMetadata: true });
+  expect(missingRepo.type).toBe("agent-skill");
+  expect(okRepo.type).toBe("component-library");
+  expect(okRepo.name).toBe("Override Name");
 });

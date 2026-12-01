@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T17:35:35.685Z",
+  "generated_at": "2026-12-01T18:07:04.646Z",
   "items": {
     "https://styles.refero.design": {
       "sitemap": {
@@ -38327,6 +38327,13 @@
         "bytes": 8192
       }
     },
-    "https://saasuji.com": {}
+    "https://saasuji.com": {},
+    "https://github.com/chartjs/Chart.js": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/chartjs/Chart.js/HEAD/README.md",
+        "status": 200,
+        "bytes": 977
+      }
+    }
   }
 }

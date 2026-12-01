@@ -118,6 +118,7 @@ const JUNK = [/^app\.getsupers\.com\/sites\//, /^gumroad\.com\/a\//]; // affilia
 const ASSET_PATHS = [/\.(png|jpe?g|gif|webp|svg|mp4|mov|m3u8|pdf|zip|css|js)$/i, /^\/css2?\?/];
 
 export function isAssetUrl(url) {
+  if (isGitHubRepo(url)) return false;
   const u = new URL(url);
   const host = u.hostname.replace(/^www\./, "");
   return ASSET_HOSTS.some((re) => re.test(u.hostname)) || ASSET_PATHS.some((re) => re.test(u.pathname)) || JUNK.some((re) => re.test(host + u.pathname));

@@ -205,9 +205,29 @@ const CONTENT_SECTION = 12_000; // chars of one section for section=<n>
 const OUTLINE_FIRST = 1_500; // chars of the first section in an outline
 const SECTION_CACHE_MAX = 20;
 
-const registryOf = (it) => {
-  const p = it.probe || {};
+const directRegistryOf = (it) => {
+  const p = it?.probe || {};
   return p.registry || p.registry_index || p.registry_root || null;
+};
+
+const registryOf = (it) => {
+  const own = directRegistryOf(it);
+  if (own) return own;
+  if (it?.kind === "site" && it.domain) {
+    // A site's registry may live on a same-domain subpath page (e.g. coss.com/ui owns /ui/r/registry.json while coss.com owns llms.txt & mapped items).
+    for (const e of ITEMS || []) {
+      if (e.kind !== "page" || e.domain !== it.domain) continue;
+      const sub = directRegistryOf(e);
+      if (sub) return sub;
+    }
+    const local = localRegistry(it);
+    const sample = (itemsByParent?.get(it.id) || []).find((i) => i.access === "code" && typeof i.install_url === "string" && /^https?:\/\//.test(i.install_url));
+    const base = registryAccessBase(it) || (sample ? sample.install_url.replace(/\/[^/]+\.json$/, "") : null);
+    if (base && (local.length || sample)) {
+      return { url: `${base}/registry.json`, items: local.length || undefined, item_status: 200, item_base: base };
+    }
+  }
+  return null;
 };
 
 const CACHE_FILES = new Set(["tree.json", "skills.json", "screenshots"]);

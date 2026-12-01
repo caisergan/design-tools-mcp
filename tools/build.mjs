@@ -274,16 +274,21 @@ const OVERRIDABLE = ["name", "desc", "about", "categories"];
 export const overrideStats = { applied: 0, unknown: [], badCategories: [], sites: { added: [], problems: [] } };
 /**
  * Runs twice: on the source values (counted), and again after the metadata merge on the entries that got a record —
- * hand fixes beat metadata, and there `type` (icon-set, asset-library) is the entry's type too.
+ * hand fixes beat metadata, and explicit `type` (icon-set, asset-library, agent-skill …) also applies to entries without
+ * a metadata record yet so downstream tools (e.g. tools/repo-skills.mjs) see it immediately.
  */
-function applyOverrides(items, { file = loadJSON(FILE.overrides), afterMetadata = false } = {}) {
+export function applyOverrides(items, { file = loadJSON(FILE.overrides), afterMetadata = false } = {}) {
   if (!file?.items) return;
   const byId = new Map(items.map((i) => [i.id, i]));
   for (const [id, patch] of Object.entries(file.items)) {
     const it = byId.get(id);
     if (afterMetadata) {
-      if (it && it.metadata && it.metadata !== "missing" && !UNREAD_STATUS.has(it.metadata))
+      if (!it) continue;
+      if (it.metadata && it.metadata !== "missing" && !UNREAD_STATUS.has(it.metadata)) {
         for (const k of [...OVERRIDABLE, "type"]) if (patch[k] !== undefined) it[k] = patch[k];
+      } else if (patch.type !== undefined) {
+        it.type = patch.type;
+      }
       continue;
     }
     if (!it) {
