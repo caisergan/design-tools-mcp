@@ -871,10 +871,13 @@ test("Turkish queries keep untranslated rare words below taxonomy concepts and a
   const its = [
     { id: "dafont-com/mobil-cartoon-font", parent: "dafont-com", name: "Mobil Cartoon Font", access: "page", granularity: "page", from: "sitemap", elements: [], variants: {} },
     { id: "nav-kit/pill-nav", parent: "nav-kit", name: "Pill Nav", access: "code", granularity: "variant", from: "registry", elements: ["navbar"], variants: {} },
+    { id: "nav-kit/bottom-tab-bar", parent: "nav-kit", name: "Bottom Tab Bar", access: "code", granularity: "variant", from: "registry", elements: ["tab-bar"], variants: {} },
   ];
   const S = createSearch(es, buildIndex(es, its));
-  const hits = S.rank("mobil uygulama alt menü", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
-  expect(hits[0]).toBe("nav-kit/pill-nav");
+  const altMenuHits = S.rank("mobil uygulama alt menü", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(altMenuHits[0]).toBe("nav-kit/bottom-tab-bar");
+  const menuHits = S.rank("mobil uygulama menü", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(menuHits[0]).toBe("nav-kit/pill-nav");
 
   // "der" and "kur" must NOT match Turkish "ders"/"kurs" via English -s stemming
   expect(S.analyse("der").concepts.map((c) => c.kind)).toEqual(["word"]);
