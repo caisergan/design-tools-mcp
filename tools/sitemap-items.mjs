@@ -204,6 +204,7 @@ export function validatePattern(pattern, domain = "?") {
   if (pattern.attach_only !== undefined && typeof pattern.attach_only !== "boolean") fail('"attach_only" must be true or false');
   if (pattern.loose_ids !== undefined && typeof pattern.loose_ids !== "boolean") fail('"loose_ids" must be true or false');
   if (pattern.tag_names !== undefined && typeof pattern.tag_names !== "boolean") fail('"tag_names" must be true or false');
+  if (pattern.trailing_slash !== undefined && typeof pattern.trailing_slash !== "boolean") fail('"trailing_slash" must be true or false');
   if (pattern.source_domain !== undefined && (typeof pattern.source_domain !== "string" || !/^[a-z0-9.-]+$/i.test(pattern.source_domain)))
     fail(`source_domain must be a bare domain: ${JSON.stringify(pattern.source_domain)}`);
   if (pattern.exclude !== undefined) {
@@ -278,6 +279,37 @@ export function validatePattern(pattern, domain = "?") {
 const dedupeSorted = (a) => [...new Set(a)].sort();
 const NO_TAGS = { elements: [], variants: {} };
 
+/**
+ * Hosts whose sitemap URLs answer 404 without their trailing slash (brief 32 #7: preline.co 171/171 dead without "/").
+ * Opt-in per pattern (`trailing_slash: true`) or host rather than global because 32 other trailing-slash sitemaps
+ * (~30k items) already cache 200 OK `page-meta.json` records under slash-less keys and tools/page-info.mjs reads exact keys.
+ */
+export const TRAILING_SLASH_HOSTS = new Set(["preline.co"]);
+
+/** Should sitemap / filter URLs for this site keep a trailing "/" present on non-root paths? */
+export function keepTrailingSlash(domain, pattern = null) {
+  if (typeof pattern?.trailing_slash === "boolean") return pattern.trailing_slash;
+  const host = String(pattern?.source_domain || domain || "").toLowerCase().replace(/^www\./, "");
+  return TRAILING_SLASH_HOSTS.has(host);
+}
+
+/** Like normalizeUrl, optionally preserving a trailing "/" that the source URL carried on a non-root path. */
+export function normalizeSitemapUrl(raw, { keepSlash = false } = {}) {
+  const n = normalizeUrl(raw);
+  if (!n || !keepSlash) return n;
+  try {
+    const u = new URL(String(raw).trim().split(/\]\(|%5D%28/i)[0].replace(/[)\]>]+$/, ""));
+    if (u.pathname.length > 1 && u.pathname.endsWith("/")) {
+      const out = new URL(n);
+      if (!out.pathname.endsWith("/")) out.pathname += "/";
+      return out.toString();
+    }
+  } catch {
+    /* fall through to normalized url */
+  }
+  return n;
+}
+
 /** Same page reached through www and non-www is one page: normalizeUrl plus a www-less host. */
 const urlKeyOf = (raw) => {
   const n = normalizeUrl(raw);
@@ -291,21 +323,7 @@ const urlKeyOf = (raw) => {
 };
 
 /** Normalize a sitemap `<loc>` like normalizeUrl, preserving a trailing `/` on non-root paths (e.g. preline.co). */
-export function sitemapUrl(raw) {
-  const n = normalizeUrl(raw);
-  if (!n) return null;
-  try {
-    const parsed = new URL(String(raw).trim().split(/\]\(|%5D%28/i)[0].replace(/[)\]>]+$/, ""));
-    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
-      const u = new URL(n);
-      if (!u.pathname.endsWith("/")) u.pathname += "/";
-      return u.toString();
-    }
-  } catch {
-    /* fall back to normalizeUrl */
-  }
-  return n;
-}
+export const sitemapUrl = (raw) => normalizeSitemapUrl(raw, { keepSlash: true });
 
 const NAME_WORDS = /[-_.%\s]+/;
 const words = (s) =>
@@ -369,16 +387,22 @@ export function sitemapScan(domain, parent, { overrides = { assetDomains: new Se
 
   // candidate URLs: the sitemap first, then the urls_from pages — and, on a site without a sitemap, the
   // variants_from/elements_from links too: those filter pages are the only place such items are listed.
-  // Sitemap <loc> URLs preserve trailing slashes on non-root paths while deduping on normalizeUrl().
+  const keepSlash = keepTrailingSlash(domain, pattern);
   const candidates = [];
-  const seenUrl = new Set();
-  const push = (raw, { keepSlash = false } = {}) => {
-    const n = normalizeUrl(raw);
-    if (!n || seenUrl.has(n)) return;
-    seenUrl.add(n);
-    candidates.push(keepSlash ? sitemapUrl(raw) : n);
+  const seenUrl = new Map();
+  const push = (raw) => {
+    const base = normalizeUrl(raw);
+    if (!base) return;
+    const url = keepSlash ? normalizeSitemapUrl(raw, { keepSlash: true }) : base;
+    if (seenUrl.has(base)) {
+      const idx = seenUrl.get(base);
+      if (keepSlash && url.endsWith("/") && !candidates[idx].endsWith("/")) candidates[idx] = url;
+      return;
+    }
+    seenUrl.set(base, candidates.length);
+    candidates.push(url);
   };
-  for (const u of sitemap?.urls || []) push(u?.loc ?? u?.url, { keepSlash: true });
+  for (const u of sitemap?.urls || []) push(u?.loc ?? u?.url);
 
   const fv = filters?.variants || {};
   const fe = filters?.elements || {};
@@ -679,21 +703,23 @@ const hostOf = (u) => new URL(u).hostname.replace(/^www\./, "");
  * The links of one filter page that belong to this pattern: same host as the source site, matching the
  * template, tracking params stripped, deduped. The pagination stop rule and `loadFilters` both read this.
  */
-export function matchingLinks(html, base, host, compiled) {
+export function matchingLinks(html, base, host, compiled, { keepSlash = false } = {}) {
   const want = String(host).replace(/^www\./, "");
-  const links = new Set();
+  const byBase = new Map();
   for (const href of hrefs(html, base)) {
     if (hostOf(href) !== want || !matchUrl(href, compiled)) continue;
-    const n = normalizeUrl(href);
-    if (n) links.add(n);
+    const key = normalizeUrl(href);
+    if (!key) continue;
+    const url = keepSlash ? normalizeSitemapUrl(href, { keepSlash: true }) : key;
+    if (!byBase.has(key) || (keepSlash && url.endsWith("/") && !byBase.get(key).endsWith("/"))) byBase.set(key, url);
   }
-  return links;
+  return new Set(byBase.values());
 }
 
 /** Same rule for a rendered cache's absolute `links` (the DOM already resolved them). */
-export function matchingRenderedLinks(list, host, compiled) {
+export function matchingRenderedLinks(list, host, compiled, { keepSlash = false } = {}) {
   const want = String(host).replace(/^www\./, "");
-  const links = new Set();
+  const byBase = new Map();
   for (const href of list || []) {
     let h;
     try {
@@ -702,10 +728,12 @@ export function matchingRenderedLinks(list, host, compiled) {
       continue;
     }
     if (h !== want || !matchUrl(href, compiled)) continue;
-    const n = normalizeUrl(href);
-    if (n) links.add(n);
+    const key = normalizeUrl(href);
+    if (!key) continue;
+    const url = keepSlash ? normalizeSitemapUrl(href, { keepSlash: true }) : key;
+    if (!byBase.has(key) || (keepSlash && url.endsWith("/") && !byBase.get(key).endsWith("/"))) byBase.set(key, url);
   }
-  return links;
+  return new Set(byBase.values());
 }
 
 const KIND_PREFIX =(kind) => (kind === "urls" ? "urls" : kind === "element" ? "e" : kind === "anchors" ? "anchors" : "v");
@@ -816,6 +844,7 @@ export function loadFilters(domain, pattern, { taxonomy = TAXONOMY, quiet = true
   const compiled = compilePattern(pattern, { taxonomy });
   const src = pattern?.source_domain || domain;
   const srcHost = src.replace(/^www\./, "");
+  const keepSlash = keepTrailingSlash(domain, pattern);
   const excluded = new Set((pattern.anchors_exclude || []).map((x) => String(x).replace(/^#/, "")));
   const out = { variants: {}, elements: {}, urls: [], anchors: [], empty: [] };
   // every cached page of a job, not just the first: `paginate` patterns can keep up to `max` pages
@@ -834,7 +863,7 @@ export function loadFilters(domain, pattern, { taxonomy = TAXONOMY, quiet = true
         } catch {
           data = null;
         }
-        for (const link of matchingRenderedLinks(data?.links, srcHost, compiled)) links.add(link);
+        for (const link of matchingRenderedLinks(data?.links, srcHost, compiled, { keepSlash })) links.add(link);
         if (job.kind === "anchors")
           for (const a of data?.anchors || []) if (a?.id && !isJunkAnchorId(a.id)) anchors.push({ url: job.url, id: String(a.id), text: String(a.text || "") });
       }
@@ -851,7 +880,7 @@ export function loadFilters(domain, pattern, { taxonomy = TAXONOMY, quiet = true
         if (job.kind === "anchors") {
           for (const a of extractAnchors(html)) anchors.push({ url: job.url, id: a.id, text: a.text });
         } else {
-          for (const link of matchingLinks(html, job.url, srcHost, compiled)) links.add(link);
+          for (const link of matchingLinks(html, job.url, srcHost, compiled, { keepSlash })) links.add(link);
         }
       }
     }

@@ -143,3 +143,198 @@ test("ai-agent-ui excludes agent skill / coding agent / rules-for-agents phrases
   expect(elementsIn("agent tool call card", { field: "name" }).map((h) => h.el)).toContain("ai-agent-ui");
   expect(elementsIn("ai agent reasoning panel", { field: "name" }).map((h) => h.el)).toContain("ai-agent-ui");
 });
+
+test("taxonomy schema integrity: aliases_tr targets exist, no duplicate Turkish phrases, synonyms valid", () => {
+  const validTargets = {
+    categories: new Set(TAXONOMY.categories.map((c) => c.id)),
+    elements: new Set(TAXONOMY.elements.map((e) => e.id)),
+    types: new Set(TAXONOMY.types.map((t) => t.id)),
+  };
+  const seenTrTargets = new Set();
+  const seenTrPhrases = new Map();
+  for (const entry of TAXONOMY.aliases_tr) {
+    expect(["categories", "elements", "types"]).toContain(entry.target);
+    expect(validTargets[entry.target].has(entry.id)).toBe(true);
+    const targetKey = `${entry.target}:${entry.id}`;
+    expect(seenTrTargets.has(targetKey)).toBe(false);
+    seenTrTargets.add(targetKey);
+    expect(Array.isArray(entry.aliases) && entry.aliases.length > 0).toBe(true);
+    for (const phrase of entry.aliases) {
+      expect(typeof phrase === "string" && phrase.trim().length > 0).toBe(true);
+      const norm = phrase.trim().toLowerCase();
+      expect(seenTrPhrases.has(norm)).toBe(false);
+      seenTrPhrases.set(norm, targetKey);
+    }
+  }
+  const seenSynAliases = new Map();
+  for (const syn of TAXONOMY.synonyms) {
+    expect(Array.isArray(syn.aliases) && syn.aliases.length >= 2).toBe(true);
+    for (const a of syn.aliases) {
+      const norm = tok(a).join(" ");
+      expect(norm.length).toBeGreaterThan(0);
+      expect(seenSynAliases.has(norm)).toBe(false);
+      seenSynAliases.set(norm, syn.id);
+    }
+  }
+});
+
+test("mobile and app-UI elements tag cleanly and respect excludes", () => {
+  // bottom-sheet vs drawer
+  expect(els("beui.dev", "bottom-sheet", "Bottom Sheet")).toEqual(["bottom-sheet"]);
+  expect(els("gluestack.io", "actionsheet", "Actionsheet")).toEqual(["bottom-sheet"]);
+  expect(els("mobbin.com", "action-sheet-mobile-ui-elements", "Action Sheet")).toEqual(["bottom-sheet"]);
+  expect(els("shadcnblocks.com", "drawer-bottom-1", "Bottom Drawer")).toEqual(["drawer"]);
+
+  // tab-bar vs tabs & navbar
+  expect(els("nativebloom.dev", "react-native-tab-bar", "React Native Tab Bar")).toEqual(["tab-bar"]);
+  expect(els("reacticx.com", "curved-bottom-tabs", "Curved Bottom Tabs")).toEqual(["tab-bar"]);
+  expect(els("reacticx.com", "morphing-tabbar", "Morphing Tabbar")).toEqual(["tab-bar"]);
+  expect(els("more-shadcn.noair.fun", "bottom-nav", "Bottom Navigation")).toEqual(["navbar", "tab-bar"]);
+  expect(els("pixeden.com", "tab-bar-icons-ios-7", "Tab Bar Icons")).toEqual([]);
+  expect(els("ui.shadcn.com", "tabs", "Tabs")).toEqual(["tabs"]);
+
+  // fab
+  expect(els("mobbin.com", "floating-action-button-mobile-ui-elements", "Floating Action Button")).toEqual(["fab"]);
+  expect(els("daisyui.com", "fab", "FAB")).toEqual(["fab"]);
+  expect(els("animatereactnative.com", "fab-button-animation", "FAB Button")).toEqual(["fab"]);
+  expect(els("bpando.org", "branding-fab-media", "Branding Fab Media")).toEqual([]);
+  expect(els("thatonecouple.com", "fab-fempreneurs", "Fab Fempreneurs")).toEqual([]);
+
+  // segmented-control
+  expect(els("coss.com", "segmented-control", "Segmented Control")).toEqual(["segmented-control"]);
+  expect(els("jolyui.dev", "segmented-button", "Segmented Button")).toEqual(["segmented-control"]);
+  expect(els("opensourceui.in", "segmented-toggle-button", "Segmented Toggle Button")).toEqual(["button", "segmented-control"]);
+
+  // chip + food/hardware excludes
+  expect(els("heroui.com", "chip", "Chip")).toEqual(["chip"]);
+  expect(els("ui-beste.co", "filter-chips", "Filter Chips")).toEqual(["chip"]);
+  expect(els("ui.watermelon.sh", "choice-chips", "Choice Chips")).toEqual(["chip"]);
+  expect(els("mockupcloud.com", "potato-chips-bag-mockup", "Potato Chips Bag Mockup")).toEqual([]);
+  expect(els("polyhaven.com", "wood-chips", "Wood Chips")).toEqual([]);
+  expect(els("shadcnblocks.com", "credit-card-chip-1", "Credit Card Chip 1")).toEqual(["card"]);
+  expect(els("x", "microchip-status")).toEqual([]);
+  expect(els("x", "poker-chip")).toEqual([]);
+  expect(els("x", "tissue-chip")).toEqual([]);
+  expect(els("x", "bet-chips")).toEqual([]);
+  expect(els("x", "get-chips")).toEqual([]);
+
+  // onboarding + walkthrough excludes
+  expect(els("reui.io", "onboarding-1", "Onboarding 1")).toEqual(["onboarding"]);
+  expect(els("shadcn-ui-blocks.vercel.app", "marketing-pro-product-tours-annotated-screenshot", "Product Tour")).toEqual(["onboarding"]);
+  expect(els("7ovr.com", "welcome-screen", "Welcome Screen")).toEqual(["onboarding"]);
+  expect(els("reui.io", "setup-wizard", "Setup Wizard")).toEqual(["onboarding"]);
+  expect(els("shadcn.io", "changelog-video-walkthrough", "Changelog Video Walkthrough")).toEqual(["changelog"]);
+  expect(els("x", "process-walkthrough", "Process Walkthrough")).toEqual([]);
+
+  // paywall
+  expect(els("mobbin.com", "subscription-paywall-mobile-screens", "Subscription Paywall")).toEqual(["paywall"]);
+  expect(els("shadcn.io", "billing-plan-upgrade-modal", "Upgrade Modal")).toEqual(["paywall"]);
+  expect(els("hextaui.com", "billing-upgrade-prompt", "Billing Upgrade Prompt")).toEqual(["paywall"]);
+  expect(els("21st.dev", "subscription-screen", "Subscription Screen")).toEqual(["paywall"]);
+
+  // settings (strong phrases + weak single-word alias + excludes)
+  expect(els("reui.io", "settings-1", "Settings 1")).toEqual(["settings"]);
+  expect(els("shadcnexamples.com", "settings-page", "Settings Page")).toEqual(["settings"]);
+  expect(els("hextaui.com", "settings-account", "Account Settings")).toEqual(["settings"]);
+  expect(els("tool-ui.com", "preferences-panel", "Preferences Panel")).toEqual(["settings"]);
+  expect(els("ui.flexnative.com", "card-11", "Settings Card")).toEqual(["card"]);
+  expect(els("shadcnblocks.com", "sheet-sheet-settings-2", "Account Settings")).toEqual(["drawer", "settings"]);
+  expect(els("shadcnblocks.com", "sheet-settings-1", "Sheet Settings")).toEqual(["drawer"]);
+  expect(els("x", "settings-icon", "Settings Icon")).toEqual([]);
+
+  // auth + excludes
+  expect(els("reui.io", "auth-1", "Auth 1")).toEqual(["auth"]);
+  expect(els("8bitcn.com", "login-page", "Login Page")).toEqual(["auth", "form"]);
+  expect(els("tailark.com", "forgot-password-1", "Forgot Password")).toEqual(["auth"]);
+  expect(els("shadcnblocks.com", "reset-password1", "Reset Password")).toEqual(["auth"]);
+  expect(els("ui.flexnative.com", "two-factor-setup-1", "Two Factor Setup")).toEqual(["auth"]);
+  expect(els("shadcnblocks.com", "passkey1", "Passkey")).toEqual(["auth"]);
+  expect(els("shadcnblocks.com", "magic-link1", "Magic Link")).toEqual(["auth"]);
+  expect(els("landings.dev", "auth0", "Auth0")).toEqual([]);
+  expect(els("shadcn-builder.com", "newsletter-signup", "Newsletter Signup")).toEqual(["form"]);
+  expect(els("mobbin.com", "sign-in-button", "Sign In Button")).not.toContain("auth");
+  expect(els("mobbin.com", "sign-in-button", "Sign In Button")).toContain("button");
+});
+
+test("variants on card, button, tabs, drawer, modal, and input", () => {
+  // card
+  expect(vars("card", "x", "bento-card", "Bento Card")).toEqual(["bento"]);
+  expect(vars("card", "x", "3d-tilt-card", "3D Tilt Card")).toEqual(["3d"]);
+  expect(vars("card", "x", "flip-card", "Flip Card")).toEqual(["flip"]);
+  expect(vars("card", "x", "card-stack", "Card Stack")).toEqual(["stack"]);
+  expect(vars("card", "x", "liquid-glass-card", "Liquid Glass Card")).toEqual(["glass"]);
+  expect(vars("card", "x", "pricing-plan-card", "Pricing Plan Card")).toEqual(["pricing"]);
+  expect(vars("card", "x", "profile-card", "Profile Card")).toEqual(["profile"]);
+  expect(vars("card", "x", "kpi-cards-row", "KPI Cards Row")).toEqual(["metric"]);
+  expect(vars("card", "x", "swipeable-card", "Swipeable Card")).toEqual(["swipeable"]);
+  expect(vars("card", "x", "credit-card-flip-1", "Credit Card Flip")).toEqual(["credit-card", "flip"]);
+  expect(vars("card", "x", "expandable-card", "Expandable Card")).toEqual(["expandable"]);
+  expect(vars("card", "x", "card-hover-effect", "Card Hover Effect")).toEqual(["hover"]);
+  expect(vars("card", "x", "spotlight-card", "Spotlight Card")).toEqual(["hover"]);
+
+  // button
+  expect(vars("button", "x", "ripple-button", "Ripple Button")).toEqual(["animated"]);
+  expect(vars("button", "x", "shimmer-button", "Shimmer Button")).toEqual(["shimmer"]);
+  expect(vars("button", "x", "button-with-icon", "Icon Button")).toEqual(["icon"]);
+  expect(vars("button", "x", "floating-button", "Floating Button")).toEqual(["floating"]);
+  expect(vars("button", "x", "loading-spinner-button", "Loading Button")).toEqual(["loading"]);
+  expect(vars("button", "x", "split-dropdown-button", "Split Button")).toEqual(["split"]);
+  expect(vars("button", "x", "magnetic-button", "Magnetic Button")).toEqual(["magnetic"]);
+  expect(vars("button", "x", "github-social-button", "GitHub Social Button")).toEqual(["social"]);
+  expect(vars("button", "x", "copy-button", "Copy to Clipboard Button")).toEqual(["copy"]);
+  expect(vars("button", "x", "hold-confirm-button", "Hold to Confirm Button")).toEqual(["confirm"]);
+  expect(vars("button", "x", "pill-button", "Pill Button")).toEqual(["pill"]);
+  expect(vars("button", "x", "gradient-button", "Gradient Button")).toEqual(["gradient"]);
+
+  // tabs
+  expect(vars("tabs", "x", "animated-sliding-tabs", "Animated Sliding Tabs")).toEqual(["animated"]);
+  expect(vars("tabs", "x", "pill-tabs", "Pill Tabs")).toEqual(["pill"]);
+  expect(vars("tabs", "x", "vertical-tabs", "Vertical Tabs")).toEqual(["vertical"]);
+  expect(vars("tabs", "x", "scrollable-tabslist", "Scrollable Tabs")).toEqual(["scrollable"]);
+  expect(vars("tabs", "x", "expanding-icon-tabs", "Tabs with Icons")).toEqual(["icon"]);
+  expect(vars("tabs", "reui.io", "c-tabs-9", "Segmented Control")).toEqual(["segmented"]);
+  expect(vars("tabs", "x", "underline-tabs", "Underline Tabs")).toEqual(["underline"]);
+
+  // drawer
+  expect(vars("drawer", "x", "drawer-bottom-1", "Bottom Drawer")).toEqual(["bottom"]);
+  expect(vars("drawer", "x", "mobile-drawer", "Mobile Drawer")).toEqual(["mobile"]);
+  expect(vars("drawer", "x", "nested-vaul-drawer", "Nested Drawer")).toEqual(["nested"]);
+  expect(vars("drawer", "x", "responsive-drawer-dialog", "Responsive Drawer Dialog")).toEqual(["responsive"]);
+  expect(vars("drawer", "x", "drawer-right-1", "Right Drawer")).toEqual(["side"]);
+  expect(vars("drawer", "x", "side-sheet", "Side Sheet")).toEqual(["side"]);
+
+  // modal
+  expect(vars("modal", "x", "alert-dialog", "Alert Dialog")).toEqual(["confirmation"]);
+  expect(vars("modal", "x", "dialog-feedback-form", "Feedback Form Dialog")).toEqual(["form"]);
+  expect(vars("modal", "x", "dialog-full-screen", "Full Screen Dialog")).toEqual(["fullscreen"]);
+  expect(vars("modal", "x", "drawer-dialog", "Drawer Dialog")).toEqual(["sheet"]);
+  expect(vars("modal", "x", "gallery-lightbox", "Gallery Lightbox")).toEqual(["lightbox"]);
+
+  // input
+  expect(vars("input", "x", "otp-verification-input", "OTP Verification Input")).toEqual(["otp"]);
+  expect(vars("input", "x", "password-input", "Password Input")).toEqual(["password"]);
+  expect(vars("input", "x", "search-input", "Search Input")).toEqual(["search"]);
+  expect(vars("input", "x", "tag-input", "Tag Input")).toEqual(["tags"]);
+  expect(els("x", "tag-input", "Tag Input")).toEqual(["input"]);
+  expect(vars("input", "x", "phone-input", "Phone Input")).toEqual(["phone"]);
+  expect(vars("input", "x", "currency-amount-input", "Currency Input")).toEqual(["currency"]);
+  expect(vars("input", "x", "floating-label-input", "Floating Label Input")).toEqual(["floating-label"]);
+  expect(vars("input", "x", "mention-input", "Autocomplete Mention Input")).toEqual(["autocomplete"]);
+
+  // tightened variants reject generic false positives
+  expect(vars("button", "x", "button-destructive", "Destructive Button")).toEqual([]);
+  expect(vars("button", "x", "button-rounded", "Rounded Button")).toEqual([]);
+  expect(vars("modal", "x", "image-upload-modal", "Image Upload Modal")).toEqual([]);
+
+  // compound aliases remain in e.aliases (for sitemap elementIndex) and still fire explicit variants,
+  // while non-explicit element aliases (e.g. testimonials "social proof") still suppress inner words
+  expect(vars("testimonials", "x", "social-proof", "Social Proof")).toEqual([]);
+  const byId = new Map(TAXONOMY.elements.map((e) => [e.id, e]));
+  expect(byId.get("input").aliases).toContain("password input");
+  expect(byId.get("modal").aliases).toContain("alert dialog");
+  expect(byId.get("drawer").aliases).toContain("side sheet");
+  expect(byId.get("card").aliases).toContain("profile card");
+  expect(byId.get("button").aliases).toContain("icon button");
+  expect(byId.get("button").aliases.slice(0, 4)).not.toContain("cta button");
+  expect(byId.get("button").aliases.slice(0, 4)).not.toContain("buttongroup");
+});

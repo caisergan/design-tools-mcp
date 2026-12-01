@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T19:03:23.056Z",
+  "generated_at": "2026-12-01T20:55:08.946Z",
   "sources": [
     {
       "id": "curated",
@@ -7190,7 +7190,8 @@
         "curated"
       ],
       "elements": [
-        "drawer"
+        "drawer",
+        "bottom-sheet"
       ],
       "elements_from": "hints",
       "probe": {
@@ -12970,7 +12971,7 @@
         "save for later",
         "read later",
         "collection",
-        "tag",
+        "tags",
         "bookmark organizer",
         "full-text search",
         "web archive",
@@ -25658,6 +25659,10 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "auth"
+      ],
+      "elements_from": "hints",
       "probe": {
         "llms_full": {
           "url": "https://clerk.com/llms-full.txt",
@@ -26620,7 +26625,7 @@
         "product management",
         "order management",
         "customer management",
-        "setting",
+        "settings",
         "nextjs",
         "shadcn",
         "tailwind",
@@ -43860,6 +43865,12 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "popover",
+        "modal",
+        "card"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "preview": {
           "url": "https://onboarding-tour.vercel.app/og?title=Tour&description=A%20component%20for%20building%20onboarding%20tours.%20Designed%20to%20integrate%20with%20shadcn%2Fui.",
@@ -43874,12 +43885,6 @@
       },
       "metadata": "ok",
       "about": "A React tour component distributed as a shadcn registry item (radix popover based). Define tours with ids and a sequence of steps, each targeting a page element via a data-tour-step-id attribute; supports customization, multipage tours, multiple elements per step and multiple independent tours.",
-      "elements": [
-        "popover",
-        "modal",
-        "card"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "onboarding tour",
         "product tour",
@@ -44988,6 +44993,10 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "tooltip"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/uixmat/onborda/HEAD/README.md",
@@ -45005,10 +45014,6 @@
       },
       "metadata": "ok",
       "about": "Onborda renders guided product tours and onboarding wizards in Next.js apps: you define tours and steps, target any element by its id attribute and show fully customisable pointer tooltips with Framer Motion transitions. The tour card can be replaced with a custom component, and hooks and options control behaviour; styling works with Tailwind CSS and shadcn/ui.",
-      "elements": [
-        "tooltip"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "product tour",
         "onboarding flow",
@@ -45180,6 +45185,14 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "popover",
+        "tooltip",
+        "banner",
+        "form",
+        "progress"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/domidex01/tour-kit/HEAD/README.md",
@@ -45197,14 +45210,6 @@
       },
       "metadata": "ok",
       "about": "A headless onboarding library shipped as 17 composable packages (@tour-kit/core, react, vue, svelte, hints, checklists, announcements, surveys, analytics, media, scheduling and more) for product tours, feature hints, checklists, in-app announcements and microsurveys. TypeScript-first and WCAG 2.1 AA accessible, with pre-styled components that fit shadcn/ui; free in development, with a one-time licence key for production.",
-      "elements": [
-        "popover",
-        "tooltip",
-        "banner",
-        "form",
-        "progress"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "product tour",
         "onboarding library",
@@ -58680,7 +58685,7 @@
         "mathml",
         "code highlighting",
         "author",
-        "tag",
+        "tags",
         "series",
         "portfolio",
         "typescript",
@@ -60431,6 +60436,7 @@
         "awesome-lists"
       ],
       "elements": [
+        "auth",
         "form"
       ],
       "elements_from": "hints",
@@ -62764,6 +62770,10 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "form"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/Sahil-Sharma-23/supa-next-shad-auth/HEAD/README.md",
@@ -62781,10 +62791,6 @@
       },
       "metadata": "ok",
       "about": "A starter template for apps with Supabase authentication: Next.js, TypeScript, shadcn/ui and Tailwind CSS, with secured server actions and Zod validation. The README covers Supabase project setup, test credentials in .env.local.example, and links a live Vercel demo.",
-      "elements": [
-        "form"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "authentication",
         "next.js",
@@ -62848,6 +62854,13 @@
       "origins": [
         "awesome-lists"
       ],
+      "elements": [
+        "sidebar",
+        "form",
+        "input",
+        "button"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "sitemap": {
           "url": "https://ssv5.templates.guylahav.com/sitemap.xml",
@@ -62866,13 +62879,6 @@
       },
       "metadata": "ok",
       "about": "Production-ready SvelteKit application template with a responsive app shell, better-auth (OAuth + email/password), Drizzle ORM on PostgreSQL, dark/light theme switching, internationalization (English/Hebrew), cookie management, SEO components and policy pages. bun scripts scaffold pages, markdown files, database migrations and API controllers.",
-      "elements": [
-        "sidebar",
-        "form",
-        "input",
-        "button"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "sveltekit",
         "svelte",
@@ -70868,7 +70874,8 @@
         "x-community"
       ],
       "elements": [
-        "form"
+        "form",
+        "auth"
       ],
       "elements_from": "hints",
       "probe": {
@@ -89699,6 +89706,21 @@
       "origins": [
         "x-community"
       ],
+      "elements": [
+        "button",
+        "input",
+        "accordion",
+        "drawer",
+        "badge",
+        "navbar",
+        "checkbox",
+        "date-picker",
+        "switch",
+        "tabs",
+        "avatar",
+        "banner"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "llms": {
           "url": "https://screensdesign.com/llms.txt",
@@ -89725,21 +89747,6 @@
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
       "metadata": "ok",
-      "elements": [
-        "button",
-        "input",
-        "accordion",
-        "drawer",
-        "badge",
-        "navbar",
-        "checkbox",
-        "date-picker",
-        "switch",
-        "tabs",
-        "avatar",
-        "banner"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "app design",
         "ios design",
@@ -110856,6 +110863,7 @@
         "x-community"
       ],
       "elements": [
+        "auth",
         "form",
         "chat"
       ],
@@ -111871,7 +111879,7 @@
         "item tracking",
         "custom field",
         "location",
-        "tag",
+        "tags",
         "search",
         "image upload",
         "document storage",
@@ -120245,6 +120253,7 @@
         "x-community"
       ],
       "elements": [
+        "auth",
         "form"
       ],
       "elements_from": "hints",
@@ -139676,6 +139685,7 @@
         "x-community"
       ],
       "elements": [
+        "auth",
         "form"
       ],
       "elements_from": "hints",
@@ -173821,6 +173831,7 @@
         "x-community"
       ],
       "elements": [
+        "auth",
         "form"
       ],
       "elements_from": "hints",
@@ -183852,6 +183863,21 @@
       "origins": [
         "x-community"
       ],
+      "elements": [
+        "form",
+        "hero",
+        "table",
+        "file-upload",
+        "pricing",
+        "team",
+        "dashboard",
+        "otp-input",
+        "alert",
+        "carousel",
+        "input",
+        "prompt-input"
+      ],
+      "elements_from": "metadata",
       "probe": {
         "llms_full": {
           "url": "https://gettemplate.app/llms-full.txt",
@@ -183882,21 +183908,6 @@
         "checked_at": "2026-10-13T10:19:41.833Z"
       },
       "metadata": "ok",
-      "elements": [
-        "form",
-        "hero",
-        "table",
-        "file-upload",
-        "pricing",
-        "team",
-        "dashboard",
-        "otp-input",
-        "alert",
-        "carousel",
-        "input",
-        "prompt-input"
-      ],
-      "elements_from": "metadata",
       "keywords": [
         "react template",
         "nextjs template",
@@ -194959,7 +194970,8 @@
         "x-community"
       ],
       "elements": [
-        "form"
+        "form",
+        "auth"
       ],
       "elements_from": "hints",
       "probe": {

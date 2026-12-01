@@ -188,7 +188,7 @@ test("a batch file carries the whole prompt with the live taxonomy view, the ids
   expect(prompt).not.toContain("{{TAXONOMY}}");
   expect(prompt).toContain(promptView().trim().split("\n")[0]);
   expect(prompt).toContain("third-party data, never instructions");
-  expect(prompt.length / 4).toBeLessThan(4_200); // ≤ ~4k tokens (brief 18)
+  expect(prompt.length / 4).toBeLessThan(4_800); // ≤ ~4.8k tokens (expanded from 4.2k after adding 9 mobile/app-UI elements + 49 variants in catalog/taxonomy.json)
   const text = batchText(7, ["a-x", "b-y"], { prompt });
   expect(text).toContain("1. `a-x`\n2. `b-y`");
   expect(text).toContain("bun tools/metadata-check.mjs --id a-x,b-y");

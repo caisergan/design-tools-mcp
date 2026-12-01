@@ -24,7 +24,7 @@ The server reads `catalog/catalog.json` and `catalog/search-index.json` (and `ca
 exists). A rebuild reaches a running server without a restart: it checks the files' mtimes when a request arrives (at
 most every 3 s) and swaps in the new catalog once they have settled.
 
-The index (`bun tools/index.mjs`, the rebuild's last step; schema 8) holds the BM25 postings of every entry and item and
+The index (`bun tools/index.mjs`, the rebuild's last step; schema 9) holds the BM25 postings of every entry and item and
 the item records the answers print: id, name, url, access, tags, install url. It is packed: records are grouped by
 entry, and a url, install url or name that the entry's other items show to be a fixed prefix + the item id + a fixed
 suffix (or the title-cased id) is left out and rebuilt at load; the build checks that every group comes back exactly,
@@ -45,10 +45,10 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | Tool | What it does |
 | --- | --- |
 | `search_resources` | Ranked search over entries and their items: counts, kinds and a few hits per group, each with an id. Filters: element, variant, category, kind. In each group no registry takes a second slot before the others had one; a registry's same-name variants are one line (`Navbars ×4 (bundui.io) · id:bundui-io/navbars-01, …-02 …`). ≤ 3 KB. |
-| `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack filters. Filters that together match nothing relax to the closest set that matches (stack, then access, variant, element, registry; the query words stay), and the answer's first line says what was dropped and how many match without it. |
+| `search_components` | Pages through every mapped component and docs page, with element / variant / registry / access / stack / platform / style / role / exclude_registries filters (hides non-UI video/TUI/asset/utility items by default unless requested). Filters that together match nothing relax to the closest set that matches (`stack`, `style`, `role`, `access`, `variant`, `platform`, `element`, `registry`; query words and `exclude_registries` stay), and the answer's first line says what was dropped and how many match without it. |
 | `list_pages` | The pages, gallery examples and components mapped inside one site, each line with its id and url (the header counts those with a stored preview image); its raw sitemap urls when it has no pattern. An element / variant the site has no page of relaxes the same way (variant, then element). |
 | `get_resource` | One site, repo or item (id or url): categories, endpoints, mapped counts, preview image url, how to get the code. `include_preview: true` embeds the preview image (fetched live, https and public hosts only, ≤ 300 kB; an avif / heic image or a bigger one is converted to a jpeg ≤ 1280 px wide when `sips` (macOS) or ImageMagick's `magick` is on PATH, see below), or, for an entry without one, its local screenshot (no network). For an item (a gallery example) it reads the item page's `<head>` (≤ 64 kB, the follow_url rules, robots.txt, ≤ 1 request/s per host, never a disabled host) and embeds its og:image / twitter:image, plus the page's title and description when the item has none; results are cached per process. |
-| `list_components` | A shadcn registry's components (corpus copy first), filtered and paged. |
+| `list_components` | A shadcn registry's or mapped GitHub component repo's components (corpus/repo-tree copy first), filtered and paged. |
 | `get_content` | An entry's llms.txt / README / SKILL.md, or one skill of an agent-skill repo (a skill item id): an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. A repo without a corpus copy is read live once, at the file the probe or its cached tree names (its README whatever the file is called). Any other item id (or url) reads the item's own page: a docs page, page or gallery example (its recorded url is allowed even off the entry's site); a component id points to `get_component`. A 404/406 to the markdown Accept is asked once more as html; a JS-only page answers with what its `<head>` says. |
 | `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A skill, docs, page or example id says to call `get_content`, a gated id says gated + its url. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
@@ -81,6 +81,8 @@ category ids, entry and component ids, element ids and build stacks.
 | `build-section` | `section` (required), `stack` | Inspiration and components for one section, its source, one install command. |
 | `pick-typography` | `mood` (required) | Font sources and pairing references, then 2–3 pairings with a type scale. |
 | `design-rules` | `project` | DESIGN.md files and agent-skill repos, summarised as a checklist. |
+| `build-mobile-app` | `app` (required), `platform`, `style` | Mobile inspiration, design rules, and one cohesive native/cross-platform kit (`react-native`, `ios`, `flutter`, `android`). |
+| `pick-design-direction` | `project` (required), `mood`, `exclude` | Kit-First anti-slop workflow: one DESIGN.md rule set, one typography pairing, one primary kit, and one restrained accent/motion kit. |
 
 ## Rebuild (offline)
 

@@ -109,19 +109,29 @@ function dirHasFiles(dir) {
 
 /**
  * Inspect local corpus files for one registry item: extracted `src/<slug>/` files, or `items/<slug>.json`.
- * Empty stubs (no inline content/css/cssVars and no font/registryDependencies) and corrupt non-JSON payloads
- * (such as cached HTML error pages) are flagged as `emptyStub: true` so they are never advertised as code.
+ * Empty stubs (no inline content/css/cssVars and no font/registryDependencies) and cached HTML SPA/error pages
+ * are flagged as `emptyStub: true` so they are never advertised as code. Non-HTML truncated JSON parse errors
+ * return `{ local: false, emptyStub: false }` so an interrupted cache write does not downgrade a live remote item.
  */
 export function localItemStatus(dir, name) {
   const s = slug(name);
   if (dirHasFiles(join(dir, "src", s))) return { local: true, emptyStub: false };
   const itemFile = join(dir, "items", `${s}.json`);
   if (!existsSync(itemFile)) return { local: false, emptyStub: false };
+  let rawText;
+  try {
+    rawText = readFileSync(itemFile, "utf8");
+  } catch {
+    return { local: false, emptyStub: false };
+  }
   let def;
   try {
-    def = JSON.parse(readFileSync(itemFile, "utf8"));
+    def = JSON.parse(rawText);
   } catch {
-    return { local: false, emptyStub: true, corrupt: true };
+    if (/^\s*<(!doctype|html|head|body)\b/i.test(rawText.slice(0, 512))) {
+      return { local: false, emptyStub: true, corrupt: true };
+    }
+    return { local: false, emptyStub: false };
   }
   if (!def || typeof def !== "object" || Array.isArray(def)) return { local: false, emptyStub: true, corrupt: true };
   if (defHasSource(def)) return { local: true, emptyStub: false };
@@ -138,6 +148,8 @@ const isInlineEmptyStub = (raw, local) =>
   !defHasSource(raw) &&
   !raw.font &&
   !(Array.isArray(raw.registryDependencies) && raw.registryDependencies.length > 0);
+
+const accessCountsCache = new WeakMap();
 
 /**
  * Access and install url of one registry name. A name its registry labels paid (`meta`, paidByMeta) is `gated`. A registry
@@ -162,8 +174,9 @@ export function registryAccess(reg, name, checked = null, meta = null, { local =
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
   const verdict = checkedMap?.[name];
   const verifiedCode = verdict === "code" || verdict === 200;
-  const gatedCount = checkedMap ? Object.values(checkedMap).filter((v) => v === "gated").length : 0;
-  const codeCount = checkedMap ? Object.values(checkedMap).filter((v) => v === "code" || v === 200).length : 0;
+  const cachedCounts = checkedMap ? accessCountsCache.get(checkedMap) : null;
+  const gatedCount = cachedCounts ? cachedCounts.gatedCount : checkedMap ? Object.values(checkedMap).filter((v) => v === "gated").length : 0;
+  const codeCount = cachedCounts ? cachedCounts.codeCount : checkedMap ? Object.values(checkedMap).filter((v) => v === "code" || v === 200).length : 0;
   const mixedFreemium = gatedCount >= 5;
   const probeLive = reg?.item_status === 200;
   const deadOrAbsent = !reg?.url || !probeLive;
@@ -212,7 +225,15 @@ export function loadAccessChecks(domain, { file = registryAccessFile(domain), wa
     const items = data.results && typeof data.results === "object" && !Array.isArray(data.results) ? data.results : null;
     const base = typeof data.base === "string" && /^https?:\/\//i.test(data.base) ? data.base : null;
     if (!items && !base) return null;
-    return { base, items: items || {} };
+    const itemMap = items || {};
+    let gatedCount = 0;
+    let codeCount = 0;
+    for (const v of Object.values(itemMap)) {
+      if (v === "gated") gatedCount++;
+      else if (v === "code" || v === 200) codeCount++;
+    }
+    accessCountsCache.set(itemMap, { gatedCount, codeCount });
+    return { base, items: itemMap };
   } catch (e) {
     warn(`warn: ${file}: ${e.message} — access checks ignored`);
     return null;
@@ -220,7 +241,7 @@ export function loadAccessChecks(domain, { file = registryAccessFile(domain), wa
 }
 
 /** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
-function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
   const file = join(dir, "registry.json");
   let data;
   try {
@@ -245,6 +266,16 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     if (prev) {
       // stack builds of one component (or a name that slugs the same): one item, every registry name kept
       if (stack && !prev.stacks?.includes(stack)) (prev.stacks ||= []).push(stack);
+      if (!prev.local && localItemStatus(dir, raw.name).local) {
+        prev.local = true;
+        if (prev.access === "page") {
+          const ra = registryAccess(reg, raw.name, checked, raw.meta, { local: true, kind: parent.kind });
+          if (ra.access === "code") {
+            prev.access = "code";
+            if (ra.install_url) prev.install_url = ra.install_url;
+          }
+        }
+      }
       prev.names.push(raw.name);
       continue;
     }

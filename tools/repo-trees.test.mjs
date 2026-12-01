@@ -2,9 +2,9 @@
 // Repo-tree adapter (MCP-PLAN 6.2): which tree paths become items, dedupe against a site's registry, stable ids, and the
 // url rules get_component reads repo files under. No network: the trees are fixture path lists cut from real repos.
 import { test, expect } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./lib.mjs";
+import { FILE, ROOT } from "./lib.mjs";
 import {
   treeComponents,
   treeItems,
@@ -21,6 +21,10 @@ import {
   repoOverrides,
   repoOverrideOf,
   repoTreeOptions,
+  shouldKeepPrimitives,
+  loadTree,
+  repoKey,
+  vendoredPrimitive,
 } from "./repo-trees.mjs";
 
 const TREES = JSON.parse(readFileSync(join(ROOT, "tools", "fixtures", "repo-trees.json"), "utf8"));
@@ -280,7 +284,7 @@ test("overrides: roots replace the automatic choice, exclude drops path prefixes
   expect(slugs(paths, repoTreeOptions({ exclude: ["packages/studio", "packages/brand/src/arc.tsx"] }))).toEqual(["player"]);
   const capped = treeComponents(paths, repoTreeOptions({ max: 2 }));
   expect([capped.items.length, capped.capped]).toEqual([2, 1]);
-  expect(repoTreeOptions(null)).toEqual({ cap: REPO_ITEM_CAP, roots: null, exclude: null });
+  expect(repoTreeOptions(null)).toEqual({ cap: REPO_ITEM_CAP, roots: null, exclude: null, keepPrimitives: false });
   // vendored folders stay out under an override root too
   expect(slugs(["lib/node_modules/x/button.tsx", "lib/card.tsx"], repoTreeOptions({ roots: ["lib"] }))).toEqual(["card"]);
 });
@@ -334,7 +338,7 @@ test("monorepo support: scoped @ packages, 2-level packages/<group>/<pkg>/src, a
   );
   const bUrl = blobUrl("mantinedev", "mantine", "HEAD", scopedPath);
   expect(blobParts(bUrl)).toEqual({ owner: "mantinedev", repo: "mantine", ref: "HEAD", path: scopedPath });
-  for (const bad of ["packages/@mantine/../secret.tsx", "packages/@mantine/core/a?b=1", "packages/@mantine/core/a#b", "packages/@mantine/core/a%2e.tsx", "packages/@mantine/core/a b.tsx"])
+  for (const bad of ["packages/@mantine/../secret.tsx", "packages/@mantine/core/a?b=1", "packages/@mantine/core/a#b", "packages/@mantine/core/a%2e.tsx", "packages/@mantine/core/a  b.tsx", "packages/@mantine/core/a\\b.tsx"])
     expect(rawFileUrl({ owner: "mantinedev", repo: "mantine", ref: "HEAD", path: bad })).toBeNull();
 
   // Radix UI layout: packages/<group>/<pkg>/src/*.tsx
@@ -387,4 +391,266 @@ test("monorepo support: scoped @ packages, 2-level packages/<group>/<pkg>/src, a
     "packages/react/src/styled-system/factory.tsx",
   ];
   expect(slugs(chakraPaths)).toEqual(["accordion"]);
+});
+
+// ------------------------------------------------------------------ mobile languages & primitive exemption
+
+test("shouldKeepPrimitives: exempts non-React-web framework ports and explicit themed restyle kits, never ordinary React repos", () => {
+  // Non-React-web ports (including repos whose stack also lists react/nextjs alongside react-native)
+  expect(shouldKeepPrimitives({ name: "React Native Reusables", stack: ["react", "nextjs", "react-native", "expo", "nativewind"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "shadcn-solid", stack: ["solid", "kobalte"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "Flutter ShadcnUI", stack: ["flutter", "dart"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "swiftcn-ui", stack: ["swift", "swiftui"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "shadcn-kotlin", stack: ["kotlin", "jetpack-compose"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "shadcn-vue", stack: ["vue", "nuxt"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "shadcn-svelte", stack: ["svelte"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "spartan", stack: ["angular"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "shadcn-templ", stack: ["go", "templ"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "Blazor Shadcn", stack: ["blazor"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "HTMX Kit", stack: ["htmx"] })).toBe(true);
+  expect(shouldKeepPrimitives({ name: "Uniwind UI", stack: ["uniwind"] })).toBe(true);
+
+  // Explicit aesthetic / themed restyle kits
+  for (const entry of [
+    { name: "Neobrutalism components", url: "https://github.com/ekmas/neobrutalism-components", stack: ["react", "nextjs", "tailwind"] },
+    { name: "Brutalist UI", stack: ["react"], desc: "Brutalist styled shadcn primitives." },
+    { name: "8bitcn", stack: ["react"], keywords: ["8-bit", "retro ui"] },
+    { name: "RetroUI", stack: ["react"], desc: "Retro-styled React component library." },
+    { name: "PixelKit", stack: ["react"], desc: "Pixel-art UI kit." },
+    { name: "Warcraft UI", stack: ["react"] },
+    { name: "SCIFICN/UI", url: "https://github.com/baxy5/scificn-ui", stack: ["react"] },
+    { name: "Liquid Glass React", stack: ["react"], desc: "Apple Liquid Glass effect components." },
+    { name: "glasscn-ui", stack: ["react"], desc: "shadcn/ui components with glassmorphism variants." },
+    { name: "Neumorph UI", stack: ["react"], keywords: ["neumorphism"] },
+    { name: "Clay UI", stack: ["react"], desc: "Claymorphism React components." },
+    { name: "Skeuo Kit", stack: ["react"], desc: "Skeuomorphic buttons and controls." },
+  ]) {
+    expect(shouldKeepPrimitives(entry)).toBe(true);
+  }
+
+  // Ordinary React/Next.js repos MUST stay false (even with tricky English words)
+  for (const entry of [
+    null,
+    undefined,
+    {},
+    { name: "Shadcn Editor", url: "https://github.com/htmujahid/shadcn-editor", stack: ["react", "nextjs", "lexical", "tailwind"], desc: "Rich text editor styled with shadcn/ui." },
+    { name: "Shadcn Admin Kit", url: "https://github.com/marmelab/shadcn-admin-kit", stack: ["react", "typescript", "tailwind"], desc: "A solid foundation for React admin panels." },
+    { name: "tablecn", url: "https://github.com/sadmann7/shadcn-table", stack: ["react", "nextjs", "tailwind"], desc: "Pixel-perfect data table with server-side pagination." },
+    { name: "audio/ui", url: "https://github.com/ouestlabs/audio-ui", stack: ["react", "nextjs", "tailwind", "shadcn"], desc: "Audio components for React." },
+    { name: "blocks", url: "https://github.com/ephraimduncan/blocks", stack: ["react", "nextjs", "tailwind", "shadcn"], desc: "Free shadcn/ui blocks for React apps." },
+    { name: "React/ShadCN Calendar", url: "https://github.com/charlietlamb/calendar", stack: ["react", "tailwind", "radix"], desc: "Calendar component for retrospective scheduling." },
+    { name: "awesome-shadcn/ui", url: "https://github.com/birobirobiro/awesome-shadcn-ui", stack: [], keywords: ["shadcn port", "react component"], desc: "Curated list of shadcn/ui libraries, ports and templates." },
+  ]) {
+    expect(shouldKeepPrimitives(entry)).toBe(false);
+  }
+});
+
+test("keepPrimitives preserves SHADCN_PRIMITIVES in treeComponents, repoTreeOptions and treeItems for ports/themes only", () => {
+  const paths = [
+    "packages/registry/src/blocks/sign-in-form.tsx",
+    "packages/registry/src/nativewind/components/ui/button.tsx",
+    "packages/registry/src/nativewind/components/ui/card.tsx",
+    "packages/registry/src/nativewind/components/ui/tabs.tsx",
+    "packages/registry/src/nativewind/components/ui/text.tsx",
+  ];
+  const stripped = treeComponents(paths);
+  expect(stripped.items.map((i) => i.slug).sort()).toEqual(["sign-in-form", "text"]);
+  expect(stripped.primitives).toBe(3);
+
+  const kept = treeComponents(paths, { keepPrimitives: true });
+  expect(kept.items.map((i) => i.slug).sort()).toEqual(["button", "card", "sign-in-form", "tabs", "text"]);
+  expect(kept.primitives).toBe(0);
+
+  const rnEntry = { id: "github-com-o-rn", kind: "repo", url: "https://github.com/o/rn", name: "RN Kit", stack: ["react-native", "expo"] };
+  const webEntry = { id: "github-com-o-web", kind: "repo", url: "https://github.com/o/web", name: "Web Kit", stack: ["react", "nextjs"] };
+  expect(repoTreeOptions({ max: 20 }, rnEntry)).toEqual({ cap: 20, roots: null, exclude: null, keepPrimitives: true });
+  expect(repoTreeOptions({ max: 20 }, webEntry)).toEqual({ cap: 20, roots: null, exclude: null, keepPrimitives: false });
+
+  const sha = "c".repeat(40);
+  expect(treeItems(rnEntry, { sha, paths }, { overrides: NO_TAGS }).items.map((i) => i.id).sort()).toEqual([
+    "github-com-o-rn/button",
+    "github-com-o-rn/card",
+    "github-com-o-rn/sign-in-form",
+    "github-com-o-rn/tabs",
+    "github-com-o-rn/text",
+  ]);
+  expect(treeItems(webEntry, { sha, paths }, { overrides: NO_TAGS }).items.map((i) => i.id).sort()).toEqual([
+    "github-com-o-web/sign-in-form",
+    "github-com-o-web/text",
+  ]);
+  // vendoredPrimitive stays unchanged
+  expect(vendoredPrimitive("components/ui/button.tsx")).toBe("button");
+});
+
+test("mobile languages: .swift (SwiftUI), .dart (Flutter), .kt (Kotlin/Compose) extract clean components and ignore boilerplate", () => {
+  // SwiftUI: .swiftpm with spaces, Xcode Component/, SPM Sources/<Pkg>/
+  const swiftPm = [
+    "Swiftcn Playground.swiftpm/Components/CustomButton.swift",
+    "Swiftcn Playground.swiftpm/Components/CustomCard.swift",
+    "Swiftcn Playground.swiftpm/Components/CustomButtonPreview.swift",
+    "Swiftcn Playground.swiftpm/ContentView.swift",
+    "Swiftcn Playground.swiftpm/MyApp.swift",
+    "Swiftcn Playground.swiftpm/Package.swift",
+    "Swiftcn Playground.swiftpm/Extensions/Extensions.swift",
+    "Swiftcn Playground.swiftpm/Examples/PostView.swift",
+  ];
+  const swiftRes = treeComponents(swiftPm);
+  expect(swiftRes.items.map((i) => [i.slug, i.stack])).toEqual([
+    ["custom-button", "swiftui"],
+    ["custom-card", "swiftui"],
+  ]);
+  expect(swiftRes.items[0].examples).toEqual(["Swiftcn Playground.swiftpm/Components/CustomButtonPreview.swift"]);
+  // Space-containing SwiftPM path encodes cleanly to %20 and round-trips through blobParts / rawFileUrl
+  const sha = "d".repeat(40);
+  const bUrl = blobUrl("Mobilecn-UI", "swiftcn-ui", sha, swiftPm[0]);
+  expect(bUrl).toBe(`https://github.com/Mobilecn-UI/swiftcn-ui/blob/${sha}/Swiftcn%20Playground.swiftpm/Components/CustomButton.swift`);
+  expect(blobParts(bUrl)).toEqual({ owner: "Mobilecn-UI", repo: "swiftcn-ui", ref: sha, path: swiftPm[0] });
+  expect(rawFileUrl({ owner: "Mobilecn-UI", repo: "swiftcn-ui", ref: sha, path: swiftPm[0] })).toBe(
+    `https://raw.githubusercontent.com/Mobilecn-UI/swiftcn-ui/${sha}/Swiftcn%20Playground.swiftpm/Components/CustomButton.swift`,
+  );
+  // Encoded traversal still rejected
+  expect(blobParts(`https://github.com/o/r/blob/${sha}/a/%2e%2e/secret.swift`)).toBeNull();
+
+  // Swift Package Manager tier 4 Sources/<Pkg>/*.swift
+  const spm = ["Package.swift", "Sources/LogoDraw/LogoDraw.swift", "Sources/LogoDraw/RunnerLogoShape.swift", "Tests/LogoDrawTests/LogoDrawTests.swift"];
+  expect(treeComponents(spm).items.map((i) => [i.slug, i.stack])).toEqual([
+    ["logo-draw", "swiftui"],
+    ["runner-logo-shape", "swiftui"],
+  ]);
+  expect(rootOf("Sources/LogoDraw/LogoDraw.swift")).toMatchObject({ root: "Sources/LogoDraw", tier: 4 });
+  expect(rootOf("Sources/LogoDraw/Components/Badge.swift")).toMatchObject({ root: "Sources/LogoDraw/Components", tier: 3 });
+
+  // Flutter / Dart: lib/src/components + folder component; skip .g.dart, .freezed.dart, _test.dart, theme/components, l10n, example
+  const dart = [
+    "lib/shadcn_ui.dart",
+    "lib/src/components/button.dart",
+    "lib/src/components/card.dart",
+    "lib/src/components/button_theme.dart",
+    "lib/src/components/card_style.dart",
+    "lib/src/components/badge.g.dart",
+    "lib/src/components/badge.freezed.dart",
+    "lib/src/components/form/form.dart",
+    "lib/src/components/form/field.dart",
+    "lib/src/components/form/fields/input.dart",
+    "lib/src/theme/components/button.dart",
+    "lib/src/theme/components/button.g.theme.dart",
+    "lib/src/theme/components/decorator.dart",
+    "lib/src/l10n/strings.dart",
+    "example/lib/main.dart",
+    "example/lib/pages/button.dart",
+    "test/src/components/button_test.dart",
+  ];
+  const dartRes = treeComponents(dart);
+  expect(dartRes.items.map((i) => [i.slug, i.stack])).toEqual([
+    ["button", "flutter"],
+    ["card", "flutter"],
+    ["form", "flutter"],
+  ]);
+  expect(dartRes.items.find((i) => i.slug === "form").files).toHaveLength(3);
+
+  // Kotlin / Compose + Kobweb: styled library preferred over sibling radix-kotlin; app/, theme/, tests excluded; *Demo.kt attached
+  const kt = [
+    "app/src/main/java/com/ex/MainActivity.kt",
+    "app/src/main/java/com/ex/ui/components/AppBar.kt",
+    "app/src/androidTest/java/com/ex/ExampleInstrumentedTest.kt",
+    "expressivelab/src/main/java/com/ex/core/components/buttons/ExpressivePushButton.kt",
+    "expressivelab/src/main/java/com/ex/core/components/cards/ExpressiveCard.kt",
+    "expressivelab/src/main/java/com/ex/core/components/Theme.kt",
+    "expressivelab/src/main/java/com/ex/core/components/Color.kt",
+    "expressivelab/src/main/java/com/ex/core/components/Type.kt",
+    "expressivelab/src/main/java/com/ex/core/components/ExpressiveCardTest.kt",
+    "expressivelab/src/main/java/com/ex/core/theme/ExpressiveColorScheme.kt",
+  ];
+  expect(treeComponents(kt).items.map((i) => [i.slug, i.stack, i.context])).toEqual([
+    ["expressive-push-button", "kotlin", ["buttons"]],
+    ["expressive-card", "kotlin", ["cards"]],
+  ]);
+
+  const kobweb = [
+    "library/radix-kotlin/src/jsMain/kotlin/radix_ui/components/Accordion.kt",
+    "library/radix-kotlin/src/jsMain/kotlin/radix_ui/components/Portal.kt",
+    "library/shadcn-kotlin/src/jsMain/kotlin/shadcn/ui/components/Accordion.kt",
+    "library/shadcn-kotlin/src/jsMain/kotlin/shadcn/ui/components/Button.kt",
+    "site/src/jsMain/kotlin/example/pages/components/demo/AccordionDemo.kt",
+  ];
+  const kobwebRes = treeComponents(kobweb);
+  const acc = kobwebRes.items.find((i) => i.slug === "accordion");
+  expect(acc.path).toBe("library/shadcn-kotlin/src/jsMain/kotlin/shadcn/ui/components/Accordion.kt");
+  expect(acc.examples).toEqual(["site/src/jsMain/kotlin/example/pages/components/demo/AccordionDemo.kt"]);
+  expect(kobwebRes.items.map((i) => i.slug)).toEqual(["accordion", "button", "portal"]);
+
+  // Web / React Native repos do NOT pick up native ios/android wrapper files or Finder "copy" duplicates
+  const rnWrapper = [
+    "packages/ui/src/components/Button.tsx",
+    "packages/ui/src/components/Button copy.tsx",
+    "packages/ui/ios/void.swift",
+    "packages/ui/android/app/src/main/java/com/app/MainActivity.kt",
+    "templates/starter/fixtures/sample.swift",
+    "examples/fixtures/test.kt",
+  ];
+  expect(treeComponents(rnWrapper).items.map((i) => [i.slug, i.stack])).toEqual([["button", "react"]]);
+});
+
+test("corpus sanity: real cached mobile repos and primitive-exempt repos extract expected counts", () => {
+  if (!existsSync(join(FILE.corpus, "repos", "mrzachnugent__react-native-reusables", "tree.json"))) return;
+  const catalog = JSON.parse(readFileSync(join(ROOT, "catalog", "catalog.json"), "utf8")).items;
+  const byRepoKey = new Map(catalog.filter((e) => e.kind === "repo" && repoKey(e)).map((e) => [repoKey(e).toLowerCase(), e]));
+  const run = (key) => {
+    const e = byRepoKey.get(key.toLowerCase());
+    expect(e).toBeDefined();
+    const t = loadTree(e);
+    expect(t?.status).toBe("ok");
+    return { entry: e, res: treeComponents(t.paths || [], repoTreeOptions(null, e)) };
+  };
+
+  // Exempt ports & themed restyle kits keep their primitives
+  expect(run("mrzachnugent__react-native-reusables").res).toMatchObject({ primitives: 0 });
+  expect(run("mrzachnugent__react-native-reusables").res.items.length).toBe(32);
+  expect(run("ekmas__neobrutalism-components").res).toMatchObject({ primitives: 0 });
+  expect(run("ekmas__neobrutalism-components").res.items.length).toBe(103);
+  expect(run("hngngn__shadcn-solid").res).toMatchObject({ primitives: 0 });
+  expect(run("hngngn__shadcn-solid").res.items.length).toBe(77);
+  expect(run("rizkimuhammada__cosmic-ui").res).toMatchObject({ primitives: 0 });
+  expect(run("rizkimuhammada__cosmic-ui").res.items.length).toBe(34);
+
+  // Ordinary React repos STILL strip vendored SHADCN_PRIMITIVES
+  for (const key of [
+    "htmujahid__shadcn-editor",
+    "marmelab__shadcn-admin-kit",
+    "sadmann7__shadcn-table",
+    "ouestlabs__audio-ui",
+    "ephraimduncan__blocks",
+    "charlietlamb__calendar",
+    "shadcnblocks__shadcn-ui-blocks",
+  ]) {
+    const { entry, res } = run(key);
+    expect(shouldKeepPrimitives(entry)).toBe(false);
+    expect(res.primitives).toBeGreaterThan(0);
+  }
+
+  // All 6 mobile repos (.swift, .dart, .kt) yield clean UI components with accurate stacks
+  const swiftcn = run("Mobilecn-UI__swiftcn-ui").res;
+  expect(swiftcn.items.length).toBe(12);
+  expect(swiftcn.items.every((i) => i.stack === "swiftui")).toBe(true);
+
+  const flutter = run("nank1ro__shadcn-ui").res;
+  expect(flutter.items.length).toBe(35);
+  expect(flutter.items.every((i) => i.stack === "flutter")).toBe(true);
+
+  const kotlin = run("dead8309__shadcn-kotlin").res;
+  expect(kotlin.items.length).toBe(52);
+  expect(kotlin.items.every((i) => i.stack === "kotlin")).toBe(true);
+  expect(kotlin.items.find((i) => i.slug === "button")?.path).toBe("library/shadcn-kotlin/src/jsMain/kotlin/shadcn/ui/components/Button.kt");
+
+  const gallery = run("KaitoMuraoka__SwiftUI-Component-Gallery").res;
+  expect(gallery.items.length).toBe(4);
+  expect(gallery.items.every((i) => i.stack === "swiftui")).toBe(true);
+
+  const logoDraw = run("RhuanCruz__swiftui-logo-draw").res;
+  expect(logoDraw.items.length).toBe(2);
+  expect(logoDraw.items.every((i) => i.stack === "swiftui")).toBe(true);
+
+  const expressive = run("mohdamaan1__JustForPixel-ExpressiveLab").res;
+  expect(expressive.items.length).toBe(12);
+  expect(expressive.items.every((i) => i.stack === "kotlin")).toBe(true);
 });
