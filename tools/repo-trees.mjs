@@ -100,8 +100,73 @@ export function loadRepoOverrides(repos = null, file = FILE.overrides) {
 /** One repo entry's override, or null. */
 export const repoOverrideOf = (entry, byRepo) => byRepo?.get(repoKey(entry)?.replace("__", "/").toLowerCase()) || null;
 
-/** treeComponents options for a repo's override: its roots, exclusions and cap. */
-export const repoTreeOptions = (o) => ({ cap: o?.max ?? REPO_ITEM_CAP, roots: o?.roots || null, exclude: o?.exclude || null });
+// Non-React-web framework/platform ports and explicit themed restyle kits whose core components ARE restyled
+// primitives (not vendored shadcn/ui dependencies of a React web app/editor/block repo).
+const NON_REACT_STACKS = new Set([
+  "react-native",
+  "expo",
+  "nativewind",
+  "uniwind",
+  "flutter",
+  "dart",
+  "swiftui",
+  "swift",
+  "kotlin",
+  "jetpack-compose",
+  "solid",
+  "solidjs",
+  "solid-js",
+  "vue",
+  "vuejs",
+  "vue.js",
+  "nuxt",
+  "nuxtjs",
+  "svelte",
+  "sveltekit",
+  "angular",
+  "templ",
+  "blazor",
+  "htmx",
+]);
+const PORT_IDENTITY_RE =
+  /\b(react[- ]?native|nativewind|uniwind|expo|flutter|swiftui|swiftcn|nativecn|jetpack[- ]?compose|solidjs|solid-js|shadcn[- ]?(?:solid|vue|svelte|angular|kotlin|templ|flutter|blazor|htmx)|vue(?:\.?js)?|nuxt|svelte(?:kit)?|angular|blazor|htmx|templui)\b/i;
+const PORT_KEYWORD_RE =
+  /^(react[- ]?native|nativewind|uniwind|flutter|swiftui|jetpack[- ]?compose|solidjs|solid-js|shadcn[- ]?(?:solid|vue|svelte|angular|kotlin|templ|flutter|blazor|htmx)|nuxt|sveltekit|blazor|htmx)$/i;
+const PORT_DESC_RE =
+  /\b(?:port of shadcn|for (?:react native|expo|flutter|swiftui|jetpack compose|solidjs|vue|nuxt|svelte|angular|blazor|htmx)|(?:react native|expo|flutter|swiftui|jetpack compose|solidjs|vue|svelte|angular|blazor|htmx)\s+(?:port|component library|ui library|ui kit))\b/i;
+const THEME_IDENTITY_RE =
+  /\b(neobrutal\w*|neo[- ]?brutalis\w*|brutalist|retro(?!spect\w*)|8-?bit|pixel(?!-?perfect\b|s\b)|warcraft|scificn|sci-?fi|glasscn|liquid[- ]?glass|glassmorph\w*|neumorph\w*|claymorph\w*|skeuomorph\w*)\b/i;
+const THEME_KEYWORD_RE =
+  /\b(neobrutal\w*|neo[- ]?brutalis\w*|brutalist|8-?bit|warcraft|scificn|sci-?fi\s+ui|retro\s+(?:ui|component|design|theme|style|styled|gaming)|pixel\s+(?:ui|art|component|design|theme|style|styled)|glassmorph\w*|neumorph\w*|claymorph\w*|skeuomorph\w*|liquid[- ]?glass)\b/i;
+const THEME_DESC_RE =
+  /\b(neobrutal\w*|neo[- ]?brutalis\w*|brutalist|retro[- ]?(?:styled|themed|ui|gaming|8-?bit|sci-?fi)|8-?bit|pixel[- ]?(?:art|styled|themed|ui)|warcraft|scificn|sci-?fi[- ]?(?:themed|styled|ui|components?)|liquid[- ]?glass|glassmorph\w*|neumorph\w*|claymorph\w*|skeuomorph\w*)\b/i;
+
+/**
+ * Should a repo keep SHADCN_PRIMITIVES (button, card, tabs, dialog …) instead of stripping them as vendored dependencies?
+ * True for non-React-web framework/platform ports (React Native, Expo, Flutter, SwiftUI, Kotlin, Solid, Vue, Svelte,
+ * Angular, templ, Blazor, htmx) and explicit themed restyle kits (neobrutalism, retro/8-bit/pixel, warcraft, scificn,
+ * liquid-glass/glassmorphism, neumorphism, claymorphism, skeuomorphic). Ordinary React/Next.js repos stay false.
+ */
+export function shouldKeepPrimitives(entry) {
+  if (!entry || typeof entry !== "object") return false;
+  const stacks = (Array.isArray(entry.stack) ? entry.stack : []).map((s) => String(s).toLowerCase().trim());
+  if (stacks.some((s) => NON_REACT_STACKS.has(s))) return true;
+  const idText = [entry.name, entry.url].filter((s) => typeof s === "string").join(" ");
+  if (idText && (PORT_IDENTITY_RE.test(idText) || THEME_IDENTITY_RE.test(idText))) return true;
+  const kws = (Array.isArray(entry.keywords) ? entry.keywords : []).map((k) => String(k).trim());
+  if (kws.some((k) => PORT_KEYWORD_RE.test(k) || THEME_KEYWORD_RE.test(k))) return true;
+  const desc = typeof entry.desc === "string" ? entry.desc : "";
+  if (desc && (PORT_DESC_RE.test(desc) || THEME_DESC_RE.test(desc))) return true;
+  return false;
+}
+
+/** treeComponents options for a repo's override (and optional catalog entry): its roots, exclusions, cap and keepPrimitives. */
+export const repoTreeOptions = (o, entry = null) => ({
+  cap: o?.max ?? REPO_ITEM_CAP,
+  roots: o?.roots || null,
+  exclude: o?.exclude || null,
+  keepPrimitives: shouldKeepPrimitives(entry),
+});
 
 // ---------------------------------------------------------------- fetch
 
@@ -182,20 +247,37 @@ export function loadTree(entry, file = treeFileOf(entry)) {
 // folder that names one component (button/Button.tsx + index.ts, data-grid/data-grid-*.tsx, hero-01/…) is one item with
 // all its files; any other folder only groups items. Demo and example files attach to their component as `examples`.
 
-const COMPONENT_EXT = /\.(tsx|jsx|vue|svelte|astro)$/i;
+const COMPONENT_EXT = /\.(tsx|jsx|vue|svelte|astro|swift|dart|kt)$/i;
 const ANGULAR = /\.component\.ts$/i; // the one .ts file that is clearly a component
-const SOURCE_EXT = /\.(tsx|jsx|vue|svelte|astro|ts|js|mjs|css|scss)$/i; // files that travel inside a component folder
+const MOBILE_EXT = /\.(swift|dart|kt)$/i;
+const SOURCE_EXT = /\.(tsx|jsx|vue|svelte|astro|swift|dart|kt|ts|js|mjs|css|scss)$/i; // files that travel inside a component folder
 const COMPONENT_DIR = /^(components?|ui|blocks?|sections?|elements|primitives|widgets)$/i;
 const EXAMPLE_DIR = /^(examples?|demos?|previews?|samples?|showcase)$/i;
 const DEMO_FILE = /(^|[-_.])(demos?|examples?|previews?)([-_.]|$)/i;
+const MOBILE_DEMO_FILE = /(?:Demo|Example|Preview)s?$/;
 // Never the library's components, wherever they sit: build output, tests, stories, hooks, helpers, docs-site chrome.
 const SKIP_DIR =
-  /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|locales?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?|internal)$/i;
+  /^(node_modules|dist|build|out|coverage|\..*|_.*|tests?|androidTest|e2e|cypress|playwright|mocks?|fixtures?|stories|storybook|generated|types|typings|utils?|helpers?|hooks|composables|lib|libs|config|configs|constants|scripts|i18n|l10n|locales?|localizations?|assets|public|static|styles?|css|icons?|logos?|images|fonts|app|pages|routes|layouts?|landing|marketing|site|website|www|docs?|mdx|seo|og|emails?|providers?|contexts?|stores?|api|server|playground|sandbox|benchmarks?|templates?|internal)$/i;
+// Mobile-only non-component directories (theme tokens, Swift extensions, Xcode test targets); kept separate from web repos.
+const MOBILE_SKIP_DIR = /^(themes?|extensions?|l10n|localizations?|androidTest)$/i;
+const MOBILE_TEST_DIR = /(?:Tests|UITests)$/;
 // File names that are never components: routes, entry points, helpers, providers, generated indexes.
 const SKIP_FILE =
   /^(index|__.*__|.*[-_]chunk[-_]?\d+|.*[-_]icons|.*[-_]logos?|page|layout|loading|error|not-found|template|default|route|middleware|app|main|root|_app|_document|\+.*|providers?|.*[-_]provider|context|constants?|variants|styles?|theme|types?|utils?|helpers?|config|registry|icons?|logo|mdx-components|metadata|sitemap|robots|opengraph-image|twitter-image|icon|apple-icon|env)$/i;
-const TEST_FILE = /\.(test|spec|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$/i;
+// Mobile-only boilerplate / app-shell / theme token files (checked only on .swift, .dart, .kt).
+const MOBILE_SKIP_FILE =
+  /^(package|app-delegate|scene-delegate|content-view|my-app|main-activity|main-application|.*-theme|theme-.*|.*-style|.*-styles|color|colors|type|typography)$/i;
+const TEST_FILE =
+  /\.(test|spec|stories|story|e2e|bench)\.[a-z]+$|\.d\.ts$|\.config\.[a-z]+$|_test\.dart$|\.(?:g|freezed)(?:\.[a-z0-9_]+)?\.dart$| copy(?: \d+)?\.[^.]+$/i;
+const MOBILE_TEST_FILE = /(?:Tests?|UITests?)\.swift$|(?:Tests?|Spec|InstrumentedTest)\.kt$/;
 const HOOK_FILE = /^use[-_A-Z]/;
+// Repo paths may contain spaces inside a segment (e.g. Swift Playgrounds "Swiftcn Playground.swiftpm/…"),
+// while still rejecting path traversal, percent-encoding, backslashes, leading/double slashes and NUL.
+const SAFE_TREE_PATH = /^[\w.\-]+(?: [\w.\-]+)*(?:\/[\w.\-]+(?: [\w.\-]+)*)*$/;
+const isSafeTreePath = (rel) =>
+  typeof rel === "string" && SAFE_TREE_PATH.test(rel) && !rel.split("/").some((part) => part === ".." || part === ".");
+const encodeTreePath = (path) => path.replace(/ /g, "%20");
+const decodeTreePath = (path) => path.replace(/%20/gi, " ");
 // A website around the library: components under these prefixes are its chrome, not its components (registries excepted).
 // Build output, vendored packages and dot folders, wherever they sit.
 const NEVER_DIR = /^(node_modules|vendor|dist|build|out|coverage|\..+)$/i;
@@ -221,16 +303,36 @@ export const readable = (s) =>
     .map((w) => w[0].toUpperCase() + w.slice(1))
     .join(" ");
 const stackOfPath = (p) =>
-  /\.vue$/i.test(p) ? "vue" : /\.svelte$/i.test(p) ? "svelte" : /\.astro$/i.test(p) ? "astro" : ANGULAR.test(p) ? "angular" : "react";
-const isComponentFile = (p) => (COMPONENT_EXT.test(p) || ANGULAR.test(p)) && !TEST_FILE.test(p);
-const itemFile = (name) => !SKIP_FILE.test(kebab(baseOf(name))) && !HOOK_FILE.test(name) && !DEMO_FILE.test(baseOf(name));
+  /\.vue$/i.test(p)
+    ? "vue"
+    : /\.svelte$/i.test(p)
+      ? "svelte"
+      : /\.astro$/i.test(p)
+        ? "astro"
+        : ANGULAR.test(p)
+          ? "angular"
+          : /\.swift$/i.test(p)
+            ? "swiftui"
+            : /\.dart$/i.test(p)
+              ? "flutter"
+              : /\.kt$/i.test(p)
+                ? "kotlin"
+                : "react";
+const isTestFile = (p) => TEST_FILE.test(p) || MOBILE_TEST_FILE.test(p);
+const isComponentFile = (p) => (COMPONENT_EXT.test(p) || ANGULAR.test(p)) && !isTestFile(p);
+const isDemoFile = (name) => DEMO_FILE.test(baseOf(name)) || (MOBILE_EXT.test(name) && MOBILE_DEMO_FILE.test(baseOf(name)));
+const itemFile = (name) => {
+  const b = kebab(baseOf(name));
+  return !SKIP_FILE.test(b) && !(MOBILE_EXT.test(name) && MOBILE_SKIP_FILE.test(b)) && !HOOK_FILE.test(name) && !isDemoFile(name);
+};
 
-/** The root a component file sits under, or null: { root, tier, rest } (tier 1 registry · 2 packages/<pkg>/src · 3 component folder · 4 src). */
+/** The root a component file sits under, or null: { root, tier, rest } (tier 1 registry · 2 packages/<pkg>/src · 3 component folder · 4 src / Sources/<Pkg>). */
 export function rootOf(path) {
   const segs = path.split("/");
   const dirs = segs.slice(0, -1);
   const at = (k) => ({ root: dirs.slice(0, k + 1).join("/"), rest: segs.slice(k + 1) });
   if (dirs.some((d) => NEVER_DIR.test(d))) return null;
+  if (MOBILE_EXT.test(path) && dirs.some((d) => MOBILE_SKIP_DIR.test(d) || MOBILE_TEST_DIR.test(d))) return null;
   const reg = dirs.findIndex((d) => /^registry([-_][a-z0-9-]+)?$/i.test(d));
   if (reg >= 0) return { ...at(reg), tier: 1 };
   if (SITE_PREFIX.test(path)) return null;
@@ -248,6 +350,7 @@ export function rootOf(path) {
   if (comp >= 0) return { ...at(comp), tier: 3 };
   if (dirs[0] === "src" && dirs.length === 1) return { ...at(0), tier: 4 };
   if (dirs[0] === "src" && dirs[1] === "lib" && /\.svelte$/i.test(path)) return { ...at(1), tier: 4 };
+  if (dirs[0] === "Sources" && dirs.length >= 2 && /\.swift$/i.test(path)) return { ...at(1), tier: 4 };
   return null;
 }
 
@@ -256,10 +359,10 @@ export function rootOf(path) {
  * `path` is the main file (the item's url), `files` every file of the component, `context` the folder words between the
  * root and the item (tagging: components/navbar/… names the element). Order is stable: by path.
  * A repo's overrides (repoTreeOptions) give `roots` (only these, in place of the automatic choice), `exclude` (path
- * prefixes left out) and `cap`.
+ * prefixes left out), `cap`, and `keepPrimitives` (exempts non-React ports and themed restyle kits from SHADCN_PRIMITIVES stripping).
  */
-export function treeComponents(paths, { cap = REPO_ITEM_CAP, roots = null, exclude = null } = {}) {
-  const sorted = [...new Set(paths)].filter((p) => typeof p === "string" && isSafeRelPath(p) && !(exclude || []).some((x) => underPath(p, x))).sort();
+export function treeComponents(paths, { cap = REPO_ITEM_CAP, roots = null, exclude = null, keepPrimitives = false } = {}) {
+  const sorted = [...new Set(paths)].filter((p) => isSafeTreePath(p) && !(exclude || []).some((x) => underPath(p, x))).sort();
   // 1. roots: the best tier present wins
   const placed = [];
   for (const p of sorted) {
@@ -269,7 +372,7 @@ export function treeComponents(paths, { cap = REPO_ITEM_CAP, roots = null, exclu
   }
   // the best tier that gives items: a registry folder of hooks only falls through to the components next to it
   for (const tier of [...new Set(placed.map((x) => x.tier))].sort()) {
-    const out = componentsUnder(sorted, new Set(placed.filter((x) => x.tier === tier).map((x) => x.root)), cap, tier);
+    const out = componentsUnder(sorted, new Set(placed.filter((x) => x.tier === tier).map((x) => x.root)), cap, tier, keepPrimitives);
     if (out.items.length) return { ...out, tier };
   }
   return { items: [], capped: 0, primitives: 0, tier: null };
@@ -290,7 +393,7 @@ const WEBSITE_ROUTE = /^(src\/)?(app|pages)\/(.+\/)?(page|layout|_app|index)\.(t
 // Generic folder names say which variant, not which component: "dialog/standard" is the item "dialog-standard".
 const GENERIC = /^(\d+|v\d+|standard|default|basic|simple|base|primary|secondary|main|minimal|classic|modern)$/i;
 
-function componentsUnder(sorted, found, cap, tier) {
+function componentsUnder(sorted, found, cap, tier, keepPrimitives = false) {
   // a root inside another root is part of it (packages/x and packages/x/src)
   const roots = new Set([...found].filter((r) => ![...found].some((o) => o !== r && r.startsWith(`${o}/`))));
   // 2. one nested node per root, over every file under it (folder components carry their .ts / .css too)
@@ -317,7 +420,7 @@ function componentsUnder(sorted, found, cap, tier) {
   const all = (n) => [...n.files, ...[...n.dirs.values()].flatMap(all)];
   const fileName = (p) => p.split("/").pop();
   const isFolderComponent = (name, n) => {
-    const own = n.files.filter((p) => isComponentFile(p) && !DEMO_FILE.test(baseOf(fileName(p))));
+    const own = n.files.filter((p) => isComponentFile(p) && !isDemoFile(fileName(p)));
     if (!own.length && !all(n).some(isComponentFile)) return false;
     if (n.files.some((p) => norm(baseOf(fileName(p))) === norm(name) || /^index\.[a-z]+$/i.test(fileName(p)))) return true;
     if (/\d$/.test(name)) return true; // hero-01, sidebar-02: a numbered block
@@ -329,7 +432,7 @@ function componentsUnder(sorted, found, cap, tier) {
     for (const p of n.files) {
       if (!isComponentFile(p)) continue;
       const f = fileName(p);
-      if (DEMO_FILE.test(baseOf(f))) demos.push(p);
+      if (isDemoFile(f)) demos.push(p);
       else if (itemFile(f)) add({ slug: kebab(baseOf(f)), name: readable(baseOf(f)), path: p, files: [p], examples: [], stack: stackOfPath(p), context, root });
     }
     for (const [d, child] of [...n.dirs].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
@@ -338,9 +441,10 @@ function componentsUnder(sorted, found, cap, tier) {
         continue;
       }
       if (SKIP_DIR.test(d)) continue;
+      if ((MOBILE_SKIP_DIR.test(d) || MOBILE_TEST_DIR.test(d)) && all(child).every((p) => !isComponentFile(p) || MOBILE_EXT.test(p))) continue;
       if (isFolderComponent(d, child)) {
-        const files = all(child).filter((p) => SOURCE_EXT.test(p) && !TEST_FILE.test(p) && !p.split("/").some((s) => /^(__tests__|tests?|stories)$/i.test(s)));
-        const own = files.filter((p) => !DEMO_FILE.test(baseOf(fileName(p))) && !EXAMPLE_DIR.test(p.split("/").at(-2)));
+        const files = all(child).filter((p) => SOURCE_EXT.test(p) && !isTestFile(p) && !p.split("/").some((s) => /^(__tests__|tests?|stories)$/i.test(s)));
+        const own = files.filter((p) => !isDemoFile(fileName(p)) && !EXAMPLE_DIR.test(p.split("/").at(-2)));
         const comps = own.filter(isComponentFile);
         const main =
           comps.find((p) => norm(baseOf(fileName(p))) === norm(d) && p.split("/").length === child.files[0]?.split("/").length) ||
@@ -356,17 +460,19 @@ function componentsUnder(sorted, found, cap, tier) {
       } else visit(child, [...context, d]);
     }
   };
-  for (const r of [...roots].sort()) {
+  // Visit styled/primary roots before headless radix-* companion roots so overlapping slugs point at the styled components.
+  const isRadixRoot = (r) => /(^|\/)radix([-_/]|$)/i.test(r);
+  for (const r of [...roots].sort((a, b) => Number(isRadixRoot(a)) - Number(isRadixRoot(b)) || (a < b ? -1 : 1))) {
     root = r;
     if (nodes.has(r)) visit(nodes.get(r), []);
   }
   // 3. vendored shadcn/ui primitives are dependencies, not the repo's components: button.tsx … in the CLI's components/ui
-  //    folder, or in a registry's ui folder when the registry has components of its own (a restyled set keeps them)
+  //    folder, or in a registry's ui folder when the registry has components of its own (non-React ports & restyle kits keep them)
   const prim = (i) => SHADCN_PRIMITIVES.has(i.slug) && /\/ui\/[^/]+$/.test(`/${i.path}`);
   const inRegistry = (i) => /(^|\/)registry([-_][a-z0-9-]+)?\//i.test(i.path);
   const cli = (i) => /(^|\/)components\/ui\/[^/]+$/.test(i.path) && !inRegistry(i);
   const own = items.some((i) => !/(^|\/)ui\//.test(i.path));
-  let kept = items.filter((i) => !(prim(i) && (cli(i) || (inRegistry(i) && own))));
+  let kept = keepPrimitives ? items : items.filter((i) => !(prim(i) && (cli(i) || (inRegistry(i) && own))));
   const primitives = items.length - kept.length;
   // a website around its library: of several component folders, one with under a third of the biggest one's items is the
   // site's own chrome (components/header.tsx next to content/components/ with 150 blocks)
@@ -385,7 +491,7 @@ function componentsUnder(sorted, found, cap, tier) {
   }
   // 4. demos and examples attach to the component whose slug is their longest prefix
   const slugs = [...kept].sort((a, b) => b.slug.length - a.slug.length);
-  for (const p of demos.concat(sorted.filter((p) => isComponentFile(p) && DEMO_FILE.test(baseOf(fileName(p))) && !demos.includes(p)))) {
+  for (const p of demos.concat(sorted.filter((p) => isComponentFile(p) && isDemoFile(fileName(p)) && !demos.includes(p)))) {
     const s = kebab(baseOf(fileName(p))).replace(/(^|-)(demos?|examples?|previews?)(?=-|$)/g, "").replace(/^-+|-+$/g, "");
     const target = slugs.find((i) => s === i.slug || s.startsWith(`${i.slug}-`));
     // the same demo in a second style folder (bases/base and bases/radix) is shown once
@@ -420,22 +526,23 @@ export function vendoredPrimitive(path) {
 const BLOB_REF = /^[0-9a-f]{40}$/;
 /** The GitHub page of one file at a commit (or HEAD), or null when a part is not safe to put in a url. */
 export function blobUrl(owner, repo, ref, path) {
-  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo) || !isSafeRelPath(path)) return null;
-  return `https://github.com/${owner}/${repo}/blob/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${path}`;
+  if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo) || !isSafeTreePath(path)) return null;
+  return `https://github.com/${owner}/${repo}/blob/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${encodeTreePath(path)}`;
 }
 /** A blob url's parts → { owner, repo, ref, path }, or null for anything else. */
 export function blobParts(url) {
   const m = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/blob\/([0-9a-f]{40}|HEAD)\/(.+)$/.exec(String(url || ""));
-  return m && isSafeRelPath(m[4]) ? { owner: m[1], repo: m[2], ref: m[3], path: m[4] } : null;
+  const path = m ? decodeTreePath(m[4]) : null;
+  return m && isSafeTreePath(path) ? { owner: m[1], repo: m[2], ref: m[3], path } : null;
 }
 /**
  * The raw file url get_component reads, or null: only raw.githubusercontent.com, an owner / repo name, a commit sha or HEAD,
- * and a path that passes the 1.1 safe-path rule (no `..`, no absolute path, no NUL or encoded tricks).
+ * and a path that passes the safe-path rule (no `..`, no absolute path, no NUL or encoded tricks; literal spaces encoded as %20).
  */
 export function rawFileUrl({ owner, repo, ref, path }) {
   if (!/^[\w.-]+$/.test(owner || "") || !/^[\w.-]+$/.test(repo || "") || /^\.+$/.test(owner) || /^\.+$/.test(repo)) return null;
-  if (!isSafeRelPath(path)) return null;
-  return `https://raw.githubusercontent.com/${owner}/${repo}/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${path}`;
+  if (!isSafeTreePath(path)) return null;
+  return `https://raw.githubusercontent.com/${owner}/${repo}/${BLOB_REF.test(ref || "") ? ref : "HEAD"}/${encodeTreePath(path)}`;
 }
 /** get_component fetches only from GitHub: null when `url` may be fetched (redirects included), else why not. */
 export function githubFetchProblem(url) {
@@ -457,7 +564,7 @@ const PLACE = /^(src|components?|ui|registry.*|bases?|radix|reka|base-ui|default
 export function treeItems(entry, tree, { overrides, repoOverride = null } = {}) {
   const { owner, repo } = repoParts(entry.url);
   const reg = `github.com/${owner}/${repo}`; // the overrides.json components key of a repo item: "github.com/o/r/<name>"
-  const r = treeComponents(tree.paths || [], repoTreeOptions(repoOverride));
+  const r = treeComponents(tree.paths || [], repoTreeOptions(repoOverride, entry));
   const items = r.items.map((c) => {
     const t = tagItem({ reg, name: c.name, title: c.context.filter((w) => !PLACE.test(w)).map(readable).join(" "), type: "" }, { overrides });
     return {
@@ -549,7 +656,7 @@ export function repoSurvey(entries, { byRepo = loadRepoOverrides(entries.filter(
     const tree = sel.take && !sel.skills ? loadTree(e) : null;
     if (tree?.status !== "ok") continue;
     const o = repoOverrideOf(e, byRepo);
-    const r = treeComponents(tree.paths || [], repoTreeOptions(o));
+    const r = treeComponents(tree.paths || [], repoTreeOptions(o, e));
     const t = o?.skip ? { items: [] } : treeItems(e, tree, { overrides, repoOverride: o });
     if (!r.items.length && !o) continue;
     const roots = new Map();
@@ -621,7 +728,7 @@ if (import.meta.main) {
       console.error(`${arg("--sample")}: ${!e ? "no such repo entry" : tree ? tree.status : "no tree cached"}`);
       process.exit(1);
     }
-    const r = treeComponents(tree.paths);
+    const r = treeComponents(tree.paths, repoTreeOptions(null, e));
     for (const c of r.items) console.log(`${c.slug} · ${c.path}${c.files.length > 1 ? ` (+${c.files.length - 1} files)` : ""}${c.examples.length ? ` · ${c.examples.length} examples` : ""}${c.context.length ? ` · in ${c.context.join("/")}` : ""}`);
     console.log(`${r.items.length} items · capped ${r.capped} · vendored primitives left out ${r.primitives} (the build may still drop the repo as a twin of its site)`);
   } else if (process.argv.includes("--survey")) {
@@ -642,7 +749,7 @@ if (import.meta.main) {
       const tree = loadTree(e);
       const st = tree?.status || "not fetched";
       rows.cache[st] = (rows.cache[st] || 0) + 1;
-      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths).items.length;
+      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths, repoTreeOptions(null, e)).items.length;
     }
     const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
     console.log(`taken: ${line(rows.take)}\nskipped: ${line(rows.skip)}\ntrees: ${line(rows.cache)}\ntree items before dedupe: ${items} (bun tools/items.mjs --dry prints the build's numbers)`);

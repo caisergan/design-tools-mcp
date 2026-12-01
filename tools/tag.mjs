@@ -72,15 +72,17 @@ export function elementsIn(text, { field = "name", vetoText = "", taxonomy = TAX
   return kept.filter((c) => withIdx < 0 || c.span[0] < withIdx);
 }
 
-/** Variant ids of one element found in `text`; tokens that name the element itself don't count. */
+/** Variant ids of one element found in `text`; tokens that name the element itself don't count unless a variant explicitly lists that alias. */
 export function variantsIn(text, elId, taxonomy = TAXONOMY) {
   const e = taxonomy.elements.find((x) => x.id === elId);
   if (!e?.variants) return [];
   const toks = tok(text);
-  const elSpans = e.aliases.flatMap((a) => findSpans(toks, a));
   const out = new Set();
-  for (const v of e.variants)
+  for (const v of e.variants) {
+    const explicit = new Set(v.aliases.map((a) => tok(a).join(" ")));
+    const elSpans = e.aliases.filter((a) => !explicit.has(tok(a).join(" "))).flatMap((a) => findSpans(toks, a));
     for (const a of v.aliases) if (findSpans(toks, a).some((s) => !elSpans.some((x) => inside(s, x)))) out.add(v.id);
+  }
   return [...out];
 }
 

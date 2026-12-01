@@ -1,7 +1,10 @@
 #!/usr/bin/env bun
 // Item layer (MCP-PLAN 3.1â€“3.4): the pure rules, then checks over the generated catalog/items/.
 import { test, expect } from "bun:test";
-import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess } from "./items.mjs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, defHasSource, localItemStatus, registryItems } from "./items.mjs";
 import { SKIP_TYPE } from "./tag.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
@@ -139,4 +142,118 @@ test("an element's typed words count only on docs tagged with it (\"no items\" â
   expect(s.itemOf(ranked[0].d).id).toBe("a-com/list-empty");
   const listItem = ranked.find((r) => s.isItem(r.d) && s.itemOf(r.d).id === "a-com/list-item");
   expect(listItem.matched.map(([w]) => w)).toEqual(["list"]);
+});
+
+test("localItemStatus distinguishes real local source, metadata-only items and empty stubs", () => {
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "export const A = () => null;" }] })).toBe(true);
+  expect(defHasSource({ files: [], cssVars: { light: { bg: "#fff" } } })).toBe(true);
+  expect(defHasSource({ files: [], dependencies: ["lucide-react"] })).toBe(false);
+
+  const dir = mkdtempSync(join(tmpdir(), "items-local-status-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    mkdirSync(join(dir, "src", "from-src"), { recursive: true });
+    writeFileSync(join(dir, "src", "from-src", "index.tsx"), "export const X = 1;");
+    writeFileSync(join(dir, "items", "real-card.json"), JSON.stringify({ name: "real-card", files: [{ path: "card.tsx", content: "export const Card = () => null;" }] }));
+    writeFileSync(join(dir, "items", "font-item.json"), JSON.stringify({ name: "font-item", type: "registry:font", files: [], font: { family: "Inter" } }));
+    writeFileSync(join(dir, "items", "dep-only.json"), JSON.stringify({ name: "dep-only", files: [], registryDependencies: ["marquee"] }));
+    writeFileSync(join(dir, "items", "empty-stub.json"), JSON.stringify({ name: "empty-stub", type: "registry:ui", files: [], dependencies: ["lucide-react"] }));
+
+    expect(localItemStatus(dir, "from-src")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "real-card")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "font-item")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "dep-only")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "empty-stub")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "not-cached")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("empty local stubs (files: [] with no css/font/registryDependencies) do not carry access=code or local=true", () => {
+  const card = items.find((i) => i.id === "www-launchuicomponents-com/card");
+  expect(card).toBeDefined();
+  expect(card.access).toBe("page");
+  expect(card.local).toBeUndefined();
+  expect(card.install_url).toBeUndefined();
+});
+
+test("localItemStatus treats corrupt HTML SPA cached JSON files as empty stubs and ignores non-HTML parse errors", () => {
+  const dir = mkdtempSync(join(tmpdir(), "items-html-stub-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(join(dir, "items", "spa-doctype.json"), "<!doctype html>\n<html lang=\"en\"><head></head></html>");
+    writeFileSync(join(dir, "items", "spa-html.json"), "  <HTML><BODY>Not Found</BODY></HTML>");
+    writeFileSync(join(dir, "items", "truncated.json"), '{"name": "truncated", "files": [');
+
+    expect(localItemStatus(dir, "spa-doctype")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "spa-html")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "truncated")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("registryItems downgrades corrupt HTML cached items and merges local=true across multi-stack builds", () => {
+  const dir = mkdtempSync(join(tmpdir(), "items-registry-merge-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(
+      join(dir, "registry.json"),
+      JSON.stringify({
+        items: [
+          { name: "broken-chart", title: "Broken Chart", type: "registry:block" },
+          { name: "real-card", title: "Real Card", type: "registry:block" },
+          { name: "PillNav-JS-CSS", title: "Pill Nav", type: "registry:ui" },
+          { name: "PillNav-TS-TW", title: "Pill Nav", type: "registry:ui" },
+        ],
+      }),
+    );
+    writeFileSync(join(dir, "items", "broken-chart.json"), "<!doctype html><html><body>SPA</body></html>");
+    writeFileSync(
+      join(dir, "items", "real-card.json"),
+      JSON.stringify({ name: "real-card", files: [{ path: "card.tsx", content: "export const Card = () => <div />;" }] }),
+    );
+    // First stack build (JS-CSS) is not cached locally; second stack build (TS-TW) IS cached locally
+    writeFileSync(
+      join(dir, "items", "pillnav-ts-tw.json"),
+      JSON.stringify({ name: "PillNav-TS-TW", files: [{ path: "PillNav.tsx", content: "export const PillNav = () => <nav />;" }] }),
+    );
+    const parent = {
+      id: "demo-reg",
+      domain: "demo.reg",
+      probe: { registry: { url: "https://demo.reg/r/registry.json", item_status: 200 } },
+    };
+    const out = registryItems("demo.reg", parent, ov, dir);
+    const broken = out.find((i) => i.id === "demo-reg/broken-chart");
+    expect(broken.access).toBe("page");
+    expect(broken.install_url).toBeUndefined();
+    expect(broken.local).toBeUndefined();
+
+    const real = out.find((i) => i.id === "demo-reg/real-card");
+    expect(real.access).toBe("code");
+    expect(real.local).toBe(true);
+
+    const pill = out.find((i) => i.id === "demo-reg/pillnav");
+    expect(pill.stacks).toEqual(["js-css", "ts-tw"]);
+    expect(pill.access).toBe("code");
+    expect(pill.local).toBe(true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("amicro.vercel.app's 5 corrupt HTML cached items are downgraded while card-carousel stays local code", () => {
+  const byId = new Map(items.filter((i) => i.parent === "amicro-vercel-app").map((i) => [i.id, i]));
+  const good = byId.get("amicro-vercel-app/card-carousel");
+  expect(good).toBeDefined();
+  expect(good.access).toBe("code");
+  expect(good.local).toBe(true);
+  for (const name of ["activity-heatmap", "card-cover-flow", "dither-donut-chart", "dither-growth-chart", "uptime-chart"]) {
+    const it = byId.get(`amicro-vercel-app/${name}`);
+    expect(it).toBeDefined();
+    expect(it.access).toBe("page");
+    expect(it.install_url).toBeUndefined();
+    expect(it.local).toBeUndefined();
+  }
 });

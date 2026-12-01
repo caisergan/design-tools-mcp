@@ -96,8 +96,50 @@ function loadAccessChecks(domain) {
   }
 }
 
+/** Does a cached registry item JSON hold inline source (files with content, css, or cssVars)? Matches mcp.mjs defParts. */
+export function defHasSource(def) {
+  if (Array.isArray(def?.files) && def.files.some((f) => typeof f?.content === "string" && f.content.trim().length > 0)) return true;
+  if (def?.css && typeof def.css === "object" && Object.keys(def.css).length > 0) return true;
+  if (def?.cssVars && typeof def.cssVars === "object" && Object.keys(def.cssVars).length > 0) return true;
+  return false;
+}
+
+/**
+ * Check a registry item's local corpus copy:
+ * - `local`: true only when inline source (`src/<slug>/` or `items/<slug>.json` with content/css) is saved locally.
+ * - `emptyStub`: true when `items/<slug>.json` was downloaded and holds neither source nor font/registryDependencies
+ *   (including HTML SPA fallback pages cached instead of JSON).
+ */
+export function localItemStatus(dir, name) {
+  const key = slug(name);
+  const srcDir = join(dir, "src", key);
+  if (existsSync(srcDir)) {
+    try {
+      if (readdirSync(srcDir).length > 0) return { local: true, emptyStub: false };
+    } catch {
+      /* not a readable dir */
+    }
+  }
+  const itemFile = join(dir, "items", `${key}.json`);
+  if (!existsSync(itemFile)) return { local: false, emptyStub: false };
+  try {
+    const def = loadJSON(itemFile);
+    if (defHasSource(def)) return { local: true, emptyStub: false };
+    const hasMetaInstall = Boolean(def?.font) || (Array.isArray(def?.registryDependencies) && def.registryDependencies.length > 0);
+    return { local: false, emptyStub: !hasMetaInstall };
+  } catch {
+    try {
+      const head = readFileSync(itemFile, "utf8").slice(0, 512);
+      if (/^\s*<(!doctype|html|head|body)\b/i.test(head)) return { local: false, emptyStub: true };
+    } catch {
+      /* unreadable */
+    }
+    return { local: false, emptyStub: false };
+  }
+}
+
 /** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
-function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
   const file = join(dir, "registry.json");
   let data;
   try {
@@ -122,12 +164,26 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     if (prev) {
       // stack builds of one component (or a name that slugs the same): one item, every registry name kept
       if (stack && !prev.stacks?.includes(stack)) (prev.stacks ||= []).push(stack);
+      if (!prev.local && localItemStatus(dir, raw.name).local) {
+        prev.local = true;
+        if (prev.access === "page") {
+          const ra = registryAccess(reg, raw.name, checked, raw.meta);
+          if (ra.access === "code") {
+            prev.access = "code";
+            if (ra.install_url) prev.install_url = ra.install_url;
+          }
+        }
+      }
       prev.names.push(raw.name);
       continue;
     }
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
-    const local = existsSync(join(dir, "items", `${slug(raw.name)}.json`));
-    const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
+    const { local, emptyStub } = localItemStatus(dir, raw.name);
+    let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
+    if (emptyStub && access === "code") {
+      access = "page";
+      install_url = null;
+    }
     out.set(id, {
       id,
       parent: parent.id,

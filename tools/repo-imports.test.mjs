@@ -279,3 +279,35 @@ test("copy command: one file, the component's folder, a curl glob for files acro
   expect(copyCommand(at, [...many, "lib/utils.ts"], "src/x")).toBeNull(); // only the repo root holds them all: git clone
   expect(copyCommand(at, ["../etc/passwd", "a.ts"], "")).toBeNull();
 });
+
+test("copy command: paths with spaces (e.g. Swift Playgrounds) are shell-quoted safely", () => {
+  const swift = { owner: "Mobilecn-UI", repo: "swiftcn-ui", ref: "515a26e0861f28fdaa1808e22789573d46f8c60e" };
+  // Single file encodes space as %20 via rawFileUrl
+  expect(copyCommand(swift, ["Swiftcn Playground.swiftpm/Components/CustomButton.swift"], "Swiftcn Playground.swiftpm/Components")).toBe(
+    `curl -LO https://raw.githubusercontent.com/Mobilecn-UI/swiftcn-ui/${swift.ref}/Swiftcn%20Playground.swiftpm/Components/CustomButton.swift`,
+  );
+  // Multi-file ownDir degit shell-quotes the source path when it contains spaces
+  expect(
+    copyCommand(
+      swift,
+      ["Swiftcn Playground.swiftpm/Components/CustomButton.swift", "Swiftcn Playground.swiftpm/Components/CustomButtonStyle.swift"],
+      "Swiftcn Playground.swiftpm/Components",
+    ),
+  ).toBe(`npx degit 'Mobilecn-UI/swiftcn-ui/Swiftcn Playground.swiftpm/Components#${swift.ref}' Components`);
+  // Space in both parent and leaf dir quotes both degit arguments
+  expect(
+    copyCommand(
+      swift,
+      ["Swiftcn Playground.swiftpm/My Components/A.swift", "Swiftcn Playground.swiftpm/My Components/B.swift"],
+      "Swiftcn Playground.swiftpm/My Components",
+    ),
+  ).toBe(`npx degit 'Mobilecn-UI/swiftcn-ui/Swiftcn Playground.swiftpm/My Components#${swift.ref}' 'My Components'`);
+  // Spread across subdirectories under a space-containing common dir falls back to quoted degit
+  expect(
+    copyCommand(
+      swift,
+      ["Swiftcn Playground.swiftpm/Components/A.swift", "Swiftcn Playground.swiftpm/Shared/Theme.swift"],
+      "Swiftcn Playground.swiftpm/Components",
+    ),
+  ).toBe(`npx degit 'Mobilecn-UI/swiftcn-ui/Swiftcn Playground.swiftpm#${swift.ref}' 'Swiftcn Playground.swiftpm'`);
+});
