@@ -136,6 +136,7 @@ export const ComponentSource = obj({
   install_url: nstr,
   install_command: nstr,
   page_url: nstr,
+  code_twin: nstr,
   source: nstr,
   stack: nstr,
   stacks: strs,
@@ -206,7 +207,7 @@ export const OUTPUT_SCHEMAS = {
   }),
   search_components: obj({
     query: str,
-    filters: filters(["element", "variant", "registry", "access", "stack"]),
+    filters: filters(["element", "variant", "registry", "access", "stack", "framework"]),
     total: int,
     focus: nstr,
     kinds: KindCounts,
