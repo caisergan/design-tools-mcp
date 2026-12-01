@@ -2082,3 +2082,94 @@ test("coss-com subpath registry: list_components, get_component, and get_install
   expect(res.structuredContent.resource.registry?.url).toBe("https://coss.com/ui/r/registry.json");
   expect(res.structuredContent.resource.registry?.items).toBeGreaterThan(500);
 });
+
+test("slash-named registry items keep exact path URLs without segment doubling or %2F encoding", async () => {
+  const cases = [
+    ["pdfcn-dev/takumi-utils", "https://pdfcn.dev/r/takumi/utils.json"],
+    ["localmode-ai/ui-lib-utils", "https://localmode.ai/r/ui/lib/utils.json"],
+    ["termcn-vercel-app/ink-types", "https://termcn.vercel.app/r/ink/types.json"],
+  ];
+  for (const [id, expectedUrl] of cases) {
+    const res = await callTool("get_resource", { ref: id });
+    expect(res.isError).not.toBe(true);
+    expect(res.structuredContent.component.install_url).toBe(expectedUrl);
+    expect(res.structuredContent.component.install_command).toBe(`npx shadcn@latest add ${expectedUrl}`);
+
+    const comp = await callTool("get_component", { ref: id });
+    expect(comp.isError).not.toBe(true);
+    expect(comp.structuredContent.status).toBe("ok");
+    expect(comp.structuredContent.install_url).toBe(expectedUrl);
+    expect(comp.structuredContent.install_command).toBe(`npx shadcn@latest add ${expectedUrl}`);
+  }
+  const inst = await callTool("get_install_command", { items: cases.map(([id]) => id) });
+  expect(inst.isError).not.toBe(true);
+  expect(inst.structuredContent.skipped).toEqual([]);
+  expect(inst.structuredContent.urls).toEqual(cases.map(([, u]) => u));
+  expect(inst.structuredContent.command).not.toContain("%2F");
+});
+
+test("dead/gated registries never emit broken remote shadcn add URLs; archived local copies stay readable via get_component", async () => {
+  // shadcn.io/popover is gated (no remote install URL)
+  const gatedInst = await callTool("get_install_command", { items: ["shadcn-io/popover"] });
+  expect(gatedInst.structuredContent.urls).toEqual([]);
+  expect(gatedInst.structuredContent.skipped[0]).toMatchObject({ input: "shadcn-io/popover", reason: "gated" });
+
+  // Dead 402/404 hosts with local corpus caches: get_install_command skips cleanly with local copy hint,
+  // while get_component still serves the archived local source without emitting a dead install_url.
+  const deadIds = [
+    "approvals-ui-vercel-app/approvals-core",
+    "onboarding-tour-vercel-app/tour",
+    "shadcn-map-vercel-app/map-with-fullscreen-control",
+    "shuip-plvo-dev/hover-reveal",
+    "ui-inference-sh/chat",
+  ];
+  const deadInst = await callTool("get_install_command", { items: deadIds });
+  expect(deadInst.structuredContent.urls).toEqual([]);
+  expect(deadInst.structuredContent.command).toBeNull();
+  expect(deadInst.structuredContent.skipped).toHaveLength(deadIds.length);
+  for (const id of deadIds) {
+    expect(textOf(deadInst)).toContain(`local copy readable via get_component("${id}")`);
+    const comp = await callTool("get_component", { ref: id });
+    expect(comp.structuredContent.status).toBe("ok");
+    expect(comp.structuredContent.chars).toBeGreaterThan(50);
+    expect(comp.structuredContent.install_url).toBeNull();
+    expect(comp.structuredContent.install_command).toBeNull();
+  }
+
+  // simple-ai.dev only ships its live 200 items (stale removed items never emit 404 URLs)
+  const simpleInst = await callTool("get_install_command", { items: ["simple-ai-dev/chat-input"] });
+  expect(simpleInst.structuredContent.urls).toEqual(["https://simple-ai.dev/r/chat-input.json"]);
+  expect(simpleInst.structuredContent.skipped).toEqual([]);
+});
+
+test("flagship repo discoverability: NumberFlow, Adobe React Aria/Spectrum, and Base UI rank in top 3", async () => {
+  const nf1 = await callTool("search_resources", { query: "numberflow animated counter", limit: 10 });
+  expect(nf1.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-barvian-number-flow");
+
+  const nf2 = await callTool("search_resources", { query: "animated number ticker", limit: 10 });
+  expect(nf2.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-barvian-number-flow");
+
+  const aria1 = await callTool("search_resources", { query: "react aria", limit: 10 });
+  expect(aria1.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-adobe-react-spectrum");
+
+  const aria2 = await callTool("search_resources", { query: "react aria components", limit: 10 });
+  expect(aria2.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-adobe-react-spectrum");
+
+  const baseUi = await callTool("search_resources", { query: "base ui popover", limit: 10 });
+  const baseTop3 = baseUi.structuredContent.resources.slice(0, 3).map((r) => r.id);
+  expect(baseTop3.some((id) => id === "base-ui-com" || id === "github-com-mui-base-ui")).toBe(true);
+});
+
+test("www-tool-ui-com is never tagged or filtered as Vue; unified framework badges cover remotion/video; mdx-graphs lists 41 items", async () => {
+  const vueTables = await callTool("search_components", { query: "data table", framework: "vue", limit: 15 });
+  expect(vueTables.structuredContent.hits.some((h) => h.registry === "www-tool-ui-com")).toBe(false);
+
+  const toolUi = await callTool("search_components", { query: "data table", registry: "www-tool-ui-com", limit: 5 });
+  expect(textOf(toolUi)).not.toContain("[vue]");
+  expect(textOf(toolUi)).not.toContain("[react-native]");
+
+  const mdx = await callTool("list_components", { ref: "mdx-graphs-kshv-me", limit: 100 });
+  expect(mdx.isError).not.toBe(true);
+  expect(mdx.structuredContent.total).toBeGreaterThanOrEqual(41);
+  expect(mdx.structuredContent.components.length).toBe(mdx.structuredContent.total);
+});

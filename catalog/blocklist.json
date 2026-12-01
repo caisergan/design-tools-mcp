@@ -478,6 +478,15 @@
       "reason": "junk",
       "detail": "dead DNS domain: typo of uigradients.com, ui.gradients.com does not resolve (curated)",
       "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://saasuji.com",
+      "domain": "saasuji.com",
+      "scope": "domain",
+      "name": "saasuji",
+      "reason": "junk",
+      "detail": "dead DNS domain: saasuji.com no longer resolves (ENOTFOUND, 0 live items)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
     }
   ]
 }

@@ -189,6 +189,34 @@
     "github-com-hardikpandya-stop-slop": {
       "type": "agent-skill",
       "note": "Wave 3B: agent-skill repo"
+    },
+    "github-com-barvian-number-flow": {
+      "name": "NumberFlow (barvian/number-flow)",
+      "desc": "Animated number counter, ticker, odometer and rolling digits component for React, Vue and Svelte",
+      "about": "Animated number counter, number ticker, rolling odometer, currency and percentage transitions component for React, Vue and Svelte.",
+      "categories": [
+        "components",
+        "motion"
+      ],
+      "note": "Wave 5: flagship animated number counter/ticker repo discoverability"
+    },
+    "github-com-adobe-react-spectrum": {
+      "name": "React Aria / Adobe React Spectrum",
+      "desc": "Official React Aria and React Spectrum accessible, unstyled React UI primitives, hooks and components by Adobe",
+      "about": "Official Adobe React Aria (react-aria-components) and React Spectrum monorepo — unstyled accessible primitives, hooks, dialog, popover, table, calendar, date picker, combobox, menu, tabs, select.",
+      "categories": [
+        "components"
+      ],
+      "note": "Wave 5: flagship React Aria / React Spectrum repo discoverability"
+    },
+    "github-com-mui-base-ui": {
+      "name": "Base UI (mui/base-ui)",
+      "desc": "Unstyled, accessible React UI component library by MUI (popover, dialog, menu, select, tabs, tooltip, accordion, switch, slider)",
+      "about": "Official Base UI React monorepo by MUI — unstyled, accessible primitives for popover, dialog, menu, select, combobox, tabs, tooltip, accordion, switch, slider, checkbox, radio, toast and drawer.",
+      "categories": [
+        "components"
+      ],
+      "note": "Wave 5: flagship Base UI repo discoverability"
     }
   },
   "components": {
@@ -552,15 +580,6 @@
         "registries"
       ],
       "note": "Wave 3: host-root /r/registry.json (243 items) and llms-full.txt previously hung on /docs page"
-    },
-    "saasuji.com": {
-      "name": "saasuji",
-      "desc": "Landing page components, sections and AI coding prompts distributed with a shadcn component registry.",
-      "categories": [
-        "components",
-        "sections"
-      ],
-      "note": "Wave 3: host-root /r/registry.json (47 items) and llms-full.txt previously hung on /tools/landing-page-prompts page"
     },
     "ui.bklit.com": {
       "name": "Bklit UI",

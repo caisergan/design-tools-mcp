@@ -27,7 +27,7 @@
 // entries is unreadable.
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, loadJSON, saveJSON, pool, repoParts, itemBaseCandidates, isGatedResponse, readCapped } from "./lib.mjs";
+import { FILE, loadJSON, saveJSON, pool, repoParts, itemBaseCandidates, isGatedResponse, readCapped, encodeItemPath } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
 import { disabledHost } from "./crawl.mjs";
 import { loadHosts } from "./scrapling-backend.mjs";
@@ -192,7 +192,7 @@ const looksGated = (r) => {
 /** Where a registry's item JSON lives (lib.mjs resolveItemBase, through the sweep's fetch). */
 async function itemBase(get, indexUrl, first) {
   for (const base of itemBaseCandidates(indexUrl)) {
-    const r = await get(`${base}/${encodeURIComponent(first)}.json`);
+    const r = await get(`${base}/${encodeItemPath(first)}.json`);
     if (r.status === 401 || r.status === 403) return { base, gated: r.status };
     if (!r.ok) {
       if (looksGated(r)) return { base, gated: r.status };

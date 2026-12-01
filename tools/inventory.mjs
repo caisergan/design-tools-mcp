@@ -5,7 +5,7 @@
 // Usage: bun tools/inventory.mjs [--sample=12] [--no-live]
 import { existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, saveJSON, repoParts, resolveItemBase } from "./lib.mjs";
+import { FILE, OUT, loadJSON, saveJSON, repoParts, resolveItemBase, encodeItemPath } from "./lib.mjs";
 import { loadItems } from "./build.mjs";
 
 const SAMPLE = Number((process.argv.find((a) => a.startsWith("--sample=")) || "").split("=")[1] || 12);
@@ -134,7 +134,7 @@ async function sampleFailures(it) {
   for (const e of pick) {
     let code = "network_error";
     try {
-      const r = await fetch(`${found.base}/${encodeURIComponent(e.name)}.json`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(10000) });
+      const r = await fetch(`${found.base}/${encodeItemPath(e.name)}.json`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(10000) });
       code = r.status === 200 ? (/json/i.test(r.headers.get("content-type") || "") ? "200_not_cached" : "200_html") : `http_${r.status}`;
     } catch (err) {
       code = err?.name === "TimeoutError" ? "timeout" : "network_error";

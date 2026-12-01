@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T18:08:04.060Z",
+  "generated_at": "2026-12-01T19:03:23.056Z",
   "sources": [
     {
       "id": "curated",
@@ -21,19 +21,19 @@
     }
   ],
   "stats": {
-    "items": 2671,
-    "pruned": 53,
-    "unreadable": 1266,
+    "items": 2669,
+    "pruned": 54,
+    "unreadable": 1265,
     "repos": 591,
-    "registries": 191,
-    "llms_txt": 397,
+    "registries": 188,
+    "llms_txt": 398,
     "skills": 41,
     "by_category": {
-      "design-rules": 171,
+      "design-rules": 170,
       "inspiration": 312,
       "motion": 224,
-      "sections": 135,
-      "components": 733,
+      "sections": 133,
+      "components": 732,
       "registries": 138,
       "design-tools": 173,
       "dev-ai-tools": 755,
@@ -7242,11 +7242,11 @@
     },
     {
       "id": "github-com-barvian-number-flow",
-      "name": "barvian/number-flow",
+      "name": "NumberFlow (barvian/number-flow)",
       "url": "https://github.com/barvian/number-flow",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "NumberFlow — Animated number component for React, Vue and Svelte",
+      "desc": "Animated number counter, ticker, odometer and rolling digits component for React, Vue and Svelte",
       "categories": [
         "components",
         "motion"
@@ -7256,6 +7256,15 @@
       "origins": [
         "curated"
       ],
+      "about": "Animated number counter, number ticker, rolling odometer, currency and percentage transitions component for React, Vue and Svelte.",
+      "elements": [
+        "marquee",
+        "text-effect"
+      ],
+      "elements_weak": [
+        "text-effect"
+      ],
+      "elements_from": "hints",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/barvian/number-flow/HEAD/README.md",
@@ -7360,11 +7369,11 @@
     },
     {
       "id": "github-com-mui-base-ui",
-      "name": "mui/base-ui",
+      "name": "Base UI (mui/base-ui)",
       "url": "https://github.com/mui/base-ui",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "Base UI — Unstyled accessible React UI components by MUI",
+      "desc": "Unstyled, accessible React UI component library by MUI (popover, dialog, menu, select, tabs, tooltip, accordion, switch, slider)",
       "categories": [
         "components"
       ],
@@ -7373,6 +7382,26 @@
       "origins": [
         "curated"
       ],
+      "about": "Official Base UI React monorepo by MUI — unstyled, accessible primitives for popover, dialog, menu, select, combobox, tabs, tooltip, accordion, switch, slider, checkbox, radio, toast and drawer.",
+      "elements": [
+        "popover",
+        "modal",
+        "select",
+        "tabs",
+        "tooltip",
+        "accordion",
+        "switch",
+        "slider",
+        "checkbox",
+        "toast",
+        "drawer"
+      ],
+      "elements_weak": [
+        "checkbox",
+        "toast",
+        "drawer"
+      ],
+      "elements_from": "hints",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/mui/base-ui/HEAD/README.md",
@@ -7736,11 +7765,11 @@
     },
     {
       "id": "github-com-adobe-react-spectrum",
-      "name": "adobe/react-spectrum",
+      "name": "React Aria / Adobe React Spectrum",
       "url": "https://github.com/adobe/react-spectrum",
       "domain": "github.com",
       "kind": "repo",
-      "desc": "React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe",
+      "desc": "Official React Aria and React Spectrum accessible, unstyled React UI primitives, hooks and components by Adobe",
       "categories": [
         "components"
       ],
@@ -7749,6 +7778,24 @@
       "origins": [
         "curated"
       ],
+      "about": "Official Adobe React Aria (react-aria-components) and React Spectrum monorepo — unstyled accessible primitives, hooks, dialog, popover, table, calendar, date picker, combobox, menu, tabs, select.",
+      "elements": [
+        "modal",
+        "popover",
+        "table",
+        "calendar",
+        "date-picker",
+        "tabs"
+      ],
+      "elements_weak": [
+        "modal",
+        "popover",
+        "table",
+        "calendar",
+        "date-picker",
+        "tabs"
+      ],
+      "elements_from": "hints",
       "probe": {
         "readme": {
           "url": "https://raw.githubusercontent.com/adobe/react-spectrum/HEAD/README.md",
@@ -23873,22 +23920,6 @@
         "awesome-lists"
       ],
       "probe": {
-        "registry": {
-          "url": "https://approvals-ui.vercel.app/r/registry.json",
-          "status": 200,
-          "bytes": 5218,
-          "items": 6,
-          "first": "approvals-core",
-          "item_status": 200
-        },
-        "registry_root": {
-          "url": "https://approvals-ui.vercel.app/registry.json",
-          "status": 200,
-          "bytes": 5218,
-          "items": 6,
-          "first": "approvals-core",
-          "item_status": 404
-        },
         "preview": {
           "url": "https://approvals-ui.vercel.app/opengraph-image.png?opengraph-image.2bx__-ad3nl0q.png",
           "type": "image/png",
@@ -38997,14 +39028,6 @@
       ],
       "elements_from": "metadata",
       "probe": {
-        "registry": {
-          "url": "https://shadcn-map.vercel.app/r/registry.json",
-          "status": 200,
-          "bytes": 15752,
-          "items": 33,
-          "first": "map",
-          "item_status": 200
-        },
         "preview": {
           "url": "https://shadcn-map.vercel.app/og?title=A%20Map%20Component%20for%20shadcn%2Fui&description=Bring%20beautiful%20maps%20to%20your%20shadcn%2Fui%20projects.%20Built%20with%20Leaflet%2C%20React%20Leaflet%20and%20MapLibre%20GL.",
           "type": "image/png",
@@ -41805,7 +41828,8 @@
           "bytes": 6100,
           "items": 6,
           "first": "chat-input",
-          "item_status": 200
+          "item_status": 200,
+          "item_base": "https://simple-ai.dev/r"
         },
         "sitemap": {
           "url": "https://simple-ai.dev/sitemap.xml",
@@ -43808,8 +43832,6 @@
       ],
       "stack": [
         "react",
-        "react-native",
-        "vue",
         "typescript",
         "tailwind",
         "radix"
@@ -43839,14 +43861,6 @@
         "awesome-lists"
       ],
       "probe": {
-        "registry": {
-          "url": "https://onboarding-tour.vercel.app/r/registry.json",
-          "status": 200,
-          "bytes": 465,
-          "items": 1,
-          "first": "tour",
-          "item_status": 200
-        },
         "preview": {
           "url": "https://onboarding-tour.vercel.app/og?title=Tour&description=A%20component%20for%20building%20onboarding%20tours.%20Designed%20to%20integrate%20with%20shadcn%2Fui.",
           "type": "image/png",
@@ -44897,14 +44911,6 @@
       ],
       "elements_from": "metadata",
       "probe": {
-        "registry": {
-          "url": "https://ui.inference.sh/r/registry.json",
-          "status": 200,
-          "bytes": 5062,
-          "items": 14,
-          "first": "agent",
-          "item_status": 200
-        },
         "preview": {
           "url": "https://inference.sh/api/og/product?product=ui",
           "type": "image/png",
@@ -108673,6 +108679,27 @@
           "url": "https://mdx-graphs.kshv.me/sitemap.xml",
           "status": 200,
           "bytes": 3776
+        },
+        "registry": {
+          "url": "https://mdx-graphs.kshv.me/r/registry.json",
+          "status": 200,
+          "bytes": 134709,
+          "items": 51,
+          "first": "graph-frame",
+          "item_status": 200
+        },
+        "llms": {
+          "url": "https://mdx-graphs.kshv.me/llms.txt",
+          "status": 200,
+          "bytes": 8164,
+          "title": "mdxcn",
+          "links": 0
+        },
+        "preview": {
+          "url": "https://mdxcn.dev/og.png",
+          "type": "image/png",
+          "bytes": 319539,
+          "from": "crawl"
         }
       },
       "reach": {
@@ -193751,92 +193778,6 @@
         "links"
       ],
       "confidence": 0.7
-    },
-    {
-      "id": "saasuji-com",
-      "name": "saasuji",
-      "url": "https://saasuji.com",
-      "domain": "saasuji.com",
-      "kind": "site",
-      "desc": "Landing page components, sections and AI coding prompts distributed with a shadcn component registry.",
-      "categories": [
-        "components",
-        "sections"
-      ],
-      "mentions": 1,
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "reach": {
-        "ok": false,
-        "reason": "dead",
-        "detail": "home -> robots.txt unreadable (network) | https://saasuji.com/llms.txt -> robots.txt unreadable (network); https://saasuji.com/llms-full.txt -> robots.txt unreadable (network)",
-        "checked_at": "2026-12-01T17:19:06.944Z"
-      },
-      "metadata": "missing"
-    },
-    {
-      "id": "saasuji-com-tools-landing-page-prompts",
-      "name": "Landing Page Prompts",
-      "url": "https://saasuji.com/tools/landing-page-prompts",
-      "domain": "saasuji.com",
-      "kind": "page",
-      "desc": "Library of 813+ free copy-paste prompts for building landing pages with AI coding tools.",
-      "title": "Free Landing Page Prompts — 813+ AI Copy-Paste Prompts",
-      "about": "A browsable library of 813+ landing page prompts on saasuji, with a searchable gallery of landing page designs and visual previews. Each prompt is meant to be copied into an AI builder such as Lovable, Cursor, Bolt or Claude to generate a landing page.",
-      "categories": [
-        "design-rules",
-        "sections"
-      ],
-      "mentions": 1,
-      "note": "We've put together a curated library of landing page prompts. Just copy, paste into your AI agent, and get a stunning landing page in seconds. 🚀",
-      "origin": "x-community",
-      "origins": [
-        "x-community"
-      ],
-      "probe": {
-        "preview": {
-          "url": "https://www.saasuji.com/opengraph-image",
-          "type": "image/png",
-          "from": "crawl"
-        }
-      },
-      "reach": {
-        "ok": true,
-        "how": "registry inline",
-        "checked_at": "2026-10-13T10:19:41.833Z"
-      },
-      "metadata": "ok",
-      "keywords": [
-        "landing page prompt",
-        "ai prompt",
-        "prompt library",
-        "copy-paste prompt",
-        "landing page design",
-        "saas landing page",
-        "ai website builder",
-        "lovable prompt",
-        "cursor prompt",
-        "bolt prompt",
-        "claude prompt",
-        "marketing prompt"
-      ],
-      "type": "agent-skill",
-      "contains": [
-        "813+ landing page prompts",
-        "searchable prompt list",
-        "gallery of landing page designs with visual previews",
-        "prompts for Lovable, Cursor, Bolt and Claude",
-        "free to browse and copy"
-      ],
-      "formats": [
-        "prompts",
-        "screenshots",
-        "links"
-      ],
-      "pricing": "free",
-      "confidence": 0.75
     },
     {
       "id": "shadcn-obra-studio-products-obra-shadcn-ui-pro",

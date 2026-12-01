@@ -256,7 +256,13 @@ function entryFields(e) {
   const about = (el) => !rec || named.has(el);
   const type = rec && e.type ? TAXONOMY.types.find((t) => t.id === e.type) : null;
   const aboutText = e.about && e.about !== e.desc ? e.about : "";
-  const nameToks = [...tokens(e.name), ...split(e.name).filter((w) => w.length > 2)].concat(e.name.includes(" ") ? [] : [e.name.toLowerCase()]);
+  const baseNameToks = [...tokens(e.name), ...split(e.name).filter((w) => w.length > 2)].concat(e.name.includes(" ") ? [] : [e.name.toLowerCase()]);
+  const camelWords = String(e.name || "")
+    .split(/[\s/()]+/)
+    .filter((w) => /\p{Ll}\p{Lu}/u.test(w))
+    .map((w) => w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter((w) => w.length > 2 && !baseNameToks.includes(w));
+  const nameToks = camelWords.length ? [...baseNameToks, ...camelWords] : baseNameToks;
   const baseDom = tokens(String(e.domain || "").replace(/^www\./, ""));
   const rp = repoOwnerRepo(e);
   const domainToks = rp
@@ -264,6 +270,7 @@ function entryFields(e) {
     : baseDom;
   return {
     elements: els,
+    nameBaseLen: baseNameToks.length,
     domainBaseLen: baseDom.length,
     fields: {
       name: nameToks,
@@ -480,9 +487,9 @@ export function buildIndex(entries, items, { reposDir = join(FILE.corpus, "repos
   const entryEls = [];
   const docs = [];
   entries.forEach((e) => {
-    const { elements, fields, domainBaseLen } = entryFields(e);
+    const { elements, fields, nameBaseLen, domainBaseLen } = entryFields(e);
     entryEls.push(elements);
-    docs.push({ kind: 0, fields, domainBaseLen, rec: hasRecord(e) });
+    docs.push({ kind: 0, fields, nameBaseLen, domainBaseLen, rec: hasRecord(e) });
   });
   for (const i of items) {
     const { fields, domainBaseLen } = itemFields(i, byId.get(i.parent));
@@ -491,12 +498,12 @@ export function buildIndex(entries, items, { reposDir = join(FILE.corpus, "repos
   const postings = new Map();
   // An item's description does not count towards its length: a documented component should not lose to an undocumented one.
   // Nor do a record-backed entry's keywords, contains and description (UNCOUNTED).
-  // Keep each doc's original domain length (`domainBaseLen`) so adding repo owner/name and parent-name alias tokens
-  // never inflates or shrinks docLen relative to the baseline length distribution.
-  const docLen = ({ kind, fields, domainBaseLen, rec }) =>
+  // Keep each doc's original name/domain length (`nameBaseLen`, `domainBaseLen`) so adding CamelCase alias tokens,
+  // repo owner/name, and parent-name alias tokens never inflates or shrinks docLen relative to the baseline length distribution.
+  const docLen = ({ kind, fields, nameBaseLen, domainBaseLen, rec }) =>
     Object.entries(fields).reduce((n, [f, toks]) => {
       if (((f === "description" || f === "page") && kind === 1) || (rec && UNCOUNTED.has(f))) return n;
-      const len = f === "domain" ? domainBaseLen : toks.length;
+      const len = f === "domain" ? domainBaseLen : f === "name" && nameBaseLen !== undefined ? nameBaseLen : toks.length;
       return n + len * W[f];
     }, 0);
   const lens = docs.map(docLen);
@@ -1056,6 +1063,16 @@ export function createSearch(entries, index) {
     if (e.kind === "page") return;
     const cName = compact(e.name);
     addKey(nameKeys, cName, d);
+    // Also index primary brand before a parenthetical suffix ("Base UI (mui/base-ui)" → "baseui")
+    // or explicit slash-separated dual names ("React Aria / Adobe React Spectrum" → "reactaria", "adobereactspectrum").
+    const baseLabel = String(e.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (baseLabel && baseLabel !== e.name) addKey(nameKeys, compact(baseLabel), d);
+    if (baseLabel.includes(" / ")) {
+      for (const part of baseLabel.split(/\s+\/\s+/)) {
+        const k = compact(part);
+        if (k.length >= 4) addKey(nameKeys, k, d);
+      }
+    }
     const dom = String(e.domain || "").replace(/^www\./, "").toLowerCase();
     if (dom && dom !== "github.com") {
       if (e.kind === "site" && !siteByDomain.has(dom)) siteByDomain.set(dom, d);
@@ -1374,6 +1391,38 @@ export function createSearch(entries, index) {
           const cur = ranked.find((x) => x.d === rootDoc);
           if (cur) cur.score = Math.max(cur.score, maxSub * 1.02);
           else ranked.push({ d: rootDoc, score: maxSub * 1.02, matched: [[dom, "domain"]] });
+        }
+      }
+    }
+    // When the query combines an exact root site/repo brand name with an element/topic (e.g. "base ui popover",
+    // "numberflow animated counter", "react aria components"), keep matching root site/repo entries ahead of
+    // incidental `kind: "page"` docs pages and third-party wrappers that mention the brand in passing.
+    if (concepts.length > 1) {
+      const brandParts = concepts.filter((c) => c.kind === "word" || (c.kind === "synonym" && !ELEMENT_IDS.has(c.word)));
+      const nonBrandCount = concepts.length - brandParts.length;
+      const singleWordNoise = brandParts.length === 1 && (GENERIC.has(brandParts[0].word) || SITE_NAME_NOISE.has(brandParts[0].word));
+      if (brandParts.length >= 1 && nonBrandCount >= 1 && !singleWordNoise && brandParts.some((c) => !GENERIC.has(c.word))) {
+        const brandKey = compact(brandParts.map((c) => c.word).join(""));
+        const isTaxWord =
+          SITE_NAME_NOISE.has(brandKey) ||
+          ELEMENT_IDS.has(brandKey) ||
+          CATEGORY_IDS.has(brandKey) ||
+          ELEMENT_IDS.has(stemWord(brandKey)) ||
+          CATEGORY_IDS.has(stemWord(brandKey));
+        const brandDocs = brandKey.length >= 4 && !isTaxWord ? nameKeys.get(brandKey) || [] : [];
+        if (brandDocs.length) {
+          const topEntry = ranked.reduce((m, r) => (!isItem(r.d) && r.score > m ? r.score : m), 0);
+          if (topEntry > 0) {
+            for (const d of brandDocs) {
+              if (!passes(d, f)) continue;
+              const a = acc.get(d);
+              const hasAllEls =
+                analysis.elements.length > 0 && analysis.elements.every((el) => index.entry_elements[d].includes(el));
+              if (!a || (a.hit < n && !hasAllEls)) continue;
+              const r = ranked.find((x) => x.d === d);
+              if (r) r.score = Math.max(r.score, topEntry * 1.05);
+            }
+          }
         }
       }
     }

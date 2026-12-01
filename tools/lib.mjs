@@ -715,6 +715,21 @@ export function itemBaseCandidates(indexUrl) {
   ];
 }
 
+/** Encode a registry item name as a URL path, preserving `/` separators for nested names (e.g. `takumi/utils`). */
+export const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
+
+/** Strip a registry item's `/<encoded-name>.json` suffix from its install URL to recover the registry item base. */
+export function stripItemPath(installUrl, name = null) {
+  if (typeof installUrl !== "string" || !/^https?:\/\//i.test(installUrl)) return null;
+  if (name) {
+    for (const encoded of [encodeItemPath(name), encodeURIComponent(name)]) {
+      const suffix = `/${encoded}.json`;
+      if (installUrl.endsWith(suffix)) return installUrl.slice(0, -suffix.length);
+    }
+  }
+  return installUrl.replace(/\/[^/]+\.json$/, "");
+}
+
 /** 401, or any status whose body names a licence / API key / login wall. */
 export const isGatedResponse = (status, body = "") =>
   status === 401 || /licen[cs]e|unauthoriz|unauthorized|authentication|\bapi key\b/i.test(body);
@@ -722,7 +737,7 @@ export const isGatedResponse = (status, body = "") =>
 export async function resolveItemBase(indexUrl, firstName, { ua = "Mozilla/5.0 (compatible; design-tools/1.0)", timeout = 10_000 } = {}) {
   for (const base of itemBaseCandidates(indexUrl)) {
     try {
-      const res = await fetch(`${base}/${encodeURIComponent(firstName)}.json`, {
+      const res = await fetch(`${base}/${encodeItemPath(firstName)}.json`, {
         redirect: "follow",
         headers: { "user-agent": ua },
         signal: AbortSignal.timeout(timeout),

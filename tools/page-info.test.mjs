@@ -131,6 +131,7 @@ test("isSoft404Text / pageDescription: rejects soft-404 error strings while keep
     "Sorry, this page doesn't exist or was moved.",
     "The page you are looking for cannot be found.",
     "500 Internal Server Error",
+    "Error 500: Internal Server Error",
     "Access Denied",
     "Just a moment...",
   ];
@@ -142,6 +143,7 @@ test("isSoft404Text / pageDescription: rejects soft-404 error strings while keep
     "A convenient free page not found template with a responsive, framework-free structure that also works inside Bootstrap sites.",
     "A page not found tells someone we cannot find the page they were trying to view. They are also known as 404 pages.",
     "404 Page 1 is a free React 404 page block built with Tailwind CSS.",
+    "A 500 internal server error page block for React with Tailwind CSS.",
     "Access Denied With Request Path shadcn/tailwind block",
   ];
   for (const text of kept) expect(isSoft404Text(text)).toBe(false);

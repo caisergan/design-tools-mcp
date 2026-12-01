@@ -13,6 +13,8 @@ import {
   slug,
   resolveItemBase,
   itemBaseCandidates,
+  encodeItemPath,
+  stripItemPath,
   isGatedResponse,
   isSafeRelPath,
   safeJoin,
@@ -41,7 +43,7 @@ import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem, ve
 import { followImports, IMPORT_DEPTH, IMPORT_FILES_MAX, commonDir, copyCommand, importContext, aliasConfig, nearestFile, dirOf, joinPath, resolveFile, parseJsonc, withVersion } from "./repo-imports.mjs";
 import { readmeInTree } from "./readme.mjs";
 import { loadSkills } from "./repo-skills.mjs";
-import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE, descriptionsFile } from "./search.mjs";
+import { buildIndex, createSearch, loadIndex, hasRecord, frameworkOf, INDEX_FILE, descriptionsFile } from "./search.mjs";
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
 import { createReloader } from "./reload.mjs";
@@ -222,9 +224,14 @@ const registryOf = (it) => {
     }
     const local = localRegistry(it);
     const sample = (itemsByParent?.get(it.id) || []).find((i) => i.access === "code" && typeof i.install_url === "string" && /^https?:\/\//.test(i.install_url));
-    const base = registryAccessBase(it) || (sample ? sample.install_url.replace(/\/[^/]+\.json$/, "") : null);
-    if (base && (local.length || sample)) {
-      return { url: `${base}/registry.json`, items: local.length || undefined, item_status: 200, item_base: base };
+    const acc = registryAccessData(it);
+    if (sample) {
+      const sampleBase = stripItemPath(sample.install_url, (sample.names || [sample.slug || sample.name])[0]);
+      const base = sampleBase || acc?.base;
+      if (base) return { url: `${base}/registry.json`, items: local.length || undefined, item_status: 200, item_base: base };
+    }
+    if (acc?.base && acc.gated > 0 && acc.code === 0 && local.length) {
+      return { url: `${acc.base}/registry.json`, items: local.length, item_status: 401, item_base: acc.base };
     }
   }
   return null;
@@ -600,39 +607,28 @@ const normFramework = (fw) => {
   return FW_ALIASES[k] || k;
 };
 
+const BADGE_FRAMEWORKS = {
+  remotion: "remotion/video",
+  go: "go/templ",
+  svelte: "svelte",
+  vue: "vue",
+  solid: "solid",
+  angular: "angular",
+  astro: "astro",
+  "react-native": "react-native",
+  swift: "swift",
+  flutter: "flutter",
+  tui: "tui",
+  pdf: "pdf",
+};
+
 /**
  * Primary non-React / specialized runtime label for an entry (or null for standard web React / multi-framework entries).
- * Used for compact badges ([svelte], [vue], [solid], [go/templ], [remotion/video], [tui], [pdf], [react-native],
- * [swift], [flutter]) and as a local fallback when S.rank doesn't filter `framework` yet.
+ * Delegates directly to search.mjs `frameworkOf` so badges and `search_components({ framework })` never disagree.
  */
 function entryFramework(entry) {
-  if (!entry) return null;
-  const st = new Set((entry.stack || []).map((s) => String(s).toLowerCase()));
-  const idName = `${entry.id || ""} ${entry.name || ""}`.toLowerCase();
-  const txt = `${idName} ${entry.desc || ""}`.toLowerCase();
-  const has = (...xs) => xs.some((x) => st.has(x));
-  const hasWebReact = has("nextjs", "next.js") || (has("react") && !has("react-native", "expo", "nativewind", "remotion", "ink", "opentui", "react-pdf"));
-
-  if ((has("remotion") && !has("nextjs")) || /\b(remotion|remocn|snapcn)\b/.test(idName)) return "remotion/video";
-  if (has("ink", "opentui", "bubbletea", "ratatui") || /\b(termcn|opentui|term-ink|termui|terminal ui)\b/.test(txt)) return "tui";
-  if (has("react-pdf") || /\b(pdfcn|pdfx)\b/.test(idName) || /\bpdf components\b/.test(txt)) return "pdf";
-  if (has("templ") || (has("go") && /\btempl\b/.test(txt))) return "go/templ";
-
-  if (has("react-native", "expo", "nativewind", "react-native-reanimated") && !has("nextjs", "vue", "svelte")) return "react-native";
-  if (has("flutter", "dart") && !has("react", "nextjs")) return "flutter";
-  if (has("swift", "swiftui", "swift-ui") && !has("react", "nextjs")) return "swift";
-  if (has("svelte", "sveltekit", "shadcn-svelte") && !hasWebReact && !has("vue")) return "svelte";
-  if (has("vue", "nuxt", "shadcn-vue", "primevue", "vuetify") && !hasWebReact && !has("svelte")) return "vue";
-  if (has("solid", "solidjs", "solidstart") && !hasWebReact && !has("vue", "svelte")) return "solid";
-  if (!st.size) {
-    const n = String(entry.name || "").toLowerCase();
-    if (/\bsvelte\b/.test(n)) return "svelte";
-    if (/\bvue(\.?js)?\b/.test(n)) return "vue";
-    if (/\bsolid(\.?js)?\b/.test(n)) return "solid";
-    if (/\bflutter\b/.test(n)) return "flutter";
-    if (/\bswiftui\b/.test(n)) return "swift";
-  }
-  return null;
+  const fw = frameworkOf(entry);
+  return fw ? BADGE_FRAMEWORKS[fw] || null : null;
 }
 
 /** Concise badge like "[svelte]" on non-React / non-standard-web items, else "". */
@@ -1282,23 +1278,50 @@ function resolveComponent(ref) {
 const PACKAGE_MANAGERS = { npx: "npx", pnpm: "pnpm dlx", bunx: "bunx --bun", yarn: "yarn dlx" };
 const installCommand = (urls, pm = "npx") => `${PACKAGE_MANAGERS[pm]} shadcn@latest add ${urls.join(" ")}`;
 
-/** Verified item JSON base from catalog/corpus/sites/<domain>/registry-access.json, cached per domain. */
+/** Cached registry-access.json `{ base, results, code, gated }` per domain. */
 const registryAccessCache = new Map();
-function registryAccessBase(it) {
+function registryAccessData(it) {
   if (!it || it.kind === "repo" || !it.domain) return null;
   if (!registryAccessCache.has(it.domain)) {
     const file = join(FILE.corpus, "sites", it.domain, "registry-access.json");
-    let base = null;
+    let out = null;
     try {
       const data = existsSync(file) ? loadJSON(file) : null;
-      if (typeof data?.base === "string" && /^https?:\/\//.test(data.base)) base = data.base.replace(/\/+$/, "");
+      if (data && typeof data === "object") {
+        const base = typeof data.base === "string" && /^https?:\/\//.test(data.base) ? data.base.replace(/\/+$/, "") : null;
+        const results = data.results && typeof data.results === "object" && !Array.isArray(data.results) ? data.results : {};
+        let code = 0;
+        let gated = 0;
+        for (const v of Object.values(results)) {
+          if (v === "code" || v === 200) code++;
+          else if (v === "gated") gated++;
+        }
+        out = { base, results, code, gated };
+      }
     } catch {
-      base = null;
+      out = null;
     }
-    registryAccessCache.set(it.domain, base);
+    registryAccessCache.set(it.domain, out);
   }
   return registryAccessCache.get(it.domain);
 }
+const registryAccessBase = (it) => registryAccessData(it)?.base || null;
+const registryAccessVerdict = (it, key) => {
+  const res = registryAccessData(it)?.results;
+  if (!res || !key) return null;
+  const v = res[key];
+  return v === 200 ? "code" : v === "code" || v === "gated" ? v : null;
+};
+
+/** True when `item.install_url` already points to the requested registry item `key` (preserving nested slash paths). */
+const itemUrlMatchesKey = (item, key) =>
+  Boolean(
+    key &&
+      item?.access === "code" &&
+      typeof item.install_url === "string" &&
+      /^https?:\/\//.test(item.install_url) &&
+      (item.install_url.endsWith(`/${encodeItemPath(key)}.json`) || item.install_url.endsWith(`/${encodeURIComponent(key)}.json`)),
+  );
 
 /**
  * Where a registry serves item JSON: known item.install_url, probe.registry_item_base, verified base in
@@ -1306,8 +1329,10 @@ function registryAccessBase(it) {
  * or the probe's 200 index folder (`<index dir>/<name>.json`), else null.
  */
 function itemBase(it, item = null) {
-  if (item?.access === "code" && typeof item.install_url === "string" && /^https?:\/\//.test(item.install_url))
-    return item.install_url.replace(/\/[^/]+\.json$/, "");
+  if (item?.access === "code" && typeof item.install_url === "string" && /^https?:\/\//.test(item.install_url)) {
+    const primaryKey = (item.names || [item.slug || item.name])[0];
+    return stripItemPath(item.install_url, primaryKey);
+  }
   const pBase = it?.probe?.registry_item_base || registryOf(it)?.item_base;
   if (typeof pBase === "string" && /^https?:\/\//.test(pBase)) return pBase.replace(/\/+$/, "");
   const verified = registryAccessBase(it);
@@ -1323,7 +1348,8 @@ const registryGated = (it) => [401, 403].includes(registryOf(it)?.item_status);
  */
 function installBase(it) {
   if (it.kind !== "repo") return itemBase(it) || String(registryOf(it)?.url || "").replace(/\/[^/]+\.json$/, "") || null;
-  return itemBase(it) || S.items.find((i) => i.parent === it.id && i.install_url)?.install_url.replace(/\/[^/]+\.json$/, "") || null;
+  const sample = S.items.find((i) => i.parent === it.id && i.install_url);
+  return itemBase(it) || (sample ? stripItemPath(sample.install_url, (sample.names || [sample.slug || sample.name])[0]) : null);
 }
 
 /** The registry index saved in the corpus (`registry.json`), as a list of `{name, …}`. */
@@ -1396,8 +1422,13 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
   if (image) lines.push(`image: ${image}`);
   if (i.stacks?.length) lines.push(entry.kind === "repo" ? `stack: ${i.stacks.join(", ")}` : `stacks: ${i.stacks.join(", ")} (get_component stack param)`);
   if (i.examples?.length) lines.push(`examples: ${i.examples.slice(0, 5).join(", ")}`);
-  const derivedBase = i.access === "code" && !i.install_url && entry.kind !== "repo" && i.local ? itemBase(entry, i) : null;
-  const installUrl = i.install_url || (derivedBase ? `${derivedBase}/${encodeURIComponent((i.names || [i.slug || i.name])[0])}.json` : null);
+  const firstKey = (i.names || [i.slug || i.name])[0];
+  const verifiedLive =
+    directRegistryOf(entry)?.item_status === 200 ||
+    registryOf(entry)?.item_status === 200 ||
+    registryAccessVerdict(entry, firstKey) === "code";
+  const derivedBase = i.access === "code" && !i.install_url && entry.kind !== "repo" && i.local && verifiedLive ? itemBase(entry, i) : null;
+  const installUrl = i.install_url || (derivedBase ? `${derivedBase}/${encodeItemPath(firstKey)}.json` : null);
   if (i.access === "code") {
     lines.push(`code: get_component("${i.id}")${i.local ? " — saved locally" : ""}`);
     if (installUrl) lines.push(`install: npx shadcn@latest add ${installUrl}`);
@@ -2443,7 +2474,7 @@ async function fetchDef(url) {
 async function exampleSource(it, name, base) {
   const local = localSource(it, name, localDef(it, name));
   if (local || !base) return local;
-  const url = `${base}/${encodeURIComponent(name)}.json`;
+  const url = `${base}/${encodeItemPath(name)}.json`;
   const got = await fetchDef(url);
   return got?.def && !got.empty ? { label: url, parts: defParts(got.def) } : null;
 }
@@ -2504,7 +2535,6 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
   const repoItem = it.kind === "repo" ? comp?.item || (name ? registryItem(it.id, String(name).trim()) : null) : null;
   if (repoItem) return repoComponent({ it, item: repoItem, include_examples, offset, max_chars, data });
   const reg = registryOf(it);
-  if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
   let key = String(name || "").trim();
   if (comp) {
     const names = comp.item.names || [comp.item.slug || comp.item.name];
@@ -2512,7 +2542,10 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
     if (stack && !want) throw new ToolError(`${comp.item.id} has stacks: ${(comp.item.stacks || []).join(", ") || "(one build only)"}`);
     key = want;
   }
-  if (!key) throw new ToolError("Pass a component id from search_components (e.g. \"ui-aceternity-com/floating-navbar\"), or ref + name from list_components.");
+  if (!key) {
+    if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
+    throw new ToolError("Pass a component id from search_components (e.g. \"ui-aceternity-com/floating-navbar\"), or ref + name from list_components.");
+  }
   const item = comp?.item || registryItem(it.id, key);
   Object.assign(data, {
     id: item?.id ?? null,
@@ -2529,9 +2562,10 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
   let def = local?.def || null;
   let src = localSource(it, key, local);
   if (!src) {
-    // live: verified itemBase first, then every layout the registry might use
+    if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
+    // live: exact item.install_url or verified itemBase first, then every layout the registry might use
     const indexDir = base || reg.url.replace(/\/[^/]+\.json$/, "");
-    let url = `${indexDir}/${encodeURIComponent(key)}.json`;
+    let url = itemUrlMatchesKey(item, key) ? item.install_url : `${indexDir}/${encodeItemPath(key)}.json`;
     let got = await fetchDef(url);
     if (got?.gated) return answer(gatedText(got.gated), { ...data, status: "gated" }, pageLinks());
     if (!got?.def || got.empty) {
@@ -2544,13 +2578,22 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
           pageLinks(),
         );
       got = { def: found.data };
-      url = `${found.base}/${encodeURIComponent(key)}.json`;
+      url = `${found.base}/${encodeItemPath(key)}.json`;
     }
     def = got.def;
     src = { label: url, parts: defParts(def), url };
   }
   const deps = depsOf(def);
-  const installUrl = src.url || (base ? `${base}/${encodeURIComponent(key)}.json` : null);
+  const verifiedForInstall =
+    Boolean(item?.install_url) ||
+    (!registryGated(it) && (directRegistryOf(it)?.item_status === 200 || reg?.item_status === 200 || registryAccessVerdict(it, key) === "code"));
+  const installUrl = src.url
+    ? src.url
+    : itemUrlMatchesKey(item, key)
+      ? item.install_url
+      : base && verifiedForInstall
+        ? `${base}/${encodeItemPath(key)}.json`
+        : null;
   const body = joinParts(src.parts);
   const isLocal = !src.url;
   Object.assign(data, {
@@ -2866,23 +2909,33 @@ async function installTarget(input) {
   // (tools/registry-access.mjs verified them). Without an item, the registry's probe decides.
   if (item ? item.access === "gated" : registryGated(entry)) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
   const reg = registryOf(entry);
-  if (!reg) return skip("no-registry", { id: item?.id ?? null, url: item?.url || entry.url });
-  if (!key) {
+  if (!key && item) {
     const names = item.names || [item.slug || item.name];
     key = names.find((n) => /-ts-tw$/i.test(n)) || names[0];
   }
-  const local = localDef(entry, key);
+  const local = key ? localDef(entry, key) : null;
+  const hasLocal = Boolean(key && localSource(entry, key, local));
+  if (!reg) {
+    if (hasLocal) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: "registry offline", hasLocal: true });
+    return skip("no-registry", { id: item?.id ?? null, url: item?.url || entry.url });
+  }
   if (!item && !local && localRegistry(entry).length) return skip("unknown", { closest: closestItemIds(`${entry.id}/${key}`) });
-  const hasLocal = Boolean(localSource(entry, key, local));
   const ok = (url, def, from) => ({ ok: { id: item?.id ?? null, registry: entry.id, registryName: entry.name, name: key, url, type: depsOf(def).type || item?.type || null, from, def } });
   const base = itemBase(entry, item);
   let lastError = null;
-  if (base) {
-    const url = `${base}/${encodeURIComponent(key)}.json`;
-    if (local?.full && defHasInstallPayload(local.def)) return ok(url, local.def, "corpus");
-    const got = await fetchDef(url);
+  const directUrl = itemUrlMatchesKey(item, key) ? item.install_url : null;
+  const candidateUrl = directUrl || (base ? `${base}/${encodeItemPath(key)}.json` : null);
+  if (candidateUrl) {
+    const regStatus200 = directRegistryOf(entry)?.item_status === 200 || reg.item_status === 200;
+    const corpusTrusted =
+      Boolean(local?.full && defHasInstallPayload(local.def)) &&
+      Boolean(item?.install_url) &&
+      !registryGated(entry) &&
+      (regStatus200 || registryAccessVerdict(entry, key) === "code");
+    if (corpusTrusted) return ok(candidateUrl, local.def, "corpus");
+    const got = await fetchDef(candidateUrl);
     if (got?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: `HTTP ${got.gated}`, hasLocal });
-    if (got?.def && !got.empty) return ok(url, got.def, "live");
+    if (got?.def && !got.empty) return ok(candidateUrl, got.def, "live");
     lastError = got?.error || null;
     if (lastError === "HTTP 429") return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: lastError, hasLocal });
   }
@@ -2892,7 +2945,7 @@ async function installTarget(input) {
   if (found?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: `HTTP ${found.gated}`, hasLocal });
   if (!found?.data) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: lastError, hasLocal });
   if (!defHasInstallPayload(found.data)) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: "empty stub", hasLocal });
-  return ok(`${found.base}/${encodeURIComponent(key)}.json`, found.data, "live");
+  return ok(`${found.base}/${encodeItemPath(key)}.json`, found.data, "live");
 }
 
 /** A repo component with code: not a shadcn install target, but get_component reads its files from GitHub. */
@@ -2947,7 +3000,7 @@ async function toolGetInstallCommand({ items = [], package_manager = "npx" } = {
       const hint = repoCode(s.id)
         ? ` · get_component("${s.id}") returns its files`
         : hasLocal && s.id
-          ? ` · get_component("${s.id}") returns its local copy`
+          ? ` · local copy readable via get_component("${s.id}")`
           : "";
       lines.push(`- ${s.input} — ${why}${s.url ? `: ${s.url}` : ""}${s.closest.length ? ` · closest ids: ${s.closest.join(", ")}` : ""}${hint}`);
     }

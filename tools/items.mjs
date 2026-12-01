@@ -19,7 +19,7 @@
 //   bun tools/items.mjs --dry      build + print the report only
 import { readdirSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
+import { FILE, OUT, loadJSON, saveJSON, slug, repoParts, encodeItemPath } from "./lib.mjs";
 import { tagItem, loadTagOverrides, SKIP_TYPE, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
 import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-items.mjs";
 import { apiItems } from "./api-21st.mjs";
@@ -70,7 +70,6 @@ export const paidByMeta = (meta) =>
   (["paid", "isPaid", "pro", "isPro", "premium", "isPremium"].some((k) => meta[k] === true) ||
     ["tier", "access", "plan", "license"].some((k) => /^(pro|paid|premium)$/i.test(String(meta[k] ?? ""))));
 
-const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
 const normalizeInstallBase = (base) => {
   const clean = String(base).replace(/\/+$/, "");
   return /^http:\/\/(?!localhost\b|127\.0\.0\.1\b|\[::1\])/i.test(clean) ? clean.replace(/^http:\/\//i, "https://") : clean;
@@ -163,19 +162,34 @@ export function registryAccess(reg, name, checked = null, meta = null, { local =
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
   const verdict = checkedMap?.[name];
   const verifiedCode = verdict === "code" || verdict === 200;
+  const gatedCount = checkedMap ? Object.values(checkedMap).filter((v) => v === "gated").length : 0;
+  const mixedFreemium = gatedCount >= 5;
+  const probeLive = reg?.item_status === 200;
+  const deadOrAbsent = !reg?.url || !probeLive;
+  // On a host with absent/non-200 probe.registry whose access cache proves it is gated (e.g. shadcn.io: 7,777 gated),
+  // any item not explicitly verified "code" is gated — even if an old cached copy exists on disk.
+  const gatedByAccessCache = deadOrAbsent && ((!reg?.url && gatedCount > 0) || mixedFreemium) && !verifiedCode;
+  // On a known mixed freemium host (>= 5 gated verdicts), never optimistically tag unchecked remote items as free code.
+  const uncheckedFreemiumRemote = mixedFreemium && !local && verdict === undefined;
   const free = gated && verifiedCode;
-  const pro = !gated && verdict === "gated";
+  const pro = !gated && (verdict === "gated" || gatedByAccessCache || uncheckedFreemiumRemote);
   const access = (gated && !free) || pro ? "gated" : "code";
   if (access !== "code") return { access, install_url: null };
   const probedItemBase = typeof reg?.item_base === "string" && /^https?:\/\//i.test(reg.item_base) ? reg.item_base : null;
   const indexDir = reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
   const probeBase =
-    reg?.item_status === 200
+    probeLive
       ? probedItemBase || indexDir
       : free
         ? probedItemBase || checkedBase || indexDir
         : null;
-  const base = probeBase || (checkedBase && (verifiedCode || local) ? checkedBase : null);
+  // When probe.registry is absent or dead/402/404, only trust checkedBase for explicitly verifiedCode items,
+  // or for local items when probe found a live registry index at a different directory (e.g. ui.shadcn.com /r vs /r/styles/new-york-v4).
+  const altVerifiedBase =
+    Boolean(checkedBase && indexDir) &&
+    reg?.item_status !== 402 &&
+    normalizeInstallBase(checkedBase) !== normalizeInstallBase(indexDir);
+  const base = probeBase || (checkedBase && (verifiedCode || (local && altVerifiedBase)) ? checkedBase : null);
   return {
     access: "code",
     install_url: base ? `${normalizeInstallBase(base)}/${encodeItemPath(name)}.json` : null,
@@ -230,7 +244,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     const status = localItemStatus(dir, raw.name);
     const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
     let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
-    if (emptyStub && access === "code") {
+    if (emptyStub && (access === "code" || (access === "gated" && !paidByMeta(raw.meta) && checked?.items?.[raw.name] !== "gated"))) {
       access = "page";
       install_url = null;
     }
@@ -264,7 +278,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       const status = localItemStatus(dir, raw.name);
       const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
       let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
-      if (emptyStub && access === "code") {
+      if (emptyStub && (access === "code" || (access === "gated" && !paidByMeta(raw.meta) && checked?.items?.[raw.name] !== "gated"))) {
         access = "page";
         install_url = null;
       }

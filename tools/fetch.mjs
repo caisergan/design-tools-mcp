@@ -4,7 +4,7 @@
 // A repo's README is kept as README.md whatever its name upstream (tools/readme.mjs finds it).
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { FILE, saveText, loadJSON, pool, slug, repoParts, resolveItemBase } from "./lib.mjs";
+import { FILE, saveText, loadJSON, pool, slug, repoParts, resolveItemBase, encodeItemPath } from "./lib.mjs";
 import { loadItems } from "./build.mjs";
 import { runSitemaps } from "./sitemaps.mjs";
 import { loadTree, githubClient } from "./repo-trees.mjs";
@@ -20,8 +20,6 @@ const only = flagVal("only")?.split(",").map((s) => s.trim()).filter(Boolean);
 const anyMode = flag("llms") || flag("repos") || flag("registries") || flag("sitemaps");
 // No mode flag: the original three. `--sitemaps` (alone or with others) adds the domain sitemap run.
 const want = (m) => (anyMode ? flag(m) : m !== "sitemaps");
-
-const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
 
 /** Validate a downloaded JSON payload before writing it to corpus (rejects HTML error pages and broken JSON). */
 export function validateJsonPayload(text, contentType = "") {

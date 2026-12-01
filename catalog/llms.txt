@@ -2,7 +2,7 @@
 
 > 1304 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
 
-> 1367 further single-mention entries live in `catalog.json` (MCP `search_resources`).
+> 1365 further single-mention entries live in `catalog.json` (MCP `search_resources`).
 
 ## Components & UI kits
 
@@ -47,13 +47,13 @@
 - [Sonner](https://sonner.emilkowal.ski): Sonner — An opinionated toast component for React
 - [emilkowalski/vaul](https://github.com/emilkowalski/vaul): Vaul — Unstyled drawer / bottom sheet component for React
 - [dip/cmdk](https://github.com/dip/cmdk): cmdk (pacocoursey/cmdk) — Fast, composable, unstyled command menu / command palette React component
-- [barvian/number-flow](https://github.com/barvian/number-flow): NumberFlow — Animated number component for React, Vue and Svelte
+- [NumberFlow (barvian/number-flow)](https://github.com/barvian/number-flow): Animated number counter, ticker, odometer and rolling digits component for React, Vue and Svelte
 - [NumberFlow](https://number-flow.barvian.me): React component that animates and formats numbers as they change, with locale, prefix and suffix support.
-- [mui/base-ui](https://github.com/mui/base-ui): Base UI — Unstyled accessible React UI components by MUI
+- [Base UI (mui/base-ui)](https://github.com/mui/base-ui): Unstyled, accessible React UI component library by MUI (popover, dialog, menu, select, tabs, tooltip, accordion, switch, slider)
 - [Base UI](https://base-ui.com): Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI.
 - [Radix Primitives](https://github.com/radix-ui/primitives): Unstyled, accessible React UI primitives — around 30 components plus utilities — for building design systems.
 - [Radix UI](https://radix-ui.com): Open-source React components: unstyled accessible primitives, a styled Themes library, a 15×15 icon set and a color system.
-- [adobe/react-spectrum](https://github.com/adobe/react-spectrum): React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe
+- [React Aria / Adobe React Spectrum](https://github.com/adobe/react-spectrum): Official React Aria and React Spectrum accessible, unstyled React UI primitives, hooks and components by Adobe
 - [chartjs/Chart.js](https://github.com/chartjs/Chart.js): Chart.js — Simple yet flexible HTML5 Canvas charting library for JavaScript
 - [React Hook Form](https://github.com/react-hook-form/react-hook-form): React Hooks for form state management and validation on web and React Native.
 - [ruucm/shadergradient](https://github.com/ruucm/shadergradient): ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer

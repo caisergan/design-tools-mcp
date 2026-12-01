@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T18:07:04.646Z",
+  "generated_at": "2026-12-01T18:50:18.729Z",
   "items": {
     "https://styles.refero.design": {
       "sitemap": {
@@ -3869,22 +3869,6 @@
       }
     },
     "https://approvals-ui.vercel.app": {
-      "registry": {
-        "url": "https://approvals-ui.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 5218,
-        "items": 6,
-        "first": "approvals-core",
-        "item_status": 200
-      },
-      "registry_root": {
-        "url": "https://approvals-ui.vercel.app/registry.json",
-        "status": 200,
-        "bytes": 5218,
-        "items": 6,
-        "first": "approvals-core",
-        "item_status": 404
-      },
       "preview": {
         "url": "https://approvals-ui.vercel.app/opengraph-image.png?opengraph-image.2bx__-ad3nl0q.png",
         "type": "image/png",
@@ -6448,14 +6432,6 @@
       }
     },
     "https://shadcn-map.vercel.app": {
-      "registry": {
-        "url": "https://shadcn-map.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 15752,
-        "items": 33,
-        "first": "map",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://shadcn-map.vercel.app/og?title=A%20Map%20Component%20for%20shadcn%2Fui&description=Bring%20beautiful%20maps%20to%20your%20shadcn%2Fui%20projects.%20Built%20with%20Leaflet%2C%20React%20Leaflet%20and%20MapLibre%20GL.",
         "type": "image/png",
@@ -6915,7 +6891,8 @@
         "bytes": 6100,
         "items": 6,
         "first": "chat-input",
-        "item_status": 200
+        "item_status": 200,
+        "item_base": "https://simple-ai.dev/r"
       },
       "sitemap": {
         "url": "https://simple-ai.dev/sitemap.xml",
@@ -7209,14 +7186,6 @@
       }
     },
     "https://onboarding-tour.vercel.app": {
-      "registry": {
-        "url": "https://onboarding-tour.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 465,
-        "items": 1,
-        "first": "tour",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://onboarding-tour.vercel.app/og?title=Tour&description=A%20component%20for%20building%20onboarding%20tours.%20Designed%20to%20integrate%20with%20shadcn%2Fui.",
         "type": "image/png",
@@ -7401,14 +7370,6 @@
       }
     },
     "https://ui.inference.sh": {
-      "registry": {
-        "url": "https://ui.inference.sh/r/registry.json",
-        "status": 200,
-        "bytes": 5062,
-        "items": 14,
-        "first": "agent",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://inference.sh/api/og/product?product=ui",
         "type": "image/png",
@@ -38212,6 +38173,27 @@
         "url": "https://mdx-graphs.kshv.me/sitemap.xml",
         "status": 200,
         "bytes": 3776
+      },
+      "registry": {
+        "url": "https://mdx-graphs.kshv.me/r/registry.json",
+        "status": 200,
+        "bytes": 134709,
+        "items": 51,
+        "first": "graph-frame",
+        "item_status": 200
+      },
+      "llms": {
+        "url": "https://mdx-graphs.kshv.me/llms.txt",
+        "status": 200,
+        "bytes": 8164,
+        "title": "mdxcn",
+        "links": 0
+      },
+      "preview": {
+        "url": "https://mdxcn.dev/og.png",
+        "type": "image/png",
+        "bytes": 319539,
+        "from": "crawl"
       }
     },
     "https://ui.unlumen.com": {

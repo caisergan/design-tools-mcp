@@ -11,7 +11,7 @@
 // was disabled or never answered (every request a network error, a timeout or a stopped host).
 // A repo's README is found whatever its file name (tools/readme.mjs: the cached tree, GitHub's API, the common casings).
 import { existsSync } from "node:fs";
-import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard, itemBaseCandidates } from "./lib.mjs";
+import { FILE, saveJSON, loadJSON, pool, repoParts, fetchImage, isGeneratedRepoCard, itemBaseCandidates, encodeItemPath } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
 import { metaOf, attrs, disabledHost } from "./crawl.mjs";
 import { digestFile } from "./metadata.mjs";
@@ -112,7 +112,6 @@ const isText = (r) =>
   r.status === 200 && !/html/i.test(r.type || "") && !/^\s*<(!doctype|html)/i.test(r.head || "");
 const isJson = (r) => r.status === 200 && /^\s*[{[]/.test(r.head || "");
 const isXml = (r) => r.status === 200 && (/xml/i.test(r.type || "") || /^\s*<\?xml/.test(r.head || ""));
-const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
 
 function jsonSummary(r) {
   try {

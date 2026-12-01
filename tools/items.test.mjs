@@ -124,6 +124,43 @@ test("registryAccess uses verified registry-access.json base and probed item_bas
   });
 });
 
+test("registryAccess gates stale local copies on gated/absent hosts and unchecked remote items on mixed freemium hosts", () => {
+  // Host with absent probe.registry and gated verdicts (e.g. shadcn.io: 7,777 gated, old local popover.json):
+  // unverified items are gated even when local=true.
+  const gatedMap = Object.fromEntries(Array.from({ length: 10 }, (_, k) => [`block-${k}`, "gated"]));
+  const shadcnIoChecked = { base: "https://shadcn.io/r", items: gatedMap };
+  expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: true })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: false })).toEqual({ access: "gated", install_url: null });
+
+  // Dead / 402 / 404 host without gated verdicts (e.g. approvals-ui, shuip): local stays readable code with install_url: null.
+  expect(registryAccess({}, "approvals-core", null, null, { local: true })).toEqual({ access: "code", install_url: null });
+  expect(registryAccess({ url: "https://approvals-ui.vercel.app/r/registry.json", item_status: 402 }, "approvals-core", null, null, { local: true })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://shuip.plvo.dev/r/registry.json", item_status: 404 }, "hover-reveal", { base: "https://shuip.plvo.dev/r", items: {} }, null, { local: true })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+
+  // Known mixed freemium host (>= 5 gated verdicts, e.g. shadcnuikit.com): unchecked remote items default to gated,
+  // while explicitly verified free items and local cached items remain code with install_url.
+  const freemiumReg = { url: "https://shadcnuikit.com/r/registry.json", item_status: 200 };
+  const freemiumChecked = {
+    base: "https://shadcnuikit.com/r",
+    items: { "free-hero": "code", p1: "gated", p2: "gated", p3: "gated", p4: "gated", p5: "gated" },
+  };
+  expect(registryAccess(freemiumReg, "hero23", freemiumChecked, null, { local: false })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess(freemiumReg, "free-hero", freemiumChecked, null, { local: false })).toEqual({
+    access: "code",
+    install_url: "https://shadcnuikit.com/r/free-hero.json",
+  });
+  expect(registryAccess(freemiumReg, "local-free", freemiumChecked, null, { local: true })).toEqual({
+    access: "code",
+    install_url: "https://shadcnuikit.com/r/local-free.json",
+  });
+});
+
 test("loadAccessChecks reads both base and results from registry-access.json", () => {
   const dir = mkdtempSync(join(tmpdir(), "design-access-"));
   try {
@@ -232,6 +269,22 @@ test("generated items: verified registry-access bases fill install_url, corrupt/
   const preline = items.filter((i) => i.parent === "preline-co");
   expect(preline.length).toBeGreaterThan(100);
   expect(preline.every((i) => i.url.endsWith("/"))).toBe(true);
+  // Dead/gated registries never emit broken remote install_urls
+  const shadcnPopover = byId.get("shadcn-io/popover");
+  if (shadcnPopover) {
+    expect(shadcnPopover.access).toBe("gated");
+    expect(shadcnPopover.install_url).toBeUndefined();
+  }
+  for (const deadParent of [
+    "approvals-ui-vercel-app",
+    "onboarding-tour-vercel-app",
+    "shadcn-map-vercel-app",
+    "shuip-plvo-dev",
+    "ui-inference-sh",
+  ]) {
+    const withDeadUrl = items.filter((i) => i.parent === deadParent && i.install_url);
+    expect(withDeadUrl).toEqual([]);
+  }
 });
 
 test("the packed on-disk index unpacks to exactly what buildIndex returned, descriptions aside", async () => {

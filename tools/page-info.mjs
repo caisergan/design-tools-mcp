@@ -134,7 +134,6 @@ const SOFT_404_PATTERNS = [
   /^(?:sorry|oops)[!,.]?\s+(?:this\s+page|the\s+page|that\s+page|something\s+went\s+wrong|page\s+not\s+found)\b/i,
   // HTTP 4xx/5xx & WAF interstitial boilerplate
   /^(?:error\s+)?(?:403|500|502|503|504)(?:\s*[:\-–—]?\s*(?:forbidden|internal\s+server\s+error|bad\s+gateway|service\s+unavailable|gateway\s+timeout|error))?$/i,
-  /\b500\s*[:\-–—]?\s*internal\s+server\s+error\b/i,
   /^(?:internal\s+server\s+error|service\s+unavailable|bad\s+gateway|gateway\s+timeout|access\s+denied|permission\s+denied|forbidden|just\s+a\s+moment|attention\s+required|checking\s+your\s+browser|something\s+went\s+wrong|page\s+unavailable|site\s+unavailable)$/i,
   /\b(?:vercel\s+security\s+checkpoint|verifying\s+your\s+browser)\b/i,
 ];

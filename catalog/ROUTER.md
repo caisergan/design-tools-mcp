@@ -17,7 +17,7 @@
 
 `catalog/corpus/` holds what was already downloaded — check `catalog/corpus/MANIFEST.md` (one line per file) before pulling anything from the network. `corpus/sites/<domain>/` = llms.txt, registry items, extracted component source; `corpus/repos/<owner>__<repo>/` = README.md / SKILL.md.
 
-> 1367 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
+> 1365 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
 
 ## Components & UI kits · `components` (377)
 
@@ -134,18 +134,17 @@
 - **12-principles-of-animation** — Agent skill that reviews web animation code against Disney's 12 animation principles adapted for… · https://ui-skills.com/skills/raphaelsalaja/12-principles-of-animation
 - **8StarLabs UI** — Custom shadcn/ui registry of niche React components: timeline, status monitor, transport badge, f… · https://ui.8starlabs.com `registry:76 llms-full`
 - **AdaptTable** — Headless data table for React and Angular with adapters for Mantine, MUI, Chakra, Ant Design, Rad… · https://github.com/orwa-mahmoud/adapttable `repo`
-- **adobe/react-spectrum** — React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe · https://github.com/adobe/react-spectrum `repo`
 - **Agent Elements** — Open-source shadcn registry of 25 React components for agent UIs: chat shell, tool call cards, st… · https://agent-elements.21st.dev `registry:25 llms-full`
 - **Agents UI** — Open-source React + shadcn library for LiveKit voice agents: audio visualizers, control bar, chat… · https://livekit.io/ui `skill`
 - **Animated Header** — Scroll-aware animated header component for Next.js, built with Tailwind CSS, shadcn/ui and Motion… · https://github.com/mehrdadrafiee/animated-header `repo`
 - **Animated Tabs** — Animated tab component for Next.js built with Tailwind CSS, shadcn/ui and Motion, with smooth ani… · https://github.com/mehrdadrafiee/animated-tabs `repo`
-- **approvals-ui** — shadcn registry of React Flow components for approval workflows: quorum gates, thresholds, policy… · https://approvals-ui.vercel.app `registry:6`
+- **approvals-ui** — shadcn registry of React Flow components for approval workflows: quorum gates, thresholds, policy… · https://approvals-ui.vercel.app
 - **assistant-ui** — Open-source TypeScript/React library of composable primitives for building AI chat interfaces. · https://github.com/Yonom/assistant-ui `repo`
 - **Async Select** — Copy-paste async select component for React built on shadcn/ui's Popover and Command, with deboun… · https://async.rdsx.dev `unreadable:no-endpoint`
 - **audio/ui** — Copy-paste React components for building audio interfaces: faders, knobs, XY pads, channel strips… · https://github.com/ouestlabs/audio-ui `repo`
 - **Autocomplete component with Shadcn UI** — Write-up with a live demo of a custom autocomplete select component built with shadcn/ui and Fanc… · https://www.armand-salle.fr/post/autocomplete-select-shadcn-ui
 - **AutoForm** — React library that renders forms automatically from Zod, Yup or Joi schemas, with official shadcn… · https://github.com/vantezzen/auto-form `registry:16 repo`
-- **barvian/number-flow** — NumberFlow — Animated number component for React, Vue and Svelte · https://github.com/barvian/number-flow `repo`
+- **Base UI (mui/base-ui)** — Unstyled, accessible React UI component library by MUI (popover, dialog, menu, select, tabs, tool… · https://github.com/mui/base-ui `repo`
 - **Basecoat** — shadcn/ui-style component library for plain HTML and Tailwind CSS, installed via CDN or npm. · https://basecoatui.com `llms-full`
 - **Big Calendar** — Next.js calendar app template with agenda, year, month, week and day views, drag-and-drop events… · https://github.com/lramos33/big-calendar `registry:1 repo`
 - **Billing SDK** — Open-source React billing and subscription UI components from Dodo Payments: pricing tables, paym… · https://dodopayments.com `llms-full`
@@ -242,7 +241,6 @@
 - **mkdocs-shadcn** — MkDocs theme bringing the shadcn/ui style to documentation sites, plus tabs, admonitions, charts… · https://github.com/asiffer/mkdocs-shadcn `repo`
 - **Motiq** — Free registry of 86 animated React components and 8 workflow blocks for product UIs, installed as… · https://github.com/RMahammad/motiq `registry:100 repo`
 - **mrdoge-ui** — Open-source React components for sports apps: match cards, odds selectors, bet slips, timelines a… · https://github.com/mrdogeco/docs `registry:26 repo`
-- **mui/base-ui** — Base UI — Unstyled accessible React UI components by MUI · https://github.com/mui/base-ui `repo`
 - **Multi Select** — Plate's rich multi-select tag editor, with fuzzy search, drag-and-drop reordering and undo/redo h… · https://platejs.org/docs/multi-select
 - **multi-selection-with-add-remove** — React, Tailwind and shadcn component demo for multi-selection with add and remove buttons and a h… · https://github.com/sherifawad/multi-selection-with-add-remove `repo unreadable:no-endpoint`
 - **MVPBlocks** — Copy-paste UI blocks and templates for Next.js, React and Tailwind CSS, free under the BSD 3-Clau… · https://blocks.mvp-subha.me `llms-full`
@@ -256,6 +254,7 @@
 - **Nexus UI** — Open-source component library of AI-native primitives for chat, streaming and agent interfaces. · https://nexus-ui.dev `registry:15 llms-full skill`
 - **Niko Table** — Shadcn-compatible React data table registry built on TanStack Table, installed piece by piece. · https://niko-table.com `registry:34 llms.txt`
 - **Novel** — Notion-style WYSIWYG editor for React with AI-powered autocompletions, built on Tiptap. · https://github.com/steven-tey/novel `repo`
+- **NumberFlow (barvian/number-flow)** — Animated number counter, ticker, odometer and rolling digits component for React, Vue and Svelte · https://github.com/barvian/number-flow `repo`
 - **Nyxb UI** — Archived component library combining shadcn/ui and MagicUI: 150+ free React components with Tailw… · https://github.com/nyxb-ui/ui `repo`
 - **ogimagecn** — Open Graph image components and blocks for React, rendered to PNG with Satori through next/og. · https://github.com/shadcn-labs/ogimagecn `registry:28 repo`
 - **Onborda** — Lightweight onboarding and product tour flow for Next.js, animated with Framer Motion and styled… · https://github.com/uixmat/onborda `repo`
@@ -271,6 +270,7 @@
 - **Plate** — React framework for building rich-text editors, with a shadcn registry of editor UI components an… · https://platejs.org `registry:324 llms-full`
 - **ProgressButton** — React button component that shows manual or automatic progress with success and error states, bui… · https://github.com/tomredman/ProgressButton `repo`
 - **Radix Primitives** — Unstyled, accessible React UI primitives — around 30 components plus utilities — for building des… · https://github.com/radix-ui/primitives `repo`
+- **React Aria / Adobe React Spectrum** — Official React Aria and React Spectrum accessible, unstyled React UI primitives, hooks and compon… · https://github.com/adobe/react-spectrum `repo`
 - **React Confirm Dialog** — Promise-based confirm dialog for React, built on Radix Alert Dialog and styled with Tailwind CSS v4. · https://github.com/Aslam97/react-confirm-dialog `repo`
 - **React Event Calendar** — Event calendar component for React with day, week, month and agenda views, built on shadcn/ui. · https://shadcn-event-calendar.vercel.app `unreadable:no-endpoint`
 - **React Fancy Switch** — Animated, accessible switch and segmented control component for React, shipped as @omit/react-fan… · https://github.com/Aslam97/react-fancy-switch `repo`
@@ -305,7 +305,7 @@
 - **Shadcn Hooks** — Collection of 58 TypeScript-first React hooks built in the shadcn style, installed via the shadcn… · https://shadcn-hooks.com `registry:58 llms-full`
 - **Shadcn Linear Combobox** — A shadcn/ui recreation of the combobox Linear uses to set a task's priority. · https://github.com/damianricobelli/shadcn-linear-combobox `repo`
 - **Shadcn Link Pagination** — Demo of shadcn pagination navigating with Next.js links and URL search params, with page-size opt… · https://shadcn-next-link-pagination.vercel.app `unreadable:no-endpoint`
-- **shadcn map** — A map component for shadcn/ui built on Leaflet and React Leaflet, with 32 usage examples. · https://shadcn-map.vercel.app `registry:33`
+- **shadcn map** — A map component for shadcn/ui built on Leaflet and React Leaflet, with 32 usage examples. · https://shadcn-map.vercel.app
 - **Shadcn MultiSelect** — Searchable multi-select component for shadcn/ui React projects with grouped options and keyboard… · https://github.com/sersavan/shadcn-multi-select-component `repo`
 - **Shadcn Number Scrubber** — Draggable numeric input for React that adjusts its value by dragging horizontally, styled for sha… · https://github.com/camwebby/shadcn-react-number-scrubber `repo`
 - **Shadcn Packaged** — npm package that exports all shadcn/ui components, hooks and utils with TypeScript declarations,… · https://github.com/anuoua/shadcn-packaged `repo`
@@ -379,14 +379,14 @@
 - **TimePicker** — Copy-paste shadcn/ui time picker built on plain inputs, with keydown handling and arrow-key navig… · https://github.com/openstatusHQ/time-picker `repo`
 - **tnks-data-table** — Feature-rich React data table built on shadcn/ui and TanStack Table, with server-side sorting, fi… · https://github.com/jacksonkasi1/tnks-data-table `registry:2 repo`
 - **Tool UI by assistant-ui** — 27 React components for AI tool results: approval cards, citations, data tables, charts, geo maps… · https://www.tool-ui.com `registry:27`
-- **Tour** — A single shadcn/ui component for building interactive onboarding tours that highlight elements st… · https://onboarding-tour.vercel.app `registry:1`
+- **Tour** — A single shadcn/ui component for building interactive onboarding tours that highlight elements st… · https://onboarding-tour.vercel.app
 - **Tour Kit** — Headless React, Vue and Svelte library for product tours, hints, checklists, announcements and mi… · https://github.com/domidex01/tour-kit `repo`
 - **Tree View** — Tree view component for shadcn/ui that expands, collapses, selects and drags nested items in hier… · https://github.com/mrlightful/shadcn-tree-view `repo`
 - **Tremor** — 35+ copy-and-paste React components for charts and dashboards, built on Tailwind CSS and Radix UI. · https://github.com/tremorlabs/tremor `repo`
 - **Trophy UI** — Open-source gamification UI kit: 18 copy-paste React components for streaks, achievements, leader… · https://ui.trophy.so `registry:18`
 - **Tweet to Code** — shadcn registry of React components recreated from tweet designs, installable with the shadcn CLI. · https://tweet-to-code.vercel.app `unreadable:no-endpoint`
 - **UI Beats** — 55 animated React components — backgrounds, buttons, cards and text effects — plus 3 landing page… · https://uibeats.com `registry:55 llms-full`
-- **ui.inference.sh** — shadcn registry of React components for AI agents and chatbots: agent chat, A2UI widgets, tool ap… · https://ui.inference.sh `registry:14`
+- **ui.inference.sh** — shadcn registry of React components for AI agents and chatbots: agent chat, A2UI widgets, tool ap… · https://ui.inference.sh
 - **UIAble** — Shadcn-based UI system with 779+ components, 393+ blocks, 6 templates and 3 admin dashboards for… · https://uiable.com `registry:829`
 - **UIAble** — Open-source React component library and block set extending shadcn/ui with a vivid design system,… · https://github.com/codedthemes/uiable `registry:? repo`
 - **useLayouts** — Free animated React components and micro-interactions built with Framer Motion and Tailwind CSS,… · https://uselayouts.com `registry:64`
