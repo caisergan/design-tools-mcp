@@ -435,7 +435,11 @@ export async function fetchImage(
       await res.body?.cancel().catch(() => {});
       const location = res.headers.get("location");
       if (!location) return { problem: `HTTP ${res.status} without a location` };
-      current = new URL(location, current).href;
+      try {
+        current = new URL(location, current).href;
+      } catch {
+        return { problem: `invalid redirect location (${location})` };
+      }
       continue;
     }
     const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();

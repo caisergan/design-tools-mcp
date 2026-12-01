@@ -3,6 +3,7 @@
 // every source parser, catalog filtering & diversity, WAF cooldown, Brave bridge,
 // generic detail extraction, image-fill fallback, skip_cover, slice_tall, TTL caches, and SSRF guard.
 import { test, expect } from "bun:test";
+import { createHash } from "node:crypto";
 import { buildIndex, createSearch } from "./search.mjs";
 import { fetchImage } from "./lib.mjs";
 import {
@@ -1275,7 +1276,7 @@ test("inspectInspiration auto-detects URLs, handles catalog fallback on HTTP 500
   const noSlicerRes = await engine.inspectInspiration({ ref: "layers:lyr-102", max_images: 2, slice_tall: true });
   expect(imgStub.calls[0].url).toBe("https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/tall-saas-raw.png");
   expect(noSlicerRes.images).toHaveLength(2);
-  expect(noSlicerRes.data.notes.join(" ")).toMatch(/no magick binary/i);
+  expect(noSlicerRes.data.notes.join(" ")).toMatch(/no magick slicer available/i);
 
   // 6) Hot-reloading S via getSearch() immediately serves new catalog items
   currentS = createSearch(entries2, buildIndex(entries2, items2));
@@ -1378,20 +1379,35 @@ test("inspectInspiration omits false slicing warning on non-tall pages and avoid
   expect(normalRes.images.length).toBeGreaterThanOrEqual(1);
   expect(normalRes.data.notes.join(" ")).not.toMatch(/slicing unavailable/i);
 
-  // Case 2: Slicer fails with reason AND fallback embed fails -> note MUST NOT claim "embedded single scaled image"
+  // Case 2: No slicer available AND fallback embed fails -> note MUST NOT claim "embedded single scaled image"
   const imgStub2 = makeImageStub();
   const engineFail = createInspiration({
     fetchImpl,
     fetchImageImpl: imgStub2.fetchImageImpl,
     embedPreviewImpl: async (_got, url) => ({ note: `preview not embedded: over cap — open ${url}` }),
-    sliceImageImpl: async () => ({ sliced: false, reason: "no magick binary" }),
+    sliceImageImpl: async () => ({ sliced: false, reason: "should not be called when slicer is null" }),
     getSlicer: () => null,
   });
   const failRes = await engineFail.inspectInspiration({ ref: "lapa:ramp-finance", max_images: 2, slice_tall: true });
   expect(failRes.images).toHaveLength(0);
   const notesText = failRes.data.notes.join(" ");
-  expect(notesText).toMatch(/Tall-page slicing unavailable \(no magick binary\)\./);
+  expect(notesText).toMatch(/Tall-page slicing unavailable \(no magick slicer available\)\./);
   expect(notesText).not.toMatch(/embedded single scaled image/i);
+
+  // Case 3: Slicer present but returns failure reason AND fallback embed fails -> note reports slicer reason without claiming embed
+  const imgStub3 = makeImageStub();
+  const engineSliceErr = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub3.fetchImageImpl,
+    embedPreviewImpl: async (_got, url) => ({ note: `preview not embedded: over cap — open ${url}` }),
+    sliceImageImpl: async () => ({ sliced: false, reason: "magick failed (corrupt image)" }),
+    getSlicer: () => ({ name: "magick", bin: "/opt/homebrew/bin/magick" }),
+  });
+  const sliceErrRes = await engineSliceErr.inspectInspiration({ ref: "lapa:ramp-finance", max_images: 2, slice_tall: true });
+  expect(sliceErrRes.images).toHaveLength(0);
+  const errNotesText = sliceErrRes.data.notes.join(" ");
+  expect(errNotesText).toMatch(/Tall-page slicing unavailable \(magick failed \(corrupt image\)\)\./);
+  expect(errNotesText).not.toMatch(/embedded single scaled image/i);
 });
 
 test("createInspiration shares bounded LRU imageCache across calls without re-invoking fetchImageImpl", async () => {
@@ -1492,4 +1508,178 @@ test("searchCatalog caps ranked scan and fetchImageImpl uses MULTI_IMAGE_MAX_BYT
   });
   await withConvEngine.searchInspiration({ query: "fintech", sources: ["awwwards"], limit: 1, include_images: true });
   expect(withConvStub.calls[0].opts.max).toBe(6_000_000);
+});
+
+// ---------------------------------------------------------------- 19. QA polish regressions: content-hash dedupe, slicing fetch throw guard, no-slicer cache & tall-only note
+
+test("inspectInspiration and searchInspiration deduplicate byte-identical embedded images across distinct URLs", async () => {
+  const dupPayload = FAKE_JPEG("identical-hero-bytes", 2400);
+  const distinctPayload = FAKE_JPEG("distinct-section-bytes", 2400);
+
+  const awwDetailHtml = `<!doctype html><html><head><title>Vexel SaaS - Awwwards</title></head><body>
+    <img src="https://assets.awwwards.com/awards/submissions/2025/07/a.png" alt="Hero" />
+    <img src="https://assets.awwwards.com/awards/element/2025/07/b.png" alt="Duplicate upload" />
+    <img src="https://assets.awwwards.com/awards/element/2025/07/c.png" alt="Distinct feature section" />
+  </body></html>`;
+
+  const layersSearchHtml = `<!doctype html><html><body><script>
+  window.__remixContext = ${JSON.stringify({
+    state: {
+      loaderData: {
+        "routes/search": {
+          results: [
+            { id: "dup-1", title: "Vexel Primary", imageUrl: "https://layers-r2.com/uploads/submissions/a.png" },
+            { id: "dup-2", title: "Vexel Mirror", imageUrl: "https://layers-r2.com/uploads/element/b.png" },
+            { id: "uniq-3", title: "Distinct Shot", imageUrl: "https://layers-r2.com/uploads/element/c.png" },
+          ],
+        },
+      },
+    },
+  })};
+  </script></body></html>`;
+
+  const { fetchImpl } = makeFetchStub({
+    "https://www.awwwards.com/sites/vexel-saas": { status: 200, body: awwDetailHtml },
+    "https://layers.to/search?q=vexel": { status: 200, body: layersSearchHtml },
+  });
+
+  const makePayloadRes = (url, data) => ({ url, status: 200, type: "image/jpeg", bytes: data.length, data, cut: false });
+  const imgStub = makeImageStub({
+    "https://assets.awwwards.com/awards/submissions/2025/07/a.png": (u) => makePayloadRes(u, dupPayload),
+    "https://assets.awwwards.com/awards/element/2025/07/b.png": (u) => makePayloadRes(u, dupPayload),
+    "https://assets.awwwards.com/awards/element/2025/07/c.png": (u) => makePayloadRes(u, distinctPayload),
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/submissions/a.png": (u) => makePayloadRes(u, dupPayload),
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/element/b.png": (u) => makePayloadRes(u, dupPayload),
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/element/c.png": (u) => makePayloadRes(u, distinctPayload),
+  });
+
+  const engine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub.fetchImageImpl,
+    embedPreviewImpl: imgStub.embedPreviewImpl,
+  });
+
+  // 1) inspectInspiration with max_images: 2 skips byte-identical element/b.png and attaches submissions/a.png + element/c.png
+  const insp = await engine.inspectInspiration({ ref: "awwwards:vexel-saas", max_images: 2 });
+  expect(insp.images).toHaveLength(2);
+  const inspDigests = new Set(insp.images.map((im) => createHash("sha256").update(im.data).digest("hex")));
+  expect(inspDigests.size).toBe(2);
+  expect(insp.data.images_meta.map((m) => m.url)).toEqual([
+    "https://assets.awwwards.com/awards/submissions/2025/07/a.png",
+    "https://assets.awwwards.com/awards/element/2025/07/c.png",
+  ]);
+
+  // 2) searchInspiration with limit: 2 skips byte-identical dup-2 (incrementing skipped_images) and pulls uniq-3
+  const search = await engine.searchInspiration({ query: "vexel", sources: ["layers"], limit: 2, include_images: true });
+  expect(search.images).toHaveLength(2);
+  const searchDigests = new Set(search.images.map((im) => createHash("sha256").update(im.data).digest("hex")));
+  expect(searchDigests.size).toBe(2);
+  expect(search.data.items.map((it) => it.ref)).toEqual(["layers:dup-1", "layers:uniq-3"]);
+  expect(search.data.skipped_images).toBe(1);
+});
+
+test("inspectInspiration catches unexpected fetchImageImpl throws in the slicing branch and still embeds subsequent candidates", async () => {
+  const { fetchImpl } = makeFetchStub({
+    "https://onepagelove.com/mercury-banking": { status: 200, body: OPL_DETAIL_HTML },
+  });
+
+  let thrownForDesktop = false;
+  const imgStub = makeImageStub({
+    "https://assets.onepagelove.com/cdn-cgi/image/width=1280,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2025/01/opl-master-mercury.jpg": () => {
+      thrownForDesktop = true;
+      throw new TypeError("Invalid redirect URL");
+    },
+  });
+
+  const engine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub.fetchImageImpl,
+    embedPreviewImpl: imgStub.embedPreviewImpl,
+    sliceImageImpl: async () => ({ sliced: false, width: 1200, height: 1400 }),
+    getSlicer: () => ({ name: "magick", bin: "/opt/homebrew/bin/magick" }),
+  });
+
+  const res = await engine.inspectInspiration({ ref: "onepagelove:mercury-banking", max_images: 3, slice_tall: true });
+  expect(thrownForDesktop).toBe(true);
+  expect(res.images).toHaveLength(1);
+  expect(res.data.images_meta[0].url).toBe(
+    "https://assets.onepagelove.com/cdn-cgi/image/width=560,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2025/01/opl-screenshot-mercury-mobile.jpg",
+  );
+  expect(res.data.notes.join(" ")).toMatch(/Invalid redirect URL/);
+});
+
+test("inspectInspiration with getSlicer -> null uses imageCache without false warnings on catalog items, while warning cleanly on known-tall sources", async () => {
+  const entries = [
+    { id: "landing-gallery", name: "Landing Gallery", url: "https://landing.gallery", domain: "landing.gallery", kind: "site", categories: ["inspiration"], desc: "Landing pages" },
+  ];
+  const items = [
+    { id: "landing-gallery/acme", parent: "landing-gallery", name: "Acme SaaS", access: "page", granularity: "example", from: "sitemap", url: "https://landing.gallery/sites/acme", image: "https://imagedelivery.net/abc/acme-normal/width=1024,fit=scale-down" },
+  ];
+  const S = createSearch(entries, buildIndex(entries, items));
+
+  const { fetchImpl } = makeFetchStub({
+    "https://landing.gallery/sites/acme": {
+      status: 200,
+      body: `<html><head><title>Acme SaaS</title></head><body><img src="https://imagedelivery.net/abc/acme-normal/width=1024,fit=scale-down" /></body></html>`,
+    },
+    "https://onepagelove.com/linear-app": { status: 200, body: OPL_DETAIL_HTML },
+    "https://layers.to/layers/lyr-102": { status: 200, body: LAYERS_DETAIL_SINGLE_WITH_GROUP_HTML },
+  });
+
+  const imgStub = makeImageStub();
+  const sharedCache = new Map();
+  let slicerCalls = 0;
+
+  const engine = createInspiration({
+    getSearch: () => S,
+    fetchImpl,
+    fetchImageImpl: imgStub.fetchImageImpl,
+    embedPreviewImpl: imgStub.embedPreviewImpl,
+    sliceImageImpl: async () => {
+      slicerCalls++;
+      return { sliced: false, reason: "unexpected call" };
+    },
+    getSlicer: () => null,
+    imageCache: sharedCache,
+  });
+
+  // 1) Normal-aspect catalog item: NO slicing warning, sliceImageImpl never called, and imageCache avoids re-fetching
+  const cat1 = await engine.inspectInspiration({ ref: "catalog:landing-gallery/acme", max_images: 4, slice_tall: true });
+  expect(cat1.images).toHaveLength(1);
+  expect(cat1.data.notes.join(" ")).not.toMatch(/slicing unavailable/i);
+  expect(slicerCalls).toBe(0);
+  expect(imgStub.calls).toHaveLength(1);
+  expect(sharedCache.has("embed:180000:https://imagedelivery.net/abc/acme-normal/width=1024,fit=scale-down")).toBe(true);
+
+  // Second inspection after clearing detailCache (still keeping sharedCache via a new engine) hits imageCache cleanly
+  const engine2 = createInspiration({
+    getSearch: () => S,
+    fetchImpl,
+    fetchImageImpl: imgStub.fetchImageImpl,
+    embedPreviewImpl: imgStub.embedPreviewImpl,
+    sliceImageImpl: async () => {
+      slicerCalls++;
+      return { sliced: false, reason: "unexpected call" };
+    },
+    getSlicer: () => null,
+    imageCache: sharedCache,
+  });
+  const cat2 = await engine2.inspectInspiration({ ref: "catalog:landing-gallery/acme", max_images: 4, slice_tall: true });
+  expect(cat2.images).toHaveLength(1);
+  expect(cat2.data.notes.join(" ")).not.toMatch(/slicing unavailable/i);
+  expect(imgStub.calls).toHaveLength(1); // 0 additional fetchImageImpl calls — served from imageCache!
+
+  // 2) Known full-page source (One Page Love): warns once for desktop full-page, not for mobile, never calls sliceImageImpl
+  const opl = await engine.inspectInspiration({ ref: "onepagelove:linear-app", max_images: 4, slice_tall: true });
+  expect(opl.images).toHaveLength(2);
+  expect(slicerCalls).toBe(0);
+  const oplSlicingNotes = opl.data.notes.filter((n) => /Tall-page slicing unavailable/i.test(n));
+  expect(oplSlicingNotes).toHaveLength(1);
+  expect(oplSlicingNotes[0]).toMatch(/no magick slicer available/i);
+
+  // 3) Known tall dimensions (Layers 1440×4200, ratio > 2.0): warns cleanly without calling sliceImageImpl
+  const tall = await engine.inspectInspiration({ ref: "layers:lyr-102", max_images: 2, slice_tall: true });
+  expect(tall.images).toHaveLength(2);
+  expect(slicerCalls).toBe(0);
+  expect(tall.data.notes.join(" ")).toMatch(/Tall-page slicing unavailable \(no magick slicer available\); embedded single scaled image\./);
 });

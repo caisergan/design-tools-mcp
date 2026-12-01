@@ -2,6 +2,7 @@
 // Searches the local curated catalog and verified live showcase platforms (Layers.to, Awwwards,
 // One Page Love, Lapa.ninja, Figma Community, and optional Brave-backed Dribbble), guarantees
 // embedded raster images, and supports deep multi-screen / tall-page inspection.
+import { createHash } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
 import {
   imageUrlProblem,
@@ -1853,6 +1854,10 @@ async function readResponseTextCapped(res, max) {
   return "";
 }
 
+function imageDataDigest(data) {
+  return createHash("sha256").update(String(data || "")).digest("hex");
+}
+
 function roundRobinGroups(groups) {
   const out = [];
   for (let i = 0, more = true; more; i++) {
@@ -2347,6 +2352,7 @@ export function createInspiration({
       let cursor = 0;
       const conv = resolveConverter();
       const fetchMax = conv ? CONVERT_INPUT_MAX : MULTI_IMAGE_MAX_BYTES;
+      const seenImageData = new Set();
 
       while (collected.length < L && cursor < pool.length) {
         const batchSize = Math.min(L - collected.length, pool.length - cursor);
@@ -2369,6 +2375,12 @@ export function createInspiration({
 
         for (const r of fetched) {
           if (r.image && collected.length < L) {
+            const digest = imageDataDigest(r.image.data);
+            if (seenImageData.has(digest)) {
+              skipped_images++;
+              continue;
+            }
+            seenImageData.add(digest);
             collected.push({ ...r.c, image: r.image });
           } else if (!r.image) {
             skipped_images++;
@@ -2819,6 +2831,7 @@ export function createInspiration({
     const slicer = resolveSlicer();
     const attachedImages = [];
     const images_meta = [];
+    const seenImageData = new Set();
 
     for (const cand of pool) {
       if (attachedImages.length >= maxImgs) break;
@@ -2843,7 +2856,7 @@ export function createInspiration({
         continue;
       }
 
-      if (!shouldTrySlice) {
+      if (!canSlice) {
         let emb;
         try {
           emb = await fetchAndEmbedCached(fetchUrl, { maxBytes: MULTI_IMAGE_MAX_BYTES, fetchMax, conv });
@@ -2851,11 +2864,21 @@ export function createInspiration({
           notes.push(`Could not fetch ${cand.label}: ${e?.message || "fetch error"}.`);
           continue;
         }
+        const isKnownTall =
+          Boolean(cand.width && cand.height && cand.height / cand.width > 2.0) ||
+          ((detail.source === "onepagelove" || detail.source === "lapa") && cand.preferSlice === true);
         const sliceUnavailableReason =
-          sliceTall && cand.preferSlice && !sliceImageImpl && cand.width && cand.height && cand.height / cand.width > 2.0
-            ? "no slicer configured"
+          sliceTall && remaining >= 2 && !cand.isMobile && isKnownTall
+            ? !slicer
+              ? "no magick slicer available"
+              : typeof sliceImageImpl !== "function"
+                ? "no slicer configured"
+                : null
             : null;
         if (emb?.image) {
+          const digest = imageDataDigest(emb.image.data);
+          if (seenImageData.has(digest)) continue;
+          seenImageData.add(digest);
           if (sliceUnavailableReason) {
             notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}); embedded single scaled image.`);
           }
@@ -2878,19 +2901,28 @@ export function createInspiration({
         continue;
       }
 
-      let got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+      let got;
+      try {
+        got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+      } catch (e) {
+        got = { problem: e?.message || "image fetch failed" };
+      }
       if (
-        (got.problem || got.status !== 200 || !got.data) &&
+        (!got || got.problem || got.status !== 200 || !got.data) &&
         fetchUrl !== cand.url &&
         cand.url &&
         !imageUrlProblem(cand.url) &&
         !imagePolicyProblem(cand.url)
       ) {
         fetchUrl = cand.url;
-        got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+        try {
+          got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+        } catch (e) {
+          got = { problem: e?.message || "image fetch failed" };
+        }
       }
-      if (got.problem || got.status !== 200 || !got.data) {
-        notes.push(`Could not fetch ${cand.label}: ${got.problem || `HTTP ${got.status}`}.`);
+      if (!got || got.problem || got.status !== 200 || !got.data) {
+        notes.push(`Could not fetch ${cand.label}: ${got?.problem || `HTTP ${got?.status ?? "error"}`}.`);
         continue;
       }
 
@@ -2904,12 +2936,16 @@ export function createInspiration({
       }
 
       if (slicedResult?.sliced && Array.isArray(slicedResult.slices) && slicedResult.slices.length) {
-        for (const s of slicedResult.slices.slice(0, remaining)) {
+        for (const s of slicedResult.slices) {
+          if (attachedImages.length >= maxImgs) break;
           const b64 = Buffer.isBuffer(s.data)
             ? s.data.toString("base64")
             : s.data instanceof Uint8Array
               ? Buffer.from(s.data).toString("base64")
               : String(s.data);
+          const digest = imageDataDigest(b64);
+          if (seenImageData.has(digest)) continue;
+          seenImageData.add(digest);
           attachedImages.push({ data: b64, mimeType: s.mimeType || "image/jpeg" });
           images_meta.push({
             index: attachedImages.length,
@@ -2928,6 +2964,9 @@ export function createInspiration({
       const emb = await embedPreviewImpl(got, fetchUrl, { converter: conv, max: MULTI_IMAGE_MAX_BYTES });
       storeImageCache(`embed:${MULTI_IMAGE_MAX_BYTES}:${fetchUrl}`, emb);
       if (emb?.image) {
+        const digest = imageDataDigest(emb.image.data);
+        if (seenImageData.has(digest)) continue;
+        seenImageData.add(digest);
         if (sliceUnavailableReason) {
           notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}); embedded single scaled image.`);
         }

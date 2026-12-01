@@ -152,6 +152,14 @@ test("fetchImage: reads a small image, stops at the cap, refuses private address
   const redirRes = await fetchImage("https://cdn.example.com/jump.png", { lookupImpl: publicDns, fetchImpl: blockedRedir.impl, urlProblem: policy });
   expect(redirRes.problem).toMatch(/land-book\.com is disabled.*redirected to https:\/\/land-book\.com\/shot\.png/);
   expect(blockedRedir.asked).toEqual(["https://cdn.example.com/jump.png"]);
+
+  // malformed redirect Location returns { problem } cleanly instead of throwing TypeError
+  const malformedRedir = stubFetch({
+    "https://cdn.example.com/bad-loc.png": { status: 302, headers: { location: "http://[::1" } },
+  });
+  const badLocRes = await fetchImage("https://cdn.example.com/bad-loc.png", { lookupImpl: publicDns, fetchImpl: malformedRedir.impl });
+  expect(badLocRes.problem).toMatch(/invalid redirect location \(http:\/\/\[::1\)/);
+  expect(malformedRedir.asked).toEqual(["https://cdn.example.com/bad-loc.png"]);
 });
 
 // ------------------------------------------------------------------ conversion (brief 31): avif / heic / over the cap → jpeg
