@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 // loadIndex: the prebuilt index is used only when it was built from the same catalog entries; Phase 2B record fields.
 import { test, expect } from "bun:test";
-import { mkdtempSync, writeFileSync, readFileSync, utimesSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, utimesSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildIndex, packIndex, unpackIndex, writeIndexFiles, loadIndex, catalogFingerprint, createSearch, descriptionsFile, descriptionReader, encodePostings, decodePostings, INDEX_SCHEMA } from "./search.mjs";
+import { buildIndex, packIndex, unpackIndex, writeIndexFiles, loadIndex, catalogFingerprint, createSearch, descriptionsFile, descriptionReader, encodePostings, decodePostings, frameworkOf, INDEX_SCHEMA } from "./search.mjs";
 
 const entries = [{ id: "a", name: "Navbar Gallery", url: "https://navbar.gallery", domain: "navbar.gallery", categories: ["section-gallery"], desc: "navbars" }];
 const items = [{ id: "a/x", parent: "a", name: "Mega menu", url: "https://navbar.gallery/x", elements: ["navbar"], variants: {}, access: "page", granularity: "example", from: "sitemap" }];
@@ -367,4 +367,192 @@ test("a query still ranks the way it did: filters only change query-less calls",
   const q = fx.S.rank("fonts", { category: "fonts" }).ranked;
   expect(q.every((r) => r.matched.length > 0)).toBe(true);
   expect(names(q)[0]).toBe("Zed Fonts");
+});
+
+// ---------------------------------------------------------------- brief 32 / Wave 2: repo words, docs↔code twins, framework filter, navigational & taxonomy upgrades
+
+test("INDEX_SCHEMA is 9 and rejects schema-8 index files on load", () => {
+  expect(INDEX_SCHEMA).toBe(9);
+  const { file, catalogFile } = files(buildIndex(entries, items));
+  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), schema: 8 }));
+  expect(loadIndex(entries, { file, catalogFile })).toBeNull();
+});
+
+test("repo entries and repo items index owner/repo tokens; site items index distinctive parent.name tokens", () => {
+  const es = [
+    { id: "github-com-tremorlabs-tremor", kind: "repo", name: "Tremor", domain: "github.com", url: "https://github.com/tremorlabs/tremor", categories: ["components"], desc: "React chart components" },
+    { id: "tremor-so", kind: "site", name: "Tremor", domain: "tremor.so", url: "https://tremor.so", categories: ["components"], desc: "React chart docs" },
+    { id: "github-com-huntabyte-shadcn-svelte", kind: "repo", name: "shadcn-svelte", domain: "github.com", url: "https://github.com/huntabyte/shadcn-svelte", categories: ["components"], desc: "Svelte components" },
+    { id: "github-com-emilkowalski-skills", kind: "repo", name: "Skills for Designers", domain: "github.com", url: "https://github.com/emilkowalski/skills", categories: ["design-rules"], desc: "Animation design skills" },
+    { id: "skillsagentes-emil", kind: "page", name: "Skills de emilkowalski", domain: "skillsagentes.com", url: "https://skillsagentes.com/creators/emilkowalski", categories: ["design-rules"], desc: "Creator page listing emilkowalski skills" },
+    { id: "magicui-design", kind: "site", name: "Magic UI", domain: "magicui.design", url: "https://magicui.design", categories: ["components"], desc: "Animated components" },
+    { id: "kibo-ui-com", kind: "site", name: "Kibo UI", domain: "kibo-ui.com", url: "https://kibo-ui.com", categories: ["components"], desc: "Components" },
+  ];
+  const its = [
+    { id: "github-com-tremorlabs-tremor/bar-chart", parent: "github-com-tremorlabs-tremor", name: "Bar Chart", access: "code", granularity: "variant", from: "repo-tree", elements: ["chart"], variants: {} },
+    { id: "tremor-so/bar-chart", parent: "tremor-so", name: "Bar Chart", access: "page", granularity: "page", from: "llms", elements: ["chart"], variants: {} },
+    { id: "github-com-huntabyte-shadcn-svelte/sonner", parent: "github-com-huntabyte-shadcn-svelte", name: "Sonner", access: "code", granularity: "variant", from: "repo-tree", elements: ["toast"], variants: {} },
+    { id: "kibo-ui-com/toast", parent: "kibo-ui-com", name: "Toast", access: "code", granularity: "variant", from: "registry", elements: ["toast"], variants: {} },
+    { id: "magicui-design/marquee", parent: "magicui-design", name: "Marquee", access: "code", granularity: "variant", from: "registry", elements: ["marquee"], variants: {} },
+    { id: "kibo-ui-com/marquee", parent: "kibo-ui-com", name: "Marquee", access: "code", granularity: "variant", from: "registry", elements: ["marquee"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its, { reposDir: null }));
+  expect(S.itemOf(S.rank("BarChart tremor", { scope: "items" }).ranked[0].d).id).toBe("github-com-tremorlabs-tremor/bar-chart");
+  expect(S.itemOf(S.rank("toast svelte", { scope: "items" }).ranked[0].d).id).toBe("github-com-huntabyte-shadcn-svelte/sonner");
+  expect(S.itemOf(S.rank("magic ui marquee", { scope: "items" }).ranked[0].d).id).toBe("magicui-design/marquee");
+  expect(S.entryOf(S.rank("emilkowalski skills").ranked[0].d).id).toBe("github-com-emilkowalski-skills");
+  // "emilkowalski" is indexed into the repo entry's domain for non-navigational queries too
+  expect(S.rank("emilkowalski animation").ranked.some((r) => !S.isItem(r.d) && S.entryOf(r.d).id === "github-com-emilkowalski-skills")).toBe(true);
+});
+
+test("docs ↔ code pairing: related.repo, related.docs, tree.json homepage, unique brand match, pack/unpack round-trip, codeTwin", () => {
+  const dir = mkdtempSync(join(tmpdir(), "search-pairs-test-"));
+  try {
+    mkdirSync(join(dir, "acme__tree-kit"), { recursive: true });
+    writeFileSync(join(dir, "acme__tree-kit", "tree.json"), JSON.stringify({ status: "ok", homepage: "https://treekit.dev/docs" }));
+
+    const es = [
+      // 1a. site.record.related.repo
+      { id: "site-rel", kind: "site", name: "RelKit", domain: "relkit.dev", url: "https://relkit.dev", categories: ["components"], desc: "", record: { related: { repo: "https://github.com/org/rel-kit" } } },
+      { id: "repo-rel", kind: "repo", name: "RelKit", domain: "github.com", url: "https://github.com/org/rel-kit", categories: ["components"], desc: "" },
+      // 1b. repo.related.docs (exact host wins over subdomain; non-docs subdomain npm.* does not overwrite)
+      { id: "tremor-so", kind: "site", name: "Tremor", domain: "tremor.so", url: "https://tremor.so", categories: ["components"], desc: "" },
+      { id: "github-com-tremorlabs-tremor", kind: "repo", name: "Tremor", domain: "github.com", url: "https://github.com/tremorlabs/tremor", categories: ["components"], desc: "", related: { docs: "https://tremor.so" } },
+      { id: "github-com-tremorlabs-tremor-npm", kind: "repo", name: "Tremor NPM", domain: "github.com", url: "https://github.com/tremorlabs/tremor-npm", categories: ["components"], desc: "", related: { docs: "https://npm.tremor.so/docs" } },
+      // 2. tree.json homepage
+      { id: "treekit-dev", kind: "site", name: "TreeKit", domain: "treekit.dev", url: "https://treekit.dev", categories: ["components"], desc: "" },
+      { id: "repo-treekit", kind: "repo", name: "TreeKit", domain: "github.com", url: "https://github.com/acme/tree-kit", categories: ["components"], desc: "" },
+      // 3. unique brand match (no related fields)
+      { id: "zephyr-ui", kind: "site", name: "Zephyr", domain: "zephyr.dev", url: "https://zephyr.dev", categories: ["components"], desc: "" },
+      { id: "repo-zephyr", kind: "repo", name: "Zephyr", domain: "github.com", url: "https://github.com/zephyrlabs/zephyr", categories: ["components"], desc: "" },
+      // generic brand rejected ("ui")
+      { id: "generic-ui", kind: "site", name: "UI", domain: "ui.dev", url: "https://ui.dev", categories: ["components"], desc: "" },
+      { id: "repo-generic", kind: "repo", name: "UI", domain: "github.com", url: "https://github.com/foo/ui", categories: ["components"], desc: "" },
+    ];
+    const its = [
+      { id: "site-rel/data-table-docs", parent: "site-rel", name: "Data Table", access: "page", granularity: "page", from: "llms", elements: ["table"], variants: {} },
+      { id: "repo-rel/data-table", parent: "repo-rel", name: "Data Table", access: "code", granularity: "variant", from: "repo-tree", elements: ["table"], variants: {} },
+      { id: "tremor-so/bar-chart", parent: "tremor-so", name: "Bar Chart", access: "page", granularity: "page", from: "llms", elements: ["chart"], variants: {} },
+      { id: "github-com-tremorlabs-tremor/bar-chart", parent: "github-com-tremorlabs-tremor", name: "Bar Chart", access: "code", granularity: "variant", from: "repo-tree", elements: ["chart"], variants: {} },
+      { id: "github-com-tremorlabs-tremor-npm/bar-chart", parent: "github-com-tremorlabs-tremor-npm", name: "Bar Chart", access: "code", granularity: "variant", from: "repo-tree", elements: ["chart"], variants: {} },
+      { id: "treekit-dev/tree-view", parent: "treekit-dev", name: "Tree View", access: "page", granularity: "page", from: "llms", elements: [], variants: {} },
+      { id: "repo-treekit/tree-view", parent: "repo-treekit", name: "Tree View", access: "code", granularity: "variant", from: "repo-tree", elements: [], variants: {} },
+      { id: "zephyr-ui/badge", parent: "zephyr-ui", name: "Badge", access: "page", granularity: "page", from: "llms", elements: ["badge"], variants: {} },
+      { id: "repo-zephyr/badge", parent: "repo-zephyr", name: "Badge", access: "code", granularity: "variant", from: "repo-tree", elements: ["badge"], variants: {} },
+      { id: "generic-ui/button", parent: "generic-ui", name: "Button", access: "page", granularity: "page", from: "llms", elements: ["button"], variants: {} },
+      { id: "repo-generic/button", parent: "repo-generic", name: "Button", access: "code", granularity: "variant", from: "repo-tree", elements: ["button"], variants: {} },
+    ];
+    const idx = buildIndex(es, its, { reposDir: dir });
+    expect(idx.pairs).toEqual({
+      "site-rel": "repo-rel",
+      "treekit-dev": "repo-treekit",
+      "tremor-so": "github-com-tremorlabs-tremor",
+      "zephyr-ui": "repo-zephyr",
+    });
+    // exact pack/unpack round trip
+    const unpackedIdx = unpackIndex(roundTrip(idx).packed);
+    expect(unpackedIdx.pairs).toEqual(idx.pairs);
+
+    const S = createSearch(es, unpackedIdx);
+    expect(S.siteRepoPairs.get("tremor-so")).toBe("github-com-tremorlabs-tremor");
+    expect(S.siteRepoPairs.has("generic-ui")).toBe(false);
+    expect(S.codeTwin("tremor-so/bar-chart")).toBe("github-com-tremorlabs-tremor/bar-chart");
+    expect(S.codeTwin("site-rel/data-table-docs")).toBe("repo-rel/data-table"); // matched via normalized name
+    expect(S.codeTwin("treekit-dev/tree-view")).toBe("repo-treekit/tree-view");
+    expect(S.codeTwin("zephyr-ui/badge")).toBe("repo-zephyr/badge");
+    expect(S.codeTwin("github-com-tremorlabs-tremor/bar-chart")).toBeNull(); // already code
+    expect(S.codeTwin("generic-ui/button")).toBeNull(); // unpaired
+    expect(S.codeTwin("nonexistent/foo")).toBeNull();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("frameworkOf detects frameworks cleanly; passes(d, { framework }) filters accurately and rejects unrecognized values", () => {
+  expect(frameworkOf({ id: "remocn-dev", name: "remocn", domain: "remocn.dev", stack: ["react", "remotion"] })).toBe("remotion");
+  expect(frameworkOf({ id: "termcn-vercel-app", name: "termcn", domain: "termcn.vercel.app", stack: ["react", "ink", "opentui"] })).toBe("tui");
+  expect(frameworkOf({ id: "pdfcn-dev", name: "pdfcn", domain: "pdfcn.dev", stack: ["react", "takumi", "forme"] })).toBe("pdf");
+  expect(frameworkOf({ id: "svelte-kit", name: "shadcn-svelte", domain: "github.com", record: { stack: ["svelte", "tailwind"] } })).toBe("svelte");
+  expect(frameworkOf({ id: "inspira", name: "Inspira UI", domain: "inspira-ui.com", stack: ["vue", "nuxt", "tailwind"] })).toBe("vue");
+  expect(frameworkOf({ id: "solid-kit", name: "shadcn-solid", domain: "github.com", stack: ["solid", "kobalte"] })).toBe("solid");
+  expect(frameworkOf({ id: "templ", name: "shadcn-templ", domain: "github.com", stack: ["go", "templ", "tailwind"] })).toBe("go");
+  expect(frameworkOf({ id: "rn", name: "nativecn", domain: "github.com", stack: ["react", "react-native", "expo"] })).toBe("react-native");
+  expect(frameworkOf({ id: "swift-kit", name: "swiftcn", domain: "github.com", stack: ["swift", "swiftui"] })).toBe("swift");
+  expect(frameworkOf({ id: "flut", name: "Forui", domain: "forui.dev", stack: ["flutter", "dart"] })).toBe("flutter");
+  expect(frameworkOf({ id: "ng", name: "spartan", domain: "github.com", stack: ["angular", "tailwind"] })).toBe("angular");
+  expect(frameworkOf({ id: "astro-kit", name: "Astro UI", domain: "astro.test", stack: ["astro", "css"] })).toBe("astro");
+  expect(frameworkOf({ id: "plain-html", name: "Plain", domain: "plain.test", stack: ["html", "css"] })).toBe("html");
+  expect(frameworkOf({ id: "react-kit", name: "React Kit", domain: "reactkit.dev", stack: ["react", "tailwind"] })).toBe("react");
+  expect(frameworkOf({ id: "ark-ui", name: "Ark UI", domain: "ark-ui.com", stack: ["react", "vue", "svelte", "solid"] })).toBeNull();
+  expect(frameworkOf({ id: "multi-sdk", name: "Firecrawl", domain: "firecrawl.dev", stack: ["python", "node", "go", "rust"] })).toBeNull();
+
+  const es = [
+    site("react-kit", { name: "React Kit", stack: ["react", "tailwind"] }),
+    site("svelte-kit", { name: "Svelte Kit", stack: ["svelte", "tailwind"] }),
+    site("ark-ui", { name: "Ark UI", stack: ["react", "vue", "svelte", "solid"] }),
+    site("remocn-dev", { name: "remocn", domain: "remocn.dev", stack: ["react", "remotion"] }),
+    site("termcn-vercel-app", { name: "termcn", domain: "termcn.vercel.app", stack: ["react", "ink", "opentui"] }),
+  ];
+  const its = [
+    { id: "react-kit/tooltip", parent: "react-kit", name: "Tooltip", access: "code", granularity: "variant", from: "registry", elements: ["tooltip"], variants: {} },
+    { id: "svelte-kit/tooltip", parent: "svelte-kit", name: "Tooltip", access: "code", granularity: "variant", from: "registry", elements: ["tooltip"], variants: {} },
+    { id: "ark-ui/tooltip", parent: "ark-ui", name: "Tooltip", access: "page", granularity: "page", from: "llms", elements: ["tooltip"], variants: {} },
+    { id: "remocn-dev/tooltip", parent: "remocn-dev", name: "Tooltip", access: "code", granularity: "variant", from: "registry", elements: ["tooltip"], variants: {} },
+    { id: "termcn-vercel-app/bar-chart", parent: "termcn-vercel-app", name: "Bar Chart", access: "code", granularity: "variant", from: "registry", elements: ["chart"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its, { reposDir: null }));
+  // Unrecognized framework returns empty list (Worker 2C auto-detection probe)
+  expect(S.rank("", { scope: "items", framework: "__none__" }).ranked).toEqual([]);
+  expect(S.rank("tooltip", { scope: "items", framework: "__none__" }).ranked).toEqual([]);
+  // Framework filter matches single-framework + multi-framework, and excludes specialty runtimes from "react"
+  expect(S.rank("tooltip", { scope: "items", framework: "svelte" }).ranked.map((r) => S.itemOf(r.d).id).sort()).toEqual(["ark-ui/tooltip", "svelte-kit/tooltip"]);
+  expect(S.rank("tooltip", { scope: "items", framework: "react" }).ranked.map((r) => S.itemOf(r.d).id)).not.toContain("remocn-dev/tooltip");
+  expect(S.rank("tooltip", { scope: "items", framework: "remotion" }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["remocn-dev/tooltip"]);
+  // Specialty demotion on generic web queries, but #1 when query names the specialty
+  expect(S.itemOf(S.rank("tooltip", { scope: "items" }).ranked[0].d).id).not.toBe("remocn-dev/tooltip");
+  expect(S.itemOf(S.rank("remotion tooltip", { scope: "items" }).ranked[0].d).id).toBe("remocn-dev/tooltip");
+  expect(S.itemOf(S.rank("terminal bar chart", { scope: "items" }).ranked[0].d).id).toBe("termcn-vercel-app/bar-chart");
+});
+
+test("site over subdomain, single-brand navigational fix for figma, utility demotion, and code > gated prior", () => {
+  const es = [
+    site("21st-dev", { name: "21st", domain: "21st.dev", desc: "Community registry of React and Tailwind components" }),
+    site("jahed-21st-dev", { name: "Jahed's UI components", domain: "jahed.21st.dev", desc: "React components published on 21st.dev" }),
+    site("figma-com", { name: "Figma", domain: "figma.com", categories: ["design-tools"], desc: "Collaborative design canvas" }),
+    site("figma-to-code", { kind: "repo", name: "Figma to Code", domain: "github.com", url: "https://github.com/a/figma-to-code", categories: ["design-tools"], desc: "Figma plugin that converts Figma designs to code" }),
+    site("footer-design", { name: "Footer", domain: "footer.design", categories: ["sections"], desc: "Footer gallery", elements: ["footer"] }),
+    site("rareui-com", { name: "Rare UI", domain: "rareui.com", desc: "Animated React components" }),
+  ];
+  const its = [
+    { id: "rareui-com/utils", parent: "rareui-com", name: "Utils", type: "registry:lib", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "rareui-com/fluid-orb", parent: "rareui-com", name: "Fluid Orb", type: "registry:ui", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "21st-dev/pricing-pro", parent: "21st-dev", name: "Pricing Card", access: "gated", granularity: "variant", from: "api", elements: ["pricing"], variants: {} },
+    { id: "rareui-com/pricing-free", parent: "rareui-com", name: "Pricing Card", access: "code", granularity: "variant", from: "registry", elements: ["pricing"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its, { reposDir: null }));
+  // Site over subdomain when query names apex domain, without breaking explicit subdomain lookup
+  expect(S.entryOf(S.rank("21st.dev react components", { scope: "entries" }).ranked[0].d).id).toBe("21st-dev");
+  expect(S.entryOf(S.rank("jahed.21st.dev", { scope: "entries" }).ranked[0].d).id).toBe("jahed-21st-dev");
+  // "figma" boosts figma-com to #1, while "figma plugins" remains descriptive
+  expect(S.entryOf(S.rank("figma", { scope: "entries" }).ranked[0].d).id).toBe("figma-com");
+  expect(S.entryOf(S.rank("figma plugins", { scope: "entries" }).ranked[0].d).id).toBe("figma-to-code");
+  // Utility item demoted on brand query, kept when explicitly asking for utils
+  expect(S.itemOf(S.rank("rareui", { scope: "items" }).ranked[0].d).id).toBe("rareui-com/fluid-orb");
+  expect(S.itemOf(S.rank("rareui utils", { scope: "items" }).ranked[0].d).id).toBe("rareui-com/utils");
+  // Free code ranks ahead of identical gated item
+  expect(S.itemOf(S.rank("pricing card", { scope: "items" }).ranked[0].d).id).toBe("rareui-com/pricing-free");
+});
+
+test("unstyled/headless synonym + 'without' stopword surface headless primitives; agent skills do not fire ai-agent-ui", () => {
+  const es = [
+    site("radix-ui", { name: "Radix UI", domain: "radix-ui.com", desc: "Unstyled accessible React primitives for building design systems" }),
+    site("headless-ui", { name: "Headless UI", domain: "headlessui.com", desc: "Headless accessible React primitives" }),
+    site("styled-kit", { name: "Styled Kit", domain: "styled.test", desc: "Styled React cards without hassle" }),
+  ];
+  const S = createSearch(es, buildIndex(es, [], { reposDir: null }));
+  const top2 = S.rank("accessible react primitives without styles").ranked.slice(0, 2).map((r) => S.entryOf(r.d).id);
+  expect(new Set(top2)).toEqual(new Set(["radix-ui", "headless-ui"]));
+  expect(S.analyse("agent skills for design").elements).toEqual([]);
+  expect(S.analyse("coding agent design rules").elements).toEqual([]);
+  expect(S.analyse("data table sorting pagination filter").elements).toEqual(["table", "pagination"]);
 });

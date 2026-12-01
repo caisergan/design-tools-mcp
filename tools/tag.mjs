@@ -69,7 +69,9 @@ export function elementsIn(text, { field = "name", vetoText = "", taxonomy = TAX
   }
   let kept = cand.filter((c) => !cand.some((o) => o.el !== c.el && strictlyInside(c.span, o.span)));
   kept = kept.filter((c) => !c.weak || !kept.some((o) => !o.weak && o.el !== c.el));
-  return kept.filter((c) => withIdx < 0 || c.span[0] < withIdx);
+  return kept
+    .filter((c) => withIdx < 0 || c.span[0] < withIdx)
+    .sort((a, b) => a.span[0] - b.span[0] || (b.span[1] - b.span[0]) - (a.span[1] - a.span[0]) || b.alias.length - a.alias.length);
 }
 
 /** Variant ids of one element found in `text`; tokens that name the element itself don't count. */
