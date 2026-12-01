@@ -1,0 +1,150 @@
+[
+ {
+  "q": "tremor bar chart",
+  "group": "component",
+  "half": "tune-32",
+  "note": "brief 32 repo words & docs-code link"
+ },
+ {
+  "q": "toast svelte",
+  "group": "component",
+  "half": "held-32",
+  "note": "brief 32 repo words"
+ },
+ {
+  "q": "react three fiber canvas",
+  "group": "component",
+  "half": "tune-32",
+  "note": "brief 32 repo words"
+ },
+ {
+  "q": "shadcn vue data table",
+  "group": "component",
+  "half": "held-32",
+  "note": "brief 32 repo words"
+ },
+ {
+  "q": "mantine date picker",
+  "group": "component",
+  "half": "tune-32",
+  "note": "brief 32 framework component"
+ },
+ {
+  "q": "radix dialog",
+  "group": "component",
+  "half": "held-32",
+  "note": "brief 32 framework component"
+ },
+ {
+  "q": "21st.dev react components",
+  "group": "named",
+  "half": "tune-32",
+  "note": "brief 32 site over subdomain"
+ },
+ {
+  "q": "a gallery of real website footers",
+  "group": "descriptive",
+  "half": "held-32",
+  "note": "brief 32 gallery over examples"
+ },
+ {
+  "q": "react native button",
+  "group": "mobile",
+  "half": "tune-32"
+ },
+ {
+  "q": "expo bottom sheet",
+  "group": "mobile",
+  "half": "held-32"
+ },
+ {
+  "q": "swiftui button",
+  "group": "mobile",
+  "half": "tune-32"
+ },
+ {
+  "q": "flutter card",
+  "group": "mobile",
+  "half": "held-32"
+ },
+ {
+  "q": "mobile bottom tab bar",
+  "group": "mobile",
+  "half": "tune-32"
+ },
+ {
+  "q": "fintech mobile app inspiration",
+  "group": "mobile",
+  "half": "held-32"
+ },
+ {
+  "q": "ios onboarding flow",
+  "group": "mobile",
+  "half": "tune-32"
+ },
+ {
+  "q": "android material 3 button",
+  "group": "mobile",
+  "half": "held-32"
+ },
+ {
+  "q": "neobrutalism card",
+  "group": "style",
+  "half": "tune-32"
+ },
+ {
+  "q": "liquid glass card",
+  "group": "style",
+  "half": "held-32"
+ },
+ {
+  "q": "retro pixel button",
+  "group": "style",
+  "half": "tune-32"
+ },
+ {
+  "q": "swipeable card stack",
+  "group": "style",
+  "half": "held-32"
+ },
+ {
+  "q": "bento grid dashboard",
+  "group": "style",
+  "half": "tune-32"
+ },
+ {
+  "q": "3d tilt card",
+  "group": "style",
+  "half": "held-32"
+ },
+ {
+  "q": "mobil uygulama alt menü",
+  "group": "turkish",
+  "half": "tune-32"
+ },
+ {
+  "q": "buton animasyonu",
+  "group": "turkish",
+  "half": "held-32"
+ },
+ {
+  "q": "ödeme ekranı",
+  "group": "turkish",
+  "half": "tune-32"
+ },
+ {
+  "q": "alt çekmece",
+  "group": "turkish",
+  "half": "held-32"
+ },
+ {
+  "q": "kart bileşeni",
+  "group": "turkish",
+  "half": "tune-32"
+ },
+ {
+  "q": "ayarlar ekranı",
+  "group": "turkish",
+  "half": "held-32"
+ }
+]
