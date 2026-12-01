@@ -1126,7 +1126,14 @@ function imageSlicer() {
 function previewImage(url) {
   return cached(imageCache, IMAGE_CACHE_MAX, url, async () => {
     const conv = imageConverter();
-    const got = await fetchImage(url, { ua: UA, max: conv ? CONVERT_INPUT_MAX : PREVIEW_MAX_BYTES });
+    const got = await fetchImage(url, {
+      ua: UA,
+      max: conv ? CONVERT_INPUT_MAX : PREVIEW_MAX_BYTES,
+      urlProblem: (u) => {
+        const off = disabledHost(u);
+        return off ? `${off} is disabled (owner decision)` : null;
+      },
+    });
     return embedPreview(got, url, { converter: conv });
   });
 }
@@ -2357,6 +2364,8 @@ const inspiration = createInspiration({
   sliceImageImpl: sliceTallImage,
   getConverter: imageConverter,
   getSlicer: imageSlicer,
+  imageCache,
+  imageCacheMax: IMAGE_CACHE_MAX,
   disabledHost,
   paced,
   ua: UA,

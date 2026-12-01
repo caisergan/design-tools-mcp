@@ -407,15 +407,19 @@ export function previewEmbedProblem({ type = "", bytes = 0, cut = false } = {}, 
 
 /**
  * GET a preview image under the SSRF rules of get_content follow_url: https only, a public host name that does not resolve
- * to a private address, every redirect re-checked, PREVIEW_TIMEOUT for the whole exchange, at most `max` body bytes read
- * (0 = headers only). → { url, status, type, bytes, data, cut } or { problem }. `lookupImpl` is node:dns lookup (tests stub it).
+ * to a private address, every redirect re-checked (including optional `urlProblem(url)` policy checks), PREVIEW_TIMEOUT for
+ * the whole exchange, at most `max` body bytes read (0 = headers only). → { url, status, type, bytes, data, cut } or
+ * { problem }. `lookupImpl` is node:dns lookup (tests stub it).
  */
-export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", lookupImpl, fetchImpl = fetch, redirects = 5 } = {}) {
+export async function fetchImage(
+  url,
+  { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", lookupImpl, fetchImpl = fetch, redirects = 5, urlProblem = null } = {},
+) {
   const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
   const signal = AbortSignal.timeout(PREVIEW_TIMEOUT);
   let current = url;
   for (let hop = 0; hop <= redirects; hop++) {
-    const problem = imageUrlProblem(current);
+    const problem = imageUrlProblem(current) || (typeof urlProblem === "function" ? urlProblem(current) : null);
     if (problem) return { problem: `${problem}${hop ? ` (redirected to ${current})` : ""}` };
     const host = new URL(current).hostname;
     const addrs = await lookup(host, { all: true }).catch(() => []);
@@ -624,7 +628,7 @@ const SLICE_ATTEMPTS = [
 /**
  * Slice a tall raster image (height / width > minRatio) into evenly spaced viewport-sized JPEG tiles using ImageMagick
  * (`magick` only). Returns `{ sliced: true, width, height, slices: [{ label, data, width, height, bytes }] }` or
- * `{ sliced: false, width?, height?, reason }` without throwing.
+ * `{ sliced: false, width?, height?, reason? }` without throwing (omits `reason` when the image simply isn't tall).
  */
 export async function sliceTallImage(
   data,
@@ -649,17 +653,23 @@ export async function sliceTallImage(
     writeFileSync(input, raw);
 
     if (left() <= 0) return { sliced: false, reason: `no result within ${timeout / 1000} s` };
+    // Place -ping before input so ImageMagick reads headers only without decoding pixels,
+    // and swap dimensions manually for EXIF orientations 5–8 (LeftTop/RightTop/RightBottom/LeftBottom).
     const { stdout } = await run(
       slicer.bin,
-      [...MAGICK_LIMITS, `${fmt}:${input}[0]`, "-auto-orient", "-ping", "-format", "%w %h", "info:"],
+      ["-ping", ...MAGICK_LIMITS, `${fmt}:${input}[0]`, "-format", "%w %h %[orientation]", "info:"],
       { timeout: left() },
     );
-    const m = /(\d+)\s+(\d+)/.exec(String(stdout || ""));
-    const width = Number(m?.[1]) || 0;
-    const height = Number(m?.[2]) || 0;
+    const m = /(\d+)\s+(\d+)(?:\s+(\S+))?/.exec(String(stdout || ""));
+    let width = Number(m?.[1]) || 0;
+    let height = Number(m?.[2]) || 0;
+    const orientation = m?.[3] || "";
+    if (/^(?:LeftTop|RightTop|RightBottom|LeftBottom|[5678])$/i.test(orientation)) {
+      [width, height] = [height, width];
+    }
     if (!(width > 0 && height > 0)) return { sliced: false, reason: "magick could not read image dimensions" };
     if (width * height > CONVERT_MAX_PIXELS) return { sliced: false, width, height, reason: `${width}×${height} px is too big to slice` };
-    if (height / width <= minRatio) return { sliced: false, width, height, reason: "not tall enough" };
+    if (height / width <= minRatio) return { sliced: false, width, height };
 
     const targetW = Math.min(width, maxWidth);
     const scaledH = Math.round(height * (targetW / width));
@@ -751,18 +761,33 @@ export async function sliceTallImage(
 }
 
 /**
- * A fetchImage result → { note, image? }: embedded as it is when the rules allow, else converted when a converter is given
- * and the image is avif / heic / another raster type or over the cap, else the url and why. `convert` is a seam.
+ * A fetchImage result → { note, image? }: sniffs magic bytes so mismatched Content-Type headers never emit wrong MIME types
+ * or spoofed non-image bytes; embeds png/jpeg/gif/webp as-is when within `max`, else converts when a converter is given and
+ * the bytes are a supported raster image, else returns the url and why. `convert` is a seam.
  */
 export async function embedPreview(got, url, { converter = null, convert = convertImage, max = PREVIEW_MAX_BYTES } = {}) {
   if (got.problem) return { note: `preview not embedded: ${got.problem} — open ${url}` };
   if (got.status !== 200) return { note: `preview not embedded: ${url} -> HTTP ${got.status}` };
-  const why = previewEmbedProblem(got, max);
-  if (!why && got.data) return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
+  const hasBytes = Boolean(got.data && got.data.length > 0);
+  const sniffed = hasBytes ? sniffImageType(got.data) : null;
+  if (hasBytes && !sniffed) {
+    const headerWhy = previewEmbedProblem(got, max);
+    const reason = headerWhy && !/over the .* cap/.test(headerWhy) ? headerWhy : "body bytes are not a valid raster image";
+    return { note: `preview not embedded: ${reason} — open ${url}` };
+  }
+  const effectiveType = sniffed || got.type;
+  const effectiveBytes = Math.max(Number(got.bytes) || 0, got.data?.length || 0);
+  const why = previewEmbedProblem({ ...got, type: effectiveType, bytes: effectiveBytes }, max);
+  if (!why && hasBytes && sniffed) {
+    return {
+      note: `preview image attached (${sniffed}, ${Math.ceil(got.data.length / 1000)} kB)`,
+      image: { data: got.data.toString("base64"), mimeType: sniffed },
+    };
+  }
   // a converter takes what fetchImage read whole (≤ CONVERT_INPUT_MAX) and what its bytes show to be a raster image
-  if (converter && got.data && !got.cut && sniffImageType(got.data)) {
+  if (converter && hasBytes && !got.cut && sniffed) {
     const c = await convert(got.data, { converter, max });
-    const was = `${String(got.type || "?").split(";")[0]}, ${Math.ceil(got.data.length / 1000)} kB`;
+    const was = `${sniffed}, ${Math.ceil(got.data.length / 1000)} kB`;
     if (c.data)
       return {
         note: `preview image attached (image/jpeg, ${Math.ceil(c.data.length / 1000)} kB${c.width ? `, ${c.width} px wide` : ""}; converted from ${was} with ${converter.name})`,

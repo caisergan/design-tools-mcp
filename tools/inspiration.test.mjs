@@ -4,6 +4,7 @@
 // generic detail extraction, image-fill fallback, skip_cover, slice_tall, TTL caches, and SSRF guard.
 import { test, expect } from "bun:test";
 import { buildIndex, createSearch } from "./search.mjs";
+import { fetchImage } from "./lib.mjs";
 import {
   INSPIRATION_SOURCES,
   INSPIRATION_KINDS,
@@ -355,6 +356,10 @@ test("constants and isNoiseImageUrl filter generated OG cards, logos, avatars, a
     "https://cdn.example.com/images/gridCard-2.webp",
     "https://imagedelivery.net/abc/id1/width=340,height=510",
     "https://example.com/icons/arrow.svg",
+    "https://assets.awwwards.com/awards/element/2025/02/hero-demo.mp4",
+    "https://assets.awwwards.com/awards/element/2025/02/hero-demo.webm?v=2",
+    "https://cdn.example.com/video/intro.mov",
+    "https://cdn.example.com/audio/click.mp3",
   ]) {
     expect(isNoiseImageUrl(noisy)).toBe(true);
   }
@@ -444,6 +449,70 @@ test("parseAwwwardsSearch & parseAwwwardsDetail decode data-model, prefer 2x/ful
   expect(detail.images.some((i) => /avatar|default|thumb_user/i.test(i.url))).toBe(false);
 });
 
+test("parseAwwwardsSearch handles live Stimulus data-collectable-model-value and parseAwwwardsDetail extracts video posters without .mp4 or duplicates", () => {
+  // Real Stimulus markup on live Awwwards search pages
+  const liveAwwwardsSearchHtml = `<!doctype html><html><body>
+  <ul class="grid-cards">
+    <li class="col-3 js-collectable" data-controller="collectable" data-collectable-model-value="{&quot;id&quot;:42,&quot;title&quot;:&quot;Vexel SaaS&quot;,&quot;slug&quot;:&quot;vexel-saas&quot;,&quot;tags&quot;:[&quot;Fintech&quot;,&quot;SaaS&quot;],&quot;users&quot;:[{&quot;username&quot;:&quot;vexelstudio&quot;}]}">
+      <figure>
+        <a href="/sites/vexel-saas">
+          <img data-srcset="https://assets.awwwards.com/awards/media/cache/thumb_440_330/submissions/2025/02/vexel.jpg 1x, https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/vexel.jpg 2x" />
+        </a>
+      </figure>
+    </li>
+    <li class="col-3 js-collectable" data-model="{&quot;id&quot;:43,&quot;title&quot;:&quot;Legacy Card&quot;,&quot;slug&quot;:&quot;legacy-card&quot;}">
+      <a href="/sites/legacy-card">
+        <img data-src="https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/legacy.jpg" />
+      </a>
+    </li>
+  </ul>
+  </body></html>`;
+
+  const searchHits = parseAwwwardsSearch(liveAwwwardsSearchHtml);
+  expect(searchHits).toHaveLength(2);
+  expect(searchHits[0]).toMatchObject({
+    ref: "awwwards:vexel-saas",
+    title: "Vexel SaaS",
+    author: "vexelstudio",
+    tags: ["Fintech", "SaaS"],
+    imageUrl: "https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/vexel.jpg",
+  });
+  expect(searchHits[1]).toMatchObject({
+    ref: "awwwards:legacy-card",
+    title: "Legacy Card",
+  });
+
+  // Real live Awwwards detail page markup (vexel-saas style): video data-poster _static.jpeg + .mp4 source + duplicate cover + avatar
+  const liveAwwwardsDetailHtml = `<!doctype html><html><head>
+    <title>Vexel SaaS - Awwwards</title>
+    <meta property="og:image" content="https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/67b12345abcde.jpg" />
+  </head><body>
+    <h1>Vexel SaaS</h1>
+    <img src="https://assets.awwwards.com/awards/avatar/77/author.jpg" alt="Avatar" />
+    <img src="https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/67b12345abcde.jpg" alt="Cover thumb" />
+    <picture>
+      <source data-srcset="https://assets.awwwards.com/awards/media/cache/optimize/submissions/2025/02/67b12345abcde.png.webp" type="image/webp" />
+      <img src="https://assets.awwwards.com/awards/submissions/2025/02/67b12345abcde.png" alt="Full cover" />
+    </picture>
+    <video data-poster="https://assets.awwwards.com/awards/element/2025/02/hero_static.jpeg" aria-label="Hero interaction">
+      <source data-src="https://assets.awwwards.com/awards/element/2025/02/hero.mp4" type="video/mp4" />
+    </video>
+    <video poster="https://assets.awwwards.com/awards/element/2025/02/pricing_static.jpeg">
+      <source src="https://assets.awwwards.com/awards/element/2025/02/pricing.webm" type="video/webm" />
+    </video>
+  </body></html>`;
+
+  const detail = parseAwwwardsDetail(liveAwwwardsDetailHtml, "https://www.awwwards.com/sites/vexel-saas");
+  expect(detail.images.map((i) => i.url)).toEqual([
+    "https://assets.awwwards.com/awards/submissions/2025/02/67b12345abcde.png",
+    "https://assets.awwwards.com/awards/element/2025/02/hero_static.jpeg",
+    "https://assets.awwwards.com/awards/element/2025/02/pricing_static.jpeg",
+  ]);
+  expect(detail.images.some((i) => /\.(?:mp4|webm|mov)/i.test(i.url))).toBe(false);
+  expect(detail.images.some((i) => /avatar|default/i.test(i.url))).toBe(false);
+  expect(detail.images.filter((i) => i.kind === "submission")).toHaveLength(1);
+});
+
 // ---------------------------------------------------------------- 4. One Page Love parsers
 
 test("parseOnePageLoveSearch & parseOnePageLoveDetail extract cards, desktop full-page, and mobile screenshots", () => {
@@ -513,6 +582,56 @@ test("matchLapaCategory, parseLapaCategory, and parseLapaDetail match aliases, p
   ]);
   // Related post thumbnail excluded
   expect(detail.images.some((i) => i.url.includes("other-site"))).toBe(false);
+});
+
+test("parseLapaCategory handles CollectionPage.mainEntity nested ItemList and numbered *-thumb1.jpg filenames", () => {
+  const liveLapaCategoryHtml = `<!doctype html><html><head>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Fintech Landing Pages",
+    "mainEntity": {
+      "@type": "ItemList",
+      "numberOfItems": 3,
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "url": "https://www.lapa.ninja/post/operate/", "name": "Operate" },
+        { "@type": "ListItem", "position": 2, "item": { "url": "https://www.lapa.ninja/post/ledger-flow/", "name": "Ledger Flow" } },
+        { "@type": "ListItem", "position": 3, "url": "https://www.lapa.ninja/post/stack-health/", "name": "Stack Health" }
+      ]
+    }
+  }
+  </script>
+  </head><body>
+    <img src="https://cdn.lapa.ninja/assets/images/1x/operate-thumb1.jpg"
+         srcset="https://cdn.lapa.ninja/assets/images/1x/operate-thumb1.jpg 1x, https://cdn.lapa.ninja/assets/images/2x/operate-thumb1.jpg 2x" />
+    <img src="https://cdn.lapa.ninja/assets/images/1x/ledger-flow-thumb2.png" />
+    <div class="group">
+      <div class="relative">
+        <img src="https://cdn.lapa.ninja/assets/images/1x/mystack-thumb.png"
+             srcSet="https://cdn.lapa.ninja/assets/images/1x/mystack-thumb.png 1x, https://cdn.lapa.ninja/assets/images/2x/mystack-thumb.png 2x" />
+        <a href="/post/stack-health/"></a>
+      </div>
+    </div>
+  </body></html>`;
+
+  const hits = parseLapaCategory(liveLapaCategoryHtml, "fintech");
+  expect(hits).toHaveLength(3);
+  expect(hits[0]).toMatchObject({
+    ref: "lapa:operate",
+    title: "Operate",
+    imageUrl: "https://cdn.lapa.ninja/assets/images/2x/operate-thumb1.jpg",
+  });
+  expect(hits[1]).toMatchObject({
+    ref: "lapa:ledger-flow",
+    title: "Ledger Flow",
+    imageUrl: "https://cdn.lapa.ninja/assets/images/1x/ledger-flow-thumb2.png",
+  });
+  expect(hits[2]).toMatchObject({
+    ref: "lapa:stack-health",
+    title: "Stack Health",
+    imageUrl: "https://cdn.lapa.ninja/assets/images/2x/mystack-thumb.png",
+  });
 });
 
 // ---------------------------------------------------------------- 6. Figma parser, WAF cooldown & cached inspect
@@ -1162,4 +1281,215 @@ test("inspectInspiration auto-detects URLs, handles catalog fallback on HTTP 500
   currentS = createSearch(entries2, buildIndex(entries2, items2));
   const afterReload = await engine.searchInspiration({ query: "acme", sources: ["catalog"], limit: 2, include_images: false });
   expect(afterReload.data.items.map((i) => i.ref)).toEqual(["catalog:fresh-gallery/new-shot"]);
+});
+
+// ---------------------------------------------------------------- 18. QA regression coverage: redirect policy, slicing notes, imageCache, catalog cap & fetch max
+
+test("image fetches refuse redirects to disabledHost or paywalled hosts, and direct paywalled image URLs are skipped", async () => {
+  const asked = [];
+  const rawImgFetch = async (url) => {
+    asked.push(url);
+    if (url === "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/redir-disabled.png") {
+      return new Response(null, { status: 302, headers: { location: "https://land-book.com/images/secret.png" } });
+    }
+    if (url === "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/uploads/redir-paywall.png") {
+      return new Response(null, { status: 302, headers: { location: "https://mobbin.com/cdn/screen.png" } });
+    }
+    return new Response(FAKE_JPEG("ok"), { status: 200, headers: { "content-type": "image/jpeg" } });
+  };
+  const publicDns = async () => [{ address: "93.184.216.34", family: 4 }];
+
+  const searchHtml = `<!doctype html><html><body><script>
+  window.__remixContext = ${JSON.stringify({
+    state: {
+      loaderData: {
+        "routes/search": {
+          results: [
+            { id: "r1", title: "Redirect to disabled", imageUrl: "https://layers-r2.com/uploads/redir-disabled.png" },
+            { id: "r2", title: "Redirect to paywall", imageUrl: "https://layers-r2.com/uploads/redir-paywall.png" },
+            { id: "r3", title: "Direct paywall img", imageUrl: "https://cdn.mobbin.com/direct.png" },
+            { id: "r4", title: "Clean shot", imageUrl: "https://layers-r2.com/uploads/clean.png" },
+          ],
+        },
+      },
+    },
+  })};
+  </script></body></html>`;
+
+  const detailHtml = `<!doctype html><html><body><script>
+  window.__remixContext = ${JSON.stringify({
+    state: {
+      loaderData: {
+        "routes/layers/$layerId": {
+          layer: {
+            id: "r1",
+            title: "Redirect Detail",
+            media: [
+              { type: "IMAGE", position: 0, url: "https://layers-r2.com/uploads/redir-disabled.png", width: 1200, height: 900 },
+              { type: "IMAGE", position: 1, url: "https://layers-r2.com/uploads/redir-paywall.png", width: 1200, height: 900 },
+              { type: "IMAGE", position: 2, url: "https://mobbin.com/direct.png", width: 1200, height: 900 },
+            ],
+          },
+        },
+      },
+    },
+  })};
+  </script></body></html>`;
+
+  const { fetchImpl } = makeFetchStub({
+    "https://layers.to/search?q=fintech": { status: 200, body: searchHtml },
+    "https://layers.to/layers/r1": { status: 200, body: detailHtml },
+  });
+
+  const engine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: (url, opts) => fetchImage(url, { ...opts, fetchImpl: rawImgFetch, lookupImpl: publicDns }),
+    disabledHost: (u) => (u.includes("land-book.com") ? "land-book.com" : null),
+  });
+
+  const searchRes = await engine.searchInspiration({ query: "fintech", sources: ["layers"], limit: 2, include_images: true });
+  expect(searchRes.data.items.map((i) => i.ref)).toEqual(["layers:r4"]);
+  expect(searchRes.data.skipped_images).toBe(3);
+  expect(asked.some((u) => u.includes("land-book.com") || u.includes("mobbin.com"))).toBe(false);
+
+  const inspRes = await engine.inspectInspiration({ ref: "layers:r1", max_images: 3 });
+  expect(inspRes.images).toHaveLength(0);
+  expect(inspRes.data.notes.join(" ")).toMatch(/land-book\.com is disabled/);
+  expect(inspRes.data.notes.join(" ")).toMatch(/mobbin\.com is paywalled/);
+  expect(inspRes.data.notes.join(" ")).toMatch(/image URL not allowed/);
+  expect(asked.some((u) => u.includes("land-book.com") || u.includes("mobbin.com"))).toBe(false);
+});
+
+test("inspectInspiration omits false slicing warning on non-tall pages and avoids contradictory note when fallback embed fails", async () => {
+  const { fetchImpl } = makeFetchStub({
+    "https://www.lapa.ninja/post/ramp-finance/": { status: 200, body: LAPA_DETAIL_HTML },
+  });
+
+  // Case 1: Normal non-tall image (slicer returns { sliced: false, width, height } with no reason) -> zero slicing warning!
+  const imgStub1 = makeImageStub();
+  const engineNormal = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub1.fetchImageImpl,
+    embedPreviewImpl: imgStub1.embedPreviewImpl,
+    sliceImageImpl: async () => ({ sliced: false, width: 1200, height: 1800 }),
+    getSlicer: () => ({ name: "magick", bin: "/opt/homebrew/bin/magick" }),
+  });
+  const normalRes = await engineNormal.inspectInspiration({ ref: "lapa:ramp-finance", max_images: 2, slice_tall: true });
+  expect(normalRes.images.length).toBeGreaterThanOrEqual(1);
+  expect(normalRes.data.notes.join(" ")).not.toMatch(/slicing unavailable/i);
+
+  // Case 2: Slicer fails with reason AND fallback embed fails -> note MUST NOT claim "embedded single scaled image"
+  const imgStub2 = makeImageStub();
+  const engineFail = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub2.fetchImageImpl,
+    embedPreviewImpl: async (_got, url) => ({ note: `preview not embedded: over cap — open ${url}` }),
+    sliceImageImpl: async () => ({ sliced: false, reason: "no magick binary" }),
+    getSlicer: () => null,
+  });
+  const failRes = await engineFail.inspectInspiration({ ref: "lapa:ramp-finance", max_images: 2, slice_tall: true });
+  expect(failRes.images).toHaveLength(0);
+  const notesText = failRes.data.notes.join(" ");
+  expect(notesText).toMatch(/Tall-page slicing unavailable \(no magick binary\)\./);
+  expect(notesText).not.toMatch(/embedded single scaled image/i);
+});
+
+test("createInspiration shares bounded LRU imageCache across calls without re-invoking fetchImageImpl", async () => {
+  const { fetchImpl } = makeFetchStub({
+    "https://www.awwwards.com/websites/?text=fintech": { status: 200, body: AWWWARDS_SEARCH_HTML },
+    "https://www.awwwards.com/sites/linear-co": {
+      status: 200,
+      body: `<html><head><title>Linear &amp; Co - Awwwards</title></head><body><img src="https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2025/02/linear.jpg" /></body></html>`,
+    },
+  });
+  const imgStub = makeImageStub();
+  const sharedCache = new Map([["non-embed-key", Promise.resolve({ note: "keep me" })]]);
+
+  const engine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: imgStub.fetchImageImpl,
+    embedPreviewImpl: imgStub.embedPreviewImpl,
+    imageCache: sharedCache,
+    imageCacheMax: 4,
+  });
+
+  // 1) searchInspiration fetches and caches the image under embed:180000:<url>
+  const r1 = await engine.searchInspiration({ query: "fintech", sources: ["awwwards"], limit: 1, include_images: true });
+  expect(r1.images).toHaveLength(1);
+  expect(imgStub.calls).toHaveLength(1);
+
+  // 2) inspectInspiration for the same non-sliced image URL hits imageCache -> 0 additional fetchImageImpl calls!
+  const r2 = await engine.inspectInspiration({ ref: "awwwards:linear-co", max_images: 1 });
+  expect(r2.images).toHaveLength(1);
+  expect(imgStub.calls).toHaveLength(1);
+
+  // 3) clearCaches() clears embed:* entries while preserving unrelated keys (e.g. get_resource previews)
+  engine.clearCaches();
+  expect(sharedCache.has("non-embed-key")).toBe(true);
+  await engine.inspectInspiration({ ref: "awwwards:linear-co", max_images: 1 });
+  expect(imgStub.calls).toHaveLength(2);
+});
+
+test("searchCatalog caps ranked scan and fetchImageImpl uses MULTI_IMAGE_MAX_BYTES when no converter or slicer is active", async () => {
+  // 1) searchCatalog stops early rather than reading image/description across thousands of ranked items
+  let imageCalls = 0;
+  let descCalls = 0;
+  const fakeRanked = Array.from({ length: 2000 }, (_, i) => ({ d: i, score: 2000 - i }));
+  const fakeItems = Array.from({ length: 2000 }, (_, i) => ({
+    id: `gallery-${i % 40}/item-${i}`,
+    parent: `gallery-${i % 40}`,
+    name: `Fintech Item ${i}`,
+    preview: true,
+    url: `https://gallery-${i % 40}.example.com/item-${i}`,
+    image: `https://cdn.example.com/shot-${i}.jpg`,
+  }));
+  const fakeSearch = {
+    rank: () => ({ ranked: fakeRanked }),
+    isItem: () => true,
+    itemOf: (d) => fakeItems[d],
+    entryOf: (d) => ({ id: fakeItems[d].parent, name: fakeItems[d].parent, domain: `${fakeItems[d].parent}.example.com` }),
+    image: (item) => {
+      imageCalls++;
+      return item.image;
+    },
+    description: () => {
+      descCalls++;
+      return "Fintech layout";
+    },
+  };
+
+  const catEngine = createInspiration({ getSearch: () => fakeSearch });
+  const catRes = await catEngine.searchInspiration({ query: "fintech", sources: ["catalog"], limit: 4, include_images: false });
+  expect(catRes.data.items).toHaveLength(4);
+  expect(imageCalls).toBeLessThanOrEqual(60);
+  expect(descCalls).toBeLessThanOrEqual(60);
+
+  // 2) fetchImageImpl receives max=180_000 when converter=null (and 6_000_000 when converter is present)
+  const { fetchImpl } = makeFetchStub({
+    "https://www.awwwards.com/websites/?text=fintech": { status: 200, body: AWWWARDS_SEARCH_HTML },
+    "https://www.awwwards.com/sites/linear-co": { status: 200, body: AWWWARDS_DETAIL_HTML },
+  });
+  const noConvStub = makeImageStub();
+  const noConvEngine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: noConvStub.fetchImageImpl,
+    embedPreviewImpl: noConvStub.embedPreviewImpl,
+    converter: null,
+    slicer: null,
+  });
+  await noConvEngine.searchInspiration({ query: "fintech", sources: ["awwwards"], limit: 1, include_images: true });
+  expect(noConvStub.calls[0].opts.max).toBe(180_000);
+
+  await noConvEngine.inspectInspiration({ ref: "awwwards:linear-co", max_images: 1 });
+  expect(noConvStub.calls[1].opts.max).toBe(180_000);
+
+  const withConvStub = makeImageStub();
+  const withConvEngine = createInspiration({
+    fetchImpl,
+    fetchImageImpl: withConvStub.fetchImageImpl,
+    embedPreviewImpl: withConvStub.embedPreviewImpl,
+    converter: { name: "sips", bin: "/usr/bin/sips" },
+  });
+  await withConvEngine.searchInspiration({ query: "fintech", sources: ["awwwards"], limit: 1, include_images: true });
+  expect(withConvStub.calls[0].opts.max).toBe(6_000_000);
 });

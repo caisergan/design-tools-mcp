@@ -479,12 +479,13 @@ const NOISE_FILENAME =
   /(?:^|\/)(?:favicon|apple-touch-icon|thumb_user|user[_-]?avatar|profile[_-]?pic|gravatar|brand[_-]?logo|site[_-]?logo|wordmark|spinner|loader|placeholder|spacer|pixel|1x1)(?:[._/-]|$)/i;
 const NOISE_EXACT_ASSET_NAME =
   /(?:^|\/)(?:logo|icon|avatar)(?:[_-][a-z0-9-]+)?\.(?:png|jpe?g|webp|gif|svg|ico)$/i;
+const NON_IMAGE_MEDIA_EXT = /\.(?:mp4|webm|mov|m4v|avi|mkv|ogv|mp3|wav)(?:$|[?#])/i;
 const NOISE_HOST_RE = /^(?:logo\.|logos\.|icons?\.|favicon\.|avatars?\.)/i;
 const NOISE_EXPLICIT_HOSTS = new Set(["logo.parsew.com", "logo.clearbit.com", "og-image.vercel.app", "og-image.vercel.sh"]);
 
 /**
- * Filter generated text OG cards, favicons, avatars, logos, icons, and tiny related-site grid
- * thumbnails so only real UI/web design imagery is returned.
+ * Filter generated text OG cards, favicons, avatars, logos, icons, non-image video/audio URLs,
+ * and tiny related-site grid thumbnails so only real UI/web design imagery is returned.
  */
 export function isNoiseImageUrl(url) {
   if (!url || typeof url !== "string") return true;
@@ -508,8 +509,9 @@ export function isNoiseImageUrl(url) {
   if (/\/opengraph-image(?:\.[a-z]+)?(?:\?|$|\/)/i.test(pathAndQuery) && /(?:^|[?&])(?:title|heading|text)=/i.test(u.search)) return true;
   if (/\/api\/og(?:\?|$|\/)/i.test(pathAndQuery)) return true;
 
-  // Non-raster icons/favicons
+  // Non-raster icons/favicons and video/audio media files
   if (/\.(?:ico|svg)(?:$|\?)/i.test(path)) return true;
+  if (NON_IMAGE_MEDIA_EXT.test(path) || NON_IMAGE_MEDIA_EXT.test(pathAndQuery)) return true;
 
   // Awwwards user avatars / defaults and generic avatars/logos/icons/gridCard thumbs
   if (/\/avatar\//i.test(path) || /\/default\//i.test(path)) return true;
@@ -732,8 +734,16 @@ export function parseLayersDetail(html) {
 // ---------------------------------------------------------------- Awwwards
 
 function awwwardsAssetKey(url) {
-  const m = /assets\.awwwards\.com\/awards\/(?:media\/cache\/[^/]+\/)?(.+?)(?:\?|$)/i.exec(url);
-  return m ? m[1].toLowerCase() : canonicalUrlKey(url);
+  const noQuery = String(url || "").split(/[?#]/)[0];
+  const m = /assets\.awwwards\.com\/awards\/(?:media\/cache\/[^/]+\/)?(?:awards\/)?((?:submissions|element)\/.+)$/i.exec(noQuery);
+  if (m) {
+    return m[1].toLowerCase().replace(/(?:\.(?:png|jpe?g|webp|gif|avif))+$/i, "");
+  }
+  const m2 = /assets\.awwwards\.com\/awards\/(?:media\/cache\/[^/]+\/)?(.+)$/i.exec(noQuery);
+  if (m2) {
+    return m2[1].toLowerCase().replace(/(?:\.(?:png|jpe?g|webp|gif|avif))+$/i, "");
+  }
+  return canonicalUrlKey(url);
 }
 
 function awwwardsResolutionRank(url) {
@@ -747,14 +757,14 @@ function awwwardsResolutionRank(url) {
 
 function isValidAwwwardsImage(url) {
   if (!url || !/assets\.awwwards\.com\//i.test(url)) return false;
+  if (NON_IMAGE_MEDIA_EXT.test(url)) return false;
   if (/\/avatar\//i.test(url) || /\/default\//i.test(url) || /thumb_user/i.test(url)) return false;
   return !isNoiseImageUrl(url);
 }
 
 function pickBestAwwwardsImage(fragment) {
   const candidates = [];
-  for (const tagMatch of fragment.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
-    const attrs = parseTagAttrs(tagMatch[0]);
+  const considerImgTag = (attrs) => {
     for (const key of ["data-srcset", "srcset"]) {
       if (!attrs[key]) continue;
       for (const entry of parseSrcset(attrs[key], "https://www.awwwards.com/")) {
@@ -762,6 +772,23 @@ function pickBestAwwwardsImage(fragment) {
       }
     }
     for (const key of ["data-src", "src"]) {
+      const u = resolveHttpUrl(attrs[key], "https://www.awwwards.com/");
+      if (isValidAwwwardsImage(u)) candidates.push({ url: u, rank: awwwardsResolutionRank(u) });
+    }
+  };
+  for (const tagMatch of fragment.matchAll(/<img\b[^>]*>/gi)) {
+    considerImgTag(parseTagAttrs(tagMatch[0]));
+  }
+  for (const pic of extractMatchedBlocks(fragment, /<(picture)\b[^>]*>/gi)) {
+    for (const srcMatch of pic.matchAll(/<source\b[^>]*>/gi)) {
+      const attrs = parseTagAttrs(srcMatch[0]);
+      if (/^(?:video|audio)\//i.test(attrs.type || "")) continue;
+      considerImgTag(attrs);
+    }
+  }
+  for (const vidMatch of fragment.matchAll(/<video\b[^>]*>/gi)) {
+    const attrs = parseTagAttrs(vidMatch[0]);
+    for (const key of ["data-poster", "poster"]) {
       const u = resolveHttpUrl(attrs[key], "https://www.awwwards.com/");
       if (isValidAwwwardsImage(u)) candidates.push({ url: u, rank: awwwardsResolutionRank(u) });
     }
@@ -776,21 +803,26 @@ export function parseAwwwardsSearch(html) {
   const out = [];
   const seen = new Set();
 
-  // Match elements carrying `data-model=`; if those are small inner controls (e.g. a button
-  // without an image or site link), fall back to enclosing <li> cards containing `data-model=`.
-  const directBlocks = extractMatchedBlocks(s, /<([a-z0-9]+)\b[^>]*\bdata-model\s*=\s*(?:"[^"]*"|'[^']*')[^>]*>/gi);
-  const hasRichDirect = directBlocks.some((b) => /\/sites\/|<img\b/i.test(b));
+  // Match elements carrying Stimulus `data-collectable-model-value=` or legacy `data-model=`;
+  // if those are small inner controls (e.g. a button without an image or site link), fall back
+  // to enclosing <li> cards containing the model attribute.
+  const directBlocks = extractMatchedBlocks(
+    s,
+    /<([a-z0-9]+)\b[^>]*\bdata-(?:collectable-)?model(?:-value)?\s*=\s*(?:"[^"]*"|'[^']*')[^>]*>/gi,
+  );
+  const hasRichDirect = directBlocks.some((b) => /\/sites\/|<img\b|<video\b/i.test(b));
   const blocks = hasRichDirect
     ? directBlocks
-    : extractMatchedBlocks(s, /<(li)\b[^>]*>/gi).filter((b) => /\bdata-model\s*=/i.test(b));
+    : extractMatchedBlocks(s, /<(li)\b[^>]*>/gi).filter((b) => /\bdata-(?:collectable-)?model(?:-value)?\s*=/i.test(b));
 
   for (const block of blocks) {
-    const modelTag = /<[^>]*\bdata-model\s*=\s*(?:"[^"]*"|'[^']*')[^>]*>/i.exec(block)?.[0] || "";
+    const modelTag = /<[^>]*\bdata-(?:collectable-)?model(?:-value)?\s*=\s*(?:"[^"]*"|'[^']*')[^>]*>/i.exec(block)?.[0] || "";
     const attrs = parseTagAttrs(modelTag);
+    const rawModel = attrs["data-collectable-model-value"] || attrs["data-model"] || null;
     let model = null;
-    if (attrs["data-model"]) {
+    if (rawModel) {
       try {
-        model = JSON.parse(attrs["data-model"]);
+        model = JSON.parse(rawModel);
       } catch {
         model = null;
       }
@@ -830,6 +862,8 @@ export function parseAwwwardsSearch(html) {
     const author =
       model?.user?.username ||
       model?.user?.name ||
+      model?.users?.[0]?.username ||
+      model?.users?.[0]?.name ||
       model?.author?.name ||
       model?.creators?.[0]?.name ||
       null;
@@ -896,13 +930,14 @@ export function parseAwwwardsDetail(html, url = "https://www.awwwards.com/") {
     if (name && name.length <= 80) author = name;
   }
 
-  // Collect cover (`awards/submissions/`) and detail (`awards/element/`) images; strictly exclude /avatar/, /default/, thumb_user
+  // Collect cover (`awards/submissions/`) and detail (`awards/element/`) raster images;
+  // strictly exclude /avatar/, /default/, thumb_user, and video/audio URLs.
   const byAsset = new Map(); // assetKey -> { url, kind, rank, alt }
   const consider = (rawUrl, alt = "") => {
     const u = resolveHttpUrl(rawUrl, url);
     if (!isValidAwwwardsImage(u)) return;
-    const isSubmission = /\/awards\/(?:media\/cache\/[^/]+\/)?submissions\//i.test(u);
-    const isElement = /\/awards\/(?:media\/cache\/[^/]+\/)?element\//i.test(u);
+    const isSubmission = /\/awards\/(?:media\/cache\/[^/]+\/)?(?:awards\/)?submissions\//i.test(u);
+    const isElement = /\/awards\/(?:media\/cache\/[^/]+\/)?(?:awards\/)?element\//i.test(u);
     if (!isSubmission && !isElement) return;
     const kind = isElement ? "element" : "submission";
     const key = awwwardsAssetKey(u);
@@ -910,17 +945,36 @@ export function parseAwwwardsDetail(html, url = "https://www.awwwards.com/") {
     const prev = byAsset.get(key);
     if (!prev || rank > prev.rank) {
       byAsset.set(key, { url: u, kind, rank, alt: (alt || prev?.alt || "").trim() });
+    } else if (!prev.alt && alt.trim()) {
+      prev.alt = alt.trim();
     }
   };
 
-  for (const tagMatch of s.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
-    const attrs = parseTagAttrs(tagMatch[0]);
-    const alt = attrs.alt || "";
+  const considerImageAttrs = (attrs) => {
+    const alt = attrs.alt || attrs["aria-label"] || attrs.title || "";
     for (const k of ["data-srcset", "srcset"]) {
       if (!attrs[k]) continue;
       for (const entry of parseSrcset(attrs[k], url)) consider(entry.url, alt);
     }
     for (const k of ["data-src", "src"]) {
+      if (attrs[k]) consider(attrs[k], alt);
+    }
+  };
+
+  for (const tagMatch of s.matchAll(/<img\b[^>]*>/gi)) {
+    considerImageAttrs(parseTagAttrs(tagMatch[0]));
+  }
+  for (const pic of extractMatchedBlocks(s, /<(picture)\b[^>]*>/gi)) {
+    for (const srcMatch of pic.matchAll(/<source\b[^>]*>/gi)) {
+      const attrs = parseTagAttrs(srcMatch[0]);
+      if (/^(?:video|audio)\//i.test(attrs.type || "")) continue;
+      considerImageAttrs(attrs);
+    }
+  }
+  for (const vidMatch of s.matchAll(/<video\b[^>]*>/gi)) {
+    const attrs = parseTagAttrs(vidMatch[0]);
+    const alt = attrs["aria-label"] || attrs.title || "";
+    for (const k of ["data-poster", "poster"]) {
       if (attrs[k]) consider(attrs[k], alt);
     }
   }
@@ -1284,10 +1338,12 @@ function extractJsonLdScripts(html) {
 
 function findItemListElements(jsonLdNodes) {
   const items = [];
-  const visit = (node) => {
-    if (!node || typeof node !== "object") return;
+  const visited = new Set();
+  const visit = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || depth > 12 || visited.has(node)) return;
+    visited.add(node);
     if (Array.isArray(node)) {
-      for (const x of node) visit(x);
+      for (const x of node) visit(x, depth + 1);
       return;
     }
     const type = node["@type"];
@@ -1300,9 +1356,12 @@ function findItemListElements(jsonLdNodes) {
         if (url) items.push({ url: String(url), name: name ? String(name) : null });
       }
     }
-    if (Array.isArray(node["@graph"])) visit(node["@graph"]);
+    if (node["@graph"]) visit(node["@graph"], depth + 1);
+    if (node.mainEntity) visit(node.mainEntity, depth + 1);
+    if (node.hasPart) visit(node.hasPart, depth + 1);
+    if (node.mainEntityOfPage) visit(node.mainEntityOfPage, depth + 1);
   };
-  visit(jsonLdNodes);
+  visit(jsonLdNodes, 0);
   return items;
 }
 
@@ -1314,22 +1373,44 @@ export function parseLapaCategory(html, category = "") {
   if (!listItems.length) return [];
 
   // Index every cdn.lapa.ninja/assets/images/... URL found in the HTML by normalized slug
-  // Priority: 2x-thumb (40) > 1x-thumb (30) > 2x-full (20) > 1x-full (10)
+  // Priority: 2x-thumb (30+) > 1x-thumb (25+) > 2x-full (10) > 1x-full (5)
   const imageBySlug = new Map();
-  const considerImg = (url) => {
+  const lapaImgScore = (url) => {
     const m = /^https:\/\/cdn\.lapa\.ninja\/assets\/images\/(2x|1x)\/([^/"'?#]+?)\.(png|jpe?g|webp)$/i.exec(url);
-    if (!m) return;
+    if (!m) return null;
     const scale = m[1].toLowerCase();
     const base = m[2].toLowerCase();
-    const isThumb = base.endsWith("-thumb");
-    const slugKey = isThumb ? base.slice(0, -"-thumb".length) : base;
-    const rank = (isThumb ? 20 : 0) + (scale === "2x" ? 10 : 5);
-    const prev = imageBySlug.get(slugKey);
-    if (!prev || rank > prev.rank) imageBySlug.set(slugKey, { url, rank });
+    const thumbMatch = /-thumb(\d*)$/i.exec(base);
+    const isThumb = Boolean(thumbMatch);
+    const slugKey = isThumb ? base.slice(0, -thumbMatch[0].length) : base;
+    const thumbTie = isThumb ? (thumbMatch[1] === "" ? 2 : thumbMatch[1] === "1" ? 1 : 0) : 0;
+    const rank = (isThumb ? 20 + thumbTie : 0) + (scale === "2x" ? 10 : 5);
+    return { slugKey, rank };
+  };
+  const considerImg = (url) => {
+    const info = lapaImgScore(url);
+    if (!info) return;
+    const prev = imageBySlug.get(info.slugKey);
+    if (!prev || info.rank > prev.rank) imageBySlug.set(info.slugKey, { url, rank: info.rank });
   };
 
   for (const m of s.matchAll(/https:\/\/cdn\.lapa\.ninja\/assets\/images\/(?:2x|1x)\/[^\s"'<>]+/gi)) {
     considerImg(m[0]);
+  }
+
+  // Also index card containers (e.g. `<div class="group">...<img ...><a href="/post/<slug>/">`)
+  // so posts whose CDN image filename differs from the post slug still pair with their exact 2x thumbnail.
+  const cardImageBySlug = new Map();
+  for (const card of extractMatchedBlocks(s, /<(div|article|li)\b[^>]*class\s*=\s*["'][^"']*\bgroup\b[^"']*["'][^>]*>/gi)) {
+    const postMatch = /href\s*=\s*["'](?:https?:\/\/(?:www\.)?lapa\.ninja)?\/post\/([^/"'?#]+)\/?["']/i.exec(card);
+    if (!postMatch) continue;
+    const cardSlug = postMatch[1].toLowerCase();
+    for (const im of card.matchAll(/https:\/\/cdn\.lapa\.ninja\/assets\/images\/(?:2x|1x)\/[^\s"'<>]+/gi)) {
+      const info = lapaImgScore(im[0]);
+      if (!info) continue;
+      const prev = cardImageBySlug.get(cardSlug);
+      if (!prev || info.rank > prev.rank) cardImageBySlug.set(cardSlug, { url: im[0], rank: info.rank });
+    }
   }
 
   const out = [];
@@ -1342,7 +1423,11 @@ export function parseLapaCategory(html, category = "") {
     const slugLower = slug.toLowerCase();
     if (seen.has(slugLower)) continue;
 
-    let imageUrl = imageBySlug.get(slugLower)?.url || null;
+    let imageUrl =
+      cardImageBySlug.get(slugLower)?.url ||
+      imageBySlug.get(slugLower)?.url ||
+      imageBySlug.get(slugLower.replace(/-\d+$/, ""))?.url ||
+      null;
     if (!imageUrl) {
       // Fallback: check if an <img> sits inside an anchor linking to /post/<slug>/
       const escapedSlug = slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1428,7 +1513,7 @@ export function parseLapaDetail(html) {
   }
 
   // Identify primary full-page screenshot (non-thumb, matching postSlug if known, preferring 1x or 2x full-page)
-  const nonThumbs = found.filter((f) => !f.base.endsWith("-thumb") && ((postSlug && f.base === postSlug) || !/-\d+$/.test(f.base)));
+  const nonThumbs = found.filter((f) => !/-thumb\d*$/i.test(f.base) && ((postSlug && f.base === postSlug) || !/-\d+$/.test(f.base)));
   let fullEntry =
     (postSlug && nonThumbs.find((f) => f.base === postSlug && f.scale === "1x")) ||
     (postSlug && nonThumbs.find((f) => f.base === postSlug)) ||
@@ -1438,26 +1523,28 @@ export function parseLapaDetail(html) {
 
   // Fallback to primary thumb if no full non-thumb image found
   if (!fullEntry) {
+    const postThumbRe = postSlug ? new RegExp(`^${postSlug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-thumb\\d*$`, "i") : null;
     fullEntry =
-      (postSlug && found.find((f) => f.base === `${postSlug}-thumb`)) ||
+      (postThumbRe && found.find((f) => postThumbRe.test(f.base))) ||
       found[0] ||
       null;
   }
 
   const fullImage = fullEntry?.url || null;
-  const primaryBase = postSlug || (fullEntry ? fullEntry.base.replace(/-thumb$/, "") : null);
+  const primaryBase = postSlug || (fullEntry ? fullEntry.base.replace(/-thumb\d*$/i, "") : null);
 
   // Extra section thumbs belonging to the same page (e.g. `<slug>-1-thumb.png`, `<slug>-2-thumb.png`)
   const extraImages = [];
   const seenExtraBase = new Set();
+  const primaryThumbRe = primaryBase ? new RegExp(`^${primaryBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-thumb\\d*$`, "i") : null;
   for (const f of found) {
     if (f.url === fullImage) continue;
-    if (primaryBase && (f.base === primaryBase || f.base === `${primaryBase}-thumb`)) continue;
+    if (primaryBase && (f.base === primaryBase || primaryThumbRe.test(f.base))) continue;
     const isNumberedSection = primaryBase
-      ? new RegExp(`^${primaryBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-\\d+(?:-thumb)?$`, "i").test(f.base)
-      : /-\d+(?:-thumb)?$/i.test(f.base);
+      ? new RegExp(`^${primaryBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-\\d+(?:-thumb\\d*)?$`, "i").test(f.base)
+      : /-\d+(?:-thumb\d*)?$/i.test(f.base);
     if (!isNumberedSection) continue;
-    const sectionKey = f.base.replace(/-thumb$/, "");
+    const sectionKey = f.base.replace(/-thumb\d*$/i, "");
     if (seenExtraBase.has(sectionKey)) continue;
     seenExtraBase.add(sectionKey);
     extraImages.push(f.url);
@@ -1560,13 +1647,13 @@ export function parseBraveImageResults(json, siteFilter = "") {
   for (const r of results) {
     if (!r) continue;
     const pageUrl = resolveHttpUrl(r.url);
-    if (!pageUrl || imageUrlProblem(pageUrl)) continue;
+    if (!pageUrl || imageUrlProblem(pageUrl) || isPaywalledHost(pageUrl)) continue;
     if (normFilter) {
       const hostPath = canonicalUrlKey(pageUrl).toLowerCase();
       if (!hostPath.includes(normFilter)) continue;
     }
     const imageUrl = resolveHttpUrl(r.thumbnail?.src || r.properties?.url);
-    if (!imageUrl || imageUrlProblem(imageUrl) || isNoiseImageUrl(imageUrl)) continue;
+    if (!imageUrl || imageUrlProblem(imageUrl) || isPaywalledHost(imageUrl) || isNoiseImageUrl(imageUrl)) continue;
     const key = canonicalUrlKey(pageUrl);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -1670,7 +1757,7 @@ export function extractMainPageImages(html, pageUrl, { fallbackImage = null } = 
   const out = [];
   const seen = new Set();
   const pushValid = (u) => {
-    if (!u || imageUrlProblem(u) || isNoiseImageUrl(u)) return;
+    if (!u || imageUrlProblem(u) || isPaywalledHost(u) || isNoiseImageUrl(u)) return;
     const key = canonicalUrlKey(u);
     if (seen.has(key)) return;
     seen.add(key);
@@ -1679,20 +1766,21 @@ export function extractMainPageImages(html, pageUrl, { fallbackImage = null } = 
 
   for (const tagMatch of scope.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
     const attrs = parseTagAttrs(tagMatch[0]);
+    if (/^(?:video|audio)\//i.test(attrs.type || "")) continue;
     if (isSmallOrLogoTag(attrs)) continue;
 
     const candidates = [];
     for (const k of ["data-srcset", "srcset"]) {
       if (!attrs[k]) continue;
       for (const entry of parseSrcset(attrs[k], pageUrl)) {
-        if (!imageUrlProblem(entry.url) && !isNoiseImageUrl(entry.url)) {
+        if (!imageUrlProblem(entry.url) && !isPaywalledHost(entry.url) && !isNoiseImageUrl(entry.url)) {
           candidates.push(entry);
         }
       }
     }
     for (const k of ["data-original", "data-src", "src"]) {
       const u = resolveHttpUrl(attrs[k], pageUrl);
-      if (u && !imageUrlProblem(u) && !isNoiseImageUrl(u)) {
+      if (u && !imageUrlProblem(u) && !isPaywalledHost(u) && !isNoiseImageUrl(u)) {
         const wm = /(?:^|[/?,&_])(?:width|w)=(\d+)/i.exec(u);
         candidates.push({ url: u, score: wm ? Number(wm[1]) : 500 });
       }
@@ -1797,6 +1885,8 @@ export function createInspiration({
   getSlicer = () => null,
   converter: directConverter = undefined,
   slicer: directSlicer = undefined,
+  imageCache = null,
+  imageCacheMax = 80,
   disabledHost = () => null,
   paced = (_host, fn) => fn(),
   ua = DEFAULT_UA,
@@ -1806,11 +1896,61 @@ export function createInspiration({
   const resolveSearch = () => (typeof getSearch === "function" ? getSearch() : null) || directSearch;
   const resolveConverter = () => (directConverter !== undefined ? directConverter : typeof getConverter === "function" ? getConverter() : null);
   const resolveSlicer = () => (directSlicer !== undefined ? directSlicer : typeof getSlicer === "function" ? getSlicer() : null);
+  const imgCacheMax = Math.max(1, Math.floor(Number(imageCacheMax) || 80));
 
   const searchCache = createTtlCache({ max: CACHE_MAX_ENTRIES, ttlMs: SEARCH_CACHE_TTL_MS, now });
   const detailCache = createTtlCache({ max: CACHE_MAX_ENTRIES, ttlMs: DETAIL_CACHE_TTL_MS, now });
   const figmaMetaCache = createTtlCache({ max: 128, ttlMs: DETAIL_CACHE_TTL_MS * 2, now });
   let figmaCooldownUntil = 0;
+
+  const TRANSIENT_IMAGE_NOTE = /no answer within|no result within|network error|did not arrive|could not be read|does not resolve/;
+
+  function imagePolicyProblem(url) {
+    const off = disabledHost(url);
+    if (off) return `${off} is disabled (owner decision)`;
+    if (isPaywalledHost(url)) return `${hostOfUrl(url)} is paywalled`;
+    return null;
+  }
+
+  function storeImageCache(key, value) {
+    if (!imageCache) return;
+    if (!value || TRANSIENT_IMAGE_NOTE.test(value?.note || "")) return;
+    if (imageCache.has(key)) imageCache.delete(key);
+    while (imageCache.size >= imgCacheMax) imageCache.delete(imageCache.keys().next().value);
+    imageCache.set(key, Promise.resolve(value));
+  }
+
+  async function fetchAndEmbedCached(fetchUrl, { maxBytes, fetchMax, conv }) {
+    const run = async () => {
+      const got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+      return await embedPreviewImpl(got, fetchUrl, { converter: conv, max: maxBytes });
+    };
+    if (!imageCache) return run();
+    const key = `embed:${maxBytes}:${fetchUrl}`;
+    if (imageCache.has(key)) {
+      const existing = imageCache.get(key);
+      imageCache.delete(key);
+      imageCache.set(key, existing);
+      return await existing;
+    }
+    while (imageCache.size >= imgCacheMax) {
+      imageCache.delete(imageCache.keys().next().value);
+    }
+    const pending = run().then(
+      (res) => {
+        if (!res || TRANSIENT_IMAGE_NOTE.test(res.note || "")) {
+          if (imageCache.get(key) === pending) imageCache.delete(key);
+        }
+        return res;
+      },
+      (err) => {
+        if (imageCache.get(key) === pending) imageCache.delete(key);
+        throw err;
+      },
+    );
+    imageCache.set(key, pending);
+    return await pending;
+  }
 
   // Hot-reload safe O(1) indexes keyed weakly by S.items / S.entries arrays
   const itemMapByArray = new WeakMap();
@@ -1894,9 +2034,13 @@ export function createInspiration({
 
     const { ranked } = S.rank(query, { scope: "items", access: "page" });
     const seenImg = new Set();
+    const seenParents = new Set();
     const filtered = [];
+    let scanned = 0;
 
     for (const r of ranked || []) {
+      if (scanned >= 400 || (seenParents.size >= 30 && filtered.length >= 60)) break;
+      scanned++;
       if (typeof S.isItem === "function" && !S.isItem(r.d)) continue;
       const item = typeof S.itemOf === "function" ? S.itemOf(r.d) : null;
       if (!item || !item.preview || !item.url) continue;
@@ -1931,9 +2075,11 @@ export function createInspiration({
         .filter(Boolean)
         .slice(0, 6);
 
+      const parent = item.parent || hostOfUrl(item.url);
+      seenParents.add(parent);
       filtered.push({
         score,
-        parent: item.parent || hostOfUrl(item.url),
+        parent,
         candidate: {
           ref: `catalog:${item.id}`,
           source: "catalog",
@@ -2200,6 +2346,7 @@ export function createInspiration({
       const pool = interleaved.slice(0, maxAttempts);
       let cursor = 0;
       const conv = resolveConverter();
+      const fetchMax = conv ? CONVERT_INPUT_MAX : MULTI_IMAGE_MAX_BYTES;
 
       while (collected.length < L && cursor < pool.length) {
         const batchSize = Math.min(L - collected.length, pool.length - cursor);
@@ -2208,12 +2355,11 @@ export function createInspiration({
 
         const fetched = await Promise.all(
           batch.map(async (c) => {
-            if (!c.imageUrl || imageUrlProblem(c.imageUrl) || disabledHost(c.imageUrl) || isNoiseImageUrl(c.imageUrl)) {
+            if (!c.imageUrl || imageUrlProblem(c.imageUrl) || imagePolicyProblem(c.imageUrl) || isNoiseImageUrl(c.imageUrl)) {
               return { c, image: null };
             }
             try {
-              const got = await fetchImageImpl(c.imageUrl, { ua, max: CONVERT_INPUT_MAX });
-              const emb = await embedPreviewImpl(got, c.imageUrl, { converter: conv, max: MULTI_IMAGE_MAX_BYTES });
+              const emb = await fetchAndEmbedCached(c.imageUrl, { maxBytes: MULTI_IMAGE_MAX_BYTES, fetchMax, conv });
               return { c, image: emb?.image || null };
             } catch {
               return { c, image: null };
@@ -2596,7 +2742,7 @@ export function createInspiration({
         storedTitle = item.name || item.id;
         storedDesc = typeof S.description === "function" ? S.description(item) : item.description || null;
         const img = typeof S.image === "function" ? S.image(item) : item.image || null;
-        if (img && !imageUrlProblem(img) && !disabledHost(img) && !isNoiseImageUrl(img)) {
+        if (img && !imageUrlProblem(img) && !imagePolicyProblem(img) && !isNoiseImageUrl(img)) {
           storedImage = img;
         }
         const entry = lookupCatalogEntry(S, item.parent);
@@ -2677,40 +2823,84 @@ export function createInspiration({
     for (const cand of pool) {
       if (attachedImages.length >= maxImgs) break;
 
-      const useRawForSlicing = Boolean(sliceTall && cand.preferSlice && typeof sliceImageImpl === "function" && slicer && cand.rawUrl);
-      let fetchUrl = useRawForSlicing ? cand.rawUrl : cand.url;
-      if (!fetchUrl || imageUrlProblem(fetchUrl) || disabledHost(fetchUrl)) {
-        notes.push(`Skipped ${cand.label}: image URL not allowed.`);
-        continue;
-      }
-
-      let got = await fetchImageImpl(fetchUrl, { ua, max: CONVERT_INPUT_MAX });
-      if ((got.problem || got.status !== 200 || !got.data) && fetchUrl !== cand.url) {
-        fetchUrl = cand.url;
-        got = await fetchImageImpl(fetchUrl, { ua, max: CONVERT_INPUT_MAX });
-      }
-      if (got.problem || got.status !== 200 || !got.data) {
-        notes.push(`Could not fetch ${cand.label}: ${got.problem || `HTTP ${got.status}`}.`);
-        continue;
-      }
-
       const remaining = maxImgs - attachedImages.length;
-      let slicedResult = null;
       const shouldTrySlice =
         sliceTall &&
         typeof sliceImageImpl === "function" &&
         remaining >= 2 &&
         cand.preferSlice !== false &&
         !cand.isMobile;
+      const canSlice = Boolean(shouldTrySlice && slicer);
+      const useRawForSlicing = Boolean(canSlice && cand.preferSlice && cand.rawUrl);
+      const fetchMax = conv || canSlice ? CONVERT_INPUT_MAX : MULTI_IMAGE_MAX_BYTES;
 
-      if (shouldTrySlice) {
-        const hasMobileLater = cand.isDesktop && pool.some((p) => p.isMobile) && remaining >= 3;
-        const maxSlices = Math.min(3, remaining - (hasMobileLater ? 1 : 0));
+      let fetchUrl = useRawForSlicing ? cand.rawUrl : cand.url;
+      if ((!fetchUrl || imageUrlProblem(fetchUrl) || imagePolicyProblem(fetchUrl)) && fetchUrl !== cand.url) {
+        fetchUrl = cand.url;
+      }
+      if (!fetchUrl || imageUrlProblem(fetchUrl) || imagePolicyProblem(fetchUrl)) {
+        notes.push(`Skipped ${cand.label}: image URL not allowed.`);
+        continue;
+      }
+
+      if (!shouldTrySlice) {
+        let emb;
         try {
-          slicedResult = await sliceImageImpl(got.data, { slicer, maxSlices, maxBytes: MULTI_IMAGE_MAX_BYTES });
+          emb = await fetchAndEmbedCached(fetchUrl, { maxBytes: MULTI_IMAGE_MAX_BYTES, fetchMax, conv });
         } catch (e) {
-          slicedResult = { sliced: false, reason: e?.message || "slicer error" };
+          notes.push(`Could not fetch ${cand.label}: ${e?.message || "fetch error"}.`);
+          continue;
         }
+        const sliceUnavailableReason =
+          sliceTall && cand.preferSlice && !sliceImageImpl && cand.width && cand.height && cand.height / cand.width > 2.0
+            ? "no slicer configured"
+            : null;
+        if (emb?.image) {
+          if (sliceUnavailableReason) {
+            notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}); embedded single scaled image.`);
+          }
+          attachedImages.push({ data: emb.image.data, mimeType: emb.image.mimeType });
+          images_meta.push({
+            index: attachedImages.length,
+            label: cand.label,
+            url: fetchUrl,
+            width: cand.width || null,
+            height: cand.height || null,
+            sliced: false,
+            attached: true,
+          });
+        } else {
+          if (sliceUnavailableReason) {
+            notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}).`);
+          }
+          notes.push(`${cand.label}: ${emb?.note || "could not embed image"}`);
+        }
+        continue;
+      }
+
+      let got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+      if (
+        (got.problem || got.status !== 200 || !got.data) &&
+        fetchUrl !== cand.url &&
+        cand.url &&
+        !imageUrlProblem(cand.url) &&
+        !imagePolicyProblem(cand.url)
+      ) {
+        fetchUrl = cand.url;
+        got = await fetchImageImpl(fetchUrl, { ua, max: fetchMax, urlProblem: imagePolicyProblem });
+      }
+      if (got.problem || got.status !== 200 || !got.data) {
+        notes.push(`Could not fetch ${cand.label}: ${got.problem || `HTTP ${got.status}`}.`);
+        continue;
+      }
+
+      let slicedResult = null;
+      const hasMobileLater = cand.isDesktop && pool.some((p) => p.isMobile) && remaining >= 3;
+      const maxSlices = Math.min(3, remaining - (hasMobileLater ? 1 : 0));
+      try {
+        slicedResult = await sliceImageImpl(got.data, { slicer, maxSlices, maxBytes: MULTI_IMAGE_MAX_BYTES });
+      } catch (e) {
+        slicedResult = { sliced: false, reason: e?.message || "slicer error" };
       }
 
       if (slicedResult?.sliced && Array.isArray(slicedResult.slices) && slicedResult.slices.length) {
@@ -2734,14 +2924,13 @@ export function createInspiration({
         continue;
       }
 
-      if (slicedResult && !slicedResult.sliced && slicedResult.reason && cand.preferSlice) {
-        notes.push(`Tall-page slicing unavailable (${slicedResult.reason}); embedded single scaled image.`);
-      } else if (sliceTall && cand.preferSlice && !sliceImageImpl && cand.width && cand.height && cand.height / cand.width > 2.0) {
-        notes.push("Tall-page slicing unavailable (no slicer configured); embedded single scaled image.");
-      }
-
+      const sliceUnavailableReason = slicedResult && !slicedResult.sliced && slicedResult.reason && cand.preferSlice ? slicedResult.reason : null;
       const emb = await embedPreviewImpl(got, fetchUrl, { converter: conv, max: MULTI_IMAGE_MAX_BYTES });
+      storeImageCache(`embed:${MULTI_IMAGE_MAX_BYTES}:${fetchUrl}`, emb);
       if (emb?.image) {
+        if (sliceUnavailableReason) {
+          notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}); embedded single scaled image.`);
+        }
         attachedImages.push({ data: emb.image.data, mimeType: emb.image.mimeType });
         images_meta.push({
           index: attachedImages.length,
@@ -2753,6 +2942,9 @@ export function createInspiration({
           attached: true,
         });
       } else {
+        if (sliceUnavailableReason) {
+          notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}).`);
+        }
         notes.push(`${cand.label}: ${emb?.note || "could not embed image"}`);
       }
     }
@@ -2810,6 +3002,11 @@ export function createInspiration({
     detailCache.clear();
     figmaMetaCache.clear();
     figmaCooldownUntil = 0;
+    if (imageCache) {
+      for (const key of [...imageCache.keys()]) {
+        if (typeof key === "string" && key.startsWith("embed:")) imageCache.delete(key);
+      }
+    }
   }
 
   return {
