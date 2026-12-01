@@ -589,7 +589,28 @@ test("stemWord handles -able/-ible while protecting excluded words and -table/-l
   expect(stemWord("expandable")).toBe("expand");
   expect(stemWord("collapsible")).toBe("collaps");
   expect(stemWord("resizable")).toBe("resiz");
-  for (const keep of ["disable", "enable", "variable", "nullable", "table", "datatable", "label", "mobile", "visible", "flexible", "accessible", "compatible"]) {
+  for (const keep of [
+    "disable",
+    "enable",
+    "variable",
+    "nullable",
+    "table",
+    "datatable",
+    "label",
+    "mobile",
+    "visible",
+    "flexible",
+    "accessible",
+    "compatible",
+    "terrible",
+    "horrible",
+    "credible",
+    "audible",
+    "legible",
+    "eligible",
+    "syllable",
+    "parable",
+  ]) {
     expect(stemWord(keep)).toBe(keep);
   }
 });
@@ -662,4 +683,212 @@ test("Brief 32 #2: buildCodePairs and codeTwin map docs pages to their project's
   expect(S.codeTwin("tremor-so/bar-chart")).toBe("github-com-tremorlabs-tremor/bar-chart");
   expect(S.codeTwin("github-com-tremorlabs-tremor/bar-chart")).toBeNull();
   expect(S.codeTwin("ui-dev/card")).toBeNull();
+});
+
+test("entryMeta avoids keyword false positives on web UI libraries, UIkit CSS, and CLI tools", () => {
+  const shadcnEx = site("shadcnexamples-com", {
+    domain: "shadcnexamples.com",
+    name: "Shadcn Examples",
+    type: "registry",
+    stack: ["react", "nextjs", "vue", "svelte", "tailwind"],
+    desc: "Library of 83 ready-to-use shadcn/ui blocks and examples in React, Vue and Svelte.",
+    keywords: ["shadcn", "email template", "dashboard"],
+  });
+  const openui = site("github-com-thesysdev-openui", {
+    kind: "repo",
+    domain: "github.com",
+    name: "openui",
+    type: "component-library",
+    stack: ["react", "vue", "svelte", "angular", "typescript"],
+    desc: "Generative UI framework and language for React, Vue, Svelte and Angular.",
+    keywords: ["email template", "generative ui"],
+  });
+  const scificn = site("github-com-baxy5-scificn-ui", {
+    kind: "repo",
+    domain: "github.com",
+    url: "https://github.com/baxy5/scificn-ui",
+    name: "scificn-ui",
+    type: "component-library",
+    stack: ["react", "typescript", "vite", "tailwind", "radix"],
+    desc: "Retro sci-fi React component library with phosphor-terminal styling.",
+    keywords: ["terminal ui", "sci-fi", "phosphor"],
+  });
+  const flipbook = site("github-com-mohitkumawat310-react-pdf-flipbook-viewer", {
+    kind: "repo",
+    domain: "github.com",
+    name: "react-pdf-flipbook-viewer",
+    type: "template",
+    stack: ["nextjs", "react", "tailwind", "radix", "react-pdf"],
+    desc: "React and Next.js PDF viewer that renders a document as an interactive flipbook.",
+  });
+  const franken = site("www-franken-ui-dev", {
+    domain: "franken-ui.dev",
+    name: "Franken UI",
+    type: "component-library",
+    stack: ["css", "tailwind", "lit", "uikit"],
+    desc: "HTML-first UI component library built on UIkit 3.",
+  });
+  const rams = site("rams-ai", {
+    domain: "rams.ai",
+    name: "RAMS",
+    type: "tool",
+    desc: "Automated design reviewer that scores UI code changes.",
+    keywords: ["swiftui", "uikit", "design review"],
+  });
+  const appleUikit = site("apple-uikit-components", {
+    domain: "appleuikit.dev",
+    name: "Apple UIKit Components",
+    type: "component-library",
+    stack: ["ios", "uikit"],
+    desc: "Native iOS UIKit components for Xcode.",
+  });
+  const framecn = site("github-com-shadcn-labs-framecn", {
+    kind: "repo",
+    domain: "github.com",
+    name: "framecn",
+    type: "registry",
+    stack: ["react", "tailwind", "editframe"],
+    desc: "Video components for React built on Editframe.",
+  });
+  const pdfx = site("github-com-akii09-pdfx", {
+    kind: "repo",
+    domain: "github.com",
+    name: "pdfx",
+    type: "component-library",
+    stack: ["react", "typescript", "react-pdf", "shadcn"],
+    desc: "Copy-paste React PDF components.",
+  });
+
+  expect(entryMeta(shadcnEx).platforms).toContain("web");
+  expect(entryMeta(shadcnEx).platforms).not.toContain("pdf-email");
+  expect(entryMeta(openui).platforms).toContain("web");
+  expect(entryMeta(openui).platforms).not.toContain("pdf-email");
+  expect(entryMeta(scificn).platforms).toEqual(["web"]);
+  expect(entryMeta(flipbook).platforms).toEqual(["web"]);
+  expect(entryMeta(franken).platforms).toEqual(["web"]);
+  expect(entryMeta(rams).platforms).toEqual(["web"]);
+  expect(entryMeta(appleUikit).platforms).toContain("ios");
+  expect(entryMeta(appleUikit).platforms).toContain("mobile");
+  expect(entryMeta(framecn).platforms).toEqual(["video"]);
+  expect(entryMeta(pdfx).platforms).toEqual(["pdf-email"]);
+
+  // sci-fi query matches scificn items via META_STYLE_TRIGGERS (emits ["sci", "fi", "scifi"])
+  const its = [
+    { id: "github-com-baxy5-scificn-ui/button", parent: "github-com-baxy5-scificn-ui", name: "Button", type: "registry:ui", access: "code", granularity: "variant", from: "repo-tree", elements: ["button"], variants: {} },
+  ];
+  const S = createSearch([scificn], buildIndex([scificn], its));
+  expect(S.rank("sci-fi button", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["github-com-baxy5-scificn-ui/button"]);
+});
+
+test("hybrid asset-library entries keep UI items active while pure asset registries stay isNonUi", () => {
+  const craftwork = site("craftwork-design", { type: "asset-library", categories: ["media", "icons", "components"], domain: "craftwork.design" });
+  const thebase = site("thebase-design", { type: "asset-library", categories: ["media", "icons", "templates"], domain: "thebase.design" });
+  const freebiesui = site("freebiesui-com", { type: "asset-library", categories: ["media", "components"], domain: "freebiesui.com" });
+  const gradientora = site("gradientora-com", { type: "asset-library", categories: ["color-effects", "media"], domain: "gradientora.com" });
+  const undraw = site("undraw-cn-vaatun-com", { type: "asset-library", categories: ["registries", "media"], domain: "undraw-cn.vaatun.com" });
+  const pqo = site("icons-pqoqubbw-dev", { type: "icon-set", categories: ["icons", "motion"], domain: "icons.pqoqubbw.dev" });
+
+  expect(itemMeta({ id: "craftwork-design/saas-landing", parent: "craftwork-design", name: "SaaS Next.js Template", elements: [] }, craftwork).isNonUi).toBe(false);
+  expect(itemMeta({ id: "thebase-design/figma-kit", parent: "thebase-design", name: "Free Figma UI Kit", elements: [] }, thebase).isNonUi).toBe(false);
+  expect(itemMeta({ id: "freebiesui-com/wireframe", parent: "freebiesui-com", name: "Figma Wireframe UI Kit", elements: [] }, freebiesui).isNonUi).toBe(false);
+  expect(itemMeta({ id: "gradientora-com/grad-01", parent: "gradientora-com", name: "Animated Gradient 01", elements: ["background"] }, gradientora).isNonUi).toBe(false);
+  expect(itemMeta({ id: "undraw-cn-vaatun-com/abstract", parent: "undraw-cn-vaatun-com", name: "Abstract", elements: [] }, undraw).isNonUi).toBe(true);
+  expect(itemMeta({ id: "icons-pqoqubbw-dev/home", parent: "icons-pqoqubbw-dev", name: "Home", elements: [] }, pqo).isNonUi).toBe(true);
+});
+
+test("isGenericPrimitive flags plain shadcn primitives and excludes styled, animated, block, and showcase items", () => {
+  const tailark = site("tailark-com", { domain: "tailark.com", type: "registry", categories: ["registries", "sections", "templates"], stack: ["react", "nextjs", "tailwind"] });
+  const uiable = site("uiable-com", { domain: "uiable.com", type: "component-library", categories: ["components", "sections", "registries"], stack: ["react", "nextjs", "tailwind", "base-ui", "framer-motion"] });
+  const shadcn = site("ui-shadcn-com", { domain: "ui.shadcn.com", type: "registry", categories: ["components", "registries"], stack: ["react", "tailwind", "radix"] });
+  const hexta = site("hextaui-com", { domain: "hextaui.com", type: "component-library", categories: ["components", "registries"], stack: ["react", "base-ui", "tailwind"] });
+  const retroui = site("retroui-dev", { domain: "retroui.dev", type: "component-library", categories: ["components"], desc: "Neobrutalist React UI library" });
+  const animateui = site("animate-ui-com", { domain: "animate-ui.com", type: "component-library", categories: ["motion", "components"], desc: "Animated React components" });
+  const smoothui = site("smoothui-dev", { domain: "smoothui.dev", type: "component-library", categories: ["motion", "components"], desc: "198 animated React components" });
+  const magic = site("magicui-design", { domain: "magicui.design", type: "component-library", categories: ["components", "motion"], desc: "Animated React components for landing pages" });
+  const aceternity = site("ui-aceternity-com", { domain: "ui.aceternity.com", type: "component-library", categories: ["components", "motion"], desc: "Animated React components" });
+  const uibeats = site("uibeats-com", { domain: "uibeats.com", type: "component-library", categories: ["components", "motion"], desc: "Animated React components" });
+  const kibo = site("kibo-ui-com", { domain: "kibo-ui.com", type: "registry", categories: ["components", "registries"], desc: "Composable shadcn registry" });
+
+  expect(itemMeta({ id: "tailark-com/card", parent: "tailark-com", name: "Card", slug: "card", type: "registry:ui", elements: ["card"] }, tailark).isGenericPrimitive).toBe(true);
+  expect(itemMeta({ id: "uiable-com/card", parent: "uiable-com", name: "Card", slug: "card", type: "registry:ui", elements: ["card"] }, uiable).isGenericPrimitive).toBe(true);
+  expect(itemMeta({ id: "ui-shadcn-com/button", parent: "ui-shadcn-com", name: "button", type: "registry:ui", elements: ["button"] }, shadcn).isGenericPrimitive).toBe(true);
+  expect(itemMeta({ id: "hextaui-com/button", parent: "hextaui-com", name: "Button", slug: "button", type: "registry:ui", elements: ["button"] }, hexta).isGenericPrimitive).toBe(true);
+
+  expect(itemMeta({ id: "retroui-dev/card", parent: "retroui-dev", name: "card", type: "registry:ui", elements: ["card"] }, retroui).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "animate-ui-com/button", parent: "animate-ui-com", name: "Button", type: "registry:ui", elements: ["button"] }, animateui).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "smoothui-dev/card", parent: "smoothui-dev", name: "Card", type: "registry:ui", elements: ["card"] }, smoothui).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "magicui-design/marquee", parent: "magicui-design", name: "Marquee", slug: "marquee", type: "registry:ui", elements: ["marquee"] }, magic).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "magicui-design/tweet-card", parent: "magicui-design", name: "Tweet Card", slug: "tweet-card", type: "registry:ui", elements: ["card"] }, magic).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "ui-aceternity-com/bento-grid", parent: "ui-aceternity-com", name: "bento-grid", type: "registry:ui", elements: ["bento-grid"] }, aceternity).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "uibeats-com/hero", parent: "uibeats-com", name: "Hero", slug: "hero", type: "registry:block", elements: ["hero"] }, uibeats).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "kibo-ui-com/kanban", parent: "kibo-ui-com", name: "kanban", type: "registry:ui", elements: ["kanban"] }, kibo).isGenericPrimitive).toBe(false);
+  expect(itemMeta({ id: "tailark-com/card-block", parent: "tailark-com", name: "Card", type: "registry:block", elements: ["card"] }, tailark).isGenericPrimitive).toBe(false);
+});
+
+test("itemIsNonUiFast matches itemMeta().isNonUi across stacks, registry:example elements, and non-UI brand queries", () => {
+  const es = [
+    site("remocn-dev", { domain: "remocn.dev", name: "Remocn", stack: ["react", "remotion"] }),
+    site("pdfcn-dev", { domain: "pdfcn.dev", name: "PDFCN", stack: ["react", "takumi", "forme"] }),
+    site("termcn-vercel-app", { domain: "termcn.vercel.app", name: "Termcn", stack: ["react", "ink"] }),
+    site("undraw-cn-vaatun-com", { domain: "undraw-cn.vaatun.com", name: "unDraw CN", type: "asset-library", categories: ["registries", "media"] }),
+    site("magicui-design", { domain: "magicui.design", name: "Magic UI", categories: ["components", "motion"] }),
+  ];
+  const its = [
+    // Synthetic remocn item with stacks: ["vue"] must remain exclusively ["video"] and isNonUi === true in BOTH paths
+    { id: "remocn-dev/vue-clip", parent: "remocn-dev", name: "Vue Clip", type: "registry:ui", access: "code", granularity: "variant", from: "registry", stacks: ["vue"], elements: ["card"], variants: {} },
+    { id: "pdfcn-dev/invoice", parent: "pdfcn-dev", name: "Invoice", type: "registry:block", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "termcn-vercel-app/spinner", parent: "termcn-vercel-app", name: "Spinner", type: "registry:ui", access: "code", granularity: "variant", from: "registry", elements: ["loader"], variants: {} },
+    { id: "undraw-cn-vaatun-com/abstract", parent: "undraw-cn-vaatun-com", name: "Abstract", type: "registry:ui", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    // registry:example WITH UI elements is UI (isNonUi: false); WITHOUT elements is utility (isNonUi: true)
+    { id: "magicui-design/marquee-logos", parent: "magicui-design", name: "Marquee Logos", type: "registry:example", access: "code", granularity: "variant", from: "registry", elements: ["logo-cloud", "marquee"], variants: {} },
+    { id: "magicui-design/plain-example", parent: "magicui-design", name: "Plain Example", type: "registry:example", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+
+  // Verify 100% equivalence between excludeNonUi (fast path) and metaOf(d).isNonUi
+  const kept = new Set(S.rank("", { scope: "items", excludeNonUi: true }).ranked.map((r) => r.d));
+  for (let d = S.E; d < S.E + its.length; d++) {
+    expect(!kept.has(d)).toBe(S.metaOf(d).isNonUi);
+  }
+  expect(S.metaOf(S.E).platforms).toEqual(["video"]);
+  expect(S.metaOf(S.E).isNonUi).toBe(true);
+  expect(kept.has(S.E + 4)).toBe(true); // magicui-design/marquee-logos
+  expect(kept.has(S.E + 5)).toBe(false); // magicui-design/plain-example
+
+  // Explicit non-UI registry brand queries bypass excludeNonUi
+  expect(S.rank("pdfcn", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("pdfcn-dev/invoice");
+  expect(S.rank("remocn", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("remocn-dev/vue-clip");
+  expect(S.rank("termcn", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("termcn-vercel-app/spinner");
+  expect(S.rank("undraw", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("undraw-cn-vaatun-com/abstract");
+});
+
+test("Turkish queries keep untranslated rare words below taxonomy concepts and avoid English -s alias collisions", () => {
+  const es = [
+    site("dafont-com", { domain: "dafont.com", name: "DaFont", type: "font-foundry", categories: ["fonts"] }),
+    site("nav-kit", { domain: "navkit.dev", name: "NavKit", type: "component-library", categories: ["components"] }),
+    ...Array.from({ length: 50 }, (_, n) => site(`s${n}`, { categories: ["components"], desc: "React UI components" })),
+  ];
+  const its = [
+    { id: "dafont-com/mobil-cartoon-font", parent: "dafont-com", name: "Mobil Cartoon Font", access: "page", granularity: "page", from: "sitemap", elements: [], variants: {} },
+    { id: "nav-kit/pill-nav", parent: "nav-kit", name: "Pill Nav", access: "code", granularity: "variant", from: "registry", elements: ["navbar"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  const hits = S.rank("mobil uygulama alt menü", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(hits[0]).toBe("nav-kit/pill-nav");
+
+  // "der" and "kur" must NOT match Turkish "ders"/"kurs" via English -s stemming
+  expect(S.analyse("der").concepts.map((c) => c.kind)).toEqual(["word"]);
+  expect(S.analyse("kur").concepts.map((c) => c.kind)).toEqual(["word"]);
+});
+
+test("wantsResource boosts gallery sites without boosting kind === page entries", () => {
+  const es = [
+    site("cta-gallery", { kind: "site", domain: "cta.gallery", name: "CTA Gallery", type: "gallery", categories: ["sections", "inspiration"], desc: "CTA inspiration gallery" }),
+    site("award-page", { kind: "page", domain: "onepagelove.com", name: "Award Page", type: "gallery", categories: ["sections", "inspiration"], desc: "CTA inspiration gallery" }),
+  ];
+  const S = createSearch(es, buildIndex(es, []));
+  const res = S.rank("cta inspiration").ranked;
+  const siteScore = res.find((r) => S.entryOf(r.d).id === "cta-gallery").score;
+  const pageScore = res.find((r) => S.entryOf(r.d).id === "award-page").score;
+  expect(siteScore).toBeGreaterThan(pageScore * 1.05);
 });

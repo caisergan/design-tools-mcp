@@ -26,7 +26,7 @@ export const split = (s) =>
 
 // Words ending in -able/-ible that must NOT be stripped (non-verb roots or distinct meanings).
 const NO_ABLE = new Set(
-  "disable enable variable nullable table label mobile visible flexible accessible compatible available capable portable reliable suitable notable probable possible impossible responsible sensible tangible invisible inflexible incompatible unavailable unstable mutable immutable durable payable readable unreadable".split(" "),
+  "disable enable variable nullable table label mobile visible flexible accessible compatible available capable portable reliable suitable notable probable possible impossible responsible sensible tangible invisible inflexible incompatible unavailable unstable mutable immutable durable payable readable unreadable terrible horrible credible audible legible eligible syllable parable".split(" "),
 );
 const KEEP_ABLE_SUFFIX = /(?:table|label|mobile|enable|disable|visible|possible)$/;
 
@@ -62,6 +62,29 @@ export const STYLES = ["minimal", "brutalist", "glass", "ios-native", "material-
 
 const NON_UI_PLATFORMS = new Set(["video", "terminal", "pdf-email"]);
 const MOBILE_PLATFORMS = new Set(["react-native", "ios", "flutter", "android"]);
+const STANDARD_WEB_STACK = [
+  "nextjs",
+  "tailwind",
+  "radix",
+  "base-ui",
+  "vue",
+  "svelte",
+  "angular",
+  "shadcn",
+  "vite",
+  "astro",
+  "nuxt",
+  "sveltekit",
+  "lit",
+];
+const DISTINCTIVE_STYLES = new Set(["brutalist", "retro", "animated", "glass", "3d", "playful"]);
+const PURE_ASSET_REGISTRIES = new Set([
+  "undraw-cn-vaatun-com",
+  "icons-pqoqubbw-dev",
+  "heroicons-animated-vercel-app",
+  "lucide-animated-com",
+]);
+const HYBRID_ASSET_CATEGORIES = new Set(["components", "sections", "templates", "registries", "color-effects"]);
 const SHADCN_PRIMITIVES = new Set(
   "accordion alert alert-dialog aspect-ratio avatar badge breadcrumb button button-group calendar card carousel chart checkbox collapsible combobox command context-menu dialog drawer dropdown-menu empty field form hover-card input input-group input-otp item kbd label menubar native-select navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet sidebar skeleton slider sonner spinner switch table tabs textarea toast toaster toggle toggle-group tooltip".split(" "),
 );
@@ -73,7 +96,7 @@ const STYLE_PATTERNS = [
   ["glass", /\b(?:glassmorph\w*|liquid\s+glass|frosted\s+glass|glasscn|acrylic|glass\s+(?:card|button|modal|nav|panel|ui|effect|kit|components?))\b/i],
   ["ios-native", /\b(?:ios|cupertino|apple\s+(?:hig|design|style|ui)|swiftui|macos|visionos|sf\s+symbols?|dynamic\s+island|liquid\s+glass)\b/i],
   ["material-3", /\b(?:material\s*(?:design\s*)?3|material\s+you|m3\.material|md3|material\s+design)\b/i],
-  ["retro", /\b(?:retro|8[- ]?bit|8bitcn|pixel\s*(?:art|ui)?|win9[58]|windows\s*9[58]|xp\.css|nes\.css|crt\b|arcade|synthwave|vaporwave|vintage|warcraft)\b/i],
+  ["retro", /\b(?:retro(?:ui)?|8[- ]?bit|8bitcn|pixel\s*(?:art|ui)?|win9[58]|windows\s*9[58]|xp\.css|nes\.css|crt\b|arcade|synthwave|vaporwave|vintage|warcraft)\b/i],
   ["playful", /\b(?:playful|claymorph\w*|bouncy|cartoon|doodle|hand[- ]?drawn|sketchy|comic|kawaii|pastel|candy|confetti)\b/i],
   ["editorial", /\b(?:editorial|magazine|typograph\w*\s+driven|newspaper|swiss\s+grid|print[- ]?inspired|bookish)\b/i],
   ["3d", /\b(?:3d|three\.?js|webgl|webgpu|r3f|spline|isometric|shader)\b/i],
@@ -93,32 +116,36 @@ export function entryMeta(entry) {
   const desc = String(entry.desc || "");
   const stack = (entry.stack || []).map((s) => String(s).toLowerCase());
   const stackSet = new Set(stack);
-  const kws = (entry.keywords || []).join(" ");
   const idDom = `${id} ${domain}`;
-  const text = `${name} ${desc} ${kws}`;
-  const full = `${idDom} ${text}`;
+  const nameDesc = `${name} ${desc}`;
+  const idNameDesc = `${idDom} ${nameDesc}`;
+  const hasStandardWebStack = STANDARD_WEB_STACK.some((s) => stackSet.has(s));
 
   const platforms = [];
   const addP = (p) => {
     if (!platforms.includes(p)) platforms.push(p);
   };
 
-  // Exclusive non-UI platforms first (video, terminal, pdf-email)
+  // Exclusive non-UI platforms first (video, terminal, pdf-email):
+  // Use authoritative signals only (known non-UI registries, dedicated stack tags, or explicit name/desc — never broad keywords),
+  // and never mark standard web UI libraries as exclusively non-UI unless they are explicit known video/TUI/PDF registries.
   const isVideo =
     /(?:remocn|snapcn|framecn|reelfolio|remotion)/.test(idDom) ||
-    ((stackSet.has("remotion") || stackSet.has("editframe")) && !stackSet.has("nextjs") && !stackSet.has("astro"));
+    (!hasStandardWebStack && (stackSet.has("remotion") || stackSet.has("editframe")));
   const isTerminal =
     /(?:termcn|opentui|term-ink|termui)/.test(idDom) ||
-    stackSet.has("ink") ||
-    stackSet.has("opentui") ||
-    stackSet.has("bubbletea") ||
-    /\b(?:terminal\s+ui|tui\s+components?|cli\s+ui\s+components?)\b/i.test(text);
+    (!hasStandardWebStack &&
+      (stackSet.has("ink") ||
+        stackSet.has("opentui") ||
+        stackSet.has("bubbletea") ||
+        /\b(?:terminal\s+(?:ui|user\s+interface)|tui\s+components?|cli\s+ui\s+components?)\b/i.test(nameDesc)));
   const isPdfEmail =
     /(?:pdfcn|pdfx|react-email|reallygoodemails)/.test(idDom) ||
-    stackSet.has("react-pdf") ||
-    stackSet.has("takumi") ||
-    stackSet.has("forme") ||
-    /\b(?:pdf\s+components?|email\s+(?:components?|templates?)|react\s+email)\b/i.test(text);
+    (!hasStandardWebStack &&
+      (stackSet.has("react-pdf") ||
+        stackSet.has("takumi") ||
+        stackSet.has("forme") ||
+        /\b(?:pdf\s+components?|email\s+(?:components?|templates?)|react\s+email)\b/i.test(nameDesc)));
 
   if (isVideo) addP("video");
   if (isTerminal) addP("terminal");
@@ -134,12 +161,34 @@ export function entryMeta(entry) {
       /(?:react[- ]?native|nativecn|nativebloom|animatereactnative|gluestack|tamagui|rn-reusables|tetra-ui)/.test(idDom)
     )
       addP("react-native");
-    if (stackSet.has("swiftui") || stackSet.has("swift") || stackSet.has("uikit") || /\b(?:swiftui|uikit)\b/i.test(full)) addP("ios");
+    const hasAppleStack = stackSet.has("swiftui") || stackSet.has("swift") || stackSet.has("swift-ui");
+    const hasCssWeb = stackSet.has("css") || stackSet.has("tailwind") || stackSet.has("lit") || stackSet.has("html");
+    const hasAppleContext =
+      hasAppleStack ||
+      stackSet.has("ios") ||
+      stackSet.has("apple") ||
+      stackSet.has("xcode") ||
+      stackSet.has("cocoa") ||
+      /\b(?:ios|swift|swiftui|apple|xcode|cocoa)\b/i.test(idNameDesc);
+    if (
+      hasAppleStack ||
+      (!hasCssWeb &&
+        entry.type !== "tool" &&
+        entry.type !== "plugin" &&
+        entry.type !== "generator" &&
+        ((stackSet.has("uikit") && hasAppleContext) ||
+          /\bswiftui\b/i.test(idNameDesc) ||
+          (/\buikit\b/i.test(nameDesc) && hasAppleContext)))
+    )
+      addP("ios");
     if (stackSet.has("flutter") || stackSet.has("dart") || /(?:flutter|forui)/.test(idDom)) addP("flutter");
-    if (stackSet.has("kotlin") || stackSet.has("android") || stackSet.has("jetpack-compose") || /\b(?:jetpack\s+compose|android\s+(?:components?|ui|kit))\b/i.test(text))
+    if (stackSet.has("kotlin") || stackSet.has("android") || stackSet.has("jetpack-compose") || /\b(?:jetpack\s+compose|android\s+(?:components?|ui|kit))\b/i.test(nameDesc))
       addP("android");
 
-    if (platforms.some((p) => MOBILE_PLATFORMS.has(p)) || /\b(?:mobile\s+app\s+(?:design|screens?|inspiration|ui)|ios\s+and\s+android\s+app)\b/i.test(text)) {
+    if (
+      platforms.some((p) => MOBILE_PLATFORMS.has(p)) ||
+      /\b(?:mobile\s+(?:and\s+web\s+)?apps?|mobile\s+app\s+(?:design|screens?|inspiration|ui)|ios\s+(?:and\s+android\s+)?apps?|ios\/android)\b/i.test(nameDesc)
+    ) {
       addP("mobile");
     }
 
@@ -185,9 +234,9 @@ export function entryMeta(entry) {
 
   const styles = [];
   for (const [styleId, re] of STYLE_PATTERNS) {
-    if (re.test(full)) styles.push(styleId);
+    if (re.test(idNameDesc)) styles.push(styleId);
   }
-  if (!styles.includes("animated") && ((entry.categories || []).includes("motion") || stack.some((s) => /framer|motion|gsap|lottie|rive/.test(s)))) {
+  if (!styles.includes("animated") && (entry.categories || []).includes("motion")) {
     styles.push("animated");
   }
   if (!styles.includes("brutalist") && /(?:neobrutal|retroui-dev)/.test(idDom)) styles.push("brutalist");
@@ -198,10 +247,13 @@ export function entryMeta(entry) {
 
 const isAssetParentEntry = (parent) => {
   if (!parent) return false;
+  if (PURE_ASSET_REGISTRIES.has(parent.id)) return true;
   const pType = parent.type || "";
-  if (pType === "icon-set" || pType === "asset-library") return true;
   const pCats = parent.categories || [];
-  return pCats.length > 0 && pCats.every((c) => c === "icons" || c === "media" || c === "registries") && (pCats.includes("icons") || pCats.includes("media"));
+  if (pType === "icon-set" || pType === "asset-library") {
+    return !pCats.some((c) => HYBRID_ASSET_CATEGORIES.has(c));
+  }
+  return pCats.length > 0 && pCats.every((c) => c === "icons" || c === "media");
 };
 
 const isAssetItemName = (item) => {
@@ -212,11 +264,17 @@ const isAssetItemName = (item) => {
   return /(?:^|[-_\s])icons?$/i.test(name) || /(?:^|[-_])icons?$/i.test(sl);
 };
 
+const isUtilityItem = (item) => {
+  const t = item?.type || "";
+  if (!t) return false;
+  if (SKIP_TYPE.test(t)) return true;
+  return t === "registry:example" && !(item?.elements?.length);
+};
+
 /** Fast non-UI check matching itemMeta().isNonUi without running style regexes (used in hot scoring loops). */
 function itemIsNonUiFast(item, parent, base) {
   if (item?.from === "repo-skill") return true;
-  const t = item?.type;
-  if (t && (t === "registry:example" || SKIP_TYPE.test(t))) return true;
+  if (isUtilityItem(item)) return true;
   if (base.platforms.length > 0 && base.platforms.every((p) => NON_UI_PLATFORMS.has(p))) return true;
   if (isAssetParentEntry(parent)) return true;
   return isAssetItemName(item);
@@ -229,14 +287,17 @@ function itemIsNonUiFast(item, parent, base) {
 export function itemMeta(item, parent = null, parentBase = null) {
   const base = parentBase || entryMeta(parent);
   const platforms = [...base.platforms];
+  const baseExclusiveNonUi = platforms.length > 0 && platforms.every((p) => NON_UI_PLATFORMS.has(p));
   const addP = (p) => {
     if (!platforms.includes(p)) platforms.push(p);
   };
-  for (const st of item?.stacks || []) {
-    const s = String(st).toLowerCase();
-    if (s === "vue" || s === "svelte" || s === "angular" || s === "solid") {
-      addP(s);
-      if (!platforms.some((p) => NON_UI_PLATFORMS.has(p))) addP("web");
+  if (!baseExclusiveNonUi) {
+    for (const st of item?.stacks || []) {
+      const s = String(st).toLowerCase();
+      if (s === "vue" || s === "svelte" || s === "angular" || s === "solid") {
+        addP(s);
+        addP("web");
+      }
     }
   }
 
@@ -253,7 +314,7 @@ export function itemMeta(item, parent = null, parentBase = null) {
   const isAssetName = isAssetItemName(item);
 
   let role = "component";
-  if (SKIP_TYPE.test(item?.type || "") || item?.type === "registry:example") role = "utility";
+  if (isUtilityItem(item)) role = "utility";
   else if (isAssetParent || isAssetName) role = "asset";
   else if (item?.type === "registry:block" || item?.type === "registry:page" || (pType === "block-library" && item?.type !== "registry:ui")) role = "block";
   else if (
@@ -277,16 +338,20 @@ export function itemMeta(item, parent = null, parentBase = null) {
   const exclusiveNonUiPlatform = platforms.length > 0 && platforms.every((p) => NON_UI_PLATFORMS.has(p));
   const isNonUi = role === "asset" || role === "utility" || exclusiveNonUiPlatform || item?.from === "repo-skill";
 
-  // Bare single-concept primitive (NOT multi-word distinctive components like "Tweet Card", "Shimmer Button")
+  const isNoveltyTheme = base.isNoveltyTheme || NOVELTY_THEME_RE.test(itemName);
+
+  // Bare single-concept shadcn primitive (NOT blocks, animations, styled/animated libraries, or showcase widgets)
   const normName = slug(itemName);
   const normNoUi = normName.replace(/^ui-/, "");
-  const normSlug = slug(itemSlug);
+  const isStyledOrAnimated = isNoveltyTheme || styles.some((s) => DISTINCTIVE_STYLES.has(s));
   const isGenericPrimitive =
-    SHADCN_PRIMITIVES.has(normName) ||
-    SHADCN_PRIMITIVES.has(normNoUi) ||
-    (Boolean(normName) && normName === normSlug && els.includes(normName));
+    role !== "block" &&
+    role !== "animation" &&
+    item?.type !== "registry:block" &&
+    item?.type !== "registry:page" &&
+    !isStyledOrAnimated &&
+    (SHADCN_PRIMITIVES.has(normName) || SHADCN_PRIMITIVES.has(normNoUi));
 
-  const isNoveltyTheme = base.isNoveltyTheme || NOVELTY_THEME_RE.test(itemName);
   return { platforms, role, styles, isNonUi, isGenericPrimitive, isNoveltyTheme };
 }
 
@@ -519,7 +584,7 @@ const META_STYLE_TRIGGERS = [
   [/\bpixel(?:cn|[- ]?art|[- ]?ui)\b/i, ["pixel"]],
   [/\bbento\b/i, ["bento"]],
   [/\bcyberpunk\b/i, ["cyberpunk"]],
-  [/\b(?:sci[- ]?fi|scificn)\b/i, ["scifi"]],
+  [/\b(?:sci[- ]?fi|scificn)\b/i, ["sci", "fi", "scifi"]],
   [/\b(?:material\s*(?:design\s*)?3|material\s+you|md3)\b/i, ["material"]],
   [/\bminimal(?:ist)?\b/i, ["minimal"]],
   [/\beditorial\b/i, ["editorial"]],
@@ -1244,7 +1309,7 @@ function phraseTable() {
 
 const TR_SUFFIXES = ["ları", "leri", "lar", "ler", "su", "sü", "sı", "si", "nu", "nü", "nı", "ni", "da", "de", "ta", "te", "u", "ü", "ı", "i"];
 const NON_UI_QUERY_RE =
-  /\b(?:video|remotion|editframe|terminal|cli|tui|ink|opentui|icons?|ikon\w*|simge\w*|illustrations?|illüstrasyon\w*|svgs?|pdfs?|emails?|hooks?|themes?|styles?|fonts?|yazı\s+tipi|tipografi|skills?|prompts?|rules?|design\.md|agents?|mcp|mockups?|stock\s+photos?|vectors?)\b/i;
+  /\b(?:video|remotion|editframe|remocn|snapcn|framecn|terminal|cli|tui|ink|opentui|termcn|termui|icons?|ikon\w*|simge\w*|illustrations?|illüstrasyon\w*|undraw|svgs?|pdfs?|pdfcn|pdfx|emails?|hooks?|themes?|styles?|fonts?|yazı\s+tipi|tipografi|skills?|prompts?|rules?|design\.md|agents?|mcp|mockups?|stock\s+photos?|vectors?)\b/i;
 const RESOURCE_QUERY_RE =
   /\b(?:galler(?:y|ies)|collections?|librar(?:y|ies)|director(?:y|ies)|inspiration|showcases?|catalog(?:ue)?s?|archives?|examples?\s+of|list\s+of|sets?\s+of|packs?\s+of)\b/i;
 const RESOURCE_ENTRY_TYPES = new Set([
@@ -1408,7 +1473,7 @@ export function createSearch(entries, index) {
   }
 
   function trWordMatches(word, target, stemOfWord) {
-    if (word === target || stemOfWord === stemWord(target)) return true;
+    if (word === target) return true;
     if (word.length < 5) return false;
     // Never strip Turkish suffixes off established English words in the index (e.g. "palette")
     const p = P[stemOfWord];
@@ -1573,7 +1638,7 @@ export function createSearch(entries, index) {
       const pr = e.probe || {};
       p = pr.registry || pr.registry_index || pr.registry_root || pr.llms || e.kind === "repo" ? 1.08 : 1;
     }
-    if (ctx.wantsResource && RESOURCE_ENTRY_TYPES.has(e.type)) p *= 1.12;
+    if (ctx.wantsResource && e.kind !== "page" && RESOURCE_ENTRY_TYPES.has(e.type)) p *= 1.12;
     return p;
   }
 
@@ -1629,20 +1694,19 @@ export function createSearch(entries, index) {
     const acc = new Map();
     // Low-IDF / generic filler plain words count 0.7 of a taxonomy concept in the same query ("brand mark ideas for a
     // new startup": logo says what is asked, "ideas"/"startup"/"new" only describe it). Specific high-IDF domain
-    // qualifiers ("fintech", "neobrutalism", "swipeable") preserve weight >= 1.0 so generic category words don't drown them.
+    // qualifiers ("fintech", "neobrutalism", "swipeable") get 0.9 (matching taxonomy synonyms, never outweighing 1.0 concepts).
     const hasTaxonomy = concepts.some((c) => c.kind !== "word");
+    const hasTr = concepts.some((c) => c.kind === "tr");
     const maxIdf = Math.log(1 + N);
     const highThresh = N >= 1000 ? 0.53 * maxIdf : 0.72 * maxIdf;
-    const rareThresh = 0.59 * maxIdf;
     const plainWeight = (c) => {
       if (!hasTaxonomy) return 1;
+      if (hasTr) return 0.7;
       const t = c.alts[0]?.terms?.[0];
       if (!t || GENERIC_PLAIN.has(t) || GENERIC_PLAIN.has(c.word)) return 0.7;
       const wIdf = idf(t);
       if (!wIdf || wIdf < highThresh) return 0.7;
-      // Very rare domain qualifiers (e.g. "fintech", "neobrutalism", "fitness") rival double-term generic category tags.
-      if (N >= 1000 && wIdf >= rareThresh) return 1.45;
-      return 1;
+      return 0.9;
     };
     for (const c of concepts) {
       const best = new Map(); // doc → [score, mask]
