@@ -1934,6 +1934,100 @@
       ]
     },
     {
+      "id": "onboarding",
+      "group": "sections",
+      "label": "Onboarding",
+      "definition": "First-run experience, welcome screens, setup wizards and guided product tours.",
+      "aliases": [
+        "onboarding",
+        "walkthrough",
+        "product tour",
+        "welcome screen",
+        "setup wizard",
+        "guided tour",
+        "app tour",
+        "getting started wizard"
+      ],
+      "exclude": [
+        "video walkthrough",
+        "process walkthrough",
+        "code walkthrough"
+      ]
+    },
+    {
+      "id": "paywall",
+      "group": "sections",
+      "label": "Paywall",
+      "definition": "A subscription paywall or upgrade screen gating premium features.",
+      "aliases": [
+        "paywall",
+        "subscription screen",
+        "upgrade modal",
+        "upgrade screen",
+        "pro upgrade",
+        "membership paywall",
+        "upgrade plan",
+        "upgrade prompt"
+      ]
+    },
+    {
+      "id": "settings",
+      "group": "sections",
+      "label": "Settings",
+      "definition": "Account, profile or app settings screens, pages and preference panels.",
+      "aliases": [
+        "settings",
+        "settings screen",
+        "settings page",
+        "settings panel",
+        "account settings",
+        "preferences panel",
+        "settings menu",
+        "profile settings"
+      ],
+      "weak_aliases": [
+        "settings"
+      ],
+      "exclude": [
+        "settings icon",
+        "settings gear",
+        "settings button"
+      ]
+    },
+    {
+      "id": "auth",
+      "group": "sections",
+      "label": "Auth / login",
+      "definition": "Authentication screens and flows: sign in, sign up, password reset, 2FA, passkeys and magic links.",
+      "aliases": [
+        "auth",
+        "login",
+        "sign in",
+        "sign up",
+        "authentication",
+        "signin",
+        "signup",
+        "forgot password",
+        "reset password",
+        "two factor",
+        "2fa",
+        "passkey",
+        "magic link"
+      ],
+      "exclude": [
+        "auth 0",
+        "email signup",
+        "newsletter signup",
+        "waitlist signup",
+        "email sign up",
+        "newsletter sign up",
+        "waitlist sign up",
+        "login button",
+        "sign in button",
+        "sign up button"
+      ]
+    },
+    {
       "id": "tabs",
       "group": "navigation",
       "label": "Tabs",
@@ -1942,8 +2036,117 @@
         "tab",
         "tabs",
         "tab list",
-        "segmented control",
         "tabbed"
+      ],
+      "exclude": [
+        "tab bar icon",
+        "tab bar icons"
+      ],
+      "variants": [
+        {
+          "id": "animated",
+          "label": "Animated",
+          "definition": "Tabs with sliding, morphing or fluid indicator transitions.",
+          "aliases": [
+            "animated",
+            "animation",
+            "motion",
+            "sliding",
+            "fluid",
+            "morph",
+            "gooey"
+          ]
+        },
+        {
+          "id": "pill",
+          "label": "Pill",
+          "definition": "Rounded pill-shaped tab triggers.",
+          "aliases": [
+            "pill",
+            "pills",
+            "capsule"
+          ]
+        },
+        {
+          "id": "vertical",
+          "label": "Vertical",
+          "definition": "Tabs stacked vertically along a side.",
+          "aliases": [
+            "vertical",
+            "sidebar",
+            "side tabs"
+          ]
+        },
+        {
+          "id": "scrollable",
+          "label": "Scrollable",
+          "definition": "Horizontally scrollable tab strip for many tabs.",
+          "aliases": [
+            "scrollable"
+          ]
+        },
+        {
+          "id": "icon",
+          "label": "With icon",
+          "definition": "Tabs pairing labels with icons or icon-only triggers.",
+          "aliases": [
+            "icon",
+            "icons"
+          ]
+        },
+        {
+          "id": "segmented",
+          "label": "Segmented",
+          "definition": "Tabs styled as a segmented control.",
+          "aliases": [
+            "segmented",
+            "segmented control"
+          ]
+        },
+        {
+          "id": "underline",
+          "label": "Underline",
+          "definition": "Tabs with an underline or line active indicator.",
+          "aliases": [
+            "underline",
+            "line",
+            "indicator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab-bar",
+      "group": "navigation",
+      "label": "Tab bar / bottom nav",
+      "definition": "A mobile bottom tab bar or app navigation bar for switching top-level views.",
+      "aliases": [
+        "tab bar",
+        "bottom tab",
+        "bottom tabs",
+        "bottom nav",
+        "bottom navigation",
+        "tabbar",
+        "mobile nav bar",
+        "floating tab bar",
+        "app tab bar"
+      ],
+      "exclude": [
+        "tab bar icon",
+        "tab bar icons"
+      ]
+    },
+    {
+      "id": "segmented-control",
+      "group": "navigation",
+      "label": "Segmented control",
+      "definition": "A linear set of two or more connected segments that act as mutually exclusive options.",
+      "aliases": [
+        "segmented control",
+        "segmented button",
+        "segmented tabs",
+        "segmented toggle",
+        "segment control"
       ]
     },
     {
@@ -2036,10 +2239,77 @@
       "aliases": [
         "modal",
         "dialog",
-        "alert dialog",
-        "confirm dialog",
-        "lightbox",
         "popup"
+      ],
+      "variants": [
+        {
+          "id": "confirmation",
+          "label": "Confirmation / alert",
+          "definition": "An alert or confirmation dialog asking the user to confirm or cancel an action.",
+          "aliases": [
+            "confirm",
+            "confirmation",
+            "alert",
+            "delete",
+            "destructive",
+            "warning"
+          ],
+          "standalone_aliases": [
+            "alert dialog",
+            "confirm dialog"
+          ]
+        },
+        {
+          "id": "form",
+          "label": "Form",
+          "definition": "A modal containing a form for creating, editing, inviting or submitting feedback.",
+          "aliases": [
+            "form",
+            "input",
+            "create",
+            "edit",
+            "signup",
+            "invite",
+            "feedback"
+          ]
+        },
+        {
+          "id": "fullscreen",
+          "label": "Fullscreen",
+          "definition": "A full-screen modal dialog covering the viewport.",
+          "aliases": [
+            "fullscreen",
+            "full screen"
+          ]
+        },
+        {
+          "id": "sheet",
+          "label": "Sheet / slide",
+          "definition": "A modal presented as a sliding or bottom sheet.",
+          "aliases": [
+            "sheet",
+            "drawer",
+            "bottom sheet",
+            "slide"
+          ]
+        },
+        {
+          "id": "lightbox",
+          "label": "Lightbox / media",
+          "definition": "An image, gallery or video preview lightbox modal.",
+          "aliases": [
+            "lightbox",
+            "image",
+            "media",
+            "gallery",
+            "video",
+            "image preview",
+            "media preview"
+          ],
+          "standalone_aliases": [
+            "lightbox"
+          ]
+        }
       ]
     },
     {
@@ -2049,12 +2319,82 @@
       "definition": "A panel that slides in from an edge.",
       "aliases": [
         "drawer",
-        "sheet",
+        "sheet"
+      ],
+      "variants": [
+        {
+          "id": "bottom",
+          "label": "Bottom",
+          "definition": "A drawer sliding up from the bottom edge.",
+          "aliases": [
+            "bottom",
+            "bottom drawer"
+          ]
+        },
+        {
+          "id": "mobile",
+          "label": "Mobile",
+          "definition": "A touch-friendly mobile drawer with swipe or snap points.",
+          "aliases": [
+            "mobile",
+            "swipe",
+            "snap"
+          ]
+        },
+        {
+          "id": "nested",
+          "label": "Nested",
+          "definition": "Stacked or multi-level nested drawers.",
+          "aliases": [
+            "nested",
+            "multi level"
+          ]
+        },
+        {
+          "id": "responsive",
+          "label": "Responsive",
+          "definition": "Switches between a modal dialog on desktop and a drawer on mobile.",
+          "aliases": [
+            "responsive",
+            "dialog"
+          ]
+        },
+        {
+          "id": "side",
+          "label": "Side / slide-over",
+          "definition": "A panel sliding in from the left or right edge.",
+          "aliases": [
+            "side",
+            "left",
+            "right",
+            "inset",
+            "side sheet",
+            "slide over",
+            "off canvas",
+            "offcanvas"
+          ],
+          "standalone_aliases": [
+            "side sheet",
+            "slide over",
+            "off canvas",
+            "offcanvas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bottom-sheet",
+      "group": "overlays",
+      "label": "Bottom sheet",
+      "definition": "A mobile-first sheet anchored to the bottom of the screen, including action sheets and draggable snap sheets.",
+      "aliases": [
         "bottom sheet",
-        "side sheet",
-        "slide over",
-        "off canvas",
-        "offcanvas"
+        "action sheet",
+        "snap sheet",
+        "mobile sheet",
+        "bottomsheet",
+        "actionsheet",
+        "drag sheet"
       ]
     },
     {
@@ -2142,13 +2482,166 @@
       "definition": "A clickable control that triggers an action.",
       "aliases": [
         "button",
+        "buttons",
         "btn",
-        "icon button",
+        "cta button",
         "button group",
-        "buttongroup",
-        "fab",
+        "buttongroup"
+      ],
+      "variants": [
+        {
+          "id": "animated",
+          "label": "Animated",
+          "definition": "Buttons with ripple, morph, liquid, confetti or motion effects.",
+          "aliases": [
+            "animated",
+            "animation",
+            "motion",
+            "pulse",
+            "ripple",
+            "confetti",
+            "morph",
+            "liquid",
+            "slide",
+            "interactive"
+          ]
+        },
+        {
+          "id": "shimmer",
+          "label": "Shimmer / glow",
+          "definition": "Buttons with shimmer, shine, glow or moving-border highlights.",
+          "aliases": [
+            "shimmer",
+            "shine",
+            "shiny",
+            "glow",
+            "glowing",
+            "beam",
+            "moving border",
+            "rainbow",
+            "sparkle"
+          ]
+        },
+        {
+          "id": "icon",
+          "label": "Icon",
+          "definition": "Icon-only buttons or buttons paired with icons.",
+          "aliases": [
+            "icon",
+            "icon only"
+          ]
+        },
+        {
+          "id": "floating",
+          "label": "Floating",
+          "definition": "Floating or elevated action buttons.",
+          "aliases": [
+            "floating",
+            "floating action"
+          ]
+        },
+        {
+          "id": "loading",
+          "label": "Loading / async",
+          "definition": "Buttons with loading spinner, progress or async states.",
+          "aliases": [
+            "loading",
+            "spinner",
+            "progress",
+            "async",
+            "stateful"
+          ]
+        },
+        {
+          "id": "split",
+          "label": "Split / menu",
+          "definition": "Split button with a primary action and dropdown menu.",
+          "aliases": [
+            "split",
+            "dropdown",
+            "menu"
+          ]
+        },
+        {
+          "id": "magnetic",
+          "label": "Magnetic",
+          "definition": "Cursor-attracting magnetic hover button.",
+          "aliases": [
+            "magnetic",
+            "magnet"
+          ]
+        },
+        {
+          "id": "social",
+          "label": "Social / auth",
+          "definition": "Social login, OAuth or share buttons.",
+          "aliases": [
+            "social",
+            "github",
+            "google",
+            "login",
+            "sign in",
+            "share"
+          ]
+        },
+        {
+          "id": "copy",
+          "label": "Copy",
+          "definition": "Copy-to-clipboard button with confirmation state.",
+          "aliases": [
+            "copy",
+            "clipboard",
+            "copy to clipboard"
+          ]
+        },
+        {
+          "id": "confirm",
+          "label": "Confirm / hold",
+          "definition": "Destructive, hold-to-confirm or delete action buttons.",
+          "aliases": [
+            "confirm",
+            "confirmation",
+            "hold",
+            "destructive",
+            "delete"
+          ]
+        },
+        {
+          "id": "pill",
+          "label": "Pill",
+          "definition": "Fully rounded pill-shaped buttons.",
+          "aliases": [
+            "pill",
+            "rounded",
+            "capsule"
+          ]
+        },
+        {
+          "id": "gradient",
+          "label": "Gradient",
+          "definition": "Buttons with gradient fills or gradient borders.",
+          "aliases": [
+            "gradient",
+            "gradient border"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fab",
+      "group": "inputs",
+      "label": "Floating action button (FAB)",
+      "definition": "A circular or extended floating action button pinned above the UI for a primary screen action.",
+      "aliases": [
         "floating action button",
-        "cta button"
+        "fab",
+        "fab button",
+        "floating action"
+      ],
+      "exclude": [
+        "fab media",
+        "fab fempreneurs",
+        "fab lab"
       ]
     },
     {
@@ -2158,17 +2651,99 @@
       "definition": "A field for typing text: text, search, number, password, textarea.",
       "aliases": [
         "input",
-        "text field",
-        "textfield",
         "text input",
+        "text field",
         "textarea",
+        "textfield",
         "text area",
         "input field",
-        "search input",
-        "password input",
-        "number input",
-        "tag input",
-        "phone input"
+        "number input"
+      ],
+      "variants": [
+        {
+          "id": "otp",
+          "label": "OTP / PIN",
+          "definition": "One-time password, PIN or verification code input.",
+          "aliases": [
+            "otp",
+            "pin",
+            "verification"
+          ]
+        },
+        {
+          "id": "password",
+          "label": "Password",
+          "definition": "Password input with visibility toggle or strength meter.",
+          "aliases": [
+            "password"
+          ]
+        },
+        {
+          "id": "search",
+          "label": "Search",
+          "definition": "Search or filter text input.",
+          "aliases": [
+            "search",
+            "filter"
+          ]
+        },
+        {
+          "id": "tags",
+          "label": "Tags / chips",
+          "definition": "Multi-value input rendering entries as removable tags or chips.",
+          "aliases": [
+            "tag",
+            "tags",
+            "chip",
+            "chips",
+            "pill"
+          ],
+          "standalone_aliases": [
+            "tag input",
+            "tags input"
+          ]
+        },
+        {
+          "id": "phone",
+          "label": "Phone",
+          "definition": "Formatted phone number input with country code picker.",
+          "aliases": [
+            "phone",
+            "mobile number"
+          ]
+        },
+        {
+          "id": "currency",
+          "label": "Currency / amount",
+          "definition": "Numeric input formatted for currency, price or payment amounts.",
+          "aliases": [
+            "currency",
+            "money",
+            "price",
+            "amount",
+            "payment"
+          ]
+        },
+        {
+          "id": "floating-label",
+          "label": "Floating label",
+          "definition": "Input whose label floats upward when focused or filled.",
+          "aliases": [
+            "floating",
+            "floating label"
+          ]
+        },
+        {
+          "id": "autocomplete",
+          "label": "Autocomplete / mentions",
+          "definition": "Text input with inline suggestions, combobox or @mentions.",
+          "aliases": [
+            "autocomplete",
+            "suggestion",
+            "combobox",
+            "mention"
+          ]
+        }
       ]
     },
     {
@@ -2344,8 +2919,149 @@
       "aliases": [
         "card",
         "cards",
-        "profile card",
         "product card"
+      ],
+      "variants": [
+        {
+          "id": "bento",
+          "label": "Bento",
+          "definition": "Cards arranged in a bento-box grid.",
+          "aliases": [
+            "bento",
+            "bento grid"
+          ]
+        },
+        {
+          "id": "3d",
+          "label": "3D / tilt",
+          "definition": "Cards with 3D perspective, tilt, parallax or holographic effects.",
+          "aliases": [
+            "3d",
+            "tilt",
+            "parallax",
+            "perspective",
+            "holographic"
+          ]
+        },
+        {
+          "id": "flip",
+          "label": "Flip",
+          "definition": "Two-sided card that flips to reveal its back.",
+          "aliases": [
+            "flip",
+            "flipping",
+            "card flip"
+          ]
+        },
+        {
+          "id": "stack",
+          "label": "Stack / deck",
+          "definition": "Stacked or layered deck of cards.",
+          "aliases": [
+            "stack",
+            "stacked",
+            "deck",
+            "card stack",
+            "stacking"
+          ]
+        },
+        {
+          "id": "glass",
+          "label": "Glass",
+          "definition": "Translucent frosted-glass or liquid-glass card.",
+          "aliases": [
+            "glass",
+            "glassmorphism",
+            "frosted",
+            "liquid glass"
+          ]
+        },
+        {
+          "id": "pricing",
+          "label": "Pricing",
+          "definition": "Pricing plan, tier or subscription card.",
+          "aliases": [
+            "pricing",
+            "plan",
+            "tier",
+            "subscription"
+          ]
+        },
+        {
+          "id": "profile",
+          "label": "Profile / user",
+          "definition": "User, team member, author or bio profile card.",
+          "aliases": [
+            "profile",
+            "user",
+            "member",
+            "author",
+            "bio",
+            "team member"
+          ]
+        },
+        {
+          "id": "metric",
+          "label": "Metric / KPI",
+          "definition": "Stat, KPI or analytics summary card.",
+          "aliases": [
+            "metric",
+            "stat",
+            "stats",
+            "kpi",
+            "analytics"
+          ]
+        },
+        {
+          "id": "swipeable",
+          "label": "Swipeable",
+          "definition": "Draggable or swipeable card interaction.",
+          "aliases": [
+            "swipeable",
+            "swipe",
+            "draggable",
+            "tinder",
+            "drag"
+          ]
+        },
+        {
+          "id": "credit-card",
+          "label": "Credit / payment card",
+          "definition": "Credit, debit, virtual or payment card display.",
+          "aliases": [
+            "credit card",
+            "payment card",
+            "debit card",
+            "bank card",
+            "virtual card"
+          ]
+        },
+        {
+          "id": "expandable",
+          "label": "Expandable",
+          "definition": "Card that expands or collapses to reveal more detail.",
+          "aliases": [
+            "expandable",
+            "collapsible",
+            "accordion"
+          ]
+        },
+        {
+          "id": "hover",
+          "label": "Hover / spotlight",
+          "definition": "Interactive hover, spotlight, glow, glare or border-beam card.",
+          "aliases": [
+            "hover",
+            "spotlight",
+            "glow",
+            "glare",
+            "beam",
+            "border beam",
+            "evervault",
+            "shine",
+            "shimmer"
+          ]
+        }
       ]
     },
     {
@@ -2382,9 +3098,52 @@
       "aliases": [
         "badge",
         "badges",
+        "tag"
+      ]
+    },
+    {
+      "id": "chip",
+      "group": "data",
+      "label": "Chip",
+      "definition": "A compact interactive pill for filtering, choices, input tokens or quick actions.",
+      "aliases": [
         "chip",
         "chips",
-        "tag"
+        "filter chip",
+        "choice chip",
+        "tag chip",
+        "input chip",
+        "action chip"
+      ],
+      "exclude": [
+        "microchip",
+        "chipset",
+        "chip card",
+        "credit card chip",
+        "silicon chip",
+        "poker chip",
+        "chocolate chip",
+        "potato chip",
+        "kettle chip",
+        "kettle cooked chip",
+        "tortilla chip",
+        "rice chip",
+        "fruit chip",
+        "wood chip",
+        "fish and chip",
+        "fish n chip",
+        "crisp and chip",
+        "chips bag",
+        "chips package",
+        "chips packaging",
+        "chips packet",
+        "chip store",
+        "turtle chip",
+        "ergon chip",
+        "real chip",
+        "solara chip",
+        "corn chip",
+        "banana chip"
       ]
     },
     {
@@ -2725,7 +3484,9 @@
         "frosted glass",
         "glass",
         "backdrop blur",
-        "liquid glass"
+        "liquid glass",
+        "glass ui",
+        "translucent"
       ]
     },
     {
@@ -2879,6 +3640,81 @@
         "logomark",
         "logotype",
         "wordmark"
+      ]
+    },
+    {
+      "id": "react-native",
+      "label": "React Native / Expo",
+      "definition": "React Native, Expo and NativeWind mobile UI ecosystems.",
+      "aliases": [
+        "react native",
+        "expo",
+        "nativewind",
+        "rn"
+      ]
+    },
+    {
+      "id": "bottom-sheet",
+      "label": "Bottom sheet",
+      "definition": "Mobile bottom sheet, action sheet and bottom drawer patterns.",
+      "aliases": [
+        "bottom sheet",
+        "action sheet",
+        "bottom drawer"
+      ]
+    },
+    {
+      "id": "tab-bar",
+      "label": "Tab bar / bottom nav",
+      "definition": "Mobile bottom tab bar and bottom navigation patterns.",
+      "aliases": [
+        "tab bar",
+        "bottom navigation",
+        "bottom nav",
+        "mobile nav bar"
+      ]
+    },
+    {
+      "id": "swipeable",
+      "label": "Swipeable cards",
+      "definition": "Swipeable card decks and Tinder-style card stacks.",
+      "aliases": [
+        "swipeable",
+        "swipe card",
+        "tinder card",
+        "card stack"
+      ]
+    },
+    {
+      "id": "pull-to-refresh",
+      "label": "Pull to refresh",
+      "definition": "Mobile pull-to-refresh gesture and refresh control.",
+      "aliases": [
+        "pull to refresh",
+        "refresh control"
+      ]
+    },
+    {
+      "id": "ios-native",
+      "label": "iOS / SwiftUI",
+      "definition": "Apple iOS, SwiftUI, Cupertino and Human Interface Guidelines patterns.",
+      "aliases": [
+        "ios",
+        "swiftui",
+        "cupertino",
+        "apple hig",
+        "human interface"
+      ]
+    },
+    {
+      "id": "material-3",
+      "label": "Material Design 3",
+      "definition": "Google Material 3, Material You and Jetpack Compose UI patterns.",
+      "aliases": [
+        "material 3",
+        "material design",
+        "material you",
+        "jetpack compose"
       ]
     }
   ],
@@ -3140,7 +3976,8 @@
       "definition": "Turkish search words for the toast element.",
       "aliases": [
         "bildirim",
-        "bildirimler"
+        "bildirimler",
+        "uyarı"
       ]
     },
     {
@@ -3169,7 +4006,8 @@
       "definition": "Turkish search words for the chart element.",
       "aliases": [
         "grafik",
-        "grafikler"
+        "grafikler",
+        "çizelge"
       ]
     },
     {
@@ -3297,6 +4135,221 @@
       "aliases": [
         "yazı efekti",
         "metin animasyonu"
+      ]
+    },
+    {
+      "id": "bottom-sheet",
+      "target": "elements",
+      "label": "Bottom sheet",
+      "definition": "Turkish search words for the bottom-sheet element.",
+      "aliases": [
+        "alt sayfa",
+        "alt çekmece",
+        "alttan açılan panel"
+      ]
+    },
+    {
+      "id": "tab-bar",
+      "target": "elements",
+      "label": "Tab bar / bottom nav",
+      "definition": "Turkish search words for the tab-bar element.",
+      "aliases": [
+        "alt menü",
+        "alt çubuk",
+        "alt navigasyon",
+        "mobil menü"
+      ]
+    },
+    {
+      "id": "fab",
+      "target": "elements",
+      "label": "Floating action button (FAB)",
+      "definition": "Turkish search words for the fab element.",
+      "aliases": [
+        "yüzen buton",
+        "yüzen düğme"
+      ]
+    },
+    {
+      "id": "segmented-control",
+      "target": "elements",
+      "label": "Segmented control",
+      "definition": "Turkish search words for the segmented-control element.",
+      "aliases": [
+        "seçim çubuğu",
+        "bölmeli kontrol"
+      ]
+    },
+    {
+      "id": "chip",
+      "target": "elements",
+      "label": "Chip",
+      "definition": "Turkish search words for the chip element.",
+      "aliases": [
+        "etiket çipi",
+        "filtre çipi",
+        "çip"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "target": "elements",
+      "label": "Onboarding",
+      "definition": "Turkish search words for the onboarding element.",
+      "aliases": [
+        "karşılama",
+        "karşılama ekranı",
+        "tanıtım ekranı"
+      ]
+    },
+    {
+      "id": "paywall",
+      "target": "elements",
+      "label": "Paywall",
+      "definition": "Turkish search words for the paywall element.",
+      "aliases": [
+        "ödeme ekranı",
+        "abonelik ekranı",
+        "ödeme duvarı"
+      ]
+    },
+    {
+      "id": "settings",
+      "target": "elements",
+      "label": "Settings",
+      "definition": "Turkish search words for the settings element.",
+      "aliases": [
+        "ayarlar",
+        "ayarlar ekranı",
+        "tercihler"
+      ]
+    },
+    {
+      "id": "auth",
+      "target": "elements",
+      "label": "Auth / login",
+      "definition": "Turkish search words for the auth element.",
+      "aliases": [
+        "giriş",
+        "giriş ekranı",
+        "oturum açma",
+        "kayıt ekranı",
+        "kimlik doğrulama"
+      ]
+    },
+    {
+      "id": "drawer",
+      "target": "elements",
+      "label": "Drawer / sheet",
+      "definition": "Turkish search words for the drawer element.",
+      "aliases": [
+        "çekmece",
+        "yan çekmece",
+        "kayan panel"
+      ]
+    },
+    {
+      "id": "list",
+      "target": "elements",
+      "label": "List",
+      "definition": "Turkish search words for the list element.",
+      "aliases": [
+        "liste",
+        "listeler"
+      ]
+    },
+    {
+      "id": "input",
+      "target": "elements",
+      "label": "Text input",
+      "definition": "Turkish search words for the input element.",
+      "aliases": [
+        "arama",
+        "arama kutusu",
+        "metin kutusu",
+        "giriş alanı"
+      ]
+    },
+    {
+      "id": "alert",
+      "target": "elements",
+      "label": "Alert / callout",
+      "definition": "Turkish search words for the alert element.",
+      "aliases": [
+        "uyarı kutusu",
+        "bilgi kutusu"
+      ]
+    },
+    {
+      "id": "badge",
+      "target": "elements",
+      "label": "Badge / tag",
+      "definition": "Turkish search words for the badge element.",
+      "aliases": [
+        "rozet",
+        "etiket"
+      ]
+    },
+    {
+      "id": "switch",
+      "target": "elements",
+      "label": "Switch / toggle",
+      "definition": "Turkish search words for the switch element.",
+      "aliases": [
+        "anahtar",
+        "açma kapama"
+      ]
+    },
+    {
+      "id": "accordion",
+      "target": "elements",
+      "label": "Accordion",
+      "definition": "Turkish search words for the accordion element.",
+      "aliases": [
+        "akordeon",
+        "açılır kapanır"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "target": "elements",
+      "label": "Tooltip",
+      "definition": "Turkish search words for the tooltip element.",
+      "aliases": [
+        "ipucu",
+        "araç ipucu"
+      ]
+    },
+    {
+      "id": "progress",
+      "target": "elements",
+      "label": "Progress",
+      "definition": "Turkish search words for the progress element.",
+      "aliases": [
+        "ilerleme",
+        "ilerleme çubuğu"
+      ]
+    },
+    {
+      "id": "pagination",
+      "target": "elements",
+      "label": "Pagination",
+      "definition": "Turkish search words for the pagination element.",
+      "aliases": [
+        "sayfalama"
+      ]
+    },
+    {
+      "id": "app",
+      "target": "types",
+      "label": "App",
+      "definition": "Turkish search words for mobile and desktop apps.",
+      "aliases": [
+        "mobil",
+        "uygulama",
+        "mobil uygulama",
+        "ekran",
+        "mobil ekran"
       ]
     }
   ]
