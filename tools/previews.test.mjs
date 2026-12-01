@@ -2,9 +2,10 @@
 // Preview images (MCP-PLAN 6.5): og:image extraction, the crawl digest's image, and the rules get_resource include_preview
 // fetches and embeds under. No network: DNS and fetch are stubbed.
 import { test, expect } from "bun:test";
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -15,7 +16,9 @@ import {
   PREVIEW_MAX_BYTES,
   sniffImageType,
   findConverter,
+  findSlicer,
   convertImage,
+  sliceTallImage,
   embedPreview,
   CONVERT_INPUT_MAX,
 } from "./lib.mjs";
@@ -134,6 +137,29 @@ test("fetchImage: reads a small image, stops at the cap, refuses private address
   // max: 0 reads the headers only (the probe's check)
   const head = stubFetch({ "https://cdn.example.com/og.png": { status: 200, headers: { "content-type": "image/png", "content-length": "1000" }, body: png } });
   expect(await fetchImage("https://cdn.example.com/og.png", { max: 0, lookupImpl: publicDns, fetchImpl: head.impl })).toMatchObject({ status: 200, type: "image/png", bytes: 1000, data: null, cut: false });
+
+  // urlProblem policy hook is checked on initial URL and every redirect hop
+  const policy = (u) => (u.includes("land-book.com") ? "land-book.com is disabled (owner decision)" : null);
+  const blockedInit = stubFetch({});
+  expect((await fetchImage("https://land-book.com/shot.png", { lookupImpl: publicDns, fetchImpl: blockedInit.impl, urlProblem: policy })).problem).toMatch(
+    /land-book\.com is disabled/,
+  );
+  expect(blockedInit.asked).toEqual([]);
+
+  const blockedRedir = stubFetch({
+    "https://cdn.example.com/jump.png": { status: 302, headers: { location: "https://land-book.com/shot.png" } },
+  });
+  const redirRes = await fetchImage("https://cdn.example.com/jump.png", { lookupImpl: publicDns, fetchImpl: blockedRedir.impl, urlProblem: policy });
+  expect(redirRes.problem).toMatch(/land-book\.com is disabled.*redirected to https:\/\/land-book\.com\/shot\.png/);
+  expect(blockedRedir.asked).toEqual(["https://cdn.example.com/jump.png"]);
+
+  // malformed redirect Location returns { problem } cleanly instead of throwing TypeError
+  const malformedRedir = stubFetch({
+    "https://cdn.example.com/bad-loc.png": { status: 302, headers: { location: "http://[::1" } },
+  });
+  const badLocRes = await fetchImage("https://cdn.example.com/bad-loc.png", { lookupImpl: publicDns, fetchImpl: malformedRedir.impl });
+  expect(badLocRes.problem).toMatch(/invalid redirect location \(http:\/\/\[::1\)/);
+  expect(malformedRedir.asked).toEqual(["https://cdn.example.com/bad-loc.png"]);
 });
 
 // ------------------------------------------------------------------ conversion (brief 31): avif / heic / over the cap → jpeg
@@ -281,6 +307,221 @@ test("embedPreview: as it is when allowed, converted when avif / heic / over the
   expect((await embedPreview({ status: 404 }, url)).note).toBe(`preview not embedded: ${url} -> HTTP 404`);
 });
 
+test("embedPreview: custom max cap triggers conversion on a 220 kB image while keeping default 300 kB behavior", async () => {
+  const url = "https://cdn.example.com/shot.jpg";
+  const conv = { name: "magick", bin: "/opt/homebrew/bin/magick" };
+  const medium = { url, status: 200, type: "image/jpeg", bytes: 220_000, data: JPEG(220_000), cut: false };
+  const seen = [];
+  const convert = async (data, opts) => {
+    seen.push({ len: data.length, opts });
+    return { data: JPEG(110_000), width: 1280, step: 0 };
+  };
+
+  // Default 300 kB cap: 220 kB embeds as-is without conversion
+  const defaultRes = await embedPreview(medium, url, { converter: conv, convert });
+  expect(defaultRes.image.mimeType).toBe("image/jpeg");
+  expect(defaultRes.note).toBe("preview image attached (image/jpeg, 220 kB)");
+  expect(seen).toEqual([]);
+
+  // Custom 180 kB cap: 220 kB triggers conversion with { converter, max: 180_000 }
+  const cappedRes = await embedPreview(medium, url, { converter: conv, convert, max: 180_000 });
+  expect(cappedRes.image.mimeType).toBe("image/jpeg");
+  expect(cappedRes.note).toMatch(/110 kB.*converted from image\/jpeg, 220 kB with magick/);
+  expect(seen).toEqual([{ len: 220_000, opts: { converter: conv, max: 180_000 } }]);
+
+  // Custom cap without a converter refuses with the custom cap in the note
+  const noConv = await embedPreview(medium, url, { converter: null, convert, max: 180_000 });
+  expect(noConv.image).toBeUndefined();
+  expect(noConv.note).toBe(`preview not embedded: it is 220 kB, over the 180 kB cap — open ${url}`);
+});
+
+test("embedPreview: sniffs magic bytes to fix mismatched Content-Type and refuses spoofed non-raster bodies", async () => {
+  const url = "https://storage.supabase.co/bucket/hero.png";
+  const conv = { name: "sips", bin: "/usr/bin/sips" };
+  let convertCalls = 0;
+  const convert = async () => {
+    convertCalls++;
+    return { data: JPEG(50_000), width: 1280, step: 0 };
+  };
+
+  // JPEG bytes served with Content-Type: image/png -> embeds as image/jpeg (not lying image/png!)
+  const jpegAsPng = { url, status: 200, type: "image/png", bytes: 5_000, data: JPEG(5_000), cut: false };
+  const fixed = await embedPreview(jpegAsPng, url, { converter: conv, convert });
+  expect(fixed.image).toEqual({ data: jpegAsPng.data.toString("base64"), mimeType: "image/jpeg" });
+  expect(fixed.note).toBe("preview image attached (image/jpeg, 5 kB)");
+  expect(convertCalls).toBe(0);
+
+  // HTML bytes spoofed with Content-Type: image/png -> refused cleanly, never embedded or converted
+  const htmlAsPng = { url, status: 200, type: "image/png", bytes: 64, data: bytes("<!doctype html><html>denied</html>"), cut: false };
+  const refusedHtml = await embedPreview(htmlAsPng, url, { converter: conv, convert });
+  expect(refusedHtml.image).toBeUndefined();
+  expect(refusedHtml.note).toBe(`preview not embedded: body bytes are not a valid raster image — open ${url}`);
+  expect(convertCalls).toBe(0);
+
+  // SVG bytes spoofed with Content-Type: image/png -> refused cleanly
+  const svgAsPng = { url, status: 200, type: "image/png", bytes: 64, data: bytes('<svg xmlns="http://www.w3.org/2000/svg"></svg>'), cut: false };
+  const refusedSvg = await embedPreview(svgAsPng, url, { converter: conv, convert });
+  expect(refusedSvg.image).toBeUndefined();
+  expect(refusedSvg.note).toBe(`preview not embedded: body bytes are not a valid raster image — open ${url}`);
+  expect(convertCalls).toBe(0);
+
+  // AVIF bytes served with Content-Type: image/png -> sniffed as image/avif and converted to jpeg
+  const avifAsPng = { url, status: 200, type: "image/png", bytes: 64, data: AVIF, cut: false };
+  const convertedAvif = await embedPreview(avifAsPng, url, { converter: conv, convert });
+  expect(convertedAvif.image.mimeType).toBe("image/jpeg");
+  expect(convertedAvif.note).toMatch(/converted from image\/avif/);
+  expect(convertCalls).toBe(1);
+});
+
+test("findSlicer: finds magick on PATH, ignores sips, returns null when missing", () => {
+  const on = (...files) => (f) => files.includes(f);
+  expect(findSlicer({ path: "/usr/bin:/opt/homebrew/bin", executable: on("/usr/bin/sips", "/opt/homebrew/bin/magick") })).toEqual({
+    name: "magick",
+    bin: "/opt/homebrew/bin/magick",
+  });
+  expect(findSlicer({ path: "/usr/bin:/opt/homebrew/bin", executable: on("/usr/bin/sips") })).toBeNull();
+  expect(findSlicer({ path: "/usr/bin", executable: on() })).toBeNull();
+  expect(findSlicer({ path: "", executable: () => true })).toBeNull();
+});
+
+/** A stubbed `run` for sliceTallImage: answers `-ping` with `size`, writes `out(call)` to `jpeg:...` outputs. */
+function stubSliceRun({ size = [1280, 4000], out = () => JPEG(40_000), failOn = null } = {}) {
+  const calls = [];
+  const run = async (bin, args, { timeout }) => {
+    const idx = calls.length;
+    calls.push({ bin, args, timeout });
+    if (typeof failOn === "function" ? failOn(idx, args) : failOn === idx) {
+      throw typeof failOn === "object" && failOn instanceof Error ? failOn : new Error("magick boom");
+    }
+    if (args.includes("-ping")) return { stdout: `${size[0]} ${size[1]}\n` };
+    const last = args[args.length - 1];
+    if (last.startsWith("jpeg:")) {
+      const dest = last.slice("jpeg:".length);
+      const q = Number(args[args.indexOf("-quality") + 1]);
+      const resizeIdx = args.indexOf("-resize");
+      const resize = resizeIdx >= 0 ? args[resizeIdx + 1] : null;
+      const crop = args[args.indexOf("-crop") + 1];
+      const buf = out({ idx, q, resize, crop, args });
+      if (buf !== null) writeFileSync(dest, buf);
+    }
+    return { stdout: "" };
+  };
+  return { run, calls };
+}
+
+test("sliceTallImage: validates slicer/bytes/ratio, computes crops & labels, steps down quality/width, cleans up on error", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "slice-test-"));
+  const magick = { name: "magick", bin: "/opt/homebrew/bin/magick" };
+
+  try {
+    // Rejects missing or sips slicer and non-raster bytes
+    expect(await sliceTallImage(PNG, { slicer: null, tmp })).toEqual({ sliced: false, reason: "no magick slicer available" });
+    expect(await sliceTallImage(PNG, { slicer: { name: "sips", bin: "/usr/bin/sips" }, tmp })).toEqual({
+      sliced: false,
+      reason: "no magick slicer available",
+    });
+    expect(await sliceTallImage(bytes("<svg>"), { slicer: magick, tmp })).toEqual({ sliced: false, reason: "not a supported raster image" });
+
+    // Non-tall image (ratio <= 2.0) returns sliced: false without a failure reason
+    const square = stubSliceRun({ size: [1200, 2400] });
+    expect(await sliceTallImage(PNG, { slicer: magick, run: square.run, tmp })).toEqual({
+      sliced: false,
+      width: 1200,
+      height: 2400,
+    });
+    expect(square.calls).toHaveLength(1);
+    // -ping must appear before the input path so ImageMagick only reads headers
+    expect(square.calls[0].args[0]).toBe("-ping");
+    expect(square.calls[0].args).toContain("%w %h %[orientation]");
+
+    // EXIF-rotated image (RightTop = 90° CW): swaps raw 4000x1200 -> oriented 1200x4000 and slices
+    const rotated = stubSliceRun({ size: [4000, "1200 RightTop"] });
+    const rotRes = await sliceTallImage(PNG, { slicer: magick, run: rotated.run, tmp });
+    expect(rotRes.sliced).toBe(true);
+    expect(rotRes.width).toBe(1200);
+    expect(rotRes.height).toBe(4000);
+    expect(rotRes.slices).toHaveLength(3);
+
+    // Decompression bomb refused before cropping
+    const bomb = stubSliceRun({ size: [10_000, 10_000] });
+    expect((await sliceTallImage(PNG, { slicer: magick, run: bomb.run, tmp })).reason).toMatch(/too big to slice/);
+    expect(bomb.calls).toHaveLength(1);
+
+    // Tall image wider than maxWidth: resizes once to work.mpc, then crops 3 evenly spaced tiles
+    const wide = stubSliceRun({ size: [1920, 5246] });
+    const wideRes = await sliceTallImage(PNG, { slicer: magick, run: wide.run, tmp });
+    expect(wideRes.sliced).toBe(true);
+    expect(wideRes.width).toBe(1920);
+    expect(wideRes.height).toBe(5246);
+    expect(wideRes.slices.map((s) => s.label)).toEqual(["Top / Hero", "Middle", "Lower / Footer"]);
+    expect(wideRes.slices.every((s) => s.width === 1280 && s.height === 1152 && s.bytes === 40_000)).toBe(true);
+    // Call 0: identify; Call 1: resize to work.mpc; Calls 2..4: crops
+    expect(wide.calls).toHaveLength(5);
+    expect(wide.calls[1].args).toContain("-resize");
+    expect(wide.calls[1].args).toContain("1280x>");
+    expect(wide.calls[1].args[wide.calls[1].args.length - 1]).toMatch(/^mpc:.*work\.mpc$/);
+    const crops = wide.calls.slice(2).map((c) => {
+      const i = c.args.indexOf("-crop");
+      expect(c.args[i + 2]).toBe("+repage");
+      return c.args[i + 1];
+    });
+    // scaledH = round(5246 * 1280/1920) = 3497, tileH = 1152, maxY = 2345 -> [0, 1173, 2345]
+    expect(crops).toEqual(["1280x1152+0+0", "1280x1152+0+1173", "1280x1152+0+2345"]);
+
+    // Respects maxSlices = 2 and maxSlices = 4 with matching labels
+    const two = stubSliceRun({ size: [800, 3000] });
+    const twoRes = await sliceTallImage(PNG, { slicer: magick, maxSlices: 2, run: two.run, tmp });
+    expect(twoRes.sliced).toBe(true);
+    expect(twoRes.slices.map((s) => s.label)).toEqual(["Top / Hero", "Lower / Footer"]);
+    // width <= maxWidth -> no intermediate resize call: 1 identify + 2 crops = 3 calls
+    expect(two.calls).toHaveLength(3);
+    expect(two.calls.slice(1).map((c) => c.args[c.args.indexOf("-crop") + 1])).toEqual(["800x720+0+0", "800x720+0+2280"]);
+
+    const four = stubSliceRun({ size: [1000, 4500] });
+    const fourRes = await sliceTallImage(PNG, { slicer: magick, maxSlices: 4, run: four.run, tmp });
+    expect(fourRes.sliced).toBe(true);
+    expect(fourRes.slices.map((s) => s.label)).toEqual(["Section 1", "Section 2", "Section 3", "Section 4"]);
+
+    // Steps down quality (75 -> 60 -> 45) and then width (800) when over maxBytes
+    const heavy = stubSliceRun({
+      size: [1280, 3600],
+      out: ({ q, resize, crop }) => {
+        if (crop.endsWith("+0")) return JPEG(q > 60 ? 200_000 : 120_000); // slice 0 succeeds at q=60
+        if (crop.endsWith("+1224")) return JPEG(resize === "800x>" ? 100_000 : 210_000); // slice 1 needs 800px fallback
+        return JPEG(80_000); // slice 2 succeeds at q=75
+      },
+    });
+    const heavyRes = await sliceTallImage(PNG, { slicer: magick, maxBytes: 180_000, run: heavy.run, tmp });
+    expect(heavyRes.sliced).toBe(true);
+    expect(heavyRes.slices[0]).toMatchObject({ width: 1280, height: 1152, bytes: 120_000 });
+    expect(heavyRes.slices[1]).toMatchObject({ width: 800, height: 720, bytes: 100_000 });
+    expect(heavyRes.slices[2]).toMatchObject({ width: 1280, height: 1152, bytes: 80_000 });
+
+    // Error / timeout / non-JPEG output returns { sliced: false, reason } cleanly and removes temp dir
+    const errRun = stubSliceRun({ size: [1280, 4000], failOn: 1 });
+    const errRes = await sliceTallImage(PNG, { slicer: magick, run: errRun.run, tmp });
+    expect(errRes.sliced).toBe(false);
+    expect(errRes.reason).toMatch(/magick failed/);
+
+    const killedRes = await sliceTallImage(PNG, {
+      slicer: magick,
+      run: async () => {
+        throw Object.assign(new Error("killed"), { killed: true });
+      },
+      tmp,
+    });
+    expect(killedRes).toEqual({ sliced: false, reason: "no result within 8 s" });
+
+    const badJpeg = stubSliceRun({ size: [1280, 4000], out: () => PNG });
+    expect((await sliceTallImage(PNG, { slicer: magick, run: badJpeg.run, tmp })).reason).toMatch(/did not write a jpeg/);
+
+    // Every temp folder is removed, even after errors
+    expect(readdirSync(tmp)).toEqual([]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 /** A w×h solid png (no library): signature, IHDR, one IDAT of filter-0 rows, IEND. */
 function solidPng(w, h) {
   const crcTable = Array.from({ length: 256 }, (_, n) => {
@@ -331,4 +572,114 @@ test.skipIf(!machine || !canSpawn)("convertImage with this machine's tool (no ne
   expect(got.data.readUInt16BE(sof + 7)).toBe(1280);
   expect(readdirSync(tmp)).toEqual([]);
   expect(existsSync(tmp)).toBe(true);
+});
+
+const slicer = findSlicer();
+test.skipIf(!slicer || !canSpawn)("sliceTallImage with real magick: 3 distinct valid JPEG slices on a tall 3-band PNG, temp files removed", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "slice-real-"));
+  const workDir = mkdtempSync(join(tmpdir(), "slice-src-"));
+  try {
+    // Synthesize a 600x2000 PNG with distinct colored bands (red top, green middle, blue bottom)
+    const srcPath = join(workDir, "tall-bands.png");
+    const gen = spawnSync(slicer.bin, [
+      "-size",
+      "600x667",
+      "xc:#e63946",
+      "-size",
+      "600x667",
+      "xc:#2a9d8f",
+      "-size",
+      "600x666",
+      "xc:#264653",
+      "-append",
+      srcPath,
+    ]);
+    expect(gen.status).toBe(0);
+    const pngBytes = readFileSync(srcPath);
+
+    const res = await sliceTallImage(pngBytes, { slicer, maxBytes: 180_000, tmp });
+    expect(res.sliced).toBe(true);
+    expect(res.width).toBe(600);
+    expect(res.height).toBe(2000);
+    expect(res.slices).toHaveLength(3);
+    expect(res.slices.map((s) => s.label)).toEqual(["Top / Hero", "Middle", "Lower / Footer"]);
+
+    const hashes = new Set();
+    for (const s of res.slices) {
+      expect(sniffImageType(s.data)).toBe("image/jpeg");
+      expect(s.bytes).toBe(s.data.length);
+      expect(s.bytes).toBeGreaterThan(0);
+      expect(s.bytes).toBeLessThanOrEqual(180_000);
+      hashes.add(createHash("sha256").update(s.data).digest("hex"));
+    }
+    expect(hashes.size).toBe(3);
+
+    // Also verify wide tall image (> maxWidth) resizes down cleanly and produces 3 distinct slices
+    const widePath = join(workDir, "wide-tall.png");
+    const genWide = spawnSync(slicer.bin, [
+      "-size",
+      "1600x1200",
+      "xc:#ff6b6b",
+      "-size",
+      "1600x1200",
+      "xc:#4ecdc4",
+      "-size",
+      "1600x1200",
+      "xc:#1a535c",
+      "-append",
+      widePath,
+    ]);
+    expect(genWide.status).toBe(0);
+    const wideRes = await sliceTallImage(readFileSync(widePath), { slicer, maxWidth: 1280, maxBytes: 180_000, tmp });
+    expect(wideRes.sliced).toBe(true);
+    expect(wideRes.slices).toHaveLength(3);
+    const wideHashes = new Set(wideRes.slices.map((s) => createHash("sha256").update(s.data).digest("hex")));
+    expect(wideHashes.size).toBe(3);
+    for (const s of wideRes.slices) {
+      expect(sniffImageType(s.data)).toBe("image/jpeg");
+      expect(s.width).toBe(1280);
+      expect(s.bytes).toBeLessThanOrEqual(180_000);
+    }
+
+    // EXIF-rotated JPEG (1200x400 raw pixels with Orientation=6 RightTop -> 400x1200 tall oriented)
+    const plainJpgPath = join(workDir, "horiz.jpg");
+    const genHoriz = spawnSync(slicer.bin, [
+      "-size",
+      "400x400",
+      "xc:#e63946",
+      "-size",
+      "400x400",
+      "xc:#2a9d8f",
+      "-size",
+      "400x400",
+      "xc:#264653",
+      "+append",
+      plainJpgPath,
+    ]);
+    expect(genHoriz.status).toBe(0);
+    const plainJpg = readFileSync(plainJpgPath);
+    const tiff = Buffer.from([
+      0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08,
+      0x00, 0x01,
+      0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, 0x06, 0x00, 0x00,
+      0x00, 0x00, 0x00, 0x00,
+    ]);
+    const exifPayload = Buffer.concat([Buffer.from("Exif\0\0", "latin1"), tiff]);
+    const app1Len = Buffer.alloc(2);
+    app1Len.writeUInt16BE(exifPayload.length + 2);
+    const exifJpg = Buffer.concat([plainJpg.subarray(0, 2), Buffer.from([0xff, 0xe1]), app1Len, exifPayload, plainJpg.subarray(2)]);
+
+    const exifRes = await sliceTallImage(exifJpg, { slicer, maxBytes: 180_000, tmp });
+    expect(exifRes.sliced).toBe(true);
+    expect(exifRes.width).toBe(400);
+    expect(exifRes.height).toBe(1200);
+    expect(exifRes.slices).toHaveLength(3);
+    const exifHashes = new Set(exifRes.slices.map((s) => createHash("sha256").update(s.data).digest("hex")));
+    expect(exifHashes.size).toBe(3);
+
+    expect(readdirSync(tmp)).toEqual([]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+    rmSync(workDir, { recursive: true, force: true });
+  }
 });

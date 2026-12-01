@@ -21,7 +21,140 @@ let server;
 let legacy;
 let plain; // the default mode: a 2025-06-18 session without the structured opt-in
 let OUTPUT; // tool name -> outputSchema, from tools/list
+let inspirationFixtureDir;
 const validated = new Set();
+
+const PNG_1PX_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const PNG_1PX_WHITE_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC";
+const WEBP_1PX_B64 = "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
+
+function writeInspirationFixtures(dir) {
+  const layersSearchJson = JSON.stringify({
+    state: {
+      loaderData: {
+        "routes/search": {
+          results: [
+            {
+              id: "ly-101",
+              title: "Fintech Portfolio UI",
+              imageUrl: "https://layers-r2.com/shots/fintech-cover.png",
+              mediaCount: 2,
+              imageWidth: 1600,
+              imageHeight: 1200,
+              user: { username: "studio-k" },
+              tags: [{ tag: { name: "Fintech" } }, { tag: { name: "Dashboard" } }],
+            },
+          ],
+        },
+      },
+    },
+  });
+  const layersDetailJson = JSON.stringify({
+    state: {
+      loaderData: {
+        "routes/layers/$layerId": {
+          layer: {
+            id: "ly-101",
+            title: "Fintech Portfolio UI",
+            description: "Clean wealth dashboard carousel.",
+            link: "https://fintech.example.com",
+            user: { username: "studio-k" },
+            tags: [{ tag: { name: "Fintech" } }, { tag: { name: "Dark Mode" } }],
+            palette: {
+              colors: [
+                { hex: "#0f172a", percentage: 0.55 },
+                { hex: "#38bdf8", percentage: 0.3 },
+              ],
+            },
+            media: [
+              {
+                type: "IMAGE",
+                position: 0,
+                url: "https://layers-r2.com/shots/fintech-slide-1.png",
+                width: 1600,
+                height: 1200,
+                caption: "Overview screen",
+              },
+              {
+                type: "IMAGE",
+                position: 1,
+                url: "https://layers-r2.com/shots/fintech-slide-2.png",
+                width: 1600,
+                height: 1200,
+                caption: "Transactions view",
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+  const fixtures = {
+    "https://layers.to/search?q=fintech": {
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<html><body><script>window.__remixContext = ${layersSearchJson};</script></body></html>`,
+    },
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/shots/fintech-cover.png": {
+      status: 200,
+      contentType: "image/png",
+      base64: PNG_1PX_B64,
+    },
+    "https://layers.to/layers/ly-101": {
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<html><body><script>window.__remixContext = ${layersDetailJson};</script></body></html>`,
+    },
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/shots/fintech-slide-1.png": {
+      status: 200,
+      contentType: "image/png",
+      base64: PNG_1PX_B64,
+    },
+    "https://layers-r2.com/cdn-cgi/image/width=1280,quality=85,format=jpeg/shots/fintech-slide-2.png": {
+      status: 200,
+      contentType: "image/webp",
+      base64: WEBP_1PX_B64,
+    },
+    "https://www.awwwards.com/websites/?text=fintech": {
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<html><body><ul><li class="js-collectable" data-model='{"slug":"nova-bank","title":"Nova Bank","tags":["Fintech","Web"],"user":{"name":"Nova Studio"}}'><a href="/sites/nova-bank">Nova Bank</a><img data-src="https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2026/nova-bank.png" /></li></ul></body></html>`,
+    },
+    "https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2026/nova-bank.png": {
+      status: 200,
+      contentType: "image/png",
+      base64: PNG_1PX_WHITE_B64,
+    },
+    "https://onepagelove.com/?s=fintech": {
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<html><body><div class="thumb-inspiration"><h2><a href="https://onepagelove.com/acme-pay">Acme Pay</a></h2><img src="https://assets.onepagelove.com/cdn-cgi/image/width=840,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2026/acme-pay.jpg" /><a href="https://acmepay.example.com">Launch</a></div></body></html>`,
+    },
+    "https://assets.onepagelove.com/cdn-cgi/image/width=840,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2026/acme-pay.jpg": {
+      status: 200,
+      contentType: "image/webp",
+      base64: WEBP_1PX_B64,
+    },
+    "https://onepagelove.com/acme-pay": {
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<html><head><title>Acme Pay - One Page Love</title><meta name="description" content="Fintech landing page." /></head><body><h1>Acme Pay</h1><a href="https://acmepay.example.com" class="visit">Launch</a><a href="https://onepagelove.com/tag/fintech">Fintech</a><img src="https://assets.onepagelove.com/wp-content/uploads/2026/opl-master-acme-pay.jpg" /><img src="https://assets.onepagelove.com/wp-content/uploads/2026/opl-screenshot-acme-pay-mobile.jpg" /></body></html>`,
+    },
+    "https://assets.onepagelove.com/cdn-cgi/image/width=1280,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2026/opl-master-acme-pay.jpg": {
+      status: 200,
+      contentType: "image/png",
+      base64: PNG_1PX_B64,
+    },
+    "https://assets.onepagelove.com/cdn-cgi/image/width=560,fit=scale-down,format=jpg,quality=85/wp-content/uploads/2026/opl-screenshot-acme-pay-mobile.jpg": {
+      status: 200,
+      contentType: "image/webp",
+      base64: WEBP_1PX_B64,
+    },
+  };
+  const file = join(dir, "inspiration-fixtures.json");
+  writeFileSync(file, JSON.stringify(fixtures));
+  return file;
+}
 
 /** Server with piped stdio — the normal case. */
 function withPipes(env) {
@@ -112,9 +245,11 @@ function startServer({ env, structured = true } = {}) {
 }
 
 beforeAll(async () => {
-  server = startServer();
+  inspirationFixtureDir = mkdtempSync(join(tmpdir(), "design-mcp-insp-"));
+  const inspirationEnv = { DESIGN_MCP_TEST_INSPIRATION_FIXTURES: writeInspirationFixtures(inspirationFixtureDir) };
+  server = startServer({ env: inspirationEnv });
   legacy = startServer();
-  plain = startServer({ structured: false });
+  plain = startServer({ structured: false, env: inspirationEnv });
   await server.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
   await plain.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
   await legacy.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
@@ -125,6 +260,7 @@ afterAll(() => {
   server?.stop();
   legacy?.stop();
   plain?.stop();
+  if (inspirationFixtureDir) rmSync(inspirationFixtureDir, { recursive: true, force: true });
 });
 
 // The JSON Schema subset tools/schemas.mjs uses (tools/json-schema.mjs). Stricter than JSON Schema in one way
@@ -156,7 +292,7 @@ test("initialize reports the server identity and tool capability", async () => {
   expect(result.capabilities.tools).toBeDefined();
 });
 
-test("tools/list exposes the 8 tools with a name, description, inputSchema and outputSchema", async () => {
+test("tools/list exposes the 10 tools with a name, description, inputSchema and outputSchema", async () => {
   const { result } = await server.rpc("tools/list", {});
   expect(result.tools.map((t) => t.name)).toEqual([
     "search_resources",
@@ -167,6 +303,8 @@ test("tools/list exposes the 8 tools with a name, description, inputSchema and o
     "get_content",
     "get_component",
     "get_install_command",
+    "search_inspiration",
+    "inspect_inspiration",
   ]);
   for (const tool of result.tools) {
     expect(typeof tool.description).toBe("string");
@@ -318,16 +456,17 @@ test("tools carry titles and read-only annotations", async () => {
     expect(tool.annotations.readOnlyHint).toBe(true);
     expect(tool.annotations.openWorldHint).toBe(!local.includes(tool.name));
   }
-  // token budget: what a model sees of tools/list (names, descriptions, input schemas) ≤ 8 KB. The output
-  // schemas are for the client's validator, not the model's context: they have a budget of their own.
+  // token budget: what a model sees of tools/list (names, descriptions, input schemas) ≤ 10 KB (8 KB for 8 tools
+  // + search_inspiration & inspect_inspiration). The output schemas are for the client's validator, not the model's context.
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
-  expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
+  expect(JSON.stringify({ tools: visible }).length).toBeLessThan(10_000);
   // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
   // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
   // + get_component's `code_twin` and search_components' `framework`/platform/style/role/exclude_registries filters & hit metadata (Wave 2 + Wave 2A)
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(14_700);
+  // + SearchInspirationOut & InspectInspirationOut
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(16_800);
   const old = (await legacy.rpc("tools/list", {})).result;
-  expect(JSON.stringify(old).length).toBeLessThan(8_000);
+  expect(JSON.stringify(old).length).toBeLessThan(10_000);
 });
 
 // ------------------------------------------------------------------ phase 3: item layer + ranked search
@@ -617,7 +756,7 @@ const links = (result) => result.content.filter((c) => c.type === "resource_link
 
 test("a 2025-03-26 session gets the same text, with no outputSchema, structuredContent or resource_link", async () => {
   const tools = (await legacy.rpc("tools/list", {})).result.tools;
-  expect(tools.length).toBe(8);
+  expect(tools.length).toBe(10);
   expect(tools.every((t) => t.outputSchema === undefined)).toBe(true);
   for (const [name, args] of [
     ["search_resources", { query: "navbar" }],
@@ -937,6 +1076,104 @@ test("get_content refuses a follow_url that breaks the rules before any fetch", 
   }
   const both = await callTool("get_content", { ref: "magicui.design", follow_url: "https://magicui.design/llms.txt", file: "llms.txt" });
   expect(textOf(both)).toContain("pass file or follow_url, not both");
+});
+
+// ------------------------------------------------------------------ design inspiration tools (offline stdio JSON-RPC)
+
+test("search_inspiration (catalog, include_images: false) returns catalog refs without Mobbin/http and validates outputSchema", async () => {
+  const r = await callTool("search_inspiration", { query: "dashboard", sources: ["catalog"], include_images: false });
+  expect(r.isError).toBeUndefined();
+  const sc = r.structuredContent;
+  expect(sc.query).toBe("dashboard");
+  expect(sc.kind).toBe("all");
+  expect(sc.items.length).toBeGreaterThan(0);
+  expect(r.content.some((c) => c.type === "image")).toBe(false);
+  for (const it of sc.items) {
+    expect(it.ref).toMatch(/^catalog:/);
+    expect(it.source).toBe("catalog");
+    expect(it.url).toMatch(/^https:\/\//);
+    expect(it.url).not.toMatch(/mobbin\.(com|design)/i);
+    expect(it.image_url).toMatch(/^https:\/\//);
+    expect(it.image_attached).toBe(false);
+  }
+});
+
+test("search_inspiration (fixture-backed layers, awwwards, onepagelove) embeds inline images and validates outputSchema", async () => {
+  const r = await callTool("search_inspiration", {
+    query: "fintech",
+    sources: ["layers", "awwwards", "onepagelove"],
+    limit: 3,
+    include_images: true,
+  });
+  expect(r.isError).toBeUndefined();
+  const text = textOf(r);
+  const sc = r.structuredContent;
+  expect(sc.items).toHaveLength(3);
+  expect(sc.items.map((it) => it.source).sort()).toEqual(["awwwards", "layers", "onepagelove"]);
+  expect(sc.items.every((it) => it.image_attached)).toBe(true);
+  const images = r.content.filter((c) => c.type === "image");
+  expect(images).toHaveLength(3);
+  for (const img of images) {
+    expect(["image/png", "image/webp", "image/jpeg"]).toContain(img.mimeType);
+    expect(img.data.length).toBeGreaterThan(10);
+  }
+  expect(text).toContain("[1]");
+  expect(text).toContain("[2]");
+  expect(text).toContain("[3]");
+  expect(text).toContain("layers:ly-101");
+  expect(text).toContain("awwwards:nova-bank");
+  expect(text).toContain("onepagelove:acme-pay");
+  const links = r.content.filter((c) => c.type === "resource_link");
+  expect(links).toHaveLength(3);
+});
+
+test("inspect_inspiration (fixture-backed layers & onepagelove) returns carousel, palette, mobile view, inline images and validates outputSchema", async () => {
+  const ly = await callTool("inspect_inspiration", { ref: "layers:ly-101" });
+  expect(ly.isError).toBeUndefined();
+  const lySc = ly.structuredContent;
+  expect(lySc).toMatchObject({
+    ref: "layers:ly-101",
+    source: "layers",
+    title: "Fintech Portfolio UI",
+    author: "studio-k",
+    live_url: "https://fintech.example.com/",
+  });
+  expect(lySc.palette).toEqual(["#0f172a (55%)", "#38bdf8 (30%)"]);
+  expect(lySc.images_meta).toHaveLength(2);
+  expect(lySc.images_meta.map((m) => m.label)).toEqual(["Overview screen", "Transactions view"]);
+  expect(ly.content.filter((c) => c.type === "image")).toHaveLength(2);
+  expect(textOf(ly)).toContain("palette: #0f172a (55%), #38bdf8 (30%)");
+
+  const opl = await callTool("inspect_inspiration", { ref: "onepagelove:acme-pay", slice_tall: false });
+  expect(opl.isError).toBeUndefined();
+  const oplSc = opl.structuredContent;
+  expect(oplSc).toMatchObject({
+    ref: "onepagelove:acme-pay",
+    source: "onepagelove",
+    title: "Acme Pay",
+    live_url: "https://acmepay.example.com/",
+  });
+  expect(oplSc.images_meta).toHaveLength(2);
+  expect(oplSc.images_meta.map((m) => m.label)).toEqual(["Desktop full-page", "Mobile view"]);
+  expect(opl.content.filter((c) => c.type === "image")).toHaveLength(2);
+});
+
+test("search_inspiration and inspect_inspiration reject bad arguments and disabled/private URLs before any fetch", async () => {
+  const cases = [
+    ["search_inspiration", { query: "   " }, '"query" must not be empty'],
+    ["search_inspiration", { query: "dashboard", sources: ["behance"] }, '"sources[0]" must be one of'],
+    ["search_inspiration", { query: "dashboard", limit: 9 }, '"limit" must be ≤ 8'],
+    ["search_inspiration", { query: "dashboard", kind: "desktop" }, '"kind" must be one of'],
+    ["inspect_inspiration", { ref: "  " }, '"ref" must not be empty'],
+    ["inspect_inspiration", { ref: "not-a-valid-ref" }, 'Unsupported ref "not-a-valid-ref"'],
+    ["inspect_inspiration", { ref: "https://land-book.com/websites/1" }, "land-book.com is disabled"],
+    ["inspect_inspiration", { ref: "http://127.0.0.1/test" }, "https only"],
+  ];
+  for (const [name, args, message] of cases) {
+    const r = await callTool(name, args);
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toContain(message);
+  }
 });
 
 test("every tool's successful answer validated against its outputSchema", () => {
@@ -1579,8 +1816,9 @@ const plainCall = async (name, args) => (await plain.rpc("tools/call", { name, a
 
 test("default mode: text (and image) blocks only — no outputSchema, structuredContent or resource_link, in every version", async () => {
   const tools = (await plain.rpc("tools/list", {})).result.tools;
+  expect(tools).toHaveLength(10);
   expect(tools.every((t) => t.outputSchema === undefined)).toBe(true);
-  expect(JSON.stringify({ tools }).length).toBeLessThanOrEqual(8_000); // MCP-PLAN token budget for tools/list
+  expect(JSON.stringify({ tools }).length).toBeLessThanOrEqual(10_000); // MCP-PLAN token budget for tools/list (10 tools)
   for (const [name, args] of [
     ["search_resources", { query: "navbar" }],
     ["search_components", { element: "navbar", limit: 3 }],
@@ -1597,6 +1835,17 @@ test("default mode: text (and image) blocks only — no outputSchema, structured
     // the opt-in adds structured facts beside the same text
     expect(textOf(r)).toBe(textOf(await callTool(name, args)));
   }
+  // plain mode with inline images: text + image blocks only, no structuredContent or resource_link
+  const insp = await plainCall("search_inspiration", {
+    query: "fintech",
+    sources: ["layers", "awwwards", "onepagelove"],
+    limit: 3,
+    include_images: true,
+  });
+  expect(insp.isError).toBeUndefined();
+  expect(insp.structuredContent).toBeUndefined();
+  expect(insp.content.map((c) => c.type)).toEqual(["text", "image", "image", "image"]);
+  expect(insp.content.some((c) => c.type === "resource_link")).toBe(false);
 });
 
 test("the text holds what the model needs: get_component's source, get_content's section text, ids and next steps", async () => {

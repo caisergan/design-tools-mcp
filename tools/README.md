@@ -52,13 +52,21 @@ the corpus the item layer is empty and code-reading tools fall back to the netwo
 | `get_content` | An entry's llms.txt / README / SKILL.md, or one skill of an agent-skill repo (a skill item id): an outline of a big doc, or the sections a query asks for; `follow_url` reads one page its llms.txt links. A repo without a corpus copy is read live once, at the file the probe or its cached tree names (its README whatever the file is called). Any other item id (or url) reads the item's own page: a docs page, page or gallery example (its recorded url is allowed even off the entry's site); a component id points to `get_component`. A 404/406 to the markdown Accept is asked once more as html; a JS-only page answers with what its `<head>` says. |
 | `get_component` | Source of one registry component with type, dependencies and install command; paged, optional demos. A skill, docs, page or example id says to call `get_content`, a gated id says gated + its url. A repo's component is read from GitHub at its cached commit, with the local files it imports (tsconfig paths and `@/` aliases resolved on the cached tree; depth 3, ≤ 15 files), its npm dependencies, and a `degit` / `curl` line instead of a shadcn install. |
 | `get_install_command` | One `shadcn add` command for up to 25 components, with their dependencies and what cannot be included. |
+| `search_inspiration` | Visual UI & web design inspiration across curated catalog galleries and verified live showcases (Layers.to, Awwwards, One Page Love, Lapa.ninja, Figma Community, and optional Brave-backed Dribbble) with guaranteed embedded preview images, round-robin source diversity, and refs for `inspect_inspiration`. |
+| `inspect_inspiration` | Deep visual inspection for one ref from `search_inspiration` (`layers:<id>`, `awwwards:<slug>`, `onepagelove:<slug>`, `lapa:<slug>`, `figma:<id>`, `catalog:<itemId>`) or any public `https://` URL: full-res screens, carousels, palettes, mobile views, `skip_cover`, and tall-page viewport slicing. |
 
 Preview conversion: Claude takes png, jpeg, gif and webp. An image in another raster format (avif, heic …; the magic bytes
 decide, never svg) or over 300 kB is converted with the first tool found on PATH — `sips` on macOS, else `magick` — to a
 jpeg 1280 px wide at most (800 px when that is still over 300 kB), never upscaled, and embedded when it fits. The bytes go
 through a temp folder under the OS temp dir that is removed after; one conversion has 8 s; at most 6 MB of an image is read
 to convert it. No tool on PATH, or `DESIGN_RESOURCES_CONVERT=0` in the server's environment: the url, as before. Converted
-images share the per-process image cache (40) with the others.
+images share the per-process image cache (80) with the others.
+
+Tall-page slicing & optional Brave bridge: `inspect_inspiration` slices tall full-page screenshots (`height / width > 2.0`,
+`slice_tall: true` by default) into 2–3 readable viewport-sized JPEG tiles using ImageMagick's `magick` on PATH (never
+`sips`, whose `--cropOffset` fails at non-zero Y offsets); if `magick` is absent or `DESIGN_RESOURCES_CONVERT=0`, it falls
+back cleanly to a single scaled image with a note. Setting `BRAVE_API_KEY` in the server's environment enables the optional
+Brave Image Search bridge for Dribbble shots and Figma Community fallback when Figma's search endpoint is in WAF cooldown.
 
 ## Resources
 

@@ -31,10 +31,13 @@ import {
   previewEmbedProblem,
   loadScreenshots,
   findConverter,
+  findSlicer,
+  sliceTallImage,
   embedPreview,
   CONVERT_INPUT_MAX,
   PREVIEW_MAX_BYTES,
 } from "./lib.mjs";
+import { createInspiration, INSPIRATION_SOURCES, INSPIRATION_KINDS } from "./inspiration.mjs";
 import { flags } from "./build.mjs";
 import { TAXONOMY } from "./tag.mjs";
 import { loadItems, stackOf } from "./items.mjs";
@@ -54,6 +57,7 @@ const CATALOG_FILE = process.env.DESIGN_MCP_TEST_CATALOG || FILE.catalog;
 const INDEX_PATH = process.env.DESIGN_MCP_TEST_INDEX || INDEX_FILE;
 const RELOAD_MS = process.env.DESIGN_MCP_TEST_RELOAD_MS ? Number(process.env.DESIGN_MCP_TEST_RELOAD_MS) : null;
 const SCREENSHOTS_FILE = process.env.DESIGN_MCP_TEST_SCREENSHOTS || FILE.screenshots;
+const INSPIRATION_FIXTURES_FILE = process.env.DESIGN_MCP_TEST_INSPIRATION_FIXTURES || null;
 
 // Everything derived from catalog.json + search-index.json. loadState() builds it, applyState() swaps it in with
 // one assignment, so a rebuild reaches a running server (hot reload, tools/reload.mjs) and a request never sees half of it.
@@ -183,6 +187,7 @@ function applyState(st) {
   repoTreeCache.clear();
   repoTextCache.clear();
   skillsCache.clear();
+  inspiration?.clearCaches();
   searchFiltersFramework = null;
 }
 
@@ -1892,10 +1897,22 @@ function imageConverter() {
   if (converter === undefined) converter = process.env.DESIGN_RESOURCES_CONVERT === "0" ? null : findConverter();
   return converter;
 }
+let slicer; // undefined: not looked up yet
+function imageSlicer() {
+  if (slicer === undefined) slicer = process.env.DESIGN_RESOURCES_CONVERT === "0" ? null : findSlicer();
+  return slicer;
+}
 function previewImage(url) {
   return cached(imageCache, IMAGE_CACHE_MAX, url, async () => {
     const conv = imageConverter();
-    const got = await fetchImage(url, { ua: UA, max: conv ? CONVERT_INPUT_MAX : PREVIEW_MAX_BYTES });
+    const got = await fetchImage(url, {
+      ua: UA,
+      max: conv ? CONVERT_INPUT_MAX : PREVIEW_MAX_BYTES,
+      urlProblem: (u) => {
+        const off = disabledHost(u);
+        return off ? `${off} is disabled (owner decision)` : null;
+      },
+    });
     return embedPreview(got, url, { converter: conv });
   });
 }
@@ -1909,7 +1926,7 @@ const HEAD_MAX = 64 * 1024;
 const HEAD_TIMEOUT = 10_000;
 const HOST_PACE = 1_000;
 const HEAD_CACHE_MAX = 1_000; // head results (small), per process
-const IMAGE_CACHE_MAX = 40; // embedded images (≤ 300 kB each, converted ones included), entry and item previews
+const IMAGE_CACHE_MAX = 80; // embedded images (≤ 300 kB each, converted ones included), entry, item and inspiration previews
 // owner decision (catalog/scrapling-hosts.json `enabled: false`), kept here too so a missing file never opens them
 const DISABLED_HOSTS = ["land-book.com", "ui8.net", "saasframe.io"];
 let disabledList = null;
@@ -3403,6 +3420,66 @@ async function toolGetInstallCommand({ items = [], package_manager = "npx" } = {
   return answer(lines.join("\n"), data, ok.map((o) => jsonLink(o.url, o.name)));
 }
 
+// ------------------------------------------------------------------ design inspiration (search_inspiration & inspect_inspiration)
+
+function inspirationTransport() {
+  if (!INSPIRATION_FIXTURES_FILE) return {};
+  const map = loadJSON(INSPIRATION_FIXTURES_FILE, {});
+  const fixtureLookup = async () => [{ address: "93.184.216.34", family: 4 }];
+  const fixtureFetch = async (url) => {
+    const entry = map?.[url];
+    if (!entry) return new Response("not found", { status: 404, headers: { "content-type": "text/plain" } });
+    const status = entry.status ?? 200;
+    const headers = { ...(entry.headers || {}) };
+    if (entry.contentType) headers["content-type"] = entry.contentType;
+    if (entry.location) headers.location = entry.location;
+    if (entry.base64 !== undefined) {
+      const buf = Buffer.from(entry.base64, "base64");
+      headers["content-length"] = String(buf.length);
+      return new Response(buf, { status, headers });
+    }
+    const body = status === 204 || status === 304 || (status >= 300 && status < 400) ? null : (entry.body ?? "");
+    return new Response(body, { status, headers });
+  };
+  return {
+    fetchImpl: fixtureFetch,
+    lookupImpl: fixtureLookup,
+    fetchImageImpl: (url, opts) => fetchImage(url, { ...opts, fetchImpl: fixtureFetch, lookupImpl: fixtureLookup }),
+  };
+}
+
+const inspiration = createInspiration({
+  getSearch: () => S,
+  fetchImpl: fetch,
+  fetchImageImpl: fetchImage,
+  embedPreviewImpl: embedPreview,
+  sliceImageImpl: sliceTallImage,
+  getConverter: imageConverter,
+  getSlicer: imageSlicer,
+  imageCache,
+  imageCacheMax: IMAGE_CACHE_MAX,
+  disabledHost,
+  paced,
+  ua: UA,
+  ...inspirationTransport(),
+});
+
+async function toolSearchInspiration(args = {}) {
+  try {
+    return await inspiration.searchInspiration(args);
+  } catch (e) {
+    throw e instanceof ToolError ? e : new ToolError(e.message);
+  }
+}
+
+async function toolInspectInspiration(args = {}) {
+  try {
+    return await inspiration.inspectInspiration(args);
+  } catch (e) {
+    throw e instanceof ToolError ? e : new ToolError(e.message);
+  }
+}
+
 const REF = { type: "string", minLength: 1, maxLength: 300, description: "id, url, domain, owner/repo or name" };
 // Local-only tools never touch the network; the others fall back to a live fetch.
 const LOCAL = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
@@ -3575,6 +3652,47 @@ const TOOLS = [
     },
     annotations: LIVE,
   },
+  {
+    name: "search_inspiration",
+    title: "Search design inspiration",
+    description:
+      "Search visual UI/web design inspiration across catalog galleries and live showcases (Layers, Awwwards, One Page Love, Lapa, Figma, optional Dribbble) with embedded previews. Pass any ref to inspect_inspiration.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", minLength: 1, maxLength: 200, description: "design topic, e.g. 'fintech dashboard'" },
+        sources: {
+          type: "array",
+          minItems: 1,
+          maxItems: 8,
+          items: { type: "string", enum: ["all", ...INSPIRATION_SOURCES] },
+          description: "default ['all']",
+        },
+        kind: { type: "string", enum: INSPIRATION_KINDS, description: "all, app, web, component or kit" },
+        limit: { type: "integer", minimum: 1, maximum: 8, description: "max results (default 4)" },
+        include_images: { type: "boolean", description: "embed preview images (default true)" },
+      },
+      required: ["query"],
+    },
+    annotations: LIVE,
+  },
+  {
+    name: "inspect_inspiration",
+    title: "Inspect design inspiration",
+    description:
+      "Inspect one inspiration ref (layers:, awwwards:, onepagelove:, lapa:, figma:, catalog:) or public https:// URL: full-res screens, carousels, palettes, mobile views and tall-page slices.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ref: { type: "string", minLength: 1, maxLength: 500, description: "ref from search_inspiration or https:// URL" },
+        max_images: { type: "integer", minimum: 1, maximum: 6, description: "max embedded images (default 4)" },
+        skip_cover: { type: "boolean", description: "start from image 2 when multiple exist" },
+        slice_tall: { type: "boolean", description: "slice tall pages into viewport tiles (default true)" },
+      },
+      required: ["ref"],
+    },
+    annotations: LIVE,
+  },
 ];
 
 /** One value against its schema (string, integer, boolean, array, object, anyOf); a message naming `k`, or null. */
@@ -3655,6 +3773,8 @@ const HANDLERS = {
   list_components: toolListComponents,
   get_component: toolGetComponent,
   get_install_command: toolGetInstallCommand,
+  search_inspiration: toolSearchInspiration,
+  inspect_inspiration: toolInspectInspiration,
 };
 
 // ------------------------------------------------------------------ resource templates (MCP-PLAN Phase 5)
@@ -3802,7 +3922,7 @@ const PROMPTS = [
       return [
         `Build a ${section} section${build ? ` (build stack ${build})` : stack ? ` for a ${stack} project` : ""} from real components in the design-resources catalog, not from memory.`,
         "",
-        `1. search_resources {query:${quoted(section)}} — counts, kinds and the best hits: components with code, gallery examples, sites.`,
+        `1. search_resources {query:${quoted(section)}} — counts, kinds and the best hits: components with code, gallery examples, sites. For visual layout references with embedded screenshots, call search_inspiration {query:${quoted(section)}} and then inspect_inspiration {ref:"<ref>"} on the best hit.`,
         `2. search_components {${el ? `element:${quoted(el)}` : `query:${quoted(section)}`}${st}} — page through the components; add variant:"<kind>" to keep one kind the answer lists.`,
         `3. For the look: get_resource {ref:"<gallery example id>", include_preview:true} shows an example's image (3–5 of them from step 1), or list_pages {ref:"<gallery site id>"${el ? `, element:${quoted(el)}` : ""}} for one gallery's pages; get_content {ref:"<docs page id>"} reads a docs page.`,
         `4. get_component {ref:"<component id>"${st}} for the 1–3 best fits: source, type, dependencies (include_examples:true adds their demos). A gated item needs a licence: give the user its url instead.`,
@@ -3980,6 +4100,7 @@ const INSTRUCTIONS = [
   "4. list_pages(\"<site id>\") lists a site's mapped pages/examples (or raw sitemap URLs). list_components(\"<ref>\") lists components of any shadcn registry OR mapped GitHub component repo.",
   "5. get_resource shows site/repo/component details; include_preview: true embeds the preview image or local screenshot.",
   "6. get_content(\"<entry id>\") reads llms.txt / README / SKILL.md (large docs return an outline; pass query or section; follow_url reads a linked page); get_content(\"<docs/page/skill id>\") reads that page or agent skill.",
+  "7. Visual inspiration (2-step): search_inspiration(\"<query>\") returns embedded preview screenshots across catalog galleries and live showcases (Layers.to, Awwwards, One Page Love, Lapa.ninja, Figma Community, optional Brave-backed Dribbble); pass any ref or public https:// URL to inspect_inspiration(\"<ref>\") for carousels, palettes, mobile views and tall-page slices.",
   "Kit-First workflow: pick one primary component kit (+ at most one restrained accent/motion kit) rather than defaulting to generic primitives or mixing clashing novelty themes; pass exclude_registries to avoid repeating kits across projects.",
   "Resources: design://resource/{id} (JSON), design://component/{+id} (source), design://screenshot/{id} (webp), design://category/{category}; prompts: build-section, build-mobile-app, pick-design-direction, pick-typography, design-rules.",
   "Name only fonts, components and sites these tools returned; search again rather than filling gaps from memory.",
