@@ -217,9 +217,7 @@ test("generated items: verified registry-access bases fill install_url, corrupt/
     const withUrl = items.filter((i) => i.parent === parent && i.access === "code" && i.install_url?.startsWith(prefix));
     expect(withUrl.length).toBeGreaterThan(20);
   }
-  // Corrupt HTML items on amicro.vercel.app are downgraded to page (not local code); valid card-carousel stays code
-  expect(byId.get("amicro-vercel-app/uptime-chart")).toMatchObject({ access: "page" });
-  expect(byId.get("amicro-vercel-app/uptime-chart")?.install_url).toBeUndefined();
+  // Corrupt HTML files on amicro.vercel.app were purged from corpus (not local); valid card-carousel stays local code
   expect(byId.get("amicro-vercel-app/uptime-chart")?.local).toBeUndefined();
   expect(byId.get("amicro-vercel-app/card-carousel")).toMatchObject({ access: "code", local: true });
   // Empty stubs (local and inline) are downgraded to page without install_url

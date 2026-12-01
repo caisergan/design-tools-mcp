@@ -1,12 +1,11 @@
 # UI / Design resources
 
-> 1289 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
+> 1303 curated UI/design sources (components, galleries, design-instruction repos, fonts, icons) collected from X bookmarks. Each entry states what the resource is and the machine-readable way to pull it.
 
-> 1371 further single-mention entries live in `catalog.json` (MCP `search_resources`).
+> 1367 further single-mention entries live in `catalog.json` (MCP `search_resources`).
 
 ## Components & UI kits
 
-- [Beautiful UI](https://beautiful-ui-five.vercel.app): 27 copy-paste components for AI-native interfaces: chat, thinking states, streamed text, approval cards, tables and cards.
 - [The Component Gallery](https://component.gallery): Reference of 60 interface components from 95 design systems, with 2,671 examples, names, markup and usage notes.
 - [Beautiful UI](https://beautifului.dev): 27 copy-paste components for AI-native interfaces: chat, thinking states, streamed text, approval cards, tables and cards.
 - [Rare UI](https://rareui.com): Registry of 24 animated React components — sidebars, drawers, an OTP input, a WebGL orb and more — installed with the shadcn CLI.
@@ -44,13 +43,27 @@
 - [shadcn](https://ui-skills.com/skills/shadcn-ui/shadcn): Agent skill for a project-aware shadcn/ui workflow: finding, adding, composing and fixing components correctly.
 - [Halaska UI](https://ui.halaska.com): Single-file React UI kit for AI products: shadcn/ui-parity components plus AI UX patterns and example screens.
 - [UIAble](https://uiable.com): Shadcn-based UI system with 779+ components, 393+ blocks, 6 templates and 3 admin dashboards for React and Next.js.
+- [emilkowalski/sonner](https://github.com/emilkowalski/sonner): Sonner — An opinionated toast component for React
+- [Sonner](https://sonner.emilkowal.ski): Sonner — An opinionated toast component for React
+- [emilkowalski/vaul](https://github.com/emilkowalski/vaul): Vaul — Unstyled drawer / bottom sheet component for React
+- [dip/cmdk](https://github.com/dip/cmdk): cmdk (pacocoursey/cmdk) — Fast, composable, unstyled command menu / command palette React component
+- [barvian/number-flow](https://github.com/barvian/number-flow): NumberFlow — Animated number component for React, Vue and Svelte
+- [NumberFlow](https://number-flow.barvian.me): React component that animates and formats numbers as they change, with locale, prefix and suffix support.
+- [mui/base-ui](https://github.com/mui/base-ui): Base UI — Unstyled accessible React UI components by MUI
+- [Base UI](https://base-ui.com): Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI.
+- [Radix Primitives](https://github.com/radix-ui/primitives): Unstyled, accessible React UI primitives — around 30 components plus utilities — for building design systems.
+- [Radix UI](https://radix-ui.com): Open-source React components: unstyled accessible primitives, a styled Themes library, a 15×15 icon set and a color system.
+- [adobe/react-spectrum](https://github.com/adobe/react-spectrum): React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe
+- [React Hook Form](https://github.com/react-hook-form/react-hook-form): React Hooks for form state management and validation on web and React Native.
+- [ruucm/shadergradient](https://github.com/ruucm/shadergradient): ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer
+- [mertJF/tailblocks](https://github.com/mertJF/tailblocks): Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections
 - [Design](https://github.com/johnson7543/design): React component that turns URLs into interactive 3D tree or city artwork that becomes a scannable QR code.
 - [GPUI Kit](https://github.com/longbridge/gpui-kit): Rust component library and desktop application framework for building cross-platform apps with GPUI.
 - [GPUI Kit](https://gpui-kit.com): Rust UI framework and component library with 75+ components for building GPUI desktop apps.
 - [scroll-fade](https://ui.shadcn.com/docs/utils/scroll-fade): shadcn/ui utility that adds a fade effect to the edges of a scroll container.
 - [pdfcn](https://pdfcn.dev): Copy-paste PDF components for React, shipped as a shadcn registry — document primitives, invoices, reports and theme presets.
 - [LogoDraw](https://github.com/RhuanCruz/swiftui-logo-draw): SwiftUI component that animates a logo: it traces the outline like a pen, then reveals the fill — plus a PNG-to-Shape pipeline.
-- [Sona UI](https://sona-ui.vercel.app): Animated React components — dropdowns, dialogs, tabs, tooltips, buttons — installed as source into your project through the shadcn CLI.
+- [Sona UI](https://sonaui.com): Shadcn registry of animated React components: tabs, dropdowns, dialogs, buttons, text effects and shader backgrounds.
 - [Agent Elements](https://agent-elements.21st.dev): Open-source shadcn registry of 25 React components for agent UIs: chat shell, tool call cards, streaming markdown, input controls.
 - [8bitcn/ui](https://www.8bitcn.com): Retro 8-bit shadcn/ui components and blocks for React — including health bars, XP bars and game-ready pieces — plus copy-paste themes.
 - [8StarLabs UI](https://ui.8starlabs.com): Custom shadcn/ui registry of niche React components: timeline, status monitor, transport badge, flip clock, heatmap, marquee, JSON viewer.
@@ -77,6 +90,7 @@
 - [carouselcn](https://github.com/mnove/carouselcn): Copy-paste carousel components and examples for React and Tailwind CSS with drag, loop, vertical and autoplay modes.
 - [Cascader-Shadcn](https://github.com/Ademking/cascader-shadcn): Cascading dropdown component for shadcn/ui that selects hierarchical data such as locations, categories or organizational structures.
 - [Components – Chánh Đại](https://chanhdai.com/components): 42 copy-paste React components for shadcn/ui: carousels, text effects, menus, testimonials and more, installed via the shadcn CLI.
+- [Clerk](https://clerk.com): Authentication and user management platform with a shadcn/ui component registry and llms.txt documentation.
 - [Clerk Elements shadcn/ui Examples (deprecated)](https://clerk.com/docs/elements/examples/shadcn-ui): Deprecated Clerk docs examples composing Clerk Elements with shadcn/ui to build custom sign-in, sign-up and OTP flows.
 - [clerk-shadcn-theme](https://github.com/stormynight9/clerk-shadcn-theme): CSS theme that syncs Clerk's prebuilt components with shadcn/ui styles, with an optional dark mode setup.
 - [stackzero/commerce-ui](https://github.com/stackzero-labs/ui): Copy-paste e-commerce components, blocks and examples for React, Next.js, Tailwind CSS and shadcn/ui.
@@ -158,9 +172,7 @@
 - [Nexus UI](https://nexus-ui.dev): Open-source component library of AI-native primitives for chat, streaming and agent interfaces.
 - [Niko Table](https://niko-table.com): Shadcn-compatible React data table registry built on TanStack Table, installed piece by piece.
 - [Novel](https://github.com/steven-tey/novel): Notion-style WYSIWYG editor for React with AI-powered autocompletions, built on Tiptap.
-- [NumberFlow](https://number-flow.barvian.me): React component that animates and formats numbers as they change, with locale, prefix and suffix support.
 - [ogimagecn](https://github.com/shadcn-labs/ogimagecn): Open Graph image components and blocks for React, rendered to PNG with Satori through next/og.
-- [coss ui](https://originui.com): Copy-paste React component library built on Base UI and Tailwind CSS; originui.com now redirects here.
 - [OTF Components](https://otf-kit.dev/components): Catalog of 109 cross-platform UI components (90 web, 19 React Native) with live previews; free SDK, paid kits.
 - [password-input.tsx](https://gist.github.com/mjbalcueva/b21f39a8787e558d4c536bf68e267398): Copy-paste shadcn/ui password input with a show/hide eye toggle, plus a sample signup-style form.
 - [PDFx](https://github.com/akii09/pdfx): Copy-paste React PDF components built on @react-pdf/renderer — 24 components with a theme system and CLI.
@@ -226,9 +238,10 @@
 - [Tree View](https://github.com/mrlightful/shadcn-tree-view): Tree view component for shadcn/ui that expands, collapses, selects and drags nested items in hierarchical data.
 - [shadcn-ui expansions](https://github.com/hsuanyi-chou/shadcn-ui-expansions): 14 extra shadcn/ui components: multiple selector, loading button, infinite scroll, datetime picker, spinner and more.
 - [shadcn/ui sidebar](https://github.com/salimi-my/shadcn-ui-sidebar): Retractable Next.js sidebar for shadcn/ui with mini and wide states, collapsible submenus and a mobile sheet menu.
-- [shadcn-ui-templates](https://shadcnui-templates.com): Free & Premium templates collection.
+- [shadcncraft](https://shadcncraft.com): Free and pro shadcn/ui components, blocks and templates for React and Next.js, served as a shadcn registry.
 - [shadcncraft](https://shadcncraft.com/components?filter=free): Component library page of shadcncraft, filtered to the free shadcn/ui components and blocks for React and Figma.
 - [React Event Calendar](https://shadcn-event-calendar.vercel.app): Event calendar component for React with day, week, month and agenda views, built on shadcn/ui.
+- [shuip](https://shuip.plvo.dev): Business-ready React form, dialog and UI components built on shadcn/ui for Next.js apps, served as a shadcn registry.
 - [shuip](https://shuip.plvo.dev/docs): Docs for shuip, business-ready React form and dialog components built on shadcn/ui for Next.js apps.
 - [siddz-ui](https://siddz.com/components): Ten free copy-paste React components with Tailwind CSS: text effects, command palette, tabs, marquee and more.
 - [simple-ai](https://simple-ai.dev): Shadcn registry of agent chat examples — a complete chat page plus chat input, tool and work-fold pieces.
@@ -268,6 +281,7 @@
 - [warcraftcn](https://www.warcraftcn.com): Copy-paste UI components styled after the classic Warcraft III RTS interface.
 - [Zepa UI](https://zepa.design): Copy-paste React hero sections, grids and animated landing-page blocks, installable with the shadcn CLI.
 - [Zoomable Shadcn Chart](https://github.com/shelwinsunga/zoom-chart-demo): Demo repository with the source of a zoomable shadcn/Recharts chart you copy into your own React app.
+- [dominik-ui](https://dominikkoch.dev): Opinionated React shadcn registry of components for AI apps, including expandable tabs and command palettes.
 - [Formcn](https://ui.indie-starter.dev/form-builder): Shadcn form builder: design single or multi-step forms with Zod validation and install the generated code.
 - [Shadcn Hooks](https://shadcn-hooks.com): Collection of 58 TypeScript-first React hooks built in the shadcn style, installed via the shadcn CLI or as an npm package.
 - [spartan](https://github.com/goetzrobin/spartan): Angular port of shadcn/ui: 55+ accessible headless primitives plus copy-paste styled components, added by CLI.
@@ -306,13 +320,11 @@
 - [Flowbite](https://flowbite.com): Open-source Tailwind CSS component library with 56+ component types, Figma design files, SVG icons and a paid Pro version.
 - [Fancy Components](https://fancycomponents.dev): Copy-paste React components for playful text, cursor, physics and 3D effects.
 - [Frameblox](https://frameblox.com): Framer UI kit with 1400+ sections and components, 130+ template pages and a drag-and-drop Framer plugin.
-- [Subscribe (ramofai.com)](https://ramofai.com/subscribe): Get your FREE Guide
 - [Headless UI](https://headlessui.com): Unstyled, fully accessible UI components for React and Vue that you style yourself; designed to pair with Tailwind CSS.
 - [ColorKit](https://colorkit.co): ColorKit - Color Palettes, Gradients, Inspiration, and Color Tools
 - [free-css.com](https://free-css.com): old but gold templates.
 - [daisyUI](https://daisyui.com): Free Tailwind CSS component library: 68 CSS components, semantic color names, themes and no JavaScript.
 - [Chart.js](https://chartjs.org): Open-source JavaScript charting library drawing 8 animated, responsive chart types on HTML5 canvas.
-- [Base UI](https://base-ui.com): Unstyled, accessible React UI components from the creators of Radix, Floating UI and Material UI.
 - [Design Systems Surf](https://designsystems.surf): Database of real design systems and component references, plus guides, articles and paid products.
 - [Design Resources for Developers](https://github.com/bradtraversy/design-resources-for-developers): Curated list of design and UI resources for developers: stock photos, templates, CSS frameworks, UI libraries, fonts, icons and tools.
 - [AlignUI Pro](https://pro.alignui.com): React and Tailwind UI kit with 100+ components, landing-page blocks and sector templates, plus a synced Figma file.
@@ -360,7 +372,6 @@
 - [moumenlab](https://github.com/moumen-soliman/lab): React and Tailwind component lab with 12 copy-paste components, each with a live demo, a blueprint and a shadcn-registry install.
 - [Preline UI](https://preline.co): Open-source Tailwind CSS UI library: 1612 components and blocks, templates, plugins and a Figma design system.
 - [pdfcn](https://github.com/shadcn-labs/pdfcn): Copy-paste PDF components for React: Takumi and Forme primitives, invoice and report blocks, installed with the shadcn CLI.
-- [Radix UI](https://radix-ui.com): Open-source React components: unstyled accessible primitives, a styled Themes library, a 15×15 icon set and a color system.
 - [React Bits Pro Roadmap](https://pro.reactbits.dev/roadmap): Public roadmap of React Bits Pro: what shipped and what is planned across components, blocks, templates and agent skills.
 - [Rare UI Components](https://rareui.com/components): Index of 24 animated React components built with Tailwind and Motion, previewed on hover and installed with the shadcn CLI.
 - [React Bits Components](https://reactbits.dev/get-started/index): Index of React Bits' free animated React components — text effects, backgrounds, cards and micro-interactions — with live demos.
@@ -473,7 +484,6 @@
 - [OGimage.gallery](https://ogimage.gallery): Gallery of 844 hand-picked Open Graph images from real websites, browsable by industry category and style.
 - [Pinterest](https://pinterest.com): Pinterest
 - [Lapa Ninja](https://lapa.ninja): Curated gallery of 7,300+ landing page designs with 15,000+ full-page screenshots, plus sections, templates and courses.
-- [prettyfolio.com](https://prettyfolio.com): Result Toto Macau 2026: Data Macau Pools - Pengeluaran Macau Hari Ini - Angka Keluaran Live Draw Macau
 - [brandarchive.xyz](https://brandarchive.xyz): brandarchive.xyz
 - [Mindsparkle Mag](https://mindsparklemag.com): Magazine-style design inspiration: curated branding, web design, packaging and motion projects with case studies, interviews and jobs.
 - [The Brand Identity](https://the-brandidentity.com): Curated platform for brand and graphic design: project case studies, interviews, a jobs board and a store of templates and mockups.
@@ -641,6 +651,7 @@
 - [Liquid Gooey](https://gooey.jakubantalik.com): Liquid effect library for React where touching pieces merge like goo and morph like jelly while text stays crisp.
 - [Prompt Motion](https://prompt-motion.com): Gallery of motion videos made with Claude Opus 5.5, each shown with the prompt or skill that produced it.
 - [CSS Text Effects](https://text-effects.colorion.co): Library of 114 pure-CSS text effects with copyable code, live previews and AI prompts.
+- [Unicorn Studio](https://unicorn.studio): Unicorn Studio — No-code WebGL shaders and interactive motion design tool
 - [remocn](https://remocn.dev): shadcn registry of Remotion components — animations, transitions, shaders and app-screen sims for product demo videos.
 - [snapcn](https://snapcn.dev): Shadcn registry of Remotion components for React video: text animations, captions, device frames and scenes.
 - [Atelier UI](https://github.com/whatisjery/atelier-ui): Motion and React Three Fiber component system for React and Next.js: WebGL galleries, cursors, scroll effects, page transitions.
@@ -671,7 +682,6 @@
 - [Jitter](https://jitter.video): Browser-based motion design tool: animate designs or AI-generated effects and export video, GIF or Lottie.
 - [404 Animation Library](https://404.colorion.co): 42 ready-to-copy 404 page animations built with pure CSS, each with copy-paste code or an AI prompt.
 - [Liquid Orb Editor](https://lersent001.github.io/orb): Real-time WebGPU liquid-glass orb editor with 13 animated presets and Web/SwiftUI code export.
-- [beUI](https://beui.saura3h.xyz): Copy-paste animated React components built with Motion and Tailwind CSS, distributed through the shadcn registry.
 - [Paper Shaders](https://shaders.paper.design): Ultra-fast zero-dependency shader library for React and GLSL: animated backgrounds, image filters and logo effects.
 - [TheMicro](https://the-micro.vercel.app): TheMicro
 - [Raylight](https://raylight.app): Browser studio for making product launch and demo videos from screenshots: design shots on a canvas, animate on a timeline, export MP4.
@@ -690,6 +700,12 @@
 - [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): Agent skill that generates a tailored design system — styles, palettes, fonts and UX rules — before UI code is written.
 - [Impeccable](https://github.com/pbakaus/impeccable): Design guidance for AI coding agents: one skill, 23 commands, live browser iteration and 61 detector rules against AI slop.
 - [Design System Checklist](https://designsystemchecklist.com): Open-source checklist site for planning, building and growing a design system.
+- [Skills for Designers and Engineers](https://github.com/emilkowalski/skills): 14 agent skills that help coding agents make better UI and animation decisions, from easing curves to design review.
+- [zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides): Frontend Slides — Agent skill for creating animation-rich HTML presentations and slide decks
+- [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop): Stop Slop — Agent skill for removing predictable AI writing and UI slop
+- [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills): Stitch Skills — Google Labs agent skills for design systems, DESIGN.md, and shadcn/ui
+- [jakubkrehel/skills](https://github.com/jakubkrehel/skills): jakubkrehel/skills — UI engineering and interface craft agent skills (make-interfaces-feel-better, better-ui)
+- [dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop): anti-slop — Agent skill for eliminating generic AI slop in code and UI
 - [UI Rules](https://uirules.com): Workspace that stores your brand's design rules and tokens and serves them to AI coding tools over MCP.
 - [AI Design Skills](https://github.com/elayadesign/ai-design-skills): A growing collection of design skills for AI coding tools; the first is a landing-page system with structure and visual rules.
 - [antislop](https://github.com/miqdadbadjuber/anti-slop): Rules that stop AI coding agents from producing generic AI-slop UI, copy and code comments — a filter, not a style guide.
@@ -735,7 +751,6 @@
 - [emil-design-eng](https://skills.sh/emilkowalski/skills/emil-design-eng): Agent skill encoding Emil Kowalski's design engineering philosophy for UI polish and animation decisions.
 - [TypeUI DESIGN.md Extractor](https://github.com/bergside/design-md-chrome): Chrome extension that extracts a website's styles and generates a DESIGN.md or SKILL.md blueprint for AI design tools.
 - [userinterface.wiki](https://userinterface.wiki): Interactive demos of UI, motion and UX principles, plus a 152-rule skill for AI coding agents.
-- [Skills for Designers and Engineers](https://github.com/emilkowalski/skills): 14 agent skills that help coding agents make better UI and animation decisions, from easing curves to design review.
 - [design.md](https://design.md): changed how I design with AI.( You can also use Claude ) Most AI UI still looks generic. Not because the tools are bad but because there’s no real system behind it. In my new video, I show how I use G
 - [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md): Collection of 73 DESIGN.md files analyzed from real brand design systems, ready to drop into a project for AI agents.
 - [Awesome Claude Design](https://github.com/VoltAgent/awesome-claude-design): 68 ready-to-use DESIGN.md files that Claude Design expands into a full UI scaffold in one shot.
@@ -814,7 +829,6 @@
 ## Color & effects
 
 - [Ray](https://ray.so): Turns code into shareable images with syntax colors, background and light/dark window; also hosts snippet and quicklink explorers.
-- [ui.gradients.com](https://ui.gradients.com): ui.gradients.com
 - [BG.IBELICK](https://github.com/ibelick/background-snippets): Copy-paste full-page background snippets for developers, crafted with Tailwind CSS and vanilla CSS.
 - [10000+ Themes for shadcn/ui](https://ui.jln.dev): Site with 10,000+ copyable color themes for shadcn/ui, plus a generator for success, warning, error and info colors.
 - [Dizzy](https://dizzy.systems): Generator that built fully styled, customizable shadcn-based sites; the free service is retiring.
@@ -1027,7 +1041,7 @@
 - [1st-Pouf](https://1st-pouf.worksonmy.dev): Claymorphism React UI kit with 38 components, 14 blocks and 14 templates, installed shadcn-style.
 - [7Ovr](https://7ovr.com): 589 shadcn/ui blocks and templates on Base UI — 243 free, the rest Pro — installed with the shadcn CLI.
 - [dominik-ui](https://dominikkoch.dev/ui): Personal shadcn registry of opinionated React components for AI apps: tabs, command palette and a loader.
-- [Efferd](http://efferd.com): 231 shadcn/ui blocks for marketing and app UIs — auth, hero, CTA, pricing, dashboard — free set plus one-time Pro.
+- [efferd](https://efferd.com): ready-to-use shadcn blocks that just work — modern, responsive, and built for speed.
 - [Interlace Design System](https://ds.interlace.tools): Shadcn registry of 146 React components with published contracts: RSC boundary, min viewport, keyboard path, semver.
 - [More Shadcn](https://more-shadcn.noair.fun): 43 copy-paste Svelte 5 components extending shadcn-svelte — audio, calendar, dock, stepper and more.
 - [neobrutalism-vue](https://github.com/michaelsieminski/neobrutalism-vue): 38 neobrutalist Vue components for Tailwind v4, installed from a shadcn-vue registry.
@@ -1076,6 +1090,7 @@
 - [Claude-Mem](https://github.com/thedotmack/claude-mem): Persistent memory for coding agents: captures what a session did, compresses it and injects relevant context into later sessions.
 - [skills](https://github.com/vercel-labs/skills): CLI that installs agent skills from GitHub repos or URLs into Claude Code, Codex, Cursor, OpenCode and 75+ other agents.
 - [Agentic Plugin Marketplace](https://github.com/wshobson/agents): Marketplace of 94 composable agentic plugins — 202 agents, 183 skills, 105 commands — for Claude Code, Codex, Cursor and more.
+- [supabase/agent-skills](https://github.com/supabase/agent-skills): Supabase Agent Skills — Official Supabase Postgres and backend best-practice skills for AI coding agents
 - [Mobbin MCP](https://mobbin.com/mcp): Design MCP server that lets AI agents search 600,000+ real app screens and UI patterns from shipped products.
 - [Raindrop.io](https://raindrop.io): All-in-one bookmark manager for saving, organizing and searching links, media and files, with apps on every platform.
 - [Archify](https://tt-a1i.github.io/archify): Agent skill that turns plain-English descriptions or a codebase into explorable, self-contained HTML diagrams.
@@ -1138,6 +1153,7 @@
 - [Apify](https://apify.com): Marketplace of 84,000+ ready-to-run cloud tools (Actors) for web scraping, data extraction and AI agents.
 - [Browser Use](https://browser-use.com): Remote browser platform for AI agents: run tasks with Browser Use Agents or point your own Playwright or CDP code at managed browsers.
 - [MiniMax Agent](https://code.minimax.io): Desktop AI agent app and CLI (MiniMax Code) for software development, everyday workflows and automation.
+- [Notion Developers](https://developers.notion.com): Notion API, SDK and remote MCP server documentation with llms.txt and llms-full.txt.
 - [Notion MCP](https://developers.notion.com/guides/mcp/overview): Overview guide for Notion's remote MCP server and how MCP clients connect to a Notion workspace.
 - [Image generation](https://developers.openai.com/api/docs/guides/image-generation): OpenAI API guide for generating and editing images with the image generation models.
 - [isreadyforlaunch.com](https://isreadyforlaunch.com): Pre-launch site health checker that audits SEO, technical performance and accessibility for a URL.
@@ -1214,7 +1230,6 @@
 - [remove.bg](https://removebg.com): Automatic background remover: upload a photo and get a transparent or solid-color background in seconds.
 - [TinyPNG](https://tinypng.com): Online compressor and converter for AVIF, JXL, WebP, PNG and JPEG images, with an API, CDN and plugins.
 - [Trello](https://trello.com): Kanban-style project management app: boards, lists and cards, with automation, templates and integrations.
-- [Screely](https://screely.com): แทงบอลออนไลน์ ศูนย์รวมข้อมูลแทงบอล เว็บแทงบอล ปี 2026 / Screely
 - [GitHub](https://github.com): Developer platform for Git repository hosting, CI/CD, code review and AI-assisted coding with Copilot.
 - [JustPaste.it](https://justpaste.it): Paste text or images and share them as a link, anonymously and without an account.
 - [Setup beehiiv newsletter, landing page, email automation, beehiiv website](https://fiverr.com/s/3AG46Qr): Freelance gig for Beehiiv newsletter setup: branded templates, landing page, email automation and subscriber migration.
@@ -1336,7 +1351,6 @@
 - [Release b10969 · ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b10969): llama.cpp build release b10969: adds Ubuntu CUDA 12/13 binaries (x64, arm64) via PR #28186; 35 prebuilt assets.
 - [Release b10970 · ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b10970): llama.cpp build release b10970: contains the HIP fattn-mma fp32 accumulation change (PR #28576); 35 prebuilt assets.
 - [Carney Calls for Global Tech Body to Boost AI Guardrails (2)](https://news.bloomberglaw.com/antitrust/carney-calls-for-global-tech-body-to-boost-ai-guardrails-1): Bloomberg Law news article: Canada's PM Mark Carney calls for a global "technology stability" body to oversee AI safety.
-- [wsau.com](https://wsau.com/2026/09/14/eu-is-set-to-propose-ban-on-social-media-and-ai-chatbots-for-under-15s): EU is set to propose ban on social media and AI chatbots for under-15s
 
 ## Optional
 
