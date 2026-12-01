@@ -24,6 +24,7 @@ let inspirationFixtureDir;
 const validated = new Set();
 
 const PNG_1PX_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const PNG_1PX_WHITE_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC";
 const WEBP_1PX_B64 = "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
 
 function writeInspirationFixtures(dir) {
@@ -121,7 +122,7 @@ function writeInspirationFixtures(dir) {
     "https://assets.awwwards.com/awards/media/cache/thumb_880_660/submissions/2026/nova-bank.png": {
       status: 200,
       contentType: "image/png",
-      base64: PNG_1PX_B64,
+      base64: PNG_1PX_WHITE_B64,
     },
     "https://onepagelove.com/?s=fintech": {
       status: 200,
