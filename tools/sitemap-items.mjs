@@ -322,6 +322,9 @@ const urlKeyOf = (raw) => {
   }
 };
 
+/** Normalize a sitemap `<loc>` like normalizeUrl, preserving a trailing `/` on non-root paths (e.g. preline.co). */
+export const sitemapUrl = (raw) => normalizeSitemapUrl(raw, { keepSlash: true });
+
 const NAME_WORDS = /[-_.%\s]+/;
 const words = (s) =>
   String(s ?? "")

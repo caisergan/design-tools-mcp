@@ -105,6 +105,49 @@ test("probe: endpoints come through the polite fetch; a host that never answers 
   expect(c.answered).toBe(false);
 });
 
+test("probe: falls back through itemBaseCandidates and discovers sub-path registries (e.g. coss.com/ui)", async () => {
+  const regJson = JSON.stringify({
+    items: [
+      { name: "index", type: "registry:style", files: [] },
+      { name: "accordion", type: "registry:ui", files: [{ path: "accordion.tsx" }] },
+    ],
+  });
+  const itemJson = JSON.stringify({ name: "accordion", files: [{ path: "accordion.tsx", content: "export {}" }] });
+  const pages = {
+    // ui.shadcn.com style: /r/index.json exists, /r/accordion.json is 404, /r/styles/new-york-v4/accordion.json is 200
+    "https://sh.example/r/index.json": { status: 200, type: "application/json", head: regJson.slice(0, 300), body: regJson },
+    "https://sh.example/r/styles/new-york-v4/accordion.json": { status: 200, type: "application/json", head: itemJson.slice(0, 300), body: itemJson },
+    // coss.com/ui style: sub-path registry at /ui/r/registry.json + item at /ui/r/accordion.json
+    "https://coss.example/ui/r/registry.json": { status: 200, type: "application/json", head: regJson.slice(0, 300), body: regJson },
+    "https://coss.example/ui/r/accordion.json": { status: 200, type: "application/json", head: itemJson.slice(0, 300), body: itemJson },
+  };
+  const read = async (url) => {
+    if (url.endsWith("/robots.txt")) return { url, status: 404, type: "text/html", head: "", body: "" };
+    const hit = pages[url];
+    return hit ? { url, ...hit } : { url, status: 404, type: "text/html", head: "", body: "" };
+  };
+  const fetchUrl = probeFetcher({
+    hosts: new Map(),
+    fetcher: createFetcher({ get: async (url) => { const r = await read(url); return { ...r, text: r.body || "" }; }, wait: noWait }),
+  });
+
+  const sh = await probeItem({ url: "https://sh.example", kind: "site" }, fetchUrl);
+  expect(sh.registry_index).toMatchObject({
+    url: "https://sh.example/r/index.json",
+    first: "accordion",
+    item_status: 200,
+    item_base: "https://sh.example/r/styles/new-york-v4",
+  });
+
+  const coss = await probeItem({ url: "https://coss.example/ui", kind: "page" }, fetchUrl);
+  expect(coss.registry).toMatchObject({
+    url: "https://coss.example/ui/r/registry.json",
+    first: "accordion",
+    item_status: 200,
+    item_base: "https://coss.example/ui/r",
+  });
+});
+
 test("prune verdicts under the polite fetch: disabled host walled unfetched, robots-refused home is not dead, stopped host walled, timeout dead", async () => {
   const entry = (domain, extra = {}) => ({ id: domain, url: `https://${domain}`, domain, kind: "site", categories: [], ...extra });
   const web = fakeWeb(

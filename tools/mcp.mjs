@@ -13,6 +13,8 @@ import {
   slug,
   resolveItemBase,
   itemBaseCandidates,
+  encodeItemPath,
+  stripItemPath,
   isGatedResponse,
   isSafeRelPath,
   safeJoin,
@@ -44,7 +46,7 @@ import { loadTree, treeComponents, blobParts, rawFileUrl, githubFetchProblem, ve
 import { followImports, IMPORT_DEPTH, IMPORT_FILES_MAX, commonDir, copyCommand, importContext, aliasConfig, nearestFile, dirOf, joinPath, resolveFile, parseJsonc, withVersion } from "./repo-imports.mjs";
 import { readmeInTree } from "./readme.mjs";
 import { loadSkills } from "./repo-skills.mjs";
-import { buildIndex, createSearch, loadIndex, hasRecord, INDEX_FILE, descriptionsFile, PLATFORMS, ROLES, STYLES } from "./search.mjs";
+import { buildIndex, createSearch, loadIndex, hasRecord, frameworkOf, INDEX_FILE, descriptionsFile, PLATFORMS, ROLES, STYLES } from "./search.mjs";
 import { splitSections, sectionStats, rankSections, bestWindow } from "./sections.mjs";
 import { OUTPUT_SCHEMAS } from "./schemas.mjs";
 import { createReloader } from "./reload.mjs";
@@ -59,7 +61,8 @@ const INSPIRATION_FIXTURES_FILE = process.env.DESIGN_MCP_TEST_INSPIRATION_FIXTUR
 
 // Everything derived from catalog.json + search-index.json. loadState() builds it, applyState() swaps it in with
 // one assignment, so a rebuild reaches a running server (hot reload, tools/reload.mjs) and a request never sees half of it.
-let catalog, ITEMS, INDEX, S, byItemId, byItemDoc, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS;
+let catalog, ITEMS, INDEX, S, byItemId, byItemDoc, byItemUrl, itemCount, itemsByParent, byId, byUrl, byRegistryName, pairedRepo, codeByParentSlug, codeByParentName, SHOTS;
+let searchFiltersFramework = null;
 const CATEGORIES = TAXONOMY.categories;
 const KINDS = ["site", "page", "repo"];
 // Words a query can use for a category: its id, English label and Turkish search aliases (taxonomy aliases_tr).
@@ -97,33 +100,95 @@ function loadState({ initial = false } = {}) {
   const byItemUrl = new Map(); // an item's own url → the item (the first one, in index order, when items share a page)
   for (const i of S.items) if (i.url && !byItemUrl.has(normRef(i.url))) byItemUrl.set(normRef(i.url), i);
   const itemCount = new Map();
+  const itemsByParent = new Map();
+  const codeByParentSlug = new Map();
+  const codeByParentName = new Map();
+  const codeParents = new Set();
   for (const i of S.items) {
     const c = itemCount.get(i.parent) || { code: 0, gated: 0, example: 0, page: 0 };
     c[itemBucket(i)]++;
     itemCount.set(i.parent, c);
+    let plist = itemsByParent.get(i.parent);
+    if (!plist) itemsByParent.set(i.parent, (plist = []));
+    plist.push(i);
+    if (i.access === "code") {
+      codeParents.add(i.parent);
+      const s = i.slug || i.id.slice(i.parent.length + 1);
+      if (!codeByParentSlug.has(`${i.parent}/${s}`)) codeByParentSlug.set(`${i.parent}/${s}`, i.id);
+      const nk = `${i.parent}|${nameKey(i.name)}`;
+      if (!codeByParentName.has(nk)) codeByParentName.set(nk, i.id);
+    }
   }
   const byId = new Map(ITEMS.map((i) => [i.id, i]));
   const byUrl = new Map(ITEMS.map((i) => [normRef(i.url), i]));
   const byRegistryName = new Map(); // `<entry id>/<registry name>` → item
   for (const i of S.items) for (const n of i.names || [i.slug || i.id.slice(i.parent.length + 1)]) byRegistryName.set(`${i.parent}/${n}`, i);
+  const repoByDocsHost = new Map();
+  for (const e of ITEMS) {
+    if (e.kind !== "repo" || !codeParents.has(e.id)) continue;
+    const docsUrl = e.related?.docs || e.record?.related?.docs;
+    if (typeof docsUrl !== "string") continue;
+    try {
+      const h = new URL(docsUrl).hostname.toLowerCase().replace(/^www\./, "");
+      const list = repoByDocsHost.get(h) || [];
+      if (!list.includes(e.id)) repoByDocsHost.set(h, [...list, e.id]);
+    } catch {
+      /* ignore invalid docs url */
+    }
+  }
+  const pairedRepo = new Map();
+  for (const e of ITEMS) {
+    if (e.kind === "repo") continue;
+    const relRepo = e.related?.repo || e.record?.related?.repo;
+    if (typeof relRepo === "string") {
+      const r = byUrl.get(normRef(relRepo.replace(/\.git$/i, "")));
+      if (r && codeParents.has(r.id)) {
+        pairedRepo.set(e.id, r.id);
+        continue;
+      }
+    }
+    const h = String(e.domain || "").toLowerCase().replace(/^www\./, "");
+    const rs = h ? repoByDocsHost.get(h) : null;
+    if (rs?.length === 1) pairedRepo.set(e.id, rs[0]);
+  }
   // local screenshots (tools/screenshot.mjs, MCP-PLAN 6.6): none when the manifest is missing or unreadable
   const { shots: SHOTS, problem } = loadScreenshots(SCREENSHOTS_FILE);
   if (problem) console.error(`design-resources: screenshots ignored — ${problem}`);
-  return { catalog, ITEMS, INDEX, S, byItemId, byItemDoc, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS, summary: `${ITEMS.length} entries · ${S.items.length} items · ${SHOTS.size} screenshots` };
+  return {
+    catalog,
+    ITEMS,
+    INDEX,
+    S,
+    byItemId,
+    byItemDoc,
+    byItemUrl,
+    itemCount,
+    itemsByParent,
+    byId,
+    byUrl,
+    byRegistryName,
+    pairedRepo,
+    codeByParentSlug,
+    codeByParentName,
+    SHOTS,
+    summary: `${ITEMS.length} entries · ${S.items.length} items · ${SHOTS.size} screenshots`,
+  };
 }
 
 function applyState(st) {
   const previous = S;
-  ({ catalog, ITEMS, INDEX, S, byItemId, byItemDoc, byItemUrl, itemCount, byId, byUrl, byRegistryName, SHOTS } = st);
+  ({ catalog, ITEMS, INDEX, S, byItemId, byItemDoc, byItemUrl, itemCount, itemsByParent, byId, byUrl, byRegistryName, pairedRepo, codeByParentSlug, codeByParentName, SHOTS } = st);
   previous?.close(); // its item descriptions file (no request is in flight during a swap)
   // per-entry corpus caches: an entry id can now name another folder
   sitemapCache.clear();
   registryCache.clear();
+  registryAccessCache.clear();
   listedCache.clear();
   repoTreeCache.clear();
   repoTextCache.clear();
   skillsCache.clear();
   inspiration?.clearCaches();
+  searchFiltersFramework = null;
 }
 
 const itemTotal = (id) => {
@@ -149,9 +214,34 @@ const CONTENT_SECTION = 12_000; // chars of one section for section=<n>
 const OUTLINE_FIRST = 1_500; // chars of the first section in an outline
 const SECTION_CACHE_MAX = 20;
 
-const registryOf = (it) => {
-  const p = it.probe || {};
+const directRegistryOf = (it) => {
+  const p = it?.probe || {};
   return p.registry || p.registry_index || p.registry_root || null;
+};
+
+const registryOf = (it) => {
+  const own = directRegistryOf(it);
+  if (own) return own;
+  if (it?.kind === "site" && it.domain) {
+    // A site's registry may live on a same-domain subpath page (e.g. coss.com/ui owns /ui/r/registry.json while coss.com owns llms.txt & mapped items).
+    for (const e of ITEMS || []) {
+      if (e.kind !== "page" || e.domain !== it.domain) continue;
+      const sub = directRegistryOf(e);
+      if (sub) return sub;
+    }
+    const local = localRegistry(it);
+    const sample = (itemsByParent?.get(it.id) || []).find((i) => i.access === "code" && typeof i.install_url === "string" && /^https?:\/\//.test(i.install_url));
+    const acc = registryAccessData(it);
+    if (sample) {
+      const sampleBase = stripItemPath(sample.install_url, (sample.names || [sample.slug || sample.name])[0]);
+      const base = sampleBase || acc?.base;
+      if (base) return { url: `${base}/registry.json`, items: local.length || undefined, item_status: 200, item_base: base };
+    }
+    if (acc?.base && acc.gated > 0 && acc.code === 0 && local.length) {
+      return { url: `${acc.base}/registry.json`, items: local.length, item_status: 401, item_base: acc.base };
+    }
+  }
+  return null;
 };
 
 const CACHE_FILES = new Set(["tree.json", "skills.json", "screenshots"]);
@@ -194,6 +284,57 @@ const candidateList = (list) =>
     .concat(list.length > 10 ? [`(+${list.length - 10} more — narrow it with search_resources)`] : [])
     .join("\n");
 
+const bigrams = (s) => {
+  const out = new Set();
+  for (let k = 0; k < s.length - 1; k++) out.add(s.slice(k, k + 2));
+  return out;
+};
+const editDist1 = (a, b) => {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+};
+function childMatchScore(item, parentId, qSlug, qTokens, qCompact, qBigrams) {
+  const slugPart = item.id.slice(parentId.length + 1).toLowerCase();
+  const nameLower = String(item.name || "").toLowerCase();
+  const sCompact = slugPart.replace(/[^a-z0-9]/g, "");
+  const nCompact = nameLower.replace(/[^a-z0-9]/g, "");
+  let score = 0;
+  if (slugPart === qSlug || sCompact === qCompact) score += 100;
+  else if (qCompact && sCompact && (qCompact.includes(sCompact) || sCompact.includes(qCompact))) score += 40 + Math.min(qCompact.length, sCompact.length);
+  else if (qCompact && nCompact && (qCompact.includes(nCompact) || nCompact.includes(qCompact))) score += 30 + Math.min(qCompact.length, nCompact.length);
+  if (qCompact.length >= 4 && sCompact.length >= 4 && editDist1(qCompact, sCompact)) score += 60;
+  const iTokens = [...new Set([...wordsOf(slugPart), ...wordsOf(nameLower)])];
+  for (const qt of qTokens) {
+    if (iTokens.includes(qt)) score += 15;
+    else if (qt.length >= 3 && iTokens.some((it) => it.startsWith(qt) || qt.startsWith(it) || (it.length >= 4 && editDist1(qt, it)))) score += 8;
+  }
+  if (qBigrams.size && sCompact.length >= 2) {
+    const sb = bigrams(sCompact);
+    let shared = 0;
+    for (const g of qBigrams) if (sb.has(g)) shared++;
+    if (shared) score += (20 * shared) / (qBigrams.size + sb.size);
+  }
+  return score;
+}
+/** Rank child items of a known parent entry against a misspelled or bad slug (never falls back to unrelated entries). */
+function closestChildrenOf(parentId, badSlug, { cap = 15, access = null } = {}) {
+  const all = itemsByParent.get(parentId) || [];
+  const pool = access ? all.filter((i) => i.access === access) : all;
+  if (!pool.length) return [];
+  const qSlug = String(badSlug || "").trim().toLowerCase();
+  const qTokens = wordsOf(qSlug);
+  const qCompact = qSlug.replace(/[^a-z0-9]/g, "");
+  const qBigrams = bigrams(qCompact);
+  return [...pool]
+    .map((item) => ({ item, score: qSlug ? childMatchScore(item, parentId, qSlug, qTokens, qCompact, qBigrams) : 0 }))
+    .sort((a, b) => b.score - a.score || (a.item.from === "repo-skill" ? 0 : 1) - (b.item.from === "repo-skill" ? 0 : 1) || a.item.id.localeCompare(b.item.id))
+    .slice(0, cap)
+    .map((x) => x.item);
+}
+
 /**
  * Resolve a ref to exactly one entry: id → url → domain as url → owner/repo → unique name →
  * unique domain (or its single root site). Anything else throws with candidates instead of guessing.
@@ -216,6 +357,27 @@ function resolveItem(ref) {
   if (roots.length === 1) return roots[0];
   const clash = named.length ? named : onDomain;
   if (clash.length) throw new ToolError(`"${ref}" matches ${clash.length} entries — pass one of these ids:\n${candidateList(clash)}`);
+  // `<known-entry>/<bad-slug>` (not a URL): suggest actual child skills/items of that entry instead of unrelated entries.
+  if (!/^https?:\/\//.test(key) && key.includes("/")) {
+    const cut = key.lastIndexOf("/");
+    const prefix = key.slice(0, cut);
+    const badSlug = key.slice(cut + 1);
+    const parent =
+      byId.get(prefix) ||
+      byUrl.get(`https://${prefix}`) ||
+      byUrl.get(`https://www.${prefix}`) ||
+      ITEMS.find((i) => i.domain.toLowerCase() === prefix && i.kind === "site") ||
+      null;
+    if (parent && itemsByParent.has(parent.id)) {
+      const all = itemsByParent.get(parent.id);
+      const suggested = closestChildrenOf(parent.id, badSlug, { cap: 15 });
+      const isSkills = suggested.some((i) => i.from === "repo-skill");
+      const kindLabel = isSkills ? "skill" : "item";
+      const list = suggested.map((i) => `- ${i.id} — ${i.name}`).join("\n");
+      const more = all.length > suggested.length ? `\n(+${all.length - suggested.length} more — list_pages("${parent.id}") lists all)` : "";
+      throw new ToolError(`Unknown ${kindLabel} "${badSlug}" in ${parent.name} (${parent.id}). Did you mean one of these ${kindLabel} ids?\n${list}${more}`);
+    }
+  }
   const near = ITEMS.filter((i) => i.domain.toLowerCase().startsWith(key) || i.name.toLowerCase().includes(key));
   throw new ToolError(
     `Not in catalog: "${ref}".` + (near.length ? ` Did you mean one of these ids?\n${candidateList(near)}` : " Try search_resources."),
@@ -447,7 +609,9 @@ const NOVELTY_QUERY_RE = /\b(?:retro|8[- ]?bit|8bitcn|pixel(?:cn|\s+art|\s+ui)?|
  */
 function diversifyComponents(ranked, { query = "", style = null } = {}) {
   if (ranked.length <= 1) return ranked;
-  const strong = (ranked[0]?.score || 0) / 2;
+  const topScore = ranked[0]?.score || 0;
+  const strong = topScore / 2;
+  const relevant = topScore / 3.5;
   const capNovelty = style !== "retro" && style !== "dark-tech" && !NOVELTY_QUERY_RE.test(query || "");
   const seenReg = new Map();
   const seenParentName = new Map();
@@ -457,10 +621,12 @@ function diversifyComponents(ranked, { query = "", style = null } = {}) {
 
   const keyed = ranked.map((r, pos) => {
     const isStrong = r.score >= strong;
+    const isRelevant = r.score >= relevant;
     const i = S.itemOf(r.d);
     const m = S.metaOf(r.d);
     const nk = nameKey(i.name);
-    const pnKey = `${i.parent}|${nk}`;
+    const baseNk = nameKey(String(i.name || "").replace(/\s*\((?:base|radix|default)\)\s*$/i, ""));
+    const pnKey = `${i.parent}|${baseNk || nk}`;
     const pnCount = seenParentName.get(pnKey) || 0;
     seenParentName.set(pnKey, pnCount + 1);
 
@@ -487,8 +653,19 @@ function diversifyComponents(ranked, { query = "", style = null } = {}) {
         }
       }
     }
-    // Same-(parent, name) duplicates (e.g. mobile-drawer & mobile-drawer-base) move behind wave 0 of unseen registries.
-    const tier = pnCount > 0 ? (isStrong ? 1 : 2) : isStrong ? 0 : 1;
+    // Tier 0: first hit per registry among strong hits (≥ top/2).
+    // Tier 1: unseen relevant registries (≥ top/3.5, round 0) before repeated strong registries (round ≥ 1).
+    // Tier 2+: weak hits (< top/3.5) and same-(parent, name) duplicates (e.g. mobile-drawer / mobile-drawer-base, Card Swipe / Card Swipe (base)).
+    const tier =
+      pnCount > 0
+        ? isStrong
+          ? 2
+          : 3
+        : isStrong && regRound === 0
+          ? 0
+          : isStrong || isRelevant
+            ? 1
+            : 2;
     return { r, tier, round: Math.max(regRound, pnRound, nameRound, primRound, noveltyRound), pnCount, regRound, pos };
   });
 
@@ -497,15 +674,28 @@ function diversifyComponents(ranked, { query = "", style = null } = {}) {
     .map((x) => x.r);
 }
 
+const FW_COVERED_PLATFORMS = {
+  "[svelte]": "svelte",
+  "[vue]": "vue",
+  "[solid]": "solid",
+  "[angular]": "angular",
+  "[react-native]": "react-native",
+  "[flutter]": "flutter",
+  "[tui]": "terminal",
+  "[pdf]": "pdf-email",
+  "[remotion/video]": "video",
+};
+
 /** Short informative badge for non-default platform / role / style in search_components lines (empty on plain React web items). */
-function metaBadge(d) {
+function metaBadge(d, fwBadge = "") {
   const m = S.metaOf(d);
+  const covered = FW_COVERED_PLATFORMS[fwBadge] || null;
   const parts = [];
-  const specific = m.platforms.filter((p) => p !== "web" && p !== "mobile");
+  const specific = m.platforms.filter((p) => p !== "web" && p !== "mobile" && p !== covered);
   if (specific.length) parts.push(...specific.slice(0, 2));
-  else if (m.platforms.includes("mobile")) parts.push("mobile");
+  else if (m.platforms.includes("mobile") && !["[react-native]", "[flutter]", "[swift]"].includes(fwBadge)) parts.push("mobile");
   if (m.role && m.role !== "component") parts.push(m.role);
-  const styles = m.styles.filter((s) => !(s === "animated" && m.role === "animation") && !(s === "ios-native" && specific.includes("ios")));
+  const styles = m.styles.filter((s) => !(s === "animated" && m.role === "animation") && !(s === "ios-native" && (specific.includes("ios") || fwBadge === "[swift]")));
   if (styles.length) parts.push(...styles.slice(0, parts.length ? 1 : 2));
   return parts.length ? `[${parts.join(", ")}]` : "";
 }
@@ -547,23 +737,157 @@ const TIERS = [
   { item: 0, entry: 40, matched: false },
 ];
 
+/** Paired code item id for a docs/page item: Worker 2B's S.codeTwin first, else local repo-link fallback. */
+function codeTwinOf(item) {
+  if (!item || item.access !== "page" || isExamplePage(item) || item.from === "repo-skill") return null;
+  const fromSearch = typeof S.codeTwin === "function" ? S.codeTwin(item.id) : null;
+  if (typeof fromSearch === "string" && byItemId.has(fromSearch)) return fromSearch;
+  const repoId = pairedRepo.get(item.parent);
+  if (!repoId) return null;
+  const s = item.slug || item.id.slice(item.parent.length + 1);
+  return codeByParentSlug.get(`${repoId}/${s}`) || codeByParentName.get(`${repoId}|${nameKey(item.name)}`) || null;
+}
+
+const FW_ALIASES = {
+  sveltekit: "svelte",
+  "shadcn-svelte": "svelte",
+  nuxt: "vue",
+  vuejs: "vue",
+  "vue.js": "vue",
+  "shadcn-vue": "vue",
+  primevue: "vue",
+  vuetify: "vue",
+  solidjs: "solid",
+  "solid-js": "solid",
+  solidstart: "solid",
+  rn: "react-native",
+  expo: "react-native",
+  nativewind: "react-native",
+  swiftui: "swift",
+  "swift-ui": "swift",
+  dart: "flutter",
+  golang: "go",
+  templ: "go",
+  "go/templ": "go",
+  video: "remotion",
+  "remotion/video": "remotion",
+  terminal: "tui",
+  ink: "tui",
+  opentui: "tui",
+  bubbletea: "tui",
+  "react-pdf": "pdf",
+  nextjs: "react",
+  "next.js": "react",
+  next: "react",
+  reactjs: "react",
+  "react.js": "react",
+};
+const normFramework = (fw) => {
+  const k = String(fw || "").trim().toLowerCase();
+  return FW_ALIASES[k] || k;
+};
+
+const BADGE_FRAMEWORKS = {
+  remotion: "remotion/video",
+  go: "go/templ",
+  svelte: "svelte",
+  vue: "vue",
+  solid: "solid",
+  angular: "angular",
+  astro: "astro",
+  "react-native": "react-native",
+  swift: "swift",
+  flutter: "flutter",
+  tui: "tui",
+  pdf: "pdf",
+};
+
+/**
+ * Primary non-React / specialized runtime label for an entry (or null for standard web React / multi-framework entries).
+ * Delegates directly to search.mjs `frameworkOf` so badges and `search_components({ framework })` never disagree.
+ */
+function entryFramework(entry) {
+  const fw = frameworkOf(entry);
+  return fw ? BADGE_FRAMEWORKS[fw] || null : null;
+}
+
+/** Concise badge like "[svelte]" on non-React / non-standard-web items, else "". */
+function itemFrameworkBadge(item) {
+  const ef = entryFramework(byId.get(item.parent));
+  if (ef) return `[${ef}]`;
+  const st = item.stacks || [];
+  if (st.length === 1 && ["svelte", "vue", "solid"].includes(st[0])) return `[${st[0]}]`;
+  return "";
+}
+
+/** All normalized frameworks supported by an item/entry, for `search_components({ framework })`. */
+function itemFrameworks(item, entry) {
+  const fws = new Set();
+  const ef = entryFramework(entry);
+  if (ef) {
+    fws.add(normFramework(ef));
+    if (ef === "go/templ") fws.add("templ");
+  }
+  for (const raw of entry?.stack || []) {
+    const s = String(raw).toLowerCase();
+    if (["svelte", "sveltekit", "shadcn-svelte"].includes(s)) fws.add("svelte");
+    else if (["vue", "nuxt", "shadcn-vue", "primevue", "vuetify"].includes(s)) fws.add("vue");
+    else if (["solid", "solidjs", "solidstart"].includes(s)) fws.add("solid");
+    else if (["react-native", "expo", "nativewind", "react-native-reanimated"].includes(s)) fws.add("react-native");
+    else if (["swift", "swiftui", "swift-ui"].includes(s)) fws.add("swift");
+    else if (["flutter", "dart"].includes(s)) fws.add("flutter");
+    else if (s === "angular") fws.add("angular");
+    else if (s === "astro") fws.add("astro");
+    else if (s === "templ") {
+      fws.add("go");
+      fws.add("templ");
+    } else if (s === "remotion") fws.add("remotion");
+    else if (["ink", "opentui", "bubbletea", "ratatui"].includes(s)) fws.add("tui");
+    else if (s === "react-pdf") fws.add("pdf");
+    else if (["react", "nextjs", "shadcn", "shadcn-ui", "radix", "base-ui"].includes(s)) {
+      if (!ef || !["react-native", "tui", "pdf", "remotion/video"].includes(ef)) fws.add("react");
+    }
+  }
+  for (const s of item?.stacks || []) {
+    if (["vue", "svelte", "astro", "angular"].includes(s)) fws.add(s);
+    else if (["ts-tw", "ts-css", "js-tw", "js-css"].includes(s)) fws.add("react");
+    else if (s === "react" && !ef) fws.add("react");
+  }
+  if (!fws.size && item?.from === "registry" && !ef) fws.add("react");
+  return fws;
+}
+
+const matchesFramework = (item, entry, framework) => {
+  const want = normFramework(framework);
+  return !want || itemFrameworks(item, entry).has(want);
+};
+
+/** Probe once per loaded state whether S.rank natively filters `f.framework` (Worker 2B integration). */
+function sHandlesFramework() {
+  if (searchFiltersFramework === null) {
+    const sample = S.items[0];
+    if (!sample) searchFiltersFramework = false;
+    else searchFiltersFramework = S.rank("", { scope: "items", registry: sample.parent, framework: "__none__" }).ranked.length === 0;
+  }
+  return searchFiltersFramework;
+}
+
 /** One search hit, shortened to `tier` (TIERS). */
 function itemLine(i, r, tier = 0) {
   const t = TIERS[tier];
   const kinds = Object.entries(i.variants || {}).flatMap(([, vs]) => vs);
   const description = t.item ? S.description(i) : null;
   const same = r.same?.length > 1 ? r.same : null;
+  const badge = tier < TIERS.length - 1 ? itemFrameworkBadge(i) : "";
+  const twin = tier < TIERS.length - 1 ? codeTwinOf(i) : null;
   const bits = [
-    `- ${i.name}${same ? ` ×${same.length}` : ""} (${hostOf(i.parent)})${description ? ` — ${clipText(description, t.item)}` : ""}`,
+    `- ${i.name}${same ? ` ×${same.length}` : ""} (${hostOf(i.parent)})${badge ? ` ${badge}` : ""}${description ? ` — ${clipText(description, t.item)}` : ""}`,
     `id:${same ? idList(same, ALSO_MAX) : i.id}`,
     i.access === "page" ? i.url : i.access === "gated" ? "code needs a licence" : "code",
   ];
+  if (twin) bits.push(`code: ${twin}`);
   // every item with a page shows it: a component is opened as often as it is installed
   if (i.url && i.access !== "page") bits.push(i.url);
-  if (i.access === "page") {
-    const twin = S.codeTwin(i.id);
-    if (twin) bits.push(`code: ${twin}`);
-  }
   if (kinds.length) bits.push(`kinds: ${kinds.slice(0, 3).join(", ")}`);
   if (i.preview) bits.push("preview"); // its page names an image: get_resource include_preview shows it
   if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
@@ -594,7 +918,7 @@ const resourceHit = (it, r) => ({
 const componentHit = (i, r) => {
   const d = r?.d ?? byItemDoc.get(i.id);
   const m = d !== undefined ? S.metaOf(d) : { platforms: ["web"], role: "component", styles: [] };
-  const twin = i.access === "page" ? S.codeTwin(i.id) : null;
+  const twin = codeTwinOf(i);
   return {
     id: i.id,
     same: (r?.same || [i.id]).slice(0, ALSO_MAX),
@@ -622,6 +946,8 @@ const componentHit = (i, r) => {
 
 const nullFilters = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v || null]));
 
+const CONTAINER_INTENT_RE = /\b(galler(?:y|ies)|collections?|librar(?:y|ies)|director(?:y|ies)|archives?|showcases?|kits?|systems?)\b/i;
+
 function toolSearch({ query = "", element = "", variant = "", category = "", kind = "", limit = 10, offset = 0 } = {}) {
   checkFilters({ element, variant });
   const f = { element: element || null, variant: variant || null, category: category || null, kind: kind || null };
@@ -629,8 +955,19 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   if (!String(query).trim() && !element && !variant && !category && !kind)
     throw new ToolError("Pass a query or a filter (element, variant, category, kind).");
   const filters = Object.entries({ element, variant, category, kind }).filter(([, v]) => v).map(([k, v]) => `${k}="${v}"`).join(" ");
-  const n = { res: 0, code: 0, gallery: 0, docs: 0 };
-  for (const r of ranked) n[S.isItem(r.d) ? itemGroup(S.itemOf(r.d)) : "res"]++;
+  const n = { res: 0, code: 0, freeCode: 0, gated: 0, gallery: 0, docs: 0 };
+  for (const r of ranked) {
+    if (!S.isItem(r.d)) n.res++;
+    else {
+      const i = S.itemOf(r.d);
+      const g = itemGroup(i);
+      n[g]++;
+      if (g === "code") {
+        if (i.access === "gated") n.gated++;
+        else n.freeCode++;
+      }
+    }
+  }
   const data = {
     query: String(query),
     filters: nullFilters({ element, variant, category, kind }),
@@ -651,34 +988,111 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   const caps = { res: Math.max(2, Math.ceil(L / 2)), code: Math.max(2, Math.ceil(L / 2)), gallery: Math.max(1, Math.ceil(L * 0.3)), docs: Math.max(1, Math.ceil(L * 0.3)) };
   const groups = { res: [], code: [], gallery: [], docs: [] };
   const list = diversify(collapse(ranked)).slice(Number(offset) || 0);
-  let taken = 0;
-  // caps keep every group visible among the strong hits (≥ half the best score); the rest goes by rank.
-  // Each group's best strong hit is taken first: 70 navbar components within a few points of each other would
-  // otherwise fill the answer before the first gallery example is reached (brief 19).
-  const picked = new Set();
   const strong = (list[0]?.score || 0) / 2;
-  const groupOf = (r) => (S.isItem(r.d) ? itemGroup(S.itemOf(r.d)) : "res");
-  const leaders = {};
-  for (const r of list) {
-    if (r.score < strong) break;
-    leaders[groupOf(r)] ||= r;
+  // Container-intent queries ("gallery of real website footers", "icon library", "ui kit") keep galleries/libraries in the top slots over individual examples.
+  if (CONTAINER_INTENT_RE.test(String(query)) && list.some((r) => !S.isItem(r.d) && r.score >= strong)) {
+    caps.res = Math.min(L, Math.max(caps.res, L >= 5 ? Math.max(4, Math.ceil(L * 0.8)) : L - 1));
   }
-  for (const r of Object.values(leaders)) {
-    if (taken >= L) break;
+  const freeCodeAvailable = data.offset === 0 ? n.freeCode > 0 : list.some((r) => S.isItem(r.d) && S.itemOf(r.d).access === "code");
+  const gatedCap = freeCodeAvailable ? Math.min(2, Math.max(1, caps.code - 1)) : L;
+  let taken = 0;
+  let gatedTaken = 0;
+  const picked = new Set();
+  const pickedPos = new Map();
+  const regPicked = new Map();
+  const groupOf = (r) => (S.isItem(r.d) ? itemGroup(S.itemOf(r.d)) : "res");
+  const isGatedHit = (r) => S.isItem(r.d) && S.itemOf(r.d).access === "gated";
+  const takeHit = (r, pos) => {
     groups[groupOf(r)].push(r);
     picked.add(r);
+    if (pos !== undefined) pickedPos.set(r, pos);
     taken++;
-  }
-  for (const capped of [true, false])
-    for (const r of list) {
-      if (taken >= L) break;
-      const g = groupOf(r);
-      if (picked.has(r) || (capped && (groups[g].length >= caps[g] || r.score < strong))) continue;
-      groups[g].push(r);
-      picked.add(r);
-      taken++;
+    if (S.isItem(r.d)) {
+      const it = S.itemOf(r.d);
+      regPicked.set(it.parent, (regPicked.get(it.parent) || 0) + 1);
+      if (it.access === "gated") gatedTaken++;
     }
-  for (const g of Object.keys(groups)) groups[g].sort((a, b) => list.indexOf(a) - list.indexOf(b));
+  };
+  // caps keep every group visible among the strong hits (≥ half the best score); the rest goes by round-robin rank.
+  // Each group's best strong hit is taken first (prefer a free code hit over a gated one within 90% of its score).
+  const leaders = {};
+  const leaderPos = {};
+  for (let idx = 0; idx < list.length; idx++) {
+    const r = list[idx];
+    if (r.score < strong) break;
+    const g = groupOf(r);
+    if (!leaders[g]) {
+      leaders[g] = r;
+      leaderPos[g] = idx;
+    } else if (g === "code" && isGatedHit(leaders[g]) && !isGatedHit(r) && r.score >= leaders[g].score * 0.9) {
+      leaders[g] = r;
+      leaderPos[g] = idx;
+    }
+  }
+  for (const g of Object.keys(leaders)) {
+    if (taken >= L) break;
+    takeHit(leaders[g], leaderPos[g]);
+  }
+  // Pass 1 (capped = true): strong hits within group caps, capping gated slots when free code exists and spreading registries.
+  for (let idx = 0; idx < list.length; idx++) {
+    if (taken >= L) break;
+    const r = list[idx];
+    if (r.score < strong) break;
+    if (picked.has(r)) continue;
+    const g = groupOf(r);
+    if (groups[g].length >= caps[g]) continue;
+    if (isGatedHit(r) && freeCodeAvailable && gatedTaken >= gatedCap) continue;
+    if (S.isItem(r.d) && (regPicked.get(S.itemOf(r.d).parent) || 0) >= 1) continue;
+    takeHit(r, idx);
+  }
+  // Pass 2 (capped = false): fill remaining slots in O(n) per-registry round-robin, preferring non-gated while free code exists.
+  if (taken < L) {
+    const need = L - taken;
+    const buckets = [];
+    const extraGatedBuckets = [];
+    const regRound = new Map(regPicked);
+    const gatedRound = new Map(regPicked);
+    let plannedGated = gatedTaken;
+    for (let idx = 0; idx < list.length; idx++) {
+      const r = list[idx];
+      if (picked.has(r)) continue;
+      const gated = isGatedHit(r);
+      if (gated && freeCodeAvailable && plannedGated >= gatedCap) {
+        const p = S.itemOf(r.d).parent;
+        const k = gatedRound.get(p) || 0;
+        if (k < L) {
+          gatedRound.set(p, k + 1);
+          (extraGatedBuckets[k] ||= []).push([r, idx]);
+        }
+        continue;
+      }
+      if (S.isItem(r.d)) {
+        const p = S.itemOf(r.d).parent;
+        const k = regRound.get(p) || 0;
+        if (k >= L) continue;
+        regRound.set(p, k + 1);
+        if (gated) plannedGated++;
+        (buckets[k] ||= []).push([r, idx]);
+      } else {
+        (buckets[0] ||= []).push([r, idx]);
+      }
+      if ((buckets[0]?.length || 0) >= need) break;
+    }
+    for (const set of [buckets, extraGatedBuckets]) {
+      for (const bucket of set) {
+        if (!bucket) continue;
+        for (const [r, idx] of bucket) {
+          if (taken >= L) break;
+          if (picked.has(r)) continue;
+          if (set === buckets && isGatedHit(r) && freeCodeAvailable && gatedTaken >= gatedCap) continue;
+          takeHit(r, idx);
+        }
+        if (taken >= L) break;
+      }
+      if (taken >= L) break;
+    }
+  }
+  for (const g of Object.keys(groups)) groups[g].sort((a, b) => (pickedPos.get(a) ?? 0) - (pickedPos.get(b) ?? 0));
   // Cross-group floor: at default limit (L >= 6, first page), if real UI code components matched the query
   // (e.g. "react native components") but scored under half the top entry score, reserve up to 2 tail slots
   // so ## Components is visible without disturbing top-5 eval rankings.
@@ -716,7 +1130,8 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
     );
     if (fc.kinds.length) head.push(`kinds: ${fc.kinds.slice(0, 10).map(([v, n]) => `${v} ${n}`).join(" · ")}`);
   } else {
-    head.push(`# ${ranked.length} matches · ${n.res} sites & repos · ${n.code} components with code · ${n.gallery} gallery examples · ${n.docs} docs pages`);
+    const compLabel = n.gated ? `${n.freeCode} components with code, ${n.gated} gated` : `${n.freeCode} components with code`;
+    head.push(`# ${ranked.length} matches · ${n.res} sites & repos · ${compLabel} · ${n.gallery} gallery examples · ${n.docs} docs pages`);
   }
   const from = Number(offset) || 0;
   if (!taken && from > 0) head.push(showingRange(from, 0, ranked.length));
@@ -768,9 +1183,15 @@ const SEARCH_MAX = 3_000;
 //             keeps navbar.gallery and drops stack and access)
 // The query words are never dropped, and a relaxation keeps a query, an element, a variant or a registry (the tool's
 // own requirement). The answer says which filters were dropped and how many match without them.
-const RELAX_ORDER = ["stack", "style", "role", "access", "variant", "platform", "element", "registry"];
+const RELAX_ORDER = ["stack", "style", "role", "access", "variant", "platform", "framework", "element", "registry"];
 const NON_UI_PLATFORMS = new Set(["video", "terminal", "pdf-email"]);
-const shouldExcludeNonUi = (f) => !f.registry && !NON_UI_PLATFORMS.has(f.platform) && f.role !== "asset" && f.role !== "utility";
+const NON_UI_FRAMEWORKS = new Set(["remotion", "tui", "pdf"]);
+const shouldExcludeNonUi = (f) =>
+  !f.registry &&
+  !NON_UI_PLATFORMS.has(f.platform) &&
+  !NON_UI_FRAMEWORKS.has(normFramework(f.framework)) &&
+  f.role !== "asset" &&
+  f.role !== "utility";
 
 /** Expand user-supplied registry exclusions (ids, domains, URLs, owner/repo) without throwing on unknown entries. */
 function expandExcludedRegistries(list) {
@@ -846,6 +1267,7 @@ function toolSearchComponents({
   registry = "",
   access = "",
   stack = "",
+  framework = "",
   platform = "",
   style = "",
   role = "",
@@ -854,8 +1276,9 @@ function toolSearchComponents({
   offset = 0,
 } = {}) {
   checkFilters({ element, variant });
-  if (!String(query).trim() && !element && !variant && !registry && !platform && !style && !role)
-    throw new ToolError("Pass a query or a filter (element, variant, registry, platform, style, role).");
+  const fw = String(framework || "").trim() || null;
+  if (!String(query).trim() && !element && !variant && !registry && !fw && !platform && !style && !role)
+    throw new ToolError("Pass a query or a filter (element, variant, registry, framework, platform, style, role).");
   let reg = null;
   if (registry) {
     const e = resolveItem(registry);
@@ -870,17 +1293,29 @@ function toolSearchComponents({
     registry: reg,
     access: access || null,
     stack: stack || null,
+    framework: fw,
     platform: platform || null,
     style: style || null,
     role: role || null,
   };
-  const rankWith = (f, { excludeNonUi = shouldExcludeNonUi(f) } = {}) =>
-    S.rank(query, {
+  const rankWith = (f, { excludeNonUi = shouldExcludeNonUi(f) } = {}) => {
+    const res = S.rank(query, {
       scope: "items",
       ...f,
       ...(excludedForSearch ? { exclude_registries: excludedForSearch } : {}),
       excludeNonUi,
     });
+    if (f.framework && !sHandlesFramework()) {
+      return {
+        ...res,
+        ranked: res.ranked.filter((r) => {
+          const item = S.itemOf(r.d);
+          return matchesFramework(item, byId.get(item.parent), f.framework);
+        }),
+      };
+    }
+    return res;
+  };
   let { analysis, ranked } = rankWith(asked);
   // If a non-empty query with default excludeNonUi (and no explicit platform/role/style filter)
   // matched 0 items, retry with excludeNonUi: false while preserving exclude_registries and other filters.
@@ -897,7 +1332,7 @@ function toolSearchComponents({
   }
   let relaxed = null;
   if (!ranked.length && Object.values(asked).filter(Boolean).length > (String(query).trim() ? 0 : 1)) {
-    relaxed = relaxFilters(asked, RELAX_ORDER, rankWith, (f) => Boolean(String(query).trim() || f.element || f.variant || f.registry || f.platform || f.style || f.role));
+    relaxed = relaxFilters(asked, RELAX_ORDER, rankWith, (f) => Boolean(String(query).trim() || f.element || f.variant || f.registry || f.framework || f.platform || f.style || f.role));
     if (relaxed) ({ analysis, ranked } = relaxed);
   }
   const used = relaxed ? Object.fromEntries(Object.entries(asked).map(([k, v]) => [k, relaxed.dropped.includes(k) ? null : v])) : asked;
@@ -906,7 +1341,7 @@ function toolSearchComponents({
   const focus = used.element || analysis.elements[0] || null;
   const data = {
     query: String(query),
-    filters: { ...nullFilters({ element, variant, registry: reg, access, stack, platform, style, role }), exclude_registries: excluded },
+    filters: { ...nullFilters({ element, variant, registry: reg, access, stack, framework: fw, platform, style, role }), exclude_registries: excluded },
     total: ranked.length,
     focus,
     kinds: [],
@@ -916,7 +1351,7 @@ function toolSearchComponents({
     relaxed: relaxed ? { dropped: relaxed.dropped, matches: ranked.length } : null,
   };
   if (!ranked.length) {
-    const fStr = Object.entries({ element, variant, platform, style, role })
+    const fStr = Object.entries({ element, variant, framework: fw, platform, style, role })
       .filter(([, v]) => v)
       .map(([k, v]) => ` ${k}="${v}"`)
       .join("");
@@ -933,21 +1368,24 @@ function toolSearchComponents({
   }
   data.hits = page.map((r) => componentHit(S.itemOf(r.d), r));
   // ≤ 3 KB at the default limit (MCP-PLAN token budget; a relaxation's line comes on top):
-  // descriptions 60 → 40 chars → none → drop matched → drop tags → drop long urls if still over budget.
+  // descriptions 60 → 40 chars → none → drop matched → drop tags/meta → drop long urls if still over budget.
   const lines = (tier) =>
     page.map((r) => {
       const i = S.itemOf(r.d);
-      const badge = metaBadge(r.d);
+      const fwBadge = itemFrameworkBadge(i);
+      const mBadge = metaBadge(r.d, fwBadge);
       const tags = tier < 4 ? [...new Set([...(i.elements || []), ...Object.values(i.variants || {}).flat()])].join(", ") : "";
       const description = tier < 2 ? S.description(i) : "";
-      const bits = [`- ${i.name} (${hostOf(i.parent)})${description ? ` — ${clipText(description, tier ? 40 : 60)}` : ""}`, `id:${i.id}`, i.access];
-      if (badge) bits.push(badge);
+      const twin = tier < 3 ? codeTwinOf(i) : null;
+      const bits = [
+        `- ${i.name} (${hostOf(i.parent)})${fwBadge ? ` ${fwBadge}` : ""}${description ? ` — ${clipText(description, tier ? 40 : 60)}` : ""}`,
+        `id:${i.id}`,
+        i.access,
+      ];
+      if (mBadge) bits.push(mBadge);
       if (tags) bits.push(tags);
       if (i.stacks?.length > 1) bits.push(`stacks: ${i.stacks.join(", ")}`);
-      if (i.access === "page") {
-        const twin = S.codeTwin(i.id);
-        if (twin) bits.push(`code: ${twin}`);
-      }
+      if (twin) bits.push(`code: ${twin}`);
       // every item with a page shows it, code items too: the page is where a person sees the component
       if (i.url && tier < 5) bits.push(i.url);
       if (i.preview) bits.push("preview");
@@ -1109,20 +1547,78 @@ function resolveComponent(ref) {
 const PACKAGE_MANAGERS = { npx: "npx", pnpm: "pnpm dlx", bunx: "bunx --bun", yarn: "yarn dlx" };
 const installCommand = (urls, pm = "npx") => `${PACKAGE_MANAGERS[pm]} shadcn@latest add ${urls.join(" ")}`;
 
-/** Where a registry serves item JSON when the probe saw it answer (`<index dir>/<name>.json`, as tools/items.mjs), else null. */
-function itemBase(it) {
+/** Cached registry-access.json `{ base, results, code, gated }` per domain. */
+const registryAccessCache = new Map();
+function registryAccessData(it) {
+  if (!it || it.kind === "repo" || !it.domain) return null;
+  if (!registryAccessCache.has(it.domain)) {
+    const file = join(FILE.corpus, "sites", it.domain, "registry-access.json");
+    let out = null;
+    try {
+      const data = existsSync(file) ? loadJSON(file) : null;
+      if (data && typeof data === "object") {
+        const base = typeof data.base === "string" && /^https?:\/\//.test(data.base) ? data.base.replace(/\/+$/, "") : null;
+        const results = data.results && typeof data.results === "object" && !Array.isArray(data.results) ? data.results : {};
+        let code = 0;
+        let gated = 0;
+        for (const v of Object.values(results)) {
+          if (v === "code" || v === 200) code++;
+          else if (v === "gated") gated++;
+        }
+        out = { base, results, code, gated };
+      }
+    } catch {
+      out = null;
+    }
+    registryAccessCache.set(it.domain, out);
+  }
+  return registryAccessCache.get(it.domain);
+}
+const registryAccessBase = (it) => registryAccessData(it)?.base || null;
+const registryAccessVerdict = (it, key) => {
+  const res = registryAccessData(it)?.results;
+  if (!res || !key) return null;
+  const v = res[key];
+  return v === 200 ? "code" : v === "code" || v === "gated" ? v : null;
+};
+
+/** True when `item.install_url` already points to the requested registry item `key` (preserving nested slash paths). */
+const itemUrlMatchesKey = (item, key) =>
+  Boolean(
+    key &&
+      item?.access === "code" &&
+      typeof item.install_url === "string" &&
+      /^https?:\/\//.test(item.install_url) &&
+      (item.install_url.endsWith(`/${encodeItemPath(key)}.json`) || item.install_url.endsWith(`/${encodeURIComponent(key)}.json`)),
+  );
+
+/**
+ * Where a registry serves item JSON: known item.install_url, probe.registry_item_base, verified base in
+ * registry-access.json (e.g. ui.shadcn.com /r/styles/new-york-v4, ui.aceternity.com /registry, tweakcn /r/themes),
+ * or the probe's 200 index folder (`<index dir>/<name>.json`), else null.
+ */
+function itemBase(it, item = null) {
+  if (item?.access === "code" && typeof item.install_url === "string" && /^https?:\/\//.test(item.install_url)) {
+    const primaryKey = (item.names || [item.slug || item.name])[0];
+    return stripItemPath(item.install_url, primaryKey);
+  }
+  const pBase = it?.probe?.registry_item_base || registryOf(it)?.item_base;
+  if (typeof pBase === "string" && /^https?:\/\//.test(pBase)) return pBase.replace(/\/+$/, "");
+  const verified = registryAccessBase(it);
+  if (verified) return verified;
   const reg = registryOf(it);
   return reg?.item_status === 200 && reg.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
 }
 const registryGated = (it) => [401, 403].includes(registryOf(it)?.item_status);
 /**
- * Where list_components says a registry's item JSON is. A site: its index folder (get_component and get_install_command
- * find the layout live). A repo: itemBase, else the base of an item's verified install_url, else null — a repo's
- * registry.json is a build input there, not a served registry (brief 21: 40 of 41).
+ * Where list_components says a registry's item JSON is. A site: its verified itemBase, else its index folder
+ * (get_component and get_install_command find the layout live). A repo: itemBase, else the base of an item's
+ * verified install_url, else null — a repo's registry.json is a build input there, not a served registry (brief 21: 40 of 41).
  */
 function installBase(it) {
-  if (it.kind !== "repo") return String(registryOf(it)?.url || "").replace(/\/[^/]+\.json$/, "") || null;
-  return itemBase(it) || S.items.find((i) => i.parent === it.id && i.install_url)?.install_url.replace(/\/[^/]+\.json$/, "") || null;
+  if (it.kind !== "repo") return itemBase(it) || String(registryOf(it)?.url || "").replace(/\/[^/]+\.json$/, "") || null;
+  const sample = S.items.find((i) => i.parent === it.id && i.install_url);
+  return itemBase(it) || (sample ? stripItemPath(sample.install_url, (sample.names || [sample.slug || sample.name])[0]) : null);
 }
 
 /** The registry index saved in the corpus (`registry.json`), as a list of `{name, …}`. */
@@ -1186,7 +1682,7 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
   ];
   const description = S.description(i);
   const image = S.image(i);
-  const twin = i.access === "page" ? S.codeTwin(i.id) : null;
+  const twin = codeTwinOf(i);
   if (description) lines.push(`description: ${description}`);
   if (i.elements?.length) lines.push(`elements: ${i.elements.join(", ")}`);
   const kinds = Object.entries(i.variants || {}).map(([el, vs]) => `${el}: ${vs.join(", ")}`);
@@ -1196,9 +1692,16 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
   if (image) lines.push(`image: ${image}`);
   if (i.stacks?.length) lines.push(entry.kind === "repo" ? `stack: ${i.stacks.join(", ")}` : `stacks: ${i.stacks.join(", ")} (get_component stack param)`);
   if (i.examples?.length) lines.push(`examples: ${i.examples.slice(0, 5).join(", ")}`);
+  const firstKey = (i.names || [i.slug || i.name])[0];
+  const verifiedLive =
+    directRegistryOf(entry)?.item_status === 200 ||
+    registryOf(entry)?.item_status === 200 ||
+    registryAccessVerdict(entry, firstKey) === "code";
+  const derivedBase = i.access === "code" && !i.install_url && entry.kind !== "repo" && i.local && verifiedLive ? itemBase(entry, i) : null;
+  const installUrl = i.install_url || (derivedBase ? `${derivedBase}/${encodeItemPath(firstKey)}.json` : null);
   if (i.access === "code") {
     lines.push(`code: get_component("${i.id}")${i.local ? " — saved locally" : ""}`);
-    if (i.install_url) lines.push(`install: npx shadcn@latest add ${i.install_url}`);
+    if (installUrl) lines.push(`install: npx shadcn@latest add ${installUrl}`);
     else if (entry.kind === "repo") lines.push(`install: no shadcn registry item — files in the repo (get_component returns them and a degit command) · clone: git clone ${entry.url}.git`);
   } else if (i.access === "gated") lines.push(`code: needs a licence or login at ${entry.url}${i.install_url ? ` · install: npx shadcn@latest add ${i.install_url}` : ""}`);
   else {
@@ -1221,12 +1724,12 @@ function describeItem({ item: i, entry }, { previewing = false } = {}) {
     stacks: i.stacks || [],
     examples: i.examples || [],
     local: Boolean(i.local),
-    install_url: i.install_url || null,
-    install_command: i.install_url ? installCommand([i.install_url]) : null,
+    install_url: installUrl || null,
+    install_command: installUrl ? installCommand([installUrl]) : null,
     code_twin: twin,
     image,
   };
-  const link = i.url ? pageLink(i.url, i.name) : i.install_url ? jsonLink(i.install_url, i.name) : null;
+  const link = i.url ? pageLink(i.url, i.name) : installUrl ? jsonLink(installUrl, i.name) : null;
   return answer(lines.join("\n"), { resource: null, component }, link ? [link] : []);
 }
 
@@ -2007,6 +2510,74 @@ async function itemContent({ item, entry }, { query, section, offset }) {
   return contentAnswer({ it: who, label, body: got.body, key: `${got.url}|${got.body.length}`, live: true, query, section, offset });
 }
 
+function parentSiteOf(it) {
+  const relParent = it.related?.parent || it.record?.related?.parent;
+  if (typeof relParent === "string" && byId.has(relParent)) return byId.get(relParent);
+  return ITEMS.find((e) => e.kind === "site" && e.domain === it.domain && e.id !== it.id) || null;
+}
+
+function pageFallbackHint(it) {
+  const hints = [];
+  const parent = parentSiteOf(it);
+  if (parent) {
+    const pDir = corpusDir(parent);
+    const hasLlms = Boolean(
+      (pDir && (existsSync(join(pDir, "llms.txt")) || existsSync(join(pDir, "llms-full.txt")))) ||
+        parent.probe?.llms?.url ||
+        parent.probe?.llms_full?.url,
+    );
+    hints.push(hasLlms ? `Parent site's llms.txt: get_content("${parent.id}")` : `Parent site: get_content("${parent.id}")`);
+  } else {
+    const dir = corpusDir(it);
+    if (dir && (existsSync(join(dir, "llms.txt")) || existsSync(join(dir, "llms-full.txt"))))
+      hints.push(`Site-root llms.txt: get_content("${it.id}", file: "llms.txt")`);
+  }
+  const relRepo = it.related?.repo || it.record?.related?.repo;
+  if (typeof relRepo === "string") {
+    const repo = byUrl.get(normRef(relRepo.replace(/\.git$/i, "")));
+    if (repo) hints.push(`Related repo: get_content("${repo.id}")`);
+  }
+  return hints.length ? ` ${hints.join(" · ")}.` : "";
+}
+
+/** Actionable recovery message when a repo file (e.g. root SKILL.md or README.md) is missing (Brief 32 #6). */
+function repoMissingFileMessage(it, file, tried, cachedTree = undefined) {
+  const children = itemsByParent.get(it.id) || [];
+  const skills = children.filter((i) => i.from === "repo-skill");
+  const dir = corpusDir(it);
+  const tree = cachedTree === undefined ? loadTree(it) : cachedTree;
+  const hasReadme = Boolean(
+    (dir && existsSync(join(dir, "README.md"))) ||
+      it.probe?.readme?.url ||
+      (tree?.status === "ok" && readmeInTree(tree.paths)),
+  );
+  const repoDocs =
+    tree?.status === "ok" && Array.isArray(tree.paths)
+      ? tree.paths
+          .filter((p) => /(?:^|\/)(?:SKILL|README|DESIGN|AGENTS|CLAUDE)\.md$/i.test(p) || /^[^/]+\.md$/i.test(p))
+          .sort((a, b) => Number(a.includes("/")) - Number(b.includes("/")) || a.localeCompare(b))
+      : [];
+  const parts = [];
+  if (skills.length) {
+    const shown = skills.slice(0, 15).map((s) => `get_content("${s.id}")`).join(", ");
+    const more = skills.length > 15 ? ` (+${skills.length - 15} more — list_pages("${it.id}") lists all)` : ` (list_pages("${it.id}") lists all)`;
+    parts.push(`${it.name} has no root "${file || "SKILL.md"}" — its ${skills.length} skills live in subfolders.`);
+    parts.push(`skills in this repo (${skills.length}): ${shown}${more}.`);
+    if (hasReadme) parts.push(`get_content("${it.id}") reads its README.`);
+    if (repoDocs.length) parts.push(`files in this repo: ${repoDocs.slice(0, 8).join(", ")}${repoDocs.length > 8 ? ` +${repoDocs.length - 8} more` : ""}`);
+    return parts.join("\n");
+  }
+  if (file) {
+    parts.push(`${it.name} has no "${file}"${tried.length ? ` (checked: ${tried.join("; ")})` : ""}.`);
+    if (hasReadme && file.toLowerCase() !== "readme.md") parts.push(`get_content("${it.id}") reads its README.`);
+    if (repoDocs.length) parts.push(`files in this repo: ${repoDocs.slice(0, 8).join(", ")}${repoDocs.length > 8 ? ` +${repoDocs.length - 8} more` : ""}.`);
+    if (children.length) parts.push(`Mapped items (${children.length}): list_pages("${it.id}") or search_components({registry: "${it.id}"}).`);
+    parts.push(`Open ${it.url} visually instead.`);
+    return parts.join(" ");
+  }
+  return null;
+}
+
 async function toolGetContent({ ref, file, follow_url, query = "", section, offset = 0 } = {}) {
   const comp = resolveComponent(ref);
   if (comp?.item.from === "repo-skill") return skillContent(comp, { file, follow_url, query, section, offset });
@@ -2033,6 +2604,47 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
   // `file` names a file inside the resource folder (or repo root) — never a path out of it.
   if (file !== undefined && !isSafeRelPath(file))
     throw new ToolError(`file must be a plain file name or sub-path inside the resource (e.g. "SKILL.md", "docs/intro.md"), got "${file}".`);
+  // A kind:"page" entry must fetch its own URL directly rather than silently serving its domain root's cached llms.txt
+  // (unless the caller asked for the bare domain itself, e.g. "developers.notion.com", which owns that domain's llms.txt).
+  const refKey = normRef(ref);
+  const dom = String(it.domain || "").toLowerCase();
+  const askedDomainOnly =
+    Boolean(dom) &&
+    (refKey === dom || refKey === dom.replace(/^www\./, "") || refKey === `https://${dom}` || refKey === `https://www.${dom.replace(/^www\./, "")}`);
+  if (it.kind === "page" && file === undefined && !askedDomainOnly) {
+    const off = disabledHost(it.url);
+    if (off) {
+      return answer(
+        `${it.name}: ${it.url} was not fetched (${off} is disabled by owner decision).${pageFallbackHint(it)} Open ${it.url} visually instead.`,
+        contentData(it, {}),
+      );
+    }
+    const subLlms = [it.probe?.llms_full?.url, it.probe?.llms?.url].find((u) => {
+      if (typeof u !== "string") return false;
+      try {
+        const pu = new URL(it.url);
+        const lu = new URL(u);
+        const pPath = pu.pathname.replace(/\/+$/, "");
+        return lu.hostname.replace(/^www\./, "") === pu.hostname.replace(/^www\./, "") && pPath && lu.pathname.startsWith(`${pPath}/`);
+      } catch {
+        return false;
+      }
+    });
+    const targetUrl = subLlms || it.url;
+    try {
+      const got = await followFetch(targetUrl, { origin: it.url, listed: new Set([listedKey(targetUrl)]), sites: [new URL(targetUrl).hostname] });
+      if (jsOnly(got)) return headAnswer(it, got);
+      if (!got.body.trim()) throw new ToolError(`${got.url} is empty.`);
+      const label = got.cut ? `${got.url} (first 2 MB)` : got.url;
+      return contentAnswer({ it, label, body: got.body, key: `${got.url}|${got.body.length}`, live: true, query, section, offset });
+    } catch (e) {
+      const reason = String(e?.message || "fetch failed").replace(/^follow_url( refused)?: /, "");
+      return answer(
+        `${it.name}: could not read ${targetUrl} (${reason}).${pageFallbackHint(it)} Open ${it.url} visually instead.`,
+        contentData(it, {}),
+      );
+    }
+  }
   const dir = corpusDir(it);
   const p = it.probe || {};
   const wanted = file
@@ -2057,20 +2669,10 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
     const rp = repoParts(it.url);
     // Brief 32 #6: avoid a guaranteed 404 when a multi-skill repo has no root SKILL.md in its cached tree
     cachedTree = loadTree(it);
-    const hasRootFile = cachedTree?.status === "ok" && Array.isArray(cachedTree.paths) && cachedTree.paths.includes(file);
-    const skipDeadRootSkill =
-      file &&
-      /^skill\.md$/i.test(file) &&
-      !it.probe?.skill &&
-      cachedTree?.status === "ok" &&
-      !hasRootFile &&
-      S.items.some((i) => i.parent === it.id && i.from === "repo-skill");
-    if (skipDeadRootSkill) {
-      const hints = repoMissingHints(it, cachedTree);
-      return answer(
-        [`${it.name} has no root ${file} — its skills live in sub-folders.`, ...hints].join("\n"),
-        contentData(it, {}),
-      );
+    const skills = (itemsByParent.get(it.id) || []).filter((i) => i.from === "repo-skill");
+    const hasRootFile = cachedTree?.status === "ok" && Array.isArray(cachedTree.paths) && cachedTree.paths.some((tp) => tp.toLowerCase() === String(file || "").toLowerCase());
+    if (file && /^skill\.md$/i.test(file) && !it.probe?.skill && skills.length && cachedTree?.status === "ok" && !hasRootFile) {
+      return answer(repoMissingFileMessage(it, file, tried, cachedTree), contentData(it, {}));
     }
     const urls = file ? [`https://raw.githubusercontent.com/${rp.owner}/${rp.repo}/HEAD/${file}`] : repoDocUrls(it);
     for (const url of urls) {
@@ -2083,6 +2685,8 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
       if (!body.trim()) continue;
       return live(url, body);
     }
+    const repoNote = repoMissingFileMessage(it, file, tried, cachedTree);
+    if (repoNote) return answer(repoNote, contentData(it, {}));
   } else {
     // The probe is a hint, not a gate: try its URLs first, then the plain domain paths.
     const urls = [];
@@ -2215,24 +2819,53 @@ function localSource(it, name, local) {
   return parts.length ? { label: `corpus/items/${slug(name)}.json`, parts } : null;
 }
 
-/** GET one registry item JSON: { def } on 200 JSON, { gated: status } behind a licence/login, else null. */
+const defHasSource = (def) => defParts(def).some((p) => p.content.trim().length > 0);
+const defHasInstallPayload = (def) =>
+  Boolean(
+    def &&
+      typeof def === "object" &&
+      !Array.isArray(def) &&
+      (defHasSource(def) ||
+        (def.font && typeof def.font === "object" && Object.keys(def.font).length > 0) ||
+        stringList(def.registryDependencies).length > 0),
+  );
+
+/**
+ * GET one registry item JSON: { def } on 200 JSON with installable payload, { def, empty: true, error: "empty stub" }
+ * on an empty stub, { gated: status } behind a licence/login, or { error }.
+ */
 async function fetchDef(url) {
   const res = await fetch(url, { redirect: "follow", headers: { "user-agent": UA }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (res?.ok && /json/i.test(res.headers.get("content-type") || "")) return { def: await res.json().catch(() => null) };
-  const contentType = res?.headers.get("content-type") || "";
-  const body = res && !res.ok ? await res.text().catch(() => "") : "";
-  const isJson = /json/i.test(contentType) || /^\s*[{[]/.test(body);
-  if (res?.status === 401 || res?.status === 403 || (isJson && isGatedResponse(res?.status, body))) return { gated: res?.status ?? "?" };
-  return null;
+  if (!res) return { error: "network error" };
+  const contentType = res.headers.get("content-type") || "";
+  const body = await res.text().catch(() => "");
+  const isJson = /json/i.test(contentType) || (!/html/i.test(contentType) && /^\s*\{/.test(body));
+  if (res.status === 401 || res.status === 402 || res.status === 403 || (!res.ok && isJson && isGatedResponse(res.status, body)))
+    return { gated: res.status };
+  if (!res.ok) return { error: `HTTP ${res.status}` };
+  if (isHtmlPage(contentType, body)) return { error: "HTML instead of JSON" };
+  if (!isJson) return { error: `non-JSON (${contentType.split(";")[0] || "unknown"})` };
+  let def;
+  try {
+    def = JSON.parse(body);
+  } catch {
+    return { error: "invalid JSON" };
+  }
+  if (!def || typeof def !== "object" || Array.isArray(def)) return { error: "invalid JSON" };
+  if (!defHasInstallPayload(def)) {
+    if (isGatedResponse(res.status, body)) return { gated: res.status };
+    return { def, empty: true, error: "empty stub" };
+  }
+  return { def };
 }
 
 /** An example's files: from the corpus, else live from the registry's item layout (when the probe saw one). */
 async function exampleSource(it, name, base) {
   const local = localSource(it, name, localDef(it, name));
   if (local || !base) return local;
-  const url = `${base}/${encodeURIComponent(name)}.json`;
+  const url = `${base}/${encodeItemPath(name)}.json`;
   const got = await fetchDef(url);
-  return got?.def ? { label: url, parts: defParts(got.def) } : null;
+  return got?.def && !got.empty ? { label: url, parts: defParts(got.def) } : null;
 }
 
 /** The note after a clipped block: how many chars were left out and how to get them. */
@@ -2267,13 +2900,19 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
   if (comp?.item.from === "repo-skill")
     return answer(`${comp.item.name} is an agent skill, not component code: get_content("${comp.item.id}") reads its SKILL.md (${comp.item.url}).`, { ...data, status: "page" }, pageLinks());
   if (comp?.item.access === "page") {
+    const twin = codeTwinOf(comp.item);
     const what = isExamplePage(comp.item) ? "a gallery example" : comp.item.granularity === "page" && comp.item.from !== "llms" ? "a page" : "a docs page";
     const look = isExamplePage(comp.item) ? ` · get_resource("${comp.item.id}", include_preview: true) shows it` : "";
-    const twin = S.codeTwin(comp.item.id);
-    const codePtr = twin ? ` · its code: get_component("${twin}")` : "";
+    if (twin) {
+      return answer(
+        `${comp.item.name} is ${what}, not code: its code: get_component("${twin}") · get_content("${comp.item.id}") reads the docs page${look}${comp.item.url ? ` · ${comp.item.url}` : ""}.`,
+        { ...data, status: "page", code_twin: twin },
+        pageLinks(),
+      );
+    }
     return answer(
-      `${comp.item.name} is ${what}, not code: get_content("${comp.item.id}") reads it${codePtr}${look}${comp.item.url ? ` · ${comp.item.url}` : ""}.`,
-      { ...data, status: "page", code_twin: twin },
+      `${comp.item.name} is ${what}, not code: get_content("${comp.item.id}") reads it${look}${comp.item.url ? ` · ${comp.item.url}` : ""}.`,
+      { ...data, status: "page", code_twin: null },
       pageLinks(),
     );
   }
@@ -2289,7 +2928,6 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
   const repoItem = it.kind === "repo" ? comp?.item || (name ? registryItem(it.id, String(name).trim()) : null) : null;
   if (repoItem) return repoComponent({ it, item: repoItem, include_examples, offset, max_chars, data });
   const reg = registryOf(it);
-  if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
   let key = String(name || "").trim();
   if (comp) {
     const names = comp.item.names || [comp.item.slug || comp.item.name];
@@ -2297,7 +2935,10 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
     if (stack && !want) throw new ToolError(`${comp.item.id} has stacks: ${(comp.item.stacks || []).join(", ") || "(one build only)"}`);
     key = want;
   }
-  if (!key) throw new ToolError("Pass a component id from search_components (e.g. \"ui-aceternity-com/floating-navbar\"), or ref + name from list_components.");
+  if (!key) {
+    if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
+    throw new ToolError("Pass a component id from search_components (e.g. \"ui-aceternity-com/floating-navbar\"), or ref + name from list_components.");
+  }
   const item = comp?.item || registryItem(it.id, key);
   Object.assign(data, {
     id: item?.id ?? null,
@@ -2310,16 +2951,17 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
   const pageLine = data.page_url ? `page: ${data.page_url}` : "";
   const gatedText = (status) => `${it.name}: source requires a licence key or login (HTTP ${status}).${data.page_url ? ` See it at ${data.page_url}` : ""}`;
   const local = localDef(it, key);
-  const base = itemBase(it);
+  const base = itemBase(it, item);
   let def = local?.def || null;
   let src = localSource(it, key, local);
   if (!src) {
-    // live: the probe's item layout first, then every layout the registry might use
-    const indexDir = reg.url.replace(/\/[^/]+\.json$/, "");
-    let url = `${indexDir}/${encodeURIComponent(key)}.json`;
+    if (!reg) return answer(`${it.name} has no shadcn registry.`, { ...data, status: "no-registry" });
+    // live: exact item.install_url or verified itemBase first, then every layout the registry might use
+    const indexDir = base || reg.url.replace(/\/[^/]+\.json$/, "");
+    let url = itemUrlMatchesKey(item, key) ? item.install_url : `${indexDir}/${encodeItemPath(key)}.json`;
     let got = await fetchDef(url);
     if (got?.gated) return answer(gatedText(got.gated), { ...data, status: "gated" }, pageLinks());
-    if (!got?.def) {
+    if (!got?.def || got.empty) {
       const found = await resolveItemBase(reg.url, key, { ua: UA });
       if (found?.gated) return answer(gatedText(found.gated), { ...data, status: "gated" }, pageLinks());
       if (!found?.data)
@@ -2329,13 +2971,22 @@ async function toolGetComponent({ ref, name, stack, include_examples = false, of
           pageLinks(),
         );
       got = { def: found.data };
-      url = `${found.base}/${encodeURIComponent(key)}.json`;
+      url = `${found.base}/${encodeItemPath(key)}.json`;
     }
     def = got.def;
     src = { label: url, parts: defParts(def), url };
   }
   const deps = depsOf(def);
-  const installUrl = src.url || (base ? `${base}/${encodeURIComponent(key)}.json` : null);
+  const verifiedForInstall =
+    Boolean(item?.install_url) ||
+    (!registryGated(it) && (directRegistryOf(it)?.item_status === 200 || reg?.item_status === 200 || registryAccessVerdict(it, key) === "code"));
+  const installUrl = src.url
+    ? src.url
+    : itemUrlMatchesKey(item, key)
+      ? item.install_url
+      : base && verifiedForInstall
+        ? `${base}/${encodeItemPath(key)}.json`
+        : null;
   const body = joinParts(src.parts);
   const isLocal = !src.url;
   Object.assign(data, {
@@ -2603,35 +3254,34 @@ async function repoComponent({ it, item, include_examples, offset, max_chars, da
 
 // ------------------------------------------------------------------ get_install_command
 
-/** Installable item ids near an unknown one: that registry's items ranked on the name's words, else any registry's. */
+/** Installable item ids near an unknown one: for a known registry, only its own items (fuzzy/token ranked); else any registry's. */
 function closestItemIds(ref, cap = 3, access = "code") {
   const key = normRef(ref);
   const cut = key.lastIndexOf("/");
   let reg = null;
-  if (cut > 0)
+  if (cut > 0 && !/^https?:\/\//.test(key))
     try {
       const e = resolveItem(key.slice(0, cut));
       if (itemCount.has(e.id)) reg = e.id;
     } catch {
       /* no such registry: search all of them */
     }
-  const words = key.slice(cut + 1).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const badSlug = cut >= 0 ? key.slice(cut + 1) : key;
+  if (reg) return closestChildrenOf(reg, badSlug, { cap, access }).map((i) => i.id);
+  const words = badSlug.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   if (!words) return [];
-  for (const registry of reg ? [reg, null] : [null]) {
-    const { ranked } = S.rank(words, { scope: "items", registry, access });
-    if (ranked.length) return ranked.slice(0, cap).map((r) => S.itemOf(r.d).id);
-  }
-  return [];
+  const { ranked } = S.rank(words, { scope: "items", access });
+  return ranked.slice(0, cap).map((r) => S.itemOf(r.d).id);
 }
 
 /**
- * One get_install_command input → { ok: {…, def} } with its registry item JSON url, or { skip } saying why it cannot be
- * installed. The url comes from the corpus when the probe saw the registry serve item JSON (no network); otherwise
- * resolveItemBase finds the layout live.
+ * One get_install_command input → { ok: {…, def} } with its registry item JSON url, or { skip, detail?, hasLocal? } saying why
+ * it cannot be installed. Only a genuinely cached full item copy (`items/<slug>.json`, `local.full === true`) is trusted
+ * offline; metadata-only `registry.json` entries always verify live via `fetchDef` / `resolveItemBase`.
  */
 async function installTarget(input) {
   const label = typeof input === "string" ? input.trim() : `${input.ref}/${input.name}`;
-  const skip = (reason, fields = {}) => ({ skip: { input: label, reason, id: null, url: null, closest: [], ...fields } });
+  const skip = (reason, fields = {}, meta = {}) => ({ skip: { input: label, reason, id: null, url: null, closest: [], ...fields }, ...meta });
   let entry;
   let item = null;
   let key = "";
@@ -2653,28 +3303,43 @@ async function installTarget(input) {
   // (tools/registry-access.mjs verified them). Without an item, the registry's probe decides.
   if (item ? item.access === "gated" : registryGated(entry)) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
   const reg = registryOf(entry);
-  if (!reg) return skip("no-registry", { id: item?.id ?? null, url: item?.url || entry.url });
-  if (!key) {
+  if (!key && item) {
     const names = item.names || [item.slug || item.name];
     key = names.find((n) => /-ts-tw$/i.test(n)) || names[0];
   }
-  const local = localDef(entry, key);
+  const local = key ? localDef(entry, key) : null;
+  const hasLocal = Boolean(key && localSource(entry, key, local));
+  if (!reg) {
+    if (hasLocal) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: "registry offline", hasLocal: true });
+    return skip("no-registry", { id: item?.id ?? null, url: item?.url || entry.url });
+  }
   if (!item && !local && localRegistry(entry).length) return skip("unknown", { closest: closestItemIds(`${entry.id}/${key}`) });
   const ok = (url, def, from) => ({ ok: { id: item?.id ?? null, registry: entry.id, registryName: entry.name, name: key, url, type: depsOf(def).type || item?.type || null, from, def } });
-  const base = itemBase(entry) || (item?.access === "code" && item.install_url ? item.install_url.replace(/\/[^/]+\.json$/, "") : null);
-  if (base) {
-    const url = `${base}/${encodeURIComponent(key)}.json`;
-    if (local) return ok(url, local.def, "corpus");
-    const got = await fetchDef(url);
-    if (got?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
-    if (got?.def) return ok(url, got.def, "live");
+  const base = itemBase(entry, item);
+  let lastError = null;
+  const directUrl = itemUrlMatchesKey(item, key) ? item.install_url : null;
+  const candidateUrl = directUrl || (base ? `${base}/${encodeItemPath(key)}.json` : null);
+  if (candidateUrl) {
+    const regStatus200 = directRegistryOf(entry)?.item_status === 200 || reg.item_status === 200;
+    const corpusTrusted =
+      Boolean(local?.full && defHasInstallPayload(local.def)) &&
+      Boolean(item?.install_url) &&
+      !registryGated(entry) &&
+      (regStatus200 || registryAccessVerdict(entry, key) === "code");
+    if (corpusTrusted) return ok(candidateUrl, local.def, "corpus");
+    const got = await fetchDef(candidateUrl);
+    if (got?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: `HTTP ${got.gated}`, hasLocal });
+    if (got?.def && !got.empty) return ok(candidateUrl, got.def, "live");
+    lastError = got?.error || null;
+    if (lastError === "HTTP 429") return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: lastError, hasLocal });
   }
   // a repo's registry.json is a build input: the probe saw its raw item JSON answer 404, no other layout serves it
-  if (entry.kind === "repo") return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url });
+  if (entry.kind === "repo") return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: lastError, hasLocal });
   const found = await resolveItemBase(reg.url, key, { ua: UA });
-  if (found?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url });
-  if (!found?.data) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url });
-  return ok(`${found.base}/${encodeURIComponent(key)}.json`, found.data, "live");
+  if (found?.gated) return skip("gated", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: `HTTP ${found.gated}`, hasLocal });
+  if (!found?.data) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: lastError, hasLocal });
+  if (!defHasInstallPayload(found.data)) return skip("unavailable", { id: item?.id ?? null, url: item?.url || entry.url }, { detail: "empty stub", hasLocal });
+  return ok(`${found.base}/${encodeItemPath(key)}.json`, found.data, "live");
 }
 
 /** A repo component with code: not a shadcn install target, but get_component reads its files from GitHub. */
@@ -2713,7 +3378,8 @@ async function toolGetInstallCommand({ items = [], package_manager = "npx" } = {
     seen.add(r.ok.url);
     ok.push(r.ok);
   }
-  const skipped = results.filter((r) => r.skip).map((r) => r.skip);
+  const skippedRows = results.filter((r) => r.skip);
+  const skipped = skippedRows.map((r) => r.skip);
   const union = (field) => [...new Set(ok.flatMap((o) => depsOf(o.def)[field]))];
   const urls = ok.map((o) => o.url);
   const data = {
@@ -2741,12 +3407,15 @@ async function toolGetInstallCommand({ items = [], package_manager = "npx" } = {
           ? `# nothing to install via shadcn CLI: use get_component("<id>") for the GitHub repo components below`
           : `# nothing to install: none of the ${items.length} items has public registry code`,
       ];
-  if (skipped.length) {
-    lines.push(`not included (${skipped.length}):`);
-    for (const s of skipped)
-      lines.push(
-        `- ${s.input} — ${SKIP_WHY[s.reason]}${s.url ? `: ${s.url}` : ""}${s.closest.length ? ` · closest ids: ${s.closest.join(", ")}` : ""}${repoInstallHint(s)}`,
-      );
+  if (skippedRows.length) {
+    lines.push(`not included (${skippedRows.length}):`);
+    for (const { skip: s, detail, hasLocal } of skippedRows) {
+      const why = `${SKIP_WHY[s.reason]}${detail ? ` (${detail})` : ""}`;
+      const hint =
+        repoInstallHint(s) ||
+        (hasLocal && s.id ? ` · local copy readable via get_component("${s.id}")` : "");
+      lines.push(`- ${s.input} — ${why}${s.url ? `: ${s.url}` : ""}${s.closest.length ? ` · closest ids: ${s.closest.join(", ")}` : ""}${hint}`);
+    }
   }
   return answer(lines.join("\n"), data, ok.map((o) => jsonLink(o.url, o.name)));
 }
@@ -2845,7 +3514,7 @@ const TOOLS = [
   {
     name: "search_components",
     title: "Search components",
-    description: "Page through mapped components & docs by element, variant, platform, style, role or registry. access: code|gated|page.",
+    description: "Page through mapped components & docs by element, variant, framework, platform, style, role or registry. access: code|gated|page.",
     inputSchema: {
       type: "object",
       properties: {
@@ -2854,7 +3523,8 @@ const TOOLS = [
         variant: { type: "string", maxLength: 40, description: "element kind" },
         registry: { type: "string", maxLength: 300, description: "one site/repo (id or domain)" },
         access: { type: "string", enum: ["code", "gated", "page"], description: "code|gated|page" },
-        stack: { type: "string", maxLength: 20, description: "build stack, e.g. ts-tw" },
+        framework: { type: "string", maxLength: 30, description: "UI framework (react, vue, svelte, solid, react-native, flutter, swift, go, tui, pdf, remotion)" },
+        stack: { type: "string", maxLength: 20, description: "React Bits build: ts-tw, js-css" },
         platform: { type: "string", enum: PLATFORMS, description: "target platform" },
         style: { type: "string", enum: STYLES, description: "visual style" },
         role: { type: "string", enum: ROLES, description: "item role" },
@@ -2944,7 +3614,7 @@ const TOOLS = [
       properties: {
         ref: { type: "string", minLength: 1, maxLength: 300, description: "component id, or registry with name" },
         name: { type: "string", minLength: 1, maxLength: 200, description: "component name" },
-        stack: { type: "string", maxLength: 20, description: "build stack" },
+        stack: { type: "string", maxLength: 20, description: "React Bits build" },
         include_examples: { type: "boolean", description: "include demos" },
         offset: { type: "integer", minimum: 0, maximum: 10_000_000, description: "char offset" },
         max_chars: { type: "integer", minimum: 1000, maximum: CODE_WINDOW_MAX, description: `max chars (${CODE_WINDOW})` },

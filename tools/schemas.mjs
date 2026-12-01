@@ -266,6 +266,7 @@ export const OUTPUT_SCHEMAS = {
       registry: nstr,
       access: nstr,
       stack: nstr,
+      framework: nstr,
       platform: nstr,
       style: nstr,
       role: nstr,

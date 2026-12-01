@@ -158,6 +158,65 @@
         "design-rules"
       ],
       "note": "brief 28 review: a visual dictionary of UI component names with prompts, like NameThatUI: learning + design-rules, not a dev tool"
+    },
+    "github-com-react-hook-form-react-hook-form": {
+      "categories": [
+        "components"
+      ],
+      "type": "component-library",
+      "note": "Wave 3: React Hook Form provides React form primitives/components (Form, Controller, FieldArray, Watch) paired with react-hook-form.com"
+    },
+    "github-com-google-labs-code-stitch-skills": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo with 16 nested SKILL.md files"
+    },
+    "github-com-jakubkrehel-skills": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo with 16 nested SKILL.md files"
+    },
+    "github-com-supabase-agent-skills": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo with nested SKILL.md files"
+    },
+    "github-com-dmmulroy-anti-slop": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo with nested SKILL.md file"
+    },
+    "github-com-zarazhangrui-frontend-slides": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo"
+    },
+    "github-com-hardikpandya-stop-slop": {
+      "type": "agent-skill",
+      "note": "Wave 3B: agent-skill repo"
+    },
+    "github-com-barvian-number-flow": {
+      "name": "NumberFlow (barvian/number-flow)",
+      "desc": "Animated number counter, ticker, odometer and rolling digits component for React, Vue and Svelte",
+      "about": "Animated number counter, number ticker, rolling odometer, currency and percentage transitions component for React, Vue and Svelte.",
+      "categories": [
+        "components",
+        "motion"
+      ],
+      "note": "Wave 5: flagship animated number counter/ticker repo discoverability"
+    },
+    "github-com-adobe-react-spectrum": {
+      "name": "React Aria / Adobe React Spectrum",
+      "desc": "Official React Aria and React Spectrum accessible, unstyled React UI primitives, hooks and components by Adobe",
+      "about": "Official Adobe React Aria (react-aria-components) and React Spectrum monorepo — unstyled accessible primitives, hooks, dialog, popover, table, calendar, date picker, combobox, menu, tabs, select.",
+      "categories": [
+        "components"
+      ],
+      "note": "Wave 5: flagship React Aria / React Spectrum repo discoverability"
+    },
+    "github-com-mui-base-ui": {
+      "name": "Base UI (mui/base-ui)",
+      "desc": "Unstyled, accessible React UI component library by MUI (popover, dialog, menu, select, tabs, tooltip, accordion, switch, slider)",
+      "about": "Official Base UI React monorepo by MUI — unstyled, accessible primitives for popover, dialog, menu, select, combobox, tabs, tooltip, accordion, switch, slider, checkbox, radio, toast and drawer.",
+      "categories": [
+        "components"
+      ],
+      "note": "Wave 5: flagship Base UI repo discoverability"
     }
   },
   "components": {
@@ -278,6 +337,50 @@
     "jeffallan/claude-skills": {
       "skip": "skills outside UI/design (general full-stack engineering roles (APIs, DevOps, data/ML)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
       "note": "coordinator, 2026-10-13"
+    },
+    "bradtraversy/design-resources-for-developers": {
+      "skip": "type directory: curated list of external design links, not component source code"
+    },
+    "birobirobiro/awesome-shadcn-ui": {
+      "skip": "type directory: curated awesome list of shadcn/ui resources, not component source code"
+    },
+    "emilkowalski/sonner": {
+      "skip": "single-file toast package (src/index.tsx); src/assets.tsx and src/hooks.tsx are internal helpers — repo README and ask-sonner skill cover usage"
+    },
+    "dip/cmdk": {
+      "roots": [
+        "website/components/cmdk"
+      ],
+      "note": "Wave 3: four styled cmdk command palette implementations (Framer, Linear, Raycast, Vercel); cmdk/src/index.tsx is a single-file primitive"
+    },
+    "barvian/number-flow": {
+      "roots": [
+        "packages/react/src",
+        "packages/svelte/src/lib",
+        "packages/vue/src"
+      ],
+      "note": "Wave 3: React, Svelte and Vue NumberFlow components without docs-site demos"
+    },
+    "mui/base-ui": {
+      "roots": [
+        "packages/react/src"
+      ],
+      "exclude": [
+        "packages/react/src/internals"
+      ],
+      "note": "Wave 3: 42 public Base UI React primitives without internal helpers"
+    },
+    "adobe/react-spectrum": {
+      "exclude": [
+        "packages/@react-spectrum/ai/src/loader"
+      ],
+      "note": "Wave 3: 136 React Aria / React Spectrum components without internal loader/react.tsx helper"
+    },
+    "ruucm/shadergradient": {
+      "roots": [
+        "packages/shadergradient/src"
+      ],
+      "note": "Wave 3: core ShaderGradient React components without Framer UI wrapper overrides"
     }
   },
   "sites": {
@@ -414,6 +517,104 @@
         "motion"
       ],
       "note": "80 components and blocks hung on the Motion section page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "shadcncraft.com": {
+      "name": "shadcncraft",
+      "desc": "Free and pro shadcn/ui components, blocks and templates for React and Next.js, served as a shadcn registry.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (300 items) and llms.txt previously hung on the filtered components page"
+    },
+    "shuip.plvo.dev": {
+      "name": "shuip",
+      "desc": "Business-ready React form, dialog and UI components built on shadcn/ui for Next.js apps, served as a shadcn registry.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (53 items) previously hung on /docs page"
+    },
+    "clerk.com": {
+      "name": "Clerk",
+      "desc": "Authentication and user management platform with a shadcn/ui component registry and llms.txt documentation.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (12 items) and llms-full.txt previously hung on Clerk Elements example page"
+    },
+    "dominikkoch.dev": {
+      "name": "dominik-ui",
+      "desc": "Opinionated React shadcn registry of components for AI apps, including expandable tabs and command palettes.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (4 items) and llms.txt previously hung on /ui page"
+    },
+    "blobatar.dev": {
+      "name": "blobatar",
+      "desc": "Shadcn registry of avatar, presence and user-list React components built on blobatar.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (6 items) and llms.txt previously hung on /components page"
+    },
+    "mdx-graphs.kshv.me": {
+      "name": "mdxcn",
+      "desc": "MDX components that draw callouts, tables, charts, timelines and diagrams from plain text, distributed via a shadcn registry.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (41 items) and llms.txt previously hung on /docs page"
+    },
+    "nxui.geoql.in": {
+      "name": "nxui",
+      "desc": "Open-source collection of 240+ animated Vue 3 components installed via the shadcn-vue registry CLI.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (243 items) and llms-full.txt previously hung on /docs page"
+    },
+    "ui.bklit.com": {
+      "name": "Bklit UI",
+      "desc": "Dashboard chart blocks and KPI stat cards with sparklines and choropleths, distributed via a shadcn registry.",
+      "categories": [
+        "components",
+        "sections"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (56 items) previously hung on /blocks page"
+    },
+    "ui.unlumen.com": {
+      "name": "Unlumen UI",
+      "desc": "Animated React components and blocks for landing pages, installed with the shadcn CLI.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (235 items) and llms.txt previously hung on /components page"
+    },
+    "vantaui-registry.vercel.app": {
+      "name": "Vanta UI Registry",
+      "desc": "Shadcn-compatible component and block registry for Vanta UI animated React components.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Wave 3: host-root /r/registry.json (123 items) previously hung on deep component pages"
+    },
+    "developers.notion.com": {
+      "name": "Notion Developers",
+      "desc": "Notion API, SDK and remote MCP server documentation with llms.txt and llms-full.txt.",
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Wave 3: host-root llms.txt and llms-full.txt previously hung on /guides/mcp/overview page"
     }
   }
 }

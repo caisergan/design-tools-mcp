@@ -27,14 +27,16 @@
 // entries is unreadable.
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, loadJSON, saveJSON, pool, repoParts, itemBaseCandidates, isGatedResponse } from "./lib.mjs";
+import { FILE, loadJSON, saveJSON, pool, repoParts, itemBaseCandidates, isGatedResponse, readCapped, encodeItemPath } from "./lib.mjs";
 import { loadItems, render } from "./build.mjs";
 import { disabledHost } from "./crawl.mjs";
 import { loadHosts } from "./scrapling-backend.mjs";
 import { politeFetcher } from "./probe.mjs";
+import { createFetcher } from "./registry-urls.mjs";
 import { ITEMS_DIR } from "./items.mjs";
 import { loadTree, githubClient } from "./repo-trees.mjs";
 import { findReadme, githubReadmeApi } from "./readme.mjs";
+import { isChallenge } from "./sitemaps.mjs";
 
 const UA = "Mozilla/5.0 (compatible; design-tools-mcp/1.0)";
 const TIMEOUT = 15_000;
@@ -64,6 +66,26 @@ export function corpusHit(it) {
   return null;
 }
 
+const isHtml = (body, contentType = "") =>
+  /text\/html/i.test(contentType) || /^\s*(?:<!doctype html|<html)/i.test(body);
+
+const CHECKPOINT_RE =
+  /vercel security checkpoint|_vercel\/security|we['’]?re verifying your browser|security checkpoint|cf-chl-|challenge-platform|cf-turnstile|captcha-delivery|px-captcha|just a moment|checking your browser|verify (?:you are|that you are) human|enable javascript and cookies|attention required|aws waf|bot protection/i;
+
+/** A bot-wall / WAF challenge answer: challenge headers, challenge pages, or HTTP 429 HTML / security checkpoint bodies. */
+export function isBotChallenge(r) {
+  if (!r || r.ok) return false;
+  if (r.challenge) return true;
+  const text = String(r.text || "").slice(0, 20_000);
+  if (isChallenge(text, r.status)) return true;
+  if (r.status === 429) {
+    if (CHECKPOINT_RE.test(text)) return true;
+    if (isHtml(text, r.type)) return true;
+  }
+  if ((r.status === 403 || r.status === 503) && CHECKPOINT_RE.test(text)) return true;
+  return false;
+}
+
 /** One GET → { status, ok, type, text, challenge } or { status: 0, ok: false, error }. */
 async function fetchText(url) {
   try {
@@ -72,7 +94,10 @@ async function fetchText(url) {
       headers: { "user-agent": UA },
       signal: AbortSignal.timeout(TIMEOUT),
     });
-    const challenge = /challenge/i.test(res.headers.get("cf-mitigated") || "");
+    const headerChallenge =
+      /challenge/i.test(res.headers.get("cf-mitigated") || "") ||
+      /challenge/i.test(res.headers.get("x-vercel-mitigated") || "") ||
+      /challenge|captcha/i.test(res.headers.get("x-amzn-waf-action") || "");
     const type = res.headers.get("content-type") || "";
     let text = "";
     if (KEEP_BODY.test(new URL(url).pathname)) {
@@ -82,7 +107,11 @@ async function fetchText(url) {
       } catch (e) {
         return { status: 0, ok: false, error: `body: ${e.name === "TimeoutError" ? "timeout" : "network"}` };
       }
+    } else if (res.status === 429 || res.status === 403 || res.status === 503) {
+      // read a capped head on challenge-prone statuses so Vercel Security Checkpoint / WAF HTML bodies are detected
+      text = (await readCapped(res, 16_384).catch(() => ({ text: "" }))).text;
     } else await res.body?.cancel().catch(() => {});
+    const challenge = headerChallenge || isBotChallenge({ status: res.status, ok: res.ok, type, text });
     return { status: res.status, ok: res.ok, challenge, type, text, finalUrl: res.url || url };
   } catch (e) {
     return { status: 0, ok: false, error: e.name === "TimeoutError" ? "timeout" : "network" };
@@ -91,21 +120,67 @@ async function fetchText(url) {
 
 /**
  * The sweep's fetch: politeFetcher over `get`. A url it did not fetch reads as an answer the old rules understand —
- * a host stopped after 403/429s (or whose robots.txt answered 403/429/5xx) as that status, a network failure as 0 —
- * and a refusal (robots.txt, a disabled host) as `refused`, which says nothing about the host.
+ * a host stopped after 403/429s (or whose robots.txt answered 403/429) as that status, a network failure as 0 —
+ * while a robots.txt 5xx is marked `robotsError` instead of being forged as a homepage 5xx, and a refusal
+ * (robots.txt, a disabled host) reads as `refused`, which says nothing about the host.
  */
-export function sweepFetcher({ get = fetchText, hosts, fetcher } = {}) {
-  const polite = politeFetcher(get, { ...(hosts ? { hosts } : {}), ...(fetcher ? { fetcher } : {}) });
-  return async (url) => {
-    const r = await polite(url);
-    if (r.refused) return { status: 0, ok: false, refused: r.refused, error: r.error };
-    if (r.stopped !== undefined) return { status: r.stopped, ok: false, challenge: r.stopped === 403, error: r.error };
+export function sweepFetcher({ get = fetchText, hosts, fetcher, wait } = {}) {
+  const walledHosts = new Set();
+  const homeCache = new Map();
+  const hostOf = (url) => {
+    try {
+      return new URL(url).host;
+    } catch {
+      return "";
+    }
+  };
+  const trackedGet = async (url) => {
+    const r = await get(url);
+    if (isBotChallenge(r)) {
+      const h = hostOf(url);
+      if (h) walledHosts.add(h);
+    }
     return r;
   };
+  const polite = politeFetcher(trackedGet, {
+    ...(hosts ? { hosts } : {}),
+    ...(fetcher ? { fetcher } : wait ? { fetcher: createFetcher({ get: trackedGet, wait }) } : {}),
+  });
+  const fn = async (url) => {
+    const r = await polite(url);
+    if (r.refused) return { status: 0, ok: false, refused: r.refused, error: r.error };
+    if (r.stopped !== undefined) {
+      const robotsErr = /^robots\.txt unreadable\b/i.test(r.error || "");
+      const host = hostOf(url);
+      if (robotsErr && r.stopped >= 500) {
+        return { status: 0, ok: false, robotsError: r.stopped, error: r.error };
+      }
+      const isWalled =
+        r.stopped === 403 ||
+        (r.stopped === 429 && (walledHosts.has(host) || /^\d+× 429\b/.test(r.error || "")));
+      return { status: r.stopped, ok: false, challenge: isWalled, error: r.error };
+    }
+    return r;
+  };
+  // Single-request homepage liveness fallback when /robots.txt returns 5xx (only when we have a caller-usable `get`).
+  if (!fetcher || get !== fetchText) {
+    const activeHosts = hosts || loadHosts();
+    fn.checkHome = (url) => {
+      if (!homeCache.has(url)) {
+        homeCache.set(
+          url,
+          (async () => {
+            const off = disabledHost(url, activeHosts);
+            if (off) return { status: 0, ok: false, refused: "disabled", error: `host disabled in catalog/scrapling-hosts.json (${off})` };
+            return trackedGet(url);
+          })(),
+        );
+      }
+      return homeCache.get(url);
+    };
+  }
+  return fn;
 }
-
-const isHtml = (body, contentType = "") =>
-  /text\/html/i.test(contentType) || /^\s*(?:<!doctype html|<html)/i.test(body);
 
 /** A wall, not a 404 page that merely mentions the word "unauthorized" in its HTML shell. */
 const looksGated = (r) => {
@@ -117,7 +192,7 @@ const looksGated = (r) => {
 /** Where a registry's item JSON lives (lib.mjs resolveItemBase, through the sweep's fetch). */
 async function itemBase(get, indexUrl, first) {
   for (const base of itemBaseCandidates(indexUrl)) {
-    const r = await get(`${base}/${encodeURIComponent(first)}.json`);
+    const r = await get(`${base}/${encodeItemPath(first)}.json`);
     if (r.status === 401 || r.status === 403) return { base, gated: r.status };
     if (!r.ok) {
       if (looksGated(r)) return { base, gated: r.status };
@@ -142,7 +217,7 @@ async function registryCheck(it, get) {
   if (idx.refused) return { state: "unreadable", detail: `${reg.url} -> ${idx.error}` };
   if (!idx.ok)
     return {
-      state: idx.challenge || idx.status === 403 ? "challenge" : looksGated(idx) ? "gated" : "dead",
+      state: isBotChallenge(idx) || idx.status === 403 ? "challenge" : looksGated(idx) ? "gated" : "dead",
       detail: `${reg.url} -> ${idx.status || idx.error}`,
     };
   let items;
@@ -179,10 +254,11 @@ async function llmsCheck(it, get) {
     if (r.ok && r.text.trim() && !isHtml(r.text, r.type))
       return { state: "ok", how: "llms.txt", detail: `${url} (${r.text.length} chars)` };
     const wall = !r.ok && looksGated(r);
-    if (r.challenge || (!r.ok && r.status === 403 && !wall)) challenge = true;
+    const bot = !wall && (isBotChallenge(r) || (!r.ok && r.status === 403));
+    if (bot) challenge = true;
     if (wall) gated = true;
     detail.push(
-      `${url} -> ${r.ok ? (r.text.trim() ? "html" : "empty") : r.status || r.error}${wall ? " (login/licence)" : challenge && !r.ok ? " (bot challenge)" : ""}`,
+      `${url} -> ${r.ok ? (r.text.trim() ? "html" : "empty") : r.status || r.error}${wall ? " (login/licence)" : bot ? " (bot challenge)" : ""}`,
     );
   }
   return { state: gated ? "gated" : challenge ? "challenge" : "no-llms", detail: detail.join("; ") };
@@ -201,11 +277,15 @@ export async function verdict(it, { get = sweepFetcher(), hosts = loadHosts(), a
   const watched = async (url) => {
     const r = await get(url);
     if (r.refused === "robots") refused.push(url);
-    else if (!r.refused && (r.status === 0 || r.status === 429)) unanswered.push(url);
+    else if (!r.refused && !isBotChallenge(r) && (r.status === 0 || r.status === 429)) unanswered.push(url);
     return r;
   };
+  if (typeof get.checkHome === "function") watched.checkHome = get.checkHome;
   const v = await check(it, watched, hosts, { api, treeOf });
   if (v.reachable || !it.reach) return v;
+  // Never preserve a stale "dead" mark when we just confirmed the site is alive, nor an old wrong mark over a fresh bot-wall.
+  if (it.reach.ok === false && it.reach.reason === "dead" && v.reason !== "dead") return v;
+  if (v.reason === "bot-walled" && !v.disabled && it.reach.ok === false && it.reach.reason !== "bot-walled") return v;
   const why = v.disabled
     ? "host disabled in catalog/scrapling-hosts.json, never fetched"
     : refused.length
@@ -246,10 +326,15 @@ async function check(it, get, hosts, { api = null, treeOf = loadTree } = {}) {
   const llms = await llmsCheck(it, get);
   if (llms.state === "ok") return { reachable: true, how: llms.how, detail: llms.detail };
 
+  const homeUrl = it.kind === "repo" ? it.url : `https://${it.domain}/`;
+  let home = await get(homeUrl);
+  if (home.robotsError >= 500 && typeof get.checkHome === "function") {
+    home = await get.checkHome(homeUrl);
+  }
+  const homeChallenge = isBotChallenge(home) || (!home.ok && home.status === 403 && !looksGated(home));
   const gated = reg?.state === "gated" || llms.state === "gated";
-  const challenge = reg?.state === "challenge" || llms.state === "challenge";
-  const home = await get(it.kind === "repo" ? it.url : `https://${it.domain}/`);
-  const gone = !home.refused && (home.status === 0 || home.status >= 500);
+  const challenge = reg?.state === "challenge" || llms.state === "challenge" || homeChallenge;
+  const gone = !home.refused && !home.robotsError && !homeChallenge && (home.status === 0 || home.status >= 500);
   // a repo is gone when github.com says so (404, or 451: blocked for legal reasons); one that exists has no endpoint
   const missing = repo && (home.status === 404 || home.status === 451);
   const reason = gone ? "dead" : gated ? "gated" : challenge ? "bot-walled" : missing ? "repo-gone" : "no-endpoint";

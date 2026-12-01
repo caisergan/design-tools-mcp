@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T14:33:51.713Z",
+  "generated_at": "2026-12-01T18:50:18.729Z",
   "items": {
     "https://styles.refero.design": {
       "sitemap": {
@@ -143,7 +143,8 @@
         "bytes": 3006,
         "items": 27,
         "first": "foundation",
-        "item_status": 200
+        "item_status": 200,
+        "item_base": "https://beautifului.dev/r"
       },
       "preview": {
         "none": "no og:image"
@@ -224,10 +225,11 @@
       "registry_index": {
         "url": "https://ui.shadcn.com/r/index.json",
         "status": 200,
-        "bytes": 58355,
-        "items": 63,
+        "bytes": 60142,
+        "items": 65,
         "first": "accordion",
-        "item_status": 404
+        "item_status": 200,
+        "item_base": "https://ui.shadcn.com/r/styles/new-york-v4"
       },
       "sitemap": {
         "url": "https://ui.shadcn.com/sitemap.xml",
@@ -284,9 +286,18 @@
       "llms": {
         "url": "https://bencho.dev/llms.txt",
         "status": 200,
-        "bytes": 8176,
+        "bytes": 8192,
         "title": "Bencho",
-        "links": 35
+        "links": 21
+      },
+      "registry": {
+        "url": "https://bencho.dev/r/registry.json",
+        "status": 200,
+        "bytes": 41811,
+        "items": 44,
+        "first": "bencho-tokens",
+        "item_status": 200,
+        "item_base": "https://bencho.dev/r"
       },
       "sitemap": {
         "url": "https://bencho.dev/sitemap.xml",
@@ -301,28 +312,34 @@
       }
     },
     "https://beui.dev": {
+      "llms_full": {
+        "url": "https://beui.dev/llms-full.txt",
+        "bytes": 4088
+      },
       "llms": {
         "url": "https://beui.dev/llms.txt",
         "status": 200,
-        "bytes": 8188,
+        "bytes": 8192,
         "title": "beUI",
-        "links": 40
+        "links": 23
       },
       "registry": {
         "url": "https://beui.dev/r/registry.json",
         "status": 200,
-        "bytes": 153328,
-        "items": 143,
-        "first": "alert",
-        "item_status": 200
+        "bytes": 364795,
+        "items": 236,
+        "first": "theme",
+        "item_status": 200,
+        "item_base": "https://beui.dev/r"
       },
       "registry_root": {
         "url": "https://beui.dev/registry.json",
         "status": 200,
-        "bytes": 153328,
-        "items": 143,
-        "first": "alert",
-        "item_status": 200
+        "bytes": 364795,
+        "items": 236,
+        "first": "theme",
+        "item_status": 200,
+        "item_base": "https://beui.dev"
       },
       "sitemap": {
         "url": "https://beui.dev/sitemap.xml",
@@ -596,10 +613,11 @@
       "registry_root": {
         "url": "https://ui.aceternity.com/registry.json",
         "status": 200,
-        "bytes": 111446,
-        "items": 295,
+        "bytes": 132108,
+        "items": 322,
         "first": "grid",
-        "item_status": 404
+        "item_status": 200,
+        "item_base": "https://ui.aceternity.com/registry"
       },
       "sitemap": {
         "url": "https://ui.aceternity.com/sitemap.xml",
@@ -729,19 +747,28 @@
     "https://coss.com/ui": {
       "llms_full": {
         "url": "https://coss.com/llms-full.txt",
-        "bytes": 4072
+        "bytes": 4090
       },
       "llms": {
         "url": "https://coss.com/llms.txt",
         "status": 200,
-        "bytes": 8192,
-        "title": "Docs",
-        "links": 40
+        "bytes": 8186,
+        "title": "coss.com",
+        "links": 39
+      },
+      "registry": {
+        "url": "https://coss.com/ui/r/registry.json",
+        "status": 200,
+        "bytes": 307374,
+        "items": 608,
+        "first": "ui",
+        "item_status": 200,
+        "item_base": "https://coss.com/ui/r"
       },
       "sitemap": {
         "url": "https://coss.com/sitemap.xml",
         "status": 200,
-        "bytes": 6397
+        "bytes": 8192
       },
       "preview": {
         "url": "https://coss.com/ui/opengraph-image.png?opengraph-image.0xa1qes_4_px0.png",
@@ -793,13 +820,25 @@
       }
     },
     "https://magicui.design": {
+      "llms_full": {
+        "url": "https://magicui.design/llms-full.txt",
+        "bytes": 4096
+      },
+      "llms": {
+        "url": "https://magicui.design/llms.txt",
+        "status": 200,
+        "bytes": 8192,
+        "title": "Magic UI",
+        "links": 55
+      },
       "registry": {
         "url": "https://magicui.design/r/registry.json",
         "status": 200,
-        "bytes": 109865,
-        "items": 250,
-        "first": "index",
-        "item_status": 200
+        "bytes": 113572,
+        "items": 258,
+        "first": "magic-card",
+        "item_status": 200,
+        "item_base": "https://magicui.design/r"
       },
       "registry_index": {
         "url": "https://magicui.design/r/index.json",
@@ -810,26 +849,16 @@
       "registry_root": {
         "url": "https://magicui.design/registry.json",
         "status": 200,
-        "bytes": 109865,
-        "items": 250,
-        "first": "index",
-        "item_status": 404
+        "bytes": 113572,
+        "items": 258,
+        "first": "magic-card",
+        "item_status": 200,
+        "item_base": "https://magicui.design/r"
       },
       "sitemap": {
         "url": "https://magicui.design/sitemap.xml",
         "status": 200,
         "bytes": 8192
-      },
-      "llms": {
-        "url": "https://magicui.design/llms.txt",
-        "status": 200,
-        "bytes": 8192,
-        "title": "Magic UI",
-        "links": 55
-      },
-      "llms_full": {
-        "url": "https://magicui.design/llms-full.txt",
-        "bytes": 4096
       },
       "preview": {
         "url": "https://magicui.design/og",
@@ -908,20 +937,21 @@
         "status": 200,
         "bytes": 8192,
         "title": "React Bits",
-        "links": 42
+        "links": 43
+      },
+      "registry": {
+        "url": "https://reactbits.dev/r/registry.json",
+        "status": 200,
+        "bytes": 539997,
+        "items": 1290,
+        "first": "AnimatedContent-JS-CSS",
+        "item_status": 200,
+        "item_base": "https://reactbits.dev/r"
       },
       "sitemap": {
         "url": "https://reactbits.dev/sitemap.xml",
         "status": 200,
         "bytes": 8192
-      },
-      "registry": {
-        "url": "https://reactbits.dev/r/registry.json",
-        "status": 200,
-        "bytes": 287651,
-        "items": 684,
-        "first": "AnimatedContent-JS-CSS",
-        "item_status": 200
       },
       "preview": {
         "url": "https://reactbits.dev/og.jpg",
@@ -3839,22 +3869,6 @@
       }
     },
     "https://approvals-ui.vercel.app": {
-      "registry": {
-        "url": "https://approvals-ui.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 5218,
-        "items": 6,
-        "first": "approvals-core",
-        "item_status": 200
-      },
-      "registry_root": {
-        "url": "https://approvals-ui.vercel.app/registry.json",
-        "status": 200,
-        "bytes": 5218,
-        "items": 6,
-        "first": "approvals-core",
-        "item_status": 404
-      },
       "preview": {
         "url": "https://approvals-ui.vercel.app/opengraph-image.png?opengraph-image.2bx__-ad3nl0q.png",
         "type": "image/png",
@@ -4525,27 +4539,29 @@
         "status": 200,
         "bytes": 51547,
         "items": 115,
-        "first": "index",
-        "item_status": 0
-      },
-      "registry_root": {
-        "url": "https://eldoraui.site/registry.json",
-        "status": 200,
-        "bytes": 51547,
-        "items": 115,
-        "first": "index",
-        "item_status": 404
-      },
-      "sitemap": {
-        "url": "https://eldoraui.site/sitemap.xml",
-        "status": 200,
-        "bytes": 6598
+        "first": "safari-browser",
+        "item_status": 200,
+        "item_base": "https://eldoraui.site/r"
       },
       "registry_index": {
         "url": "https://eldoraui.site/r/index.json",
         "status": 200,
         "bytes": 315,
         "schema": "https://ui.shadcn.com/schema/registry-item.json"
+      },
+      "registry_root": {
+        "url": "https://eldoraui.site/registry.json",
+        "status": 200,
+        "bytes": 51547,
+        "items": 115,
+        "first": "safari-browser",
+        "item_status": 200,
+        "item_base": "https://eldoraui.site/r"
+      },
+      "sitemap": {
+        "url": "https://eldoraui.site/sitemap.xml",
+        "status": 200,
+        "bytes": 6598
       },
       "preview": {
         "url": "https://www.eldoraui.site//og",
@@ -4865,22 +4881,22 @@
     "https://hextaui.com": {
       "llms_full": {
         "url": "https://hextaui.com/llms-full.txt",
-        "bytes": 4094
+        "bytes": 4088
       },
       "llms": {
         "url": "https://hextaui.com/llms.txt",
         "status": 200,
-        "bytes": 8190,
+        "bytes": 8182,
         "title": "HextaUI",
-        "links": 26
+        "links": 22
       },
       "registry": {
         "url": "https://hextaui.com/r/registry.json",
         "status": 200,
-        "bytes": 386406,
-        "items": 758,
+        "bytes": 465514,
+        "items": 904,
         "first": "theme",
-        "item_status": 200
+        "item_status": 0
       },
       "sitemap": {
         "url": "https://hextaui.com/sitemap.xml",
@@ -5187,6 +5203,11 @@
       }
     },
     "https://github.com/mahmoudilyan/marmoui": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/mahmoudilyan/marmoui/HEAD/README.md",
+        "status": 200,
+        "bytes": 2335
+      },
       "preview": {
         "none": "homepage HTTP 404"
       }
@@ -5356,10 +5377,11 @@
       "registry_root": {
         "url": "https://mynaui.com/registry.json",
         "status": 200,
-        "bytes": 319428,
+        "bytes": 319355,
         "items": 346,
         "first": "4041",
-        "item_status": 404
+        "item_status": 200,
+        "item_base": "https://mynaui.com/r"
       },
       "preview": {
         "url": "https://mosaic.praveenjuge.com/use?url=https://mynaui.com/",
@@ -5767,15 +5789,16 @@
         "status": 200,
         "bytes": 8192,
         "title": "ReUI",
-        "links": 50
+        "links": 48
       },
       "registry": {
         "url": "https://reui.io/r/registry.json",
         "status": 200,
-        "bytes": 2289896,
-        "items": 1963,
+        "bytes": 2597121,
+        "items": 2038,
         "first": "agent-activity-1",
-        "item_status": 401
+        "item_status": 401,
+        "item_base": "https://reui.io/r"
       },
       "sitemap": {
         "url": "https://reui.io/sitemap.xml",
@@ -6369,13 +6392,12 @@
       }
     },
     "https://shadcn.io": {
-      "registry": {
-        "url": "https://shadcn.io/r/registry.json",
+      "llms": {
+        "url": "https://shadcn.io/llms.txt",
         "status": 200,
-        "bytes": 4038736,
-        "items": 7999,
-        "first": "radio-group",
-        "item_status": 200
+        "bytes": 8192,
+        "title": "shadcn.io",
+        "links": 22
       },
       "sitemap": {
         "url": "https://shadcn.io/sitemap.xml",
@@ -6410,14 +6432,6 @@
       }
     },
     "https://shadcn-map.vercel.app": {
-      "registry": {
-        "url": "https://shadcn-map.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 15752,
-        "items": 33,
-        "first": "map",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://shadcn-map.vercel.app/og?title=A%20Map%20Component%20for%20shadcn%2Fui&description=Bring%20beautiful%20maps%20to%20your%20shadcn%2Fui%20projects.%20Built%20with%20Leaflet%2C%20React%20Leaflet%20and%20MapLibre%20GL.",
         "type": "image/png",
@@ -6877,7 +6891,8 @@
         "bytes": 6100,
         "items": 6,
         "first": "chat-input",
-        "item_status": 200
+        "item_status": 200,
+        "item_base": "https://simple-ai.dev/r"
       },
       "sitemap": {
         "url": "https://simple-ai.dev/sitemap.xml",
@@ -7171,14 +7186,6 @@
       }
     },
     "https://onboarding-tour.vercel.app": {
-      "registry": {
-        "url": "https://onboarding-tour.vercel.app/r/registry.json",
-        "status": 200,
-        "bytes": 465,
-        "items": 1,
-        "first": "tour",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://onboarding-tour.vercel.app/og?title=Tour&description=A%20component%20for%20building%20onboarding%20tours.%20Designed%20to%20integrate%20with%20shadcn%2Fui.",
         "type": "image/png",
@@ -7363,14 +7370,6 @@
       }
     },
     "https://ui.inference.sh": {
-      "registry": {
-        "url": "https://ui.inference.sh/r/registry.json",
-        "status": 200,
-        "bytes": 5062,
-        "items": 14,
-        "first": "agent",
-        "item_status": 200
-      },
       "preview": {
         "url": "https://inference.sh/api/og/product?product=ui",
         "type": "image/png",
@@ -8018,7 +8017,8 @@
         "bytes": 239021,
         "items": 36,
         "first": "modern-minimal",
-        "item_status": 404
+        "item_status": 200,
+        "item_base": "https://tweakcn.com/r/themes"
       },
       "sitemap": {
         "url": "https://tweakcn.com/sitemap.xml",
@@ -8084,19 +8084,36 @@
       }
     },
     "https://animate-ui.com": {
+      "llms_full": {
+        "url": "https://animate-ui.com/llms-full.txt",
+        "bytes": 4096
+      },
+      "llms": {
+        "url": "https://animate-ui.com/llms.txt",
+        "status": 200,
+        "bytes": 8192,
+        "title": "Docs",
+        "links": 58
+      },
+      "registry": {
+        "url": "https://animate-ui.com/r/registry.json",
+        "status": 200,
+        "bytes": 136367,
+        "items": 789,
+        "first": "backgrounds-bubble",
+        "item_status": 200,
+        "item_base": "https://animate-ui.com/r"
+      },
       "registry_index": {
         "url": "https://animate-ui.com/r/index.json",
         "status": 200,
         "bytes": 288,
         "schema": "https://ui.shadcn.com/schema/registry-item.json"
       },
-      "registry": {
-        "url": "https://animate-ui.com/r/registry.json",
+      "sitemap": {
+        "url": "https://animate-ui.com/sitemap.xml",
         "status": 200,
-        "bytes": 417298,
-        "items": 580,
-        "first": "index",
-        "item_status": 200
+        "bytes": 8192
       },
       "preview": {
         "url": "https://animate-ui.com/og-image.png",
@@ -8123,17 +8140,18 @@
       "llms": {
         "url": "https://smoothui.dev/llms.txt",
         "status": 200,
-        "bytes": 8102,
+        "bytes": 8104,
         "title": "SmoothUI",
         "links": 0
       },
       "registry": {
         "url": "https://smoothui.dev/r/registry.json",
         "status": 200,
-        "bytes": 2431594,
-        "items": 246,
+        "bytes": 2732281,
+        "items": 278,
         "first": "cli",
-        "item_status": 200
+        "item_status": 200,
+        "item_base": "https://smoothui.dev/r"
       },
       "sitemap": {
         "url": "https://smoothui.dev/sitemap.xml",
@@ -15782,7 +15800,7 @@
       "readme": {
         "url": "https://raw.githubusercontent.com/emilkowalski/skills/HEAD/README.md",
         "status": 200,
-        "bytes": 2129
+        "bytes": 2661
       },
       "preview": {
         "none": "generated GitHub card"
@@ -16470,7 +16488,8 @@
         "bytes": 380529,
         "items": 41,
         "first": "announcement",
-        "item_status": 0
+        "item_status": 200,
+        "item_base": "https://kibo-ui.com/r"
       },
       "preview": {
         "url": "https://www.kibo-ui.com/opengraph-image.jpg?opengraph-image.408bd8df.jpg",
@@ -17051,15 +17070,16 @@
         "status": 200,
         "bytes": 8192,
         "title": "Shadcn UI Kit",
-        "links": 68
+        "links": 54
       },
       "registry": {
         "url": "https://shadcnuikit.com/r/registry.json",
         "status": 200,
-        "bytes": 884112,
-        "items": 1228,
+        "bytes": 1463760,
+        "items": 1923,
         "first": "ai-chat1",
-        "item_status": 200
+        "item_status": 200,
+        "item_base": "https://shadcnuikit.com/r"
       },
       "sitemap": {
         "url": "https://shadcnuikit.com/sitemap.xml",
@@ -17666,9 +17686,9 @@
       "llms": {
         "url": "https://vantaui.com/llms.txt",
         "status": 200,
-        "bytes": 8192,
+        "bytes": 8189,
         "title": "VantaUI catalog",
-        "links": 44
+        "links": 42
       },
       "sitemap": {
         "url": "https://vantaui.com/sitemap.xml",
@@ -21592,19 +21612,19 @@
     "https://coss.com": {
       "llms_full": {
         "url": "https://coss.com/llms-full.txt",
-        "bytes": 4072
+        "bytes": 4090
       },
       "llms": {
         "url": "https://coss.com/llms.txt",
         "status": 200,
-        "bytes": 8192,
-        "title": "Docs",
-        "links": 40
+        "bytes": 8186,
+        "title": "coss.com",
+        "links": 39
       },
       "sitemap": {
         "url": "https://coss.com/sitemap.xml",
         "status": 200,
-        "bytes": 6397
+        "bytes": 8192
       },
       "preview": {
         "url": "https://coss.com/ui/opengraph-image.png?opengraph-image.0xa1qes_4_px0.png",
@@ -22604,9 +22624,17 @@
       "llms": {
         "url": "https://easyui.site/llms.txt",
         "status": 200,
-        "bytes": 8190,
+        "bytes": 8192,
         "title": "EasyUI",
         "links": 39
+      },
+      "registry_root": {
+        "url": "https://easyui.site/registry.json",
+        "status": 200,
+        "bytes": 103660,
+        "items": 141,
+        "first": "activity-feed",
+        "item_status": 404
       },
       "sitemap": {
         "url": "https://easyui.site/sitemap.xml",
@@ -26819,7 +26847,7 @@
       "readme": {
         "url": "https://raw.githubusercontent.com/react-hook-form/react-hook-form/HEAD/README.md",
         "status": 200,
-        "bytes": 2250
+        "bytes": 2045
       },
       "preview": {
         "url": "https://repository-images.githubusercontent.com/174038031/a02fa380-8742-11eb-89ae-675029f4cb04",
@@ -27381,6 +27409,11 @@
       }
     },
     "https://github.com/tonhowtf/omniget": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/tonhowtf/omniget/HEAD/README.md",
+        "status": 200,
+        "bytes": 9249
+      },
       "preview": {
         "none": "homepage HTTP 404"
       }
@@ -32239,8 +32272,9 @@
         "status": 200,
         "bytes": 35876,
         "items": 103,
-        "first": "index",
-        "item_status": 404
+        "first": "header-1",
+        "item_status": 401,
+        "item_base": "https://pro.magicui.design/registry"
       },
       "sitemap": {
         "url": "https://pro.magicui.design/sitemap.xml",
@@ -37870,6 +37904,417 @@
         "type": "image/jpeg",
         "bytes": 145001,
         "from": "probe"
+      }
+    },
+    "https://github.com/emilkowalski/sonner": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/emilkowalski/sonner/HEAD/README.md",
+        "status": 200,
+        "bytes": 622
+      }
+    },
+    "https://sonner.emilkowal.ski": {},
+    "https://github.com/emilkowalski/vaul": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/emilkowalski/vaul/HEAD/README.md",
+        "status": 200,
+        "bytes": 174
+      }
+    },
+    "https://github.com/dip/cmdk": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/dip/cmdk/HEAD/README.md",
+        "status": 200,
+        "bytes": 4842
+      }
+    },
+    "https://github.com/barvian/number-flow": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/barvian/number-flow/HEAD/README.md",
+        "status": 200,
+        "bytes": 376
+      }
+    },
+    "https://github.com/mui/base-ui": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/mui/base-ui/HEAD/README.md",
+        "status": 200,
+        "bytes": 749
+      }
+    },
+    "https://github.com/adobe/react-spectrum": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/adobe/react-spectrum/HEAD/README.md",
+        "status": 200,
+        "bytes": 1610
+      }
+    },
+    "https://github.com/ruucm/shadergradient": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/ruucm/shadergradient/HEAD/README.md",
+        "status": 200,
+        "bytes": 3162
+      }
+    },
+    "https://github.com/mertJF/tailblocks": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/mertJF/tailblocks/HEAD/README.md",
+        "status": 200,
+        "bytes": 555
+      }
+    },
+    "https://github.com/supabase/agent-skills": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/supabase/agent-skills/HEAD/README.md",
+        "status": 200,
+        "bytes": 1977
+      }
+    },
+    "https://unicorn.studio": {
+      "llms": {
+        "url": "https://unicorn.studio/llms.txt",
+        "status": 200,
+        "bytes": 7166,
+        "title": "Unicorn Studio",
+        "links": 17
+      },
+      "sitemap": {
+        "url": "https://unicorn.studio/sitemap.xml",
+        "status": 200,
+        "bytes": 2239
+      }
+    },
+    "https://github.com/zarazhangrui/frontend-slides": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/zarazhangrui/frontend-slides/HEAD/README.md",
+        "status": 200,
+        "bytes": 7805
+      },
+      "skill": {
+        "url": "https://raw.githubusercontent.com/zarazhangrui/frontend-slides/HEAD/SKILL.md",
+        "status": 200,
+        "bytes": 11063
+      }
+    },
+    "https://github.com/hardikpandya/stop-slop": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/hardikpandya/stop-slop/HEAD/README.md",
+        "status": 200,
+        "bytes": 1077
+      },
+      "skill": {
+        "url": "https://raw.githubusercontent.com/hardikpandya/stop-slop/HEAD/SKILL.md",
+        "status": 200,
+        "bytes": 1348
+      }
+    },
+    "https://github.com/google-labs-code/stitch-skills": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/google-labs-code/stitch-skills/HEAD/README.md",
+        "status": 200,
+        "bytes": 4187
+      }
+    },
+    "https://github.com/jakubkrehel/skills": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/jakubkrehel/skills/HEAD/README.md",
+        "status": 200,
+        "bytes": 1711
+      }
+    },
+    "https://github.com/dmmulroy/anti-slop": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/dmmulroy/anti-slop/HEAD/README.md",
+        "status": 200,
+        "bytes": 7109
+      }
+    },
+    "https://developers.notion.com": {
+      "llms_full": {
+        "url": "https://developers.notion.com/llms-full.txt",
+        "bytes": 4090
+      },
+      "llms": {
+        "url": "https://developers.notion.com/llms.txt",
+        "status": 200,
+        "bytes": 8168,
+        "title": "Notion Docs",
+        "links": 39
+      },
+      "skill_index": {
+        "url": "https://developers.notion.com/.well-known/skills/index.json",
+        "status": 200,
+        "bytes": 429,
+        "keys": [
+          "skills"
+        ]
+      },
+      "sitemap": {
+        "url": "https://developers.notion.com/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://clerk.com": {
+      "llms_full": {
+        "url": "https://clerk.com/llms-full.txt",
+        "bytes": 4096
+      },
+      "llms": {
+        "url": "https://clerk.com/llms.txt",
+        "status": 200,
+        "bytes": 5901,
+        "title": "Clerk",
+        "links": 49
+      },
+      "registry": {
+        "url": "https://clerk.com/r/registry.json",
+        "status": 200,
+        "bytes": 11492,
+        "items": 12,
+        "first": "nextjs-clerk-provider",
+        "item_status": 200,
+        "item_base": "https://clerk.com/r"
+      },
+      "skill_index": {
+        "url": "https://clerk.com/.well-known/skills/index.json",
+        "status": 200,
+        "bytes": 8190,
+        "parse_error": true
+      },
+      "sitemap": {
+        "url": "https://clerk.com/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://shadcncraft.com": {
+      "llms_full": {
+        "url": "https://shadcncraft.com/llms-full.txt",
+        "bytes": 4096
+      },
+      "llms": {
+        "url": "https://shadcncraft.com/llms.txt",
+        "status": 200,
+        "bytes": 8188,
+        "title": "shadcncraft",
+        "links": 0
+      },
+      "registry": {
+        "url": "https://shadcncraft.com/r/registry.json",
+        "status": 200,
+        "bytes": 1320178,
+        "items": 787,
+        "first": "style",
+        "item_status": 200,
+        "item_base": "https://shadcncraft.com/r"
+      },
+      "registry_index": {
+        "url": "https://shadcncraft.com/r/index.json",
+        "status": 200,
+        "bytes": 716,
+        "schema": "https://ui.shadcn.com/schema/registry-item.json"
+      },
+      "sitemap": {
+        "url": "https://shadcncraft.com/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://shuip.plvo.dev": {},
+    "https://dominikkoch.dev": {
+      "llms": {
+        "url": "https://dominikkoch.dev/llms.txt",
+        "status": 200,
+        "bytes": 3248,
+        "title": "Dominik Koch",
+        "links": 19
+      },
+      "registry": {
+        "url": "https://dominikkoch.dev/r/registry.json",
+        "status": 200,
+        "bytes": 2144,
+        "items": 4,
+        "first": "expandable-tabs",
+        "item_status": 200,
+        "item_base": "https://dominikkoch.dev/r"
+      },
+      "sitemap": {
+        "url": "https://dominikkoch.dev/sitemap.xml",
+        "status": 200,
+        "bytes": 2428
+      }
+    },
+    "https://efferd.com": {
+      "llms": {
+        "url": "https://efferd.com/llms.txt",
+        "status": 200,
+        "bytes": 8192,
+        "title": "Efferd",
+        "links": 44
+      },
+      "registry": {
+        "url": "https://efferd.com/r/registry.json",
+        "status": 200,
+        "bytes": 124716,
+        "items": 249,
+        "first": "logo",
+        "item_status": 200,
+        "item_base": "https://efferd.com/r"
+      },
+      "sitemap": {
+        "url": "https://efferd.com/sitemap.xml",
+        "status": 200,
+        "bytes": 5639
+      }
+    },
+    "https://mdx-graphs.kshv.me": {
+      "sitemap": {
+        "url": "https://mdx-graphs.kshv.me/sitemap.xml",
+        "status": 200,
+        "bytes": 3776
+      },
+      "registry": {
+        "url": "https://mdx-graphs.kshv.me/r/registry.json",
+        "status": 200,
+        "bytes": 134709,
+        "items": 51,
+        "first": "graph-frame",
+        "item_status": 200
+      },
+      "llms": {
+        "url": "https://mdx-graphs.kshv.me/llms.txt",
+        "status": 200,
+        "bytes": 8164,
+        "title": "mdxcn",
+        "links": 0
+      },
+      "preview": {
+        "url": "https://mdxcn.dev/og.png",
+        "type": "image/png",
+        "bytes": 319539,
+        "from": "crawl"
+      }
+    },
+    "https://ui.unlumen.com": {
+      "llms": {
+        "url": "https://ui.unlumen.com/llms.txt",
+        "status": 200,
+        "bytes": 685,
+        "title": "Unlumen UI",
+        "links": 4
+      },
+      "registry": {
+        "url": "https://ui.unlumen.com/r/registry.json",
+        "status": 200,
+        "bytes": 145934,
+        "items": 235,
+        "first": "pixel-liquid-bg",
+        "item_status": 200,
+        "item_base": "https://ui.unlumen.com/r"
+      },
+      "registry_index": {
+        "url": "https://ui.unlumen.com/r/index.json",
+        "status": 200,
+        "bytes": 288,
+        "schema": "https://ui.shadcn.com/schema/registry-item.json"
+      },
+      "sitemap": {
+        "url": "https://ui.unlumen.com/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://blobatar.dev": {
+      "llms": {
+        "url": "https://blobatar.dev/llms.txt",
+        "status": 200,
+        "bytes": 8138,
+        "title": "blobatar",
+        "links": 0
+      },
+      "registry": {
+        "url": "https://blobatar.dev/r/registry.json",
+        "status": 200,
+        "bytes": 6112,
+        "items": 6,
+        "first": "avatar",
+        "item_status": 200,
+        "item_base": "https://blobatar.dev/r"
+      },
+      "sitemap": {
+        "url": "https://blobatar.dev/sitemap.xml",
+        "status": 200,
+        "bytes": 870
+      }
+    },
+    "https://ui.bklit.com": {
+      "llms": {
+        "url": "https://ui.bklit.com/llms.txt",
+        "status": 200,
+        "bytes": 8162,
+        "title": "Bklit UI",
+        "links": 46
+      },
+      "registry": {
+        "url": "https://ui.bklit.com/r/registry.json",
+        "status": 200,
+        "bytes": 107732,
+        "items": 71,
+        "first": "utils",
+        "item_status": 200,
+        "item_base": "https://ui.bklit.com/r"
+      },
+      "sitemap": {
+        "url": "https://ui.bklit.com/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://vantaui-registry.vercel.app": {
+      "registry": {
+        "url": "https://vantaui-registry.vercel.app/r/registry.json",
+        "status": 200,
+        "bytes": 2772549,
+        "items": 435,
+        "first": "core-motion",
+        "item_status": 200,
+        "item_base": "https://vantaui-registry.vercel.app/r"
+      }
+    },
+    "https://nxui.geoql.in": {
+      "llms_full": {
+        "url": "https://nxui.geoql.in/llms-full.txt",
+        "bytes": 4094
+      },
+      "llms": {
+        "url": "https://nxui.geoql.in/llms.txt",
+        "status": 200,
+        "bytes": 8188,
+        "title": "nxui",
+        "links": 45
+      },
+      "registry": {
+        "url": "https://nxui.geoql.in/r/registry.json",
+        "status": 200,
+        "bytes": 93959,
+        "items": 390,
+        "first": "hyper-text",
+        "item_status": 200,
+        "item_base": "https://nxui.geoql.in/r"
+      },
+      "sitemap": {
+        "url": "https://nxui.geoql.in/sitemap.xml",
+        "status": 200,
+        "bytes": 8192
+      }
+    },
+    "https://saasuji.com": {},
+    "https://github.com/chartjs/Chart.js": {
+      "readme": {
+        "url": "https://raw.githubusercontent.com/chartjs/Chart.js/HEAD/README.md",
+        "status": 200,
+        "bytes": 977
       }
     }
   }

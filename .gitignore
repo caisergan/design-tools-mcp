@@ -6,6 +6,6 @@ catalog/search-index.descriptions.json
 catalog/items
 catalog/corpus
 __pycache__/
-catalog/crawl/
+catalog/crawl
 catalog/metadata/_batches/
 catalog/metadata/_queue.json

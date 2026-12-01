@@ -1,12 +1,12 @@
 {
   "source_id": "curated",
   "schema_version": 1,
-  "generated_at": "2026-10-13T08:11:06.980Z",
+  "generated_at": "2026-12-01T16:57:53.032Z",
   "title": "Curated list",
   "description": "Hand-picked UI/design resources (ui-design-kaynak-linkleri.md).",
   "generator": "tools/source-curated.mjs",
   "origin_file": "ui-design-kaynak-linkleri.md",
-  "count": 288,
+  "count": 310,
   "items": [
     {
       "url": "https://styles.refero.design",
@@ -48,17 +48,6 @@
         "İlham & galeri (web sitesi örnekleri)"
       ],
       "mentions": 5
-    },
-    {
-      "url": "https://beautiful-ui-five.vercel.app",
-      "name": "beautiful-ui-five.vercel.app",
-      "desc": "Beautiful UI — Crafted primitives for AI-native interfaces",
-      "categories": [
-        "Birden fazla postta tekrar eden siteler",
-        "UI komponent & kit",
-        "Tek site paylaşan postlar"
-      ],
-      "mentions": 4
     },
     {
       "url": "https://component.gallery",
@@ -736,6 +725,144 @@
       "mentions": 1
     },
     {
+      "url": "https://github.com/emilkowalski/sonner",
+      "name": "emilkowalski/sonner",
+      "desc": "Sonner — An opinionated toast component for React",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://sonner.emilkowal.ski",
+      "name": "Sonner",
+      "desc": "Sonner — An opinionated toast component for React",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/emilkowalski/vaul",
+      "name": "emilkowalski/vaul",
+      "desc": "Vaul — Unstyled drawer / bottom sheet component for React",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/dip/cmdk",
+      "name": "dip/cmdk",
+      "desc": "cmdk (pacocoursey/cmdk) — Fast, composable, unstyled command menu / command palette React component",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/barvian/number-flow",
+      "name": "barvian/number-flow",
+      "desc": "NumberFlow — Animated number component for React, Vue and Svelte",
+      "categories": [
+        "UI komponent & kit",
+        "Motion & animasyon"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://number-flow.barvian.me",
+      "name": "NumberFlow",
+      "desc": "NumberFlow — Animated number component for React, Vue and Svelte",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/mui/base-ui",
+      "name": "mui/base-ui",
+      "desc": "Base UI — Unstyled accessible React UI components by MUI",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://base-ui.com",
+      "name": "Base UI",
+      "desc": "Base UI — Unstyled accessible React UI components by MUI",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/radix-ui/primitives",
+      "name": "radix-ui/primitives",
+      "desc": "Radix Primitives — Unstyled, accessible React UI primitives",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://radix-ui.com",
+      "name": "Radix UI",
+      "desc": "Radix UI — Unstyled, accessible React UI primitives and Themes",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/adobe/react-spectrum",
+      "name": "adobe/react-spectrum",
+      "desc": "React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/chartjs/Chart.js",
+      "name": "chartjs/Chart.js",
+      "desc": "Chart.js — Simple yet flexible HTML5 Canvas charting library for JavaScript",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/react-hook-form/react-hook-form",
+      "name": "react-hook-form/react-hook-form",
+      "desc": "React Hook Form — Performant, flexible and extensible React forms with easy-to-use validation",
+      "categories": [
+        "UI komponent & kit"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/ruucm/shadergradient",
+      "name": "ruucm/shadergradient",
+      "desc": "ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer",
+      "categories": [
+        "UI komponent & kit",
+        "Renk & efekt"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/mertJF/tailblocks",
+      "name": "mertJF/tailblocks",
+      "desc": "Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections",
+      "categories": [
+        "UI komponent & kit",
+        "Bölüm galerileri (navbar / hero / footer / CTA)"
+      ],
+      "mentions": 1
+    },
+    {
       "url": "https://github.com/AgriciDaniel/claude-seo",
       "name": "AgriciDaniel/claude-seo",
       "desc": "GitHub - AgriciDaniel/claude-seo: Universal SEO skill for Claude Code. 25 sub-skills + 18 sub-agents covering technical SEO, E-…",
@@ -1063,6 +1190,15 @@
       "url": "https://github.com/wshobson/agents",
       "name": "wshobson/agents",
       "desc": "GitHub - wshobson/agents: Multi-harness agentic plugin marketplace for Claude Code, Codex, Cursor, OpenCode, GitHub Copilot, Go…",
+      "categories": [
+        "GitHub repoları (postlarda paylaşılan)"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/supabase/agent-skills",
+      "name": "supabase/agent-skills",
+      "desc": "Supabase Agent Skills — Official Supabase Postgres and backend best-practice skills for AI coding agents",
       "categories": [
         "GitHub repoları (postlarda paylaşılan)"
       ],
@@ -1447,9 +1583,73 @@
       "mentions": 1
     },
     {
+      "url": "https://unicorn.studio",
+      "name": "Unicorn Studio",
+      "desc": "Unicorn Studio — No-code WebGL shaders and interactive motion design tool",
+      "categories": [
+        "Motion & animasyon",
+        "Renk & efekt"
+      ],
+      "mentions": 1
+    },
+    {
       "url": "https://designsystemchecklist.com",
       "name": "designsystemchecklist.com",
       "desc": "Design System Checklist",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/emilkowalski/skills",
+      "name": "emilkowalski/skills",
+      "desc": "emilkowalski/skills — UI & design engineering agent skills (pick-ui-library, ask-sonner, emil-design-eng)",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/zarazhangrui/frontend-slides",
+      "name": "zarazhangrui/frontend-slides",
+      "desc": "Frontend Slides — Agent skill for creating animation-rich HTML presentations and slide decks",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/hardikpandya/stop-slop",
+      "name": "hardikpandya/stop-slop",
+      "desc": "Stop Slop — Agent skill for removing predictable AI writing and UI slop",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "name": "google-labs-code/stitch-skills",
+      "desc": "Stitch Skills — Google Labs agent skills for design systems, DESIGN.md, and shadcn/ui",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/jakubkrehel/skills",
+      "name": "jakubkrehel/skills",
+      "desc": "jakubkrehel/skills — UI engineering and interface craft agent skills (make-interfaces-feel-better, better-ui)",
+      "categories": [
+        "DESIGN.md & AI'ya tasarım talimatı"
+      ],
+      "mentions": 1
+    },
+    {
+      "url": "https://github.com/dmmulroy/anti-slop",
+      "name": "dmmulroy/anti-slop",
+      "desc": "anti-slop — Agent skill for eliminating generic AI slop in code and UI",
       "categories": [
         "DESIGN.md & AI'ya tasarım talimatı"
       ],
@@ -2536,9 +2736,9 @@
       "mentions": 1
     },
     {
-      "url": "https://sona-ui.vercel.app",
-      "name": "sona-ui.vercel.app",
-      "desc": "",
+      "url": "https://sonaui.com",
+      "name": "sonaui.com",
+      "desc": "Sona UI — Animated React & Tailwind CSS UI components",
       "categories": [
         "Tek site paylaşan postlar"
       ],
