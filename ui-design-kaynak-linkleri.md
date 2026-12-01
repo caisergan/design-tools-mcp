@@ -19,7 +19,6 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | [60fps.design](https://60fps.design) | 60fps - UI/UX animation inspiration for mobile & web apps | 5 |
 | [cta.gallery](https://cta.gallery) | CTA.gallery / The Best Call-to-Action Inspiration for Designers | 5 |
 | [recent.design](https://recent.design) | Recent — Design Inspiration | 5 |
-| [beautiful-ui-five.vercel.app](https://beautiful-ui-five.vercel.app) | Beautiful UI — Crafted primitives for AI-native interfaces | 4 |
 | [component.gallery](https://component.gallery) | The Component Gallery | 4 |
 | [mobbin.com](https://mobbin.com) | Mobbin — UI & UX design inspiration for mobile & web apps | 4 |
 | [navbar.gallery](https://navbar.gallery) | Navbar Gallery – Navigation Design Inspiration | 4 |
@@ -68,7 +67,6 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[agentation.com](https://agentation.com)** | Agentation | [neropursue 08-17](https://x.com/neropursue/status/2089263766428950683) |
 | **[aicss.dev](https://aicss.dev)** | AICSS · UI components for AI agents | [CJfromJBW 09-14](https://x.com/CJfromJBW/status/2099410019628253452) |
 | **[amicro.vercel.app](https://amicro.vercel.app)** | Amicro — Premium React Micro-transitions & Interaction Components | [SubhanHQ 09-11](https://x.com/SubhanHQ/status/2098420125879918949) |
-| **[beautiful-ui-five.vercel.app](https://beautiful-ui-five.vercel.app)** | Beautiful UI — Crafted primitives for AI-native interfaces | [neropursue 08-17](https://x.com/neropursue/status/2089263766428950683), [suraj_sharma14 09-06](https://x.com/suraj_sharma14/status/2096487760517575082), [suraj_sharma14 08-16](https://x.com/suraj_sharma14/status/2088891006015930506), [scottymatt 08-11](https://x.com/scottymatt/status/2086948132064022697) |
 | **[beautifului.dev](https://beautifului.dev)** | Beautiful UI — Crafted primitives for AI-native interfaces | [EXM7777 09-06](https://x.com/EXM7777/status/2092250905655812121), [pengsonal 08-27](https://x.com/pengsonal/status/2092650790305644606), [vikingmute 08-12](https://x.com/vikingmute/status/2087447507995668929) |
 | **[bencho.dev](https://bencho.dev)** | Bencho - UI interactive blocks | [CJfromJBW 09-14](https://x.com/CJfromJBW/status/2099410019628253452), [cabralorenzo 09-10](https://x.com/cabralorenzo/status/2098081594255061219) |
 | **[beui.dev](https://beui.dev)** | Animated Components for React and Next.js · beUI | [EXM7777 09-06](https://x.com/EXM7777/status/2092250905655812121), [pengsonal 08-27](https://x.com/pengsonal/status/2092650790305644606) |
@@ -110,6 +108,21 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[ui.shadcn.com](https://ui.shadcn.com)** | shadcn/ui - The Foundation for your Design System | [EXM7777 09-06](https://x.com/EXM7777/status/2092250905655812121), [pengsonal 08-27](https://x.com/pengsonal/status/2092650790305644606) |
 | **[uiable.com](https://uiable.com)** | UIAble - Component Library | [csaba_kissi 09-14](https://x.com/csaba_kissi/status/2099400110589485058) |
 | **[vibeprompts.dev](https://vibeprompts.dev)** | VibePrompt — UI Prompt Library & Tailwind CSS Snippets | [csaba_kissi 09-14](https://x.com/csaba_kissi/status/2099400110589485058) |
+| **[emilkowalski/sonner](https://github.com/emilkowalski/sonner)** | Sonner — An opinionated toast component for React | 1 |
+| **[Sonner](https://sonner.emilkowal.ski)** | Sonner — An opinionated toast component for React | 1 |
+| **[emilkowalski/vaul](https://github.com/emilkowalski/vaul)** | Vaul — Unstyled drawer / bottom sheet component for React | 1 |
+| **[dip/cmdk](https://github.com/dip/cmdk)** | cmdk (pacocoursey/cmdk) — Fast, composable, unstyled command menu / command palette React component | 1 |
+| **[barvian/number-flow](https://github.com/barvian/number-flow)** | NumberFlow — Animated number component for React, Vue and Svelte | 1 |
+| **[NumberFlow](https://number-flow.barvian.me)** | NumberFlow — Animated number component for React, Vue and Svelte | 1 |
+| **[mui/base-ui](https://github.com/mui/base-ui)** | Base UI — Unstyled accessible React UI components by MUI | 1 |
+| **[Base UI](https://base-ui.com)** | Base UI — Unstyled accessible React UI components by MUI | 1 |
+| **[radix-ui/primitives](https://github.com/radix-ui/primitives)** | Radix Primitives — Unstyled, accessible React UI primitives | 1 |
+| **[Radix UI](https://radix-ui.com)** | Radix UI — Unstyled, accessible React UI primitives and Themes | 1 |
+| **[adobe/react-spectrum](https://github.com/adobe/react-spectrum)** | React Aria / React Spectrum — Accessible, unstyled React UI primitives and hooks by Adobe | 1 |
+| **[chartjs/Chart.js](https://github.com/chartjs/Chart.js)** | Chart.js — Simple yet flexible HTML5 Canvas charting library for JavaScript | 1 |
+| **[react-hook-form/react-hook-form](https://github.com/react-hook-form/react-hook-form)** | React Hook Form — Performant, flexible and extensible React forms with easy-to-use validation | 1 |
+| **[ruucm/shadergradient](https://github.com/ruucm/shadergradient)** | ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer | 1 |
+| **[mertJF/tailblocks](https://github.com/mertJF/tailblocks)** | Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections | 1 |
 
 ## 🐙 GitHub repoları (postlarda paylaşılan)  ·  39
 
@@ -154,6 +167,7 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)** | GitHub - thedotmack/claude-mem: Persistent Context Across Sessions for Every Agent – Captures everything your agent does during… | [RoundtableSpace 08-27](https://x.com/RoundtableSpace/status/2092609257338200469) |
 | **[vercel-labs/skills](https://github.com/vercel-labs/skills)** | GitHub - vercel-labs/skills: The open agent skills tool - npx skills | [charliejhills 09-11](https://x.com/charliejhills/status/2098351074755457321) |
 | **[wshobson/agents](https://github.com/wshobson/agents)** | GitHub - wshobson/agents: Multi-harness agentic plugin marketplace for Claude Code, Codex, Cursor, OpenCode, GitHub Copilot, Go… | [RoundtableSpace 08-27](https://x.com/RoundtableSpace/status/2092609257338200469) |
+| **[supabase/agent-skills](https://github.com/supabase/agent-skills)** | Supabase Agent Skills — Official Supabase Postgres and backend best-practice skills for AI coding agents | 1 |
 
 ## 🧭 Bölüm galerileri (navbar / hero / footer / CTA)  ·  7
 
@@ -166,6 +180,7 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[navbar.gallery](https://navbar.gallery)** | Navbar Gallery – Navigation Design Inspiration | [viktoroddy 09-14](https://x.com/viktoroddy/status/2099152986102796467), [Manixh02 09-10](https://x.com/Manixh02/status/2097934223252623492), [Abmankendrick 09-06](https://x.com/Abmankendrick/status/2096530505508233423), [HeyDetya 09-02](https://x.com/HeyDetya/status/2095213960719208618) |
 | **[supahero.io](https://supahero.io)** | Supahero - Website hero section library | [Manixh02 09-10](https://x.com/Manixh02/status/2097934223252623492), [Abmankendrick 09-06](https://x.com/Abmankendrick/status/2096530505508233423), [HeyDetya 09-02](https://x.com/HeyDetya/status/2095213960719208618) |
 | **[unsection.com](https://unsection.com)** | — | [viktoroddy 09-14](https://x.com/viktoroddy/status/2099152986102796467) |
+| **[mertJF/tailblocks](https://github.com/mertJF/tailblocks)** | Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections | 1 |
 
 ## 🖼️ İlham & galeri (web sitesi örnekleri)  ·  41
 
@@ -225,6 +240,8 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[orbs.jakubantalik.com](https://orbs.jakubantalik.com)** | Thinking orbs moved to a new home | [askwhykartik 08-25](https://x.com/askwhykartik/status/2092227759057641685), [neropursue 08-17](https://x.com/neropursue/status/2089263766428950683), [MengTo 08-12](https://x.com/MengTo/status/2087494338909741113) |
 | **[text-effects.colorion.co](https://text-effects.colorion.co)** | CSS Text Effects — 90 pure-CSS text animations, free to copy | [csaba_kissi 08-29](https://x.com/csaba_kissi/status/2093243468525064236) |
 | **[tt-a1i.github.io](https://tt-a1i.github.io/archify)** | Archify — Technical Diagrams from Plain English | [csaba_kissi 09-04](https://x.com/csaba_kissi/status/2095773849824673894) |
+| **[Unicorn Studio](https://unicorn.studio)** | Unicorn Studio — No-code WebGL shaders and interactive motion design tool | 1 |
+| **[barvian/number-flow](https://github.com/barvian/number-flow)** | NumberFlow — Animated number component for React, Vue and Svelte | 1 |
 
 ## 🧠 DESIGN.md & AI'ya tasarım talimatı  ·  8
 
@@ -238,6 +255,12 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | **[open-design.ai](https://open-design.ai)** | OpenDesign — Best Open Source Claude Design Alternative | [Abmankendrick 09-14](https://x.com/Abmankendrick/status/2099060439501971894), [Hartdrawss 09-08](https://x.com/Hartdrawss/status/2096924182260875471) |
 | **[styles.refero.design](https://styles.refero.design)** | DESIGN.md Examples for AI Agents / Refero Styles | [csaba_kissi 09-14](https://x.com/csaba_kissi/status/2099400110589485058), [Abmankendrick 09-14](https://x.com/Abmankendrick/status/2099060439501971894), [Hartdrawss 09-08](https://x.com/Hartdrawss/status/2096924182260875471), [Abmankendrick 09-06](https://x.com/Abmankendrick/status/2096530505508233423), [HeyDetya 09-02](https://x.com/HeyDetya/status/2095213960719208618), [PovilasKorop 08-27](https://x.com/PovilasKorop/status/2092494256254394691) |
 | **[typeui.sh](https://typeui.sh)** | — | [Abmankendrick 09-14](https://x.com/Abmankendrick/status/2099060439501971894), [Hartdrawss 09-08](https://x.com/Hartdrawss/status/2096924182260875471) |
+| **[emilkowalski/skills](https://github.com/emilkowalski/skills)** | emilkowalski/skills — UI & design engineering agent skills (pick-ui-library, ask-sonner, emil-design-eng) | 1 |
+| **[zarazhangrui/frontend-slides](https://github.com/zarazhangrui/frontend-slides)** | Frontend Slides — Agent skill for creating animation-rich HTML presentations and slide decks | 1 |
+| **[hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop)** | Stop Slop — Agent skill for removing predictable AI writing and UI slop | 1 |
+| **[google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills)** | Stitch Skills — Google Labs agent skills for design systems, DESIGN.md, and shadcn/ui | 1 |
+| **[jakubkrehel/skills](https://github.com/jakubkrehel/skills)** | jakubkrehel/skills — UI engineering and interface craft agent skills (make-interfaces-feel-better, better-ui) | 1 |
+| **[dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop)** | anti-slop — Agent skill for eliminating generic AI slop in code and UI | 1 |
 
 ## 🖋️ Font & tipografi  ·  13
 
@@ -274,6 +297,8 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | --- | --- | --- |
 | **[ray.so](https://ray.so)** | Create beautiful images of your code | [hityyhz 09-11](https://x.com/hityyhz/status/2098388561166749906) |
 | **[ui.gradients.com](https://ui.gradients.com)** | — | [Abmankendrick 09-06](https://x.com/Abmankendrick/status/2096530505508233423) |
+| **[Unicorn Studio](https://unicorn.studio)** | Unicorn Studio — No-code WebGL shaders and interactive motion design tool | 1 |
+| **[ruucm/shadergradient](https://github.com/ruucm/shadergradient)** | ShaderGradient — Moving 3D WebGL gradients for React, Figma and Framer | 1 |
 
 ## 🍎 Mac & creator uygulamaları  ·  13
 
@@ -400,14 +425,13 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | [inspora.design](https://inspora.design) | Inspora | [@insporadesign 09-06](https://x.com/insporadesign/status/2096541830112256460) |
 | [brandmymac.com](https://brandmymac.com) | Brand My Mac — Let your brand travel | [@VynseDev 09-06](https://x.com/VynseDev/status/2092544016315306400) |
 | [collectui.com](https://collectui.com) | CollectUI - Daily Design Inspiration | [@Hartdrawss 09-06](https://x.com/Hartdrawss/status/2095112117103833098) |
-| [beautiful-ui-five.vercel.app](https://beautiful-ui-five.vercel.app) | Beautiful UI — Crafted primitives for AI-native interfaces | [@suraj_sharma14 09-06](https://x.com/suraj_sharma14/status/2096487760517575082) |
 | [opensourceui.in](https://opensourceui.in) | Opensource UI — Free React UI Library & Next.js Components (Copy-Paste) | [@BidyutKundu12 09-06](https://x.com/BidyutKundu12/status/2096235297554280876) |
 | [github.com](https://github.com/RhuanCruz/swiftui-logo-draw) | GitHub - RhuanCruz/swiftui-logo-draw | [@zzurcz 09-06](https://x.com/zzurcz/status/2096315268603498840) |
 | [github.com](https://github.com/elayadesign/ai-design-skills) | GitHub - elayadesign/ai-design-skills | [@elayadesigns 09-05](https://x.com/elayadesigns/status/2096253775271096331) |
 | [github.com](https://github.com/miqdadbadjuber/anti-slop) | GitHub - miqdadbadjuber/anti-slop: Rules for an AI coding agent to filter out generic AI-generated UI designs, | [@Manixh02 09-04](https://x.com/Manixh02/status/2095720583006974439) |
 | [huggingface.co](https://huggingface.co/Silicone-Moss/Darkhn-M3.2-36B-Animus-V12.0-Heretic-Uncensored) | Silicone-Moss/Darkhn-M3.2-36B-Animus-V12.0-Heretic-Uncensored · Hugging Face | [@0x_kaize 09-04](https://x.com/0x_kaize/status/2095504454501953604) |
 | [opensourceui.in](https://opensourceui.in) | Opensource UI — Free React UI Library & Next.js Components (Copy-Paste) | [@BidyutKundu12 09-03](https://x.com/BidyutKundu12/status/2095521476556497252) |
-| [sona-ui.vercel.app](https://sona-ui.vercel.app) | — | [@codebydinil 09-03](https://x.com/codebydinil/status/2095501060052013262) |
+| [sonaui.com](https://sonaui.com) | Sona UI — Animated React & Tailwind CSS UI components | [@codebydinil 09-03](https://x.com/codebydinil/status/2095501060052013262) |
 | [on.design](https://on.design) | Design, together — again | [@UI_Farhan 09-03](https://x.com/UI_Farhan/status/2095452409162317942) |
 | [rareui.com](https://rareui.com) | Rare UI — Rare Animated React Components | [@SwamiMalode 09-01](https://x.com/SwamiMalode/status/2094788685254570117) |
 | [github.com](https://github.com/kacperkapusciak/goldie) | GitHub - kacperkapusciak/goldie: ✨ agentic app store previews and screenshots | [@sl1ma4 08-29](https://x.com/sl1ma4/status/2093679167334216132) |
@@ -421,11 +445,9 @@ X bookmark'larımdaki **kaynak listesi paylaşan postlar** — `t.co` kısaltmal
 | [scandinavian-design.vercel.app](https://scandinavian-design.vercel.app) | Scandinavian design — before and after | [@ericzakariasson 08-21](https://x.com/ericzakariasson/status/2090831063845380516) |
 | [yohanan.design](https://yohanan.design) | Ian O — Design Engineer | [@Yohanansoltd 08-20](https://x.com/Yohanansoltd/status/2090166995727568935) |
 | [github.com](https://github.com/s1dashu/ip-as-logo-skill) | GitHub - s1dashu/ip-as-logo-skill: A compact Agent Skill for highly simplified, rounded, subtly neo-skeuomorph | [@s1dashu 08-19](https://x.com/s1dashu/status/2089720502483067016) |
-| [beautiful-ui-five.vercel.app](https://beautiful-ui-five.vercel.app) | Beautiful UI — Crafted primitives for AI-native interfaces | [@suraj_sharma14 08-16](https://x.com/suraj_sharma14/status/2088891006015930506) |
 | [miaai-lab.github.io](https://miaai-lab.github.io/GLM-5.3-100-HTML-Files) | Hall of One Hundred — GLM-5.3 | [@MiaAI_lab 08-14](https://x.com/MiaAI_lab/status/2088148434171679169) |
 | [github.com](https://github.com/cathrynlavery/diagram-design) | GitHub - cathrynlavery/diagram-design: 38 editorial diagram types for Claude Code, Codex, and Pi. Self-contain | [@trending_repos 08-13](https://x.com/trending_repos/status/2087873421094896122) |
 | [beautifului.dev](https://beautifului.dev) | Beautiful UI — Crafted primitives for AI-native interfaces | [@vikingmute 08-12](https://x.com/vikingmute/status/2087447507995668929) |
-| [beautiful-ui-five.vercel.app](https://beautiful-ui-five.vercel.app) | Beautiful UI — Crafted primitives for AI-native interfaces | [@scottymatt 08-11](https://x.com/scottymatt/status/2086948132064022697) |
 | [ui.sh](https://ui.sh) | ui.sh | [@robj3d3 08-10](https://x.com/robj3d3/status/2086883206301925800) |
 | [kinetics.colorion.co](https://kinetics.colorion.co) | Kinetics — Spring-physics motion for web interfaces | [@csaba_kissi 07-26](https://x.com/csaba_kissi/status/2080926004000755942) |
 | [transitions.dev](https://transitions.dev) | Transitions.dev: UI transitions for AI agents | [@Jakubantalik 07-26](https://x.com/Jakubantalik/status/2081036752924352811) |

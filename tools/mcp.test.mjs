@@ -324,7 +324,7 @@ test("tools carry titles and read-only annotations", async () => {
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
   // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
   // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
-  // + search_components platform/style/role/exclude_registries filters, hit metadata & docs<->code code_twin (Wave 2A)
+  // + get_component's `code_twin` and search_components' `framework`/platform/style/role/exclude_registries filters & hit metadata (Wave 2 + Wave 2A)
   expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(14_700);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
@@ -683,16 +683,16 @@ test("get_install_command: 3 Magic UI items give one runnable command", async ()
 });
 
 test("get_install_command groups registries, takes {ref, name}, and speaks every package manager", async () => {
-  const items = ["magicui-design/marquee", "animate-ui-com/components-radix-sidebar", { ref: "magicui.design", name: "dock" }, "magicui-design/marquee"];
+  const items = ["magicui-design/marquee", "kibo-ui-com/snippet", { ref: "magicui.design", name: "dock" }, "magicui-design/marquee"];
   const r = await callTool("get_install_command", { items });
   const sc = r.structuredContent;
   expect(sc.urls).toEqual([
     "https://magicui.design/r/marquee.json",
-    "https://animate-ui.com/r/components-radix-sidebar.json",
+    "https://kibo-ui.com/r/snippet.json",
     "https://magicui.design/r/dock.json",
   ]); // one command, duplicates once
-  expect(textOf(r)).toContain("- Magic UI: marquee, dock\n- Animate UI: components-radix-sidebar");
-  expect(sc.registryDependencies).toContain("@animate-ui/lib-get-strict-context");
+  expect(textOf(r)).toContain("- Magic UI: marquee, dock\n- Kibo UI: snippet");
+  expect(sc.registryDependencies).toContain("tabs");
   const forms = { npx: "npx shadcn@latest add ", pnpm: "pnpm dlx shadcn@latest add ", bunx: "bunx --bun shadcn@latest add ", yarn: "yarn dlx shadcn@latest add " };
   for (const [pm, prefix] of Object.entries(forms)) {
     const one = (await callTool("get_install_command", { items: ["magicui-design/marquee"], package_manager: pm })).structuredContent;
@@ -717,13 +717,53 @@ test("get_install_command reports page, gated and unknown items instead of insta
   expect(textOf(none)).toContain("nothing to install");
 });
 
-test("get_install_command installs a free item of a registry the probe saw gated, and skips its pro items", async () => {
-  // reui.io's first registry item answers 401, but tools/registry-access.mjs verified c-button-7 as free
-  const r = await callTool("get_install_command", { items: ["reui-io/c-button-7", "reui-io/agent-activity-1"] });
-  const sc = r.structuredContent;
-  expect(sc.urls).toEqual(["https://reui.io/r/c-button-7.json"]);
-  expect(sc.items[0].from).toBe("corpus"); // registry.json carries the definition: no network
-  expect(sc.skipped.map((s) => [s.input, s.reason])).toEqual([["reui-io/agent-activity-1", "gated"]]);
+test("get_install_command skips pro items of a mixed registry offline and verifies remote free items live (stubbed HTTP)", async () => {
+  // reui.io's pro items are skipped offline without hitting the network
+  const pro = await callTool("get_install_command", { items: ["reui-io/agent-activity-1"] });
+  expect(pro.structuredContent.urls).toEqual([]);
+  expect(pro.structuredContent.skipped.map((s) => [s.input, s.reason])).toEqual([["reui-io/agent-activity-1", "gated"]]);
+  // Remote metadata-only free items (local.full === false) verify live via fetchDef instead of blindly trusting registry.json
+  const stub = Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    fetch(req) {
+      const path = new URL(req.url).pathname;
+      if (path === "/r/c-button-7.json")
+        return Response.json({ name: "c-button-7", type: "registry:block", files: [{ path: "c-button-7.tsx", content: "export function Btn() { return null; }" }] });
+      return new Response("not found", { status: 404, headers: { "content-type": "text/html" } });
+    },
+  });
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-reui-"));
+  const base = `http://127.0.0.1:${stub.port}/r`;
+  const entry = {
+    id: "mixed-reg",
+    name: "Mixed Reg",
+    url: `http://127.0.0.1:${stub.port}`,
+    domain: "mixed-reg.invalid",
+    kind: "site",
+    categories: ["components"],
+    mentions: 1,
+    probe: { registry: { url: `${base}/registry.json`, status: 200, items: 2, first: "agent-activity-1", item_status: 401 } },
+  };
+  const items = [
+    { id: "mixed-reg/c-button-7", parent: "mixed-reg", name: "Extra small button", slug: "c-button-7", access: "code", granularity: "variant", from: "registry", type: "registry:block", install_url: `${base}/c-button-7.json`, elements: ["button"] },
+    { id: "mixed-reg/agent-activity-1", parent: "mixed-reg", name: "Agent Activity", slug: "agent-activity-1", access: "gated", granularity: "variant", from: "registry", type: "registry:block", elements: ["card"] },
+  ];
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: [entry] }));
+  writeIndexFiles(buildIndex([entry], items), join(dir, "search-index.json"));
+  const s = startServer({ env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json") } });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const r = (await s.rpc("tools/call", { name: "get_install_command", arguments: { items: ["mixed-reg/c-button-7", "mixed-reg/agent-activity-1"] } })).result;
+    expect(schemaProblems(OUTPUT.get_install_command, r.structuredContent)).toEqual([]);
+    expect(r.structuredContent.urls).toEqual([`${base}/c-button-7.json`]);
+    expect(r.structuredContent.items[0].from).toBe("live");
+    expect(r.structuredContent.skipped.map((x) => [x.input, x.reason])).toEqual([["mixed-reg/agent-activity-1", "gated"]]);
+  } finally {
+    s.stop();
+    stub.stop(true);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("get_install_command takes at most 25 items and checks each one", async () => {
@@ -750,7 +790,7 @@ test("list_components filters by query and type and pages with next_offset", asy
   expect(lines.length).toBeGreaterThan(2);
   expect(lines.every((l) => /marquee/i.test(l))).toBe(true);
   expect(r.structuredContent.matches).toBe(lines.length);
-  expect(r.structuredContent.total).toBe(250);
+  expect(r.structuredContent.total).toBe(258);
   const demos = (await callTool("list_components", { ref: "magicui.design", query: "marquee", type: "example" })).structuredContent;
   expect(demos.filters.type).toBe("registry:example");
   expect(demos.components.every((c) => c.type === "registry:example")).toBe(true);
@@ -766,21 +806,21 @@ test("list_components filters by query and type and pages with next_offset", asy
   expect(textOf(r)).toContain("https://magicui.design/docs/components/marquee");
   const none = await callTool("list_components", { ref: "magicui.design", query: "zzqxv" });
   expect(none.structuredContent.matches).toBe(0);
-  expect(textOf(none)).toContain("none of its 250 components match");
+  expect(textOf(none)).toContain("none of its 258 components match");
 });
 
 test("get_component states type, deps and install, and pages a big source with offset", async () => {
-  // corpus/sites/animate-ui.com/src/components-radix-sidebar is ~25k chars
-  const ref = "animate-ui-com/components-radix-sidebar";
+  // corpus/sites/animate-ui.com/src/backgrounds-topography is ~28k chars
+  const ref = "animate-ui-com/backgrounds-topography";
   const first = await callTool("get_component", { ref });
   const a = first.structuredContent;
   expect(a.chars).toBeGreaterThan(20_000);
   expect(a.next_offset).toBe(20_000);
   expect(textOf(first)).toContain("type: registry:ui");
   expect(textOf(first)).toContain("dependencies: ");
-  expect(textOf(first)).toContain("install: npx shadcn@latest add https://animate-ui.com/r/components-radix-sidebar.json");
+  expect(textOf(first)).toContain("install: npx shadcn@latest add https://animate-ui.com/r/backgrounds-topography.json");
   expect(textOf(first)).toContain(`more: offset=20000 (${a.chars - 20_000} chars left)`);
-  expect(links(first)).toEqual([{ type: "resource_link", uri: "https://animate-ui.com/r/components-radix-sidebar.json", name: "components-radix-sidebar", mimeType: "application/json" }]);
+  expect(links(first)).toEqual([{ type: "resource_link", uri: "https://animate-ui.com/r/backgrounds-topography.json", name: "backgrounds-topography", mimeType: "application/json" }]);
   const rest = await callTool("get_component", { ref, offset: a.next_offset });
   expect(rest.structuredContent.next_offset).toBeNull();
   expect(sourceBodies(textOf(first))[0].length + sourceBodies(textOf(rest))[0].length).toBe(a.chars);
@@ -800,8 +840,8 @@ test("include_examples adds the demos as their own clipped blocks, the answer wi
   expect(ex.chars).toBeGreaterThan(ex.shown);
   expect(textOf(beam)).toContain(`…(${ex.chars - ex.shown} more chars: get_component(ref: "magicui-design", name: "animated-beam-demo"))`);
   expect(sourceBodies(textOf(beam))).toHaveLength(2);
-  // the sidebar's whole 25k source plus its 16k demo would pass 40k: the demo gets what is left
-  const side = await callTool("get_component", { ref: "animate-ui-com/components-radix-sidebar", include_examples: true, max_chars: 40_000 });
+  // a larger max_chars fits the whole source (next_offset null) while still clipping the 27k demo within 40k
+  const side = await callTool("get_component", { ref: "magicui-design/animated-beam", include_examples: true, max_chars: 25_000 });
   expect(textOf(side).length).toBeLessThanOrEqual(40_000);
   expect(side.structuredContent.next_offset).toBeNull();
   const demo = side.structuredContent.examples[0];
@@ -1237,13 +1277,13 @@ test("hot reload: a rebuilt catalog reaches the running server; unchanged, broke
     const reloaded = () => count(s.stderr(), /reloaded \d+ entries/g);
     const failed = () => count(s.stderr(), /reload (failed|skipped)/g);
     expect(await summary()).toBe(base[0].desc);
-    expect(await searchDescription()).toMatch(/^Search 2 UI\/design sites & repos and the 672 /);
+    expect(await searchDescription()).toMatch(/^Search 2 UI\/design sites & repos and the 679 /);
 
     // a changed catalog (and its index) is picked up by the next request, tools/list counts included
     const v2 = [{ ...base[0], desc: "hot reload v2" }, base[1], real.find((e) => e.id === "typewolf-com")];
     writeFixture(dir, v2);
     expect(await summary()).toBe("hot reload v2");
-    expect(await searchDescription()).toMatch(/^Search 3 UI\/design sites & repos and the 1811 /);
+    expect(await searchDescription()).toMatch(/^Search 3 UI\/design sites & repos and the 1818 /);
     expect(await waitFor(() => reloaded() === 1)).toBe(true);
     expect((await s.rpc("resources/list", {})).result.resources[0].name).toBe("Agent router (all 3 entries)");
     expect((await s.rpc("tools/call", { name: "list_pages", arguments: { ref: "typewolf-com", limit: 1 } })).result.isError).toBeUndefined();
@@ -1360,21 +1400,21 @@ test("search answers carry no preview urls", async () => {
 });
 
 test("repo items: a tree component and a repo registry item are code items with a pinned GitHub url and no shadcn install", async () => {
-  const tree = await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks/stats-01" });
+  const tree = await callTool("get_resource", { ref: "github-com-tremorlabs-tremor/accordion" });
   const c = tree.structuredContent.component;
   expect(c).toMatchObject({ access: "code", install_url: null, install_command: null, stacks: ["react"] });
-  expect(c.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\/[0-9a-f]{40}\/content\/components\/stats\/stats-01\.tsx$/);
+  expect(c.url).toMatch(/^https:\/\/github\.com\/tremorlabs\/tremor\/blob\/[0-9a-f]{40}\/src\/components\/Accordion\/Accordion\.tsx$/);
   expect(textOf(tree)).toContain("install: no shadcn registry item");
-  const reg = (await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui/agent-plan" })).structuredContent.component;
+  const reg = (await callTool("get_resource", { ref: "github-com-arnaudvolp-shadcnship/hero-01" })).structuredContent.component;
   expect(reg).toMatchObject({ access: "code", type: "registry:block", install_url: null });
-  expect(reg.url).toMatch(/^https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\/components\//);
+  expect(reg.url).toMatch(/^https:\/\/github\.com\/arnaudvolp\/shadcnship\/blob\/[0-9a-f]{40}\/src\/registry\/blocks\//);
   // a repo whose site has the same registry (magicui ↔ magicui.design) has no items of its own
   const magic = (await callTool("get_resource", { ref: "github-com-magicuidesign-magicui" })).structuredContent.resource;
   expect(magic.mapped).toBeNull();
   // the repo's components are found by element, with their GitHub page
-  const hits = (await callTool("search_components", { element: "stats", registry: "github-com-ephraimduncan-blocks", limit: 3 })).structuredContent.hits;
+  const hits = (await callTool("search_components", { element: "accordion", registry: "github-com-tremorlabs-tremor", limit: 3 })).structuredContent.hits;
   expect(hits.length).toBeGreaterThan(0);
-  for (const h of hits) expect(h.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\//);
+  for (const h of hits) expect(h.url).toMatch(/^https:\/\/github\.com\/tremorlabs\/tremor\/blob\//);
 });
 
 test("a repo folder holding only the tree cache is not shown as a local copy", async () => {
@@ -1495,13 +1535,13 @@ test("screenshots: a broken or missing manifest is no screenshots; a new one rel
 // ------------------------------------------------------------------ brief 22: repo install base, overrides
 
 test("list_components on a repo registry: no install base unless its item JSON is real; each line keeps its pinned blob url", async () => {
-  const r = await callTool("list_components", { ref: "github-com-arihantcodes-spectrum-ui", limit: 3 });
+  const r = await callTool("list_components", { ref: "github-com-arnaudvolp-shadcnship", limit: 3 });
   const text = textOf(r);
   expect(text).not.toContain(".json`");
   expect(text).not.toContain("/HEAD/<name>.json");
-  expect(text).toContain('no shadcn install — read with get_component(ref: "github-com-arihantcodes-spectrum-ui", name: "<name>")');
+  expect(text).toContain('no shadcn install — read with get_component(ref: "github-com-arnaudvolp-shadcnship", name: "<name>")');
   expect(r.structuredContent.install_base).toBeNull();
-  for (const line of bulletsOf(text)) expect(line).toMatch(/ · https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\//);
+  for (const line of bulletsOf(text)) expect(line).toMatch(/ · https:\/\/github\.com\/arnaudvolp\/shadcnship\/blob\/[0-9a-f]{40}\//);
   // the one repo whose raw item JSON answers keeps its base
   const real = await callTool("list_components", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" });
   expect(real.structuredContent.install_base).toBe("https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD");
@@ -1512,17 +1552,17 @@ test("list_components on a repo registry: no install base unless its item JSON i
 
 test("get_install_command and get_resource name no install base for a repo registry that serves no item JSON (no network)", async () => {
   const r = await callTool("get_install_command", {
-    items: ["github-com-arihantcodes-spectrum-ui/agent-plan", "github-com-tremorlabs-tremor/bar-chart", "github-com-joachimbrasier-shadcn-stacked-progress-bar/stacked-progress-bar"],
+    items: ["github-com-arnaudvolp-shadcnship/hero-01", "github-com-tremorlabs-tremor/bar-chart"],
   });
-  expect(r.structuredContent.urls).toEqual(["https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD/stacked-progress-bar.json"]);
+  expect(r.structuredContent.urls).toEqual([]);
   expect(r.structuredContent.skipped.map((s) => [s.id, s.reason])).toEqual([
-    ["github-com-arihantcodes-spectrum-ui/agent-plan", "unavailable"],
+    ["github-com-arnaudvolp-shadcnship/hero-01", "unavailable"],
     ["github-com-tremorlabs-tremor/bar-chart", "no-registry"],
   ]);
-  expect(textOf(r)).toContain('get_component("github-com-arihantcodes-spectrum-ui/agent-plan") returns its files');
+  expect(textOf(r)).toContain('get_component("github-com-arnaudvolp-shadcnship/hero-01") returns its files');
   expect(textOf(r)).toContain('get_component("github-com-tremorlabs-tremor/bar-chart") returns its files');
-  const res = textOf(await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui" }));
-  expect(res).toMatch(/\nregistry index: https:\/\/raw\.githubusercontent\.com\/arihantcodes\/spectrum-ui\/HEAD\/registry\.json \(\d+ items; no item JSON served — get_component reads the repo files\)\n/);
+  const res = textOf(await callTool("get_resource", { ref: "github-com-arnaudvolp-shadcnship" }));
+  expect(res).toMatch(/\nregistry index: https:\/\/raw\.githubusercontent\.com\/arnaudvolp\/shadcnship\/HEAD\/registry\.json \(\d+ items; no item JSON served — get_component reads the repo files\)\n/);
   expect(textOf(await callTool("get_resource", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" }))).not.toContain("no item JSON served");
 });
 
@@ -1655,6 +1695,7 @@ test("search_components: filters that together match nothing answer with the clo
     registry: null,
     access: "code",
     stack: "ts-tw",
+    framework: null,
     platform: null,
     style: null,
     role: null,
@@ -1699,6 +1740,461 @@ test("list_pages: an element / variant the site has no page of relaxes to the si
   expect(fine.relaxed).toBeNull();
   // the query words stay: a query the site has no page for still says so
   expect(textOf(await callTool("list_pages", { ref: "navbar-gallery", query: "zzqxvqq", element: "footer" }))).toMatch(/^No page of navbar\.gallery matches/);
+});
+
+// ------------------------------------------------------------------ Wave 2: retrieval reliability, anti-dead-end, ergonomics
+
+test("get_install_command never blindly trusts metadata-only registry.json (local.full === false); verifies live and reports exact skip reasons", async () => {
+  const stub = Bun.serve({
+    port: 0,
+    hostname: "127.0.0.1",
+    fetch(req) {
+      const p = new URL(req.url).pathname;
+      if (p === "/r/good.json")
+        return Response.json({ name: "good", type: "registry:ui", files: [{ path: "good.tsx", content: "export const Good = () => null;" }] });
+      if (p === "/r/font-item.json")
+        return Response.json({ name: "font-item", type: "registry:font", font: { family: "Inter", provider: "google" } });
+      if (p === "/r/meta-bundle.json")
+        return Response.json({ name: "meta-bundle", type: "registry:block", registryDependencies: ["button", "card"] });
+      if (p === "/r/gated-live.json")
+        return new Response(JSON.stringify({ error: "License key required" }), { status: 401, headers: { "content-type": "application/json" } });
+      if (p === "/r/rate-limited.json")
+        return new Response("Too Many Requests", { status: 429, headers: { "content-type": "text/plain" } });
+      if (p === "/r/spa-html.json")
+        return new Response("<!doctype html><html><body>Not found</body></html>", { status: 200, headers: { "content-type": "text/html" } });
+      if (p === "/r/empty-stub.json")
+        return Response.json({ name: "empty-stub", type: "registry:ui", files: [{ path: "empty.tsx" }] });
+      if (p === "/r/bad-json.json")
+        return new Response("{broken json", { status: 200, headers: { "content-type": "application/json" } });
+      // auth-login-form (from real hextaui.com/registry.json metadata-only entry!) and missing → HTTP 404 HTML
+      return new Response("<!doctype html><h1>404</h1>", { status: 404, headers: { "content-type": "text/html" } });
+    },
+  });
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-install-verify-"));
+  const base = `http://127.0.0.1:${stub.port}/r`;
+  // Reuse domain "hextaui.com" so localDef("auth-login-form") actually returns { def, full: false } from corpus/sites/hextaui.com/registry.json!
+  const hextaEntry = {
+    id: "hexta-stub",
+    name: "Hexta Stub",
+    url: `http://127.0.0.1:${stub.port}`,
+    domain: "hextaui.com",
+    kind: "site",
+    categories: ["components"],
+    mentions: 1,
+    probe: { registry: { url: `${base}/registry.json`, status: 200, items: 10, first: "good", item_status: 200 }, registry_item_base: base },
+  };
+  const mkItem = (slug) => ({
+    id: `hexta-stub/${slug}`,
+    parent: "hexta-stub",
+    name: slug,
+    slug,
+    access: "code",
+    granularity: "variant",
+    from: "registry",
+    type: "registry:ui",
+    install_url: `${base}/${slug}.json`,
+  });
+  const items = ["auth-login-form", "good", "font-item", "meta-bundle", "gated-live", "rate-limited", "spa-html", "empty-stub", "bad-json"].map(mkItem);
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: [hextaEntry] }));
+  writeIndexFiles(buildIndex([hextaEntry], items), join(dir, "search-index.json"));
+  const s = startServer({ env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json") } });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const r = (
+      await s.rpc("tools/call", {
+        name: "get_install_command",
+        arguments: { items: items.map((i) => i.id) },
+      })
+    ).result;
+    expect(schemaProblems(OUTPUT.get_install_command, r.structuredContent)).toEqual([]);
+    const sc = r.structuredContent;
+    expect(sc.urls).toEqual([`${base}/good.json`, `${base}/font-item.json`, `${base}/meta-bundle.json`]);
+    expect(sc.items.every((i) => i.from === "live")).toBe(true);
+    const why = Object.fromEntries(sc.skipped.map((x) => [x.id, x.reason]));
+    expect(why).toEqual({
+      "hexta-stub/auth-login-form": "unavailable",
+      "hexta-stub/gated-live": "gated",
+      "hexta-stub/rate-limited": "unavailable",
+      "hexta-stub/spa-html": "unavailable",
+      "hexta-stub/empty-stub": "unavailable",
+      "hexta-stub/bad-json": "unavailable",
+    });
+    const text = textOf(r);
+    expect(text).toContain("hexta-stub/auth-login-form — the registry does not serve its JSON publicly (HTTP 404)");
+    expect(text).toContain("hexta-stub/gated-live — needs a licence or login (HTTP 401)");
+    expect(text).toContain("hexta-stub/rate-limited — the registry does not serve its JSON publicly (HTTP 429)");
+    expect(text).toContain("hexta-stub/spa-html — the registry does not serve its JSON publicly (HTML instead of JSON)");
+    expect(text).toContain("hexta-stub/empty-stub — the registry does not serve its JSON publicly (empty stub)");
+    expect(text).toContain("hexta-stub/bad-json — the registry does not serve its JSON publicly (invalid JSON)");
+  } finally {
+    s.stop();
+    stub.stop(true);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("itemBase uses verified base from registry-access.json (ui.shadcn.com, ui.aceternity.com, tweakcn.com) and probe.registry_item_base", async () => {
+  const btn = await callTool("get_component", { ref: "ui-shadcn-com/button" });
+  expect(btn.structuredContent.install_url).toBe("https://ui.shadcn.com/r/styles/new-york-v4/button.json");
+  expect(btn.structuredContent.install_command).toBe("npx shadcn@latest add https://ui.shadcn.com/r/styles/new-york-v4/button.json");
+  expect(textOf(btn)).toContain("install: npx shadcn@latest add https://ui.shadcn.com/r/styles/new-york-v4/button.json");
+  const inst = await callTool("get_install_command", { items: ["ui-shadcn-com/button"] });
+  expect(inst.structuredContent.urls).toEqual(["https://ui.shadcn.com/r/styles/new-york-v4/button.json"]);
+  expect(inst.structuredContent.items[0].from).toBe("corpus");
+  expect((await callTool("list_components", { ref: "ui.shadcn.com", limit: 1 })).structuredContent.install_base).toBe("https://ui.shadcn.com/r/styles/new-york-v4");
+  expect((await callTool("list_components", { ref: "ui.aceternity.com", limit: 1 })).structuredContent.install_base).toBe("https://ui.aceternity.com/registry");
+  expect((await callTool("list_components", { ref: "tweakcn.com", limit: 1 })).structuredContent.install_base).toBe("https://tweakcn.com/r/themes");
+});
+
+test("get_content on kind:'page' entries fetches it.url instead of silently serving domain-root llms.txt, and hints parent site on failure", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-page-content-"));
+  const real = realCatalog().items;
+  const site = real.find((e) => e.id === "navbar-gallery");
+  // Same domain as navbar-gallery (which HAS corpus/sites/navbar.gallery/llms.txt!), but kind: "page" with its own deep url.
+  // Use http:// and a disabled host so SSRF / disabled-host guards refuse offline without touching the network.
+  const pageHttp = {
+    id: "navbar-gallery-deep-page",
+    name: "Navbar Deep Page",
+    url: "http://www.navbar.gallery/navbar/deep-page",
+    domain: site.domain,
+    kind: "page",
+    categories: ["sections"],
+    mentions: 1,
+    related: { parent: "navbar-gallery" },
+  };
+  const pageDisabled = {
+    id: "navbar-gallery-disabled-page",
+    name: "Disabled Page",
+    url: "https://land-book.com/websites/sample",
+    domain: site.domain,
+    kind: "page",
+    categories: ["sections"],
+    mentions: 1,
+    related: { parent: "navbar-gallery" },
+  };
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: [site, pageHttp, pageDisabled] }));
+  writeIndexFiles(buildIndex([site, pageHttp, pageDisabled], []), join(dir, "search-index.json"));
+  const s = startServer({ env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json") } });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const r1 = (await s.rpc("tools/call", { name: "get_content", arguments: { ref: "navbar-gallery-deep-page" } })).result;
+    expect(schemaProblems(OUTPUT.get_content, r1.structuredContent)).toEqual([]);
+    expect(r1.structuredContent.mode).toBe("none");
+    expect(textOf(r1)).not.toContain("corpus/llms.txt");
+    expect(textOf(r1)).toContain("https only");
+    expect(textOf(r1)).toContain('get_content("navbar-gallery")');
+
+    const r2 = (await s.rpc("tools/call", { name: "get_content", arguments: { ref: "navbar-gallery-disabled-page" } })).result;
+    expect(textOf(r2)).toContain("land-book.com is disabled");
+    expect(textOf(r2)).toContain('get_content("navbar-gallery")');
+
+    // Explicit file:"llms.txt" still reads the local llms.txt when asked directly
+    const explicit = (await s.rpc("tools/call", { name: "get_content", arguments: { ref: "navbar-gallery-deep-page", file: "llms.txt" } })).result;
+    expect(textOf(explicit)).toContain("corpus/llms.txt");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("get_content(repo, file:'SKILL.md') lists skill IDs and README hint; bad <repo>/<slug> suggests that repo's own child IDs", async () => {
+  const miss = await callTool("get_content", { ref: "github-com-emilkowalski-skills", file: "SKILL.md" });
+  const missText = textOf(miss);
+  expect(missText).not.toContain("publishes no model-readable text");
+  expect(missText).toContain("github-com-emilkowalski-skills/emil-design-eng");
+  expect(missText).toContain("github-com-emilkowalski-skills/ask-sonner");
+  expect(missText).toContain('list_pages("github-com-emilkowalski-skills")');
+  expect(missText).toContain('get_content("github-com-emilkowalski-skills") reads its README');
+  const allSkills = textOf(await callTool("list_pages", { ref: "github-com-emilkowalski-skills", limit: 30 }));
+  expect(allSkills).toContain("github-com-emilkowalski-skills/pick-ui-library");
+
+  // Wrong skill slug on a known agent-skill repo suggests that repo's actual 9 skills with best match first
+  const badSlug = await callTool("get_content", { ref: "github-com-vercel-labs-agent-skills/vercel-react-best-practices" });
+  expect(badSlug.isError).toBe(true);
+  const badText = textOf(badSlug);
+  expect(badText).toContain("github-com-vercel-labs-agent-skills/react-best-practices");
+  const lines = badText.split("\n").filter((l) => l.startsWith("- "));
+  expect(lines).toHaveLength(9);
+  expect(lines[0]).toContain("github-com-vercel-labs-agent-skills/react-best-practices");
+
+  // closestItemIds on <known-registry>/does-not-exist stays inside that registry (never matches 404 items from other registries)
+  const badComp = await callTool("get_install_command", { items: ["magicui-design/does-not-exist"] });
+  const skip = badComp.structuredContent.skipped[0];
+  expect(skip.reason).toBe("unknown");
+  expect(skip.closest.length).toBeGreaterThan(0);
+  expect(skip.closest.every((id) => id.startsWith("magicui-design/"))).toBe(true);
+  expect(skip.closest.join(",")).not.toContain("mynaui-com/404");
+});
+
+test("docs -> code twin handoff: get_component names paired code twin and search hits surface code:<twin-id>", async () => {
+  // repo.related.docs pairing: tremor.so <-> tremorlabs/tremor
+  const tremor = await callTool("get_component", { ref: "tremor-so/bar-chart" });
+  expect(tremor.structuredContent.status).toBe("page");
+  expect(tremor.structuredContent.code_twin).toBe("github-com-tremorlabs-tremor/bar-chart");
+  expect(textOf(tremor)).toContain('its code: get_component("github-com-tremorlabs-tremor/bar-chart")');
+  expect(textOf(tremor)).toContain('get_content("tremor-so/bar-chart") reads the docs page');
+
+  // site.related.repo pairing: motion-primitives.com <-> ibelick/motion-primitives
+  const mp = await callTool("get_component", { ref: "motion-primitives-com/accordion" });
+  expect(mp.structuredContent.status).toBe("page");
+  expect(mp.structuredContent.code_twin).toBe("github-com-ibelick-motion-primitives/accordion");
+  expect(textOf(mp)).toContain('its code: get_component("github-com-ibelick-motion-primitives/accordion")');
+
+  // Docs hit lines in search_components carry compact code: <twin-id>
+  const search = textOf(await callTool("search_components", { query: "bar chart", registry: "tremor-so", limit: 5 }));
+  expect(search).toContain("code: github-com-tremorlabs-tremor/bar-chart");
+});
+
+test("search_components diversifies cross-registry hits, shows framework badges, and supports framework filter", async () => {
+  // Cross-registry diversity: no single registry monopolizes the first page when other strong registries exist
+  const bar = await callTool("search_components", { query: "bar chart", limit: 10 });
+  const regs = bar.structuredContent.hits.map((h) => h.registry);
+  const counts = new Map();
+  for (const r of regs) counts.set(r, (counts.get(r) || 0) + 1);
+  expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
+
+  // Bare generic primitives ("Button") capped at ≤ 3 in first wave while creative styled/composed buttons fill page 1; identical names capped at 2
+  const buttons = await callTool("search_components", { query: "button", access: "code", limit: 10 });
+  const bareButtonCount = buttons.structuredContent.hits.filter((h) => h.name.trim().toLowerCase() === "button").length;
+  expect(bareButtonCount).toBeLessThanOrEqual(3);
+  expect(buttons.structuredContent.hits.length - bareButtonCount).toBeGreaterThanOrEqual(5);
+  const nameCounts = new Map();
+  for (const h of buttons.structuredContent.hits) {
+    const k = h.name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+  }
+  expect(Math.max(...nameCounts.values())).toBeLessThanOrEqual(2);
+
+  // Non-React / specialized runtime badges shown, standard React items clean
+  expect(textOf(await callTool("search_components", { query: "hero", registry: "sv-blocks.vercel.app", limit: 2 }))).toContain("[svelte]");
+  expect(textOf(await callTool("search_components", { query: "cards", registry: "github-com-radix-vue-shadcn-vue", limit: 2 }))).toContain("[vue]");
+  expect(textOf(await callTool("search_components", { query: "ink", registry: "termcn-vercel-app", limit: 2 }))).toContain("[tui]");
+  expect(textOf(await callTool("search_components", { query: "takumi", registry: "pdfcn-dev", limit: 2 }))).toContain("[pdf]");
+  expect(textOf(await callTool("search_components", { query: "marquee", registry: "magicui.design", limit: 2 }))).not.toMatch(/\[(svelte|vue|tui|pdf|solid|go\/templ)\]/);
+
+  // framework filter narrows hits cleanly and records asked filter
+  const sv = await callTool("search_components", { query: "hero", framework: "svelte", limit: 5 });
+  expect(sv.structuredContent.filters.framework).toBe("svelte");
+  expect(sv.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(textOf(sv)).toMatch(/\[svelte\]|ark-ui|tanstack|motion/i);
+
+  const tui = await callTool("search_components", { framework: "tui", limit: 5 });
+  expect(tui.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(textOf(tui)).toContain("[tui]");
+
+  // tools/list exposes framework and clarifies stack as React Bits variant
+  const scTool = (await server.rpc("tools/list", {})).result.tools.find((t) => t.name === "search_components");
+  expect(scTool.inputSchema.properties.framework).toBeDefined();
+  expect(scTool.inputSchema.properties.stack.description).toMatch(/React Bits/i);
+});
+
+test("search_resources prevents gated flooding, keeps per-registry diversity, reports accurate code vs gated header, and keeps galleries above examples", async () => {
+  // Synthetic stress test: 10 high-scoring gated items from gated-giant + 4 gated from gated-other + 5 free code items + 3 matching entries
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-gated-flood-"));
+  const entries = [
+    { id: "gated-giant", name: "Gated Giant", url: "https://gated-giant.example", domain: "gated-giant.example", kind: "site", categories: ["components"], mentions: 10 },
+    { id: "gated-other", name: "Gated Other", url: "https://gated-other.example", domain: "gated-other.example", kind: "site", categories: ["components"], mentions: 5 },
+    ...Array.from({ length: 5 }, (_, k) => ({
+      id: `free-lib-${k}`,
+      name: `Free Lib ${k}`,
+      url: `https://free-lib-${k}.example`,
+      domain: `free-lib-${k}.example`,
+      kind: "site",
+      desc: k < 3 ? "Open-source zephyr widget library" : "Component library",
+      categories: ["components"],
+      mentions: 1,
+    })),
+  ];
+  const items = [
+    ...Array.from({ length: 10 }, (_, k) => ({
+      id: `gated-giant/zephyr-widget-${k}`,
+      parent: "gated-giant",
+      name: `Zephyr Widget ${k}`,
+      access: "gated",
+      granularity: "variant",
+      from: "registry",
+      description: "Zephyr widget deluxe pro component",
+    })),
+    ...Array.from({ length: 4 }, (_, k) => ({
+      id: `gated-other/zephyr-widget-${k}`,
+      parent: "gated-other",
+      name: `Zephyr Widget Pro ${k}`,
+      access: "gated",
+      granularity: "variant",
+      from: "registry",
+      description: "Zephyr widget deluxe component",
+    })),
+    ...Array.from({ length: 5 }, (_, k) => ({
+      id: `free-lib-${k}/zephyr-box`,
+      parent: `free-lib-${k}`,
+      name: `Zephyr Box ${k}`,
+      access: "code",
+      granularity: "variant",
+      from: "registry",
+      description: "Zephyr widget",
+    })),
+  ];
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: entries }));
+  writeIndexFiles(buildIndex(entries, items), join(dir, "search-index.json"));
+  const s = startServer({ env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json") } });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    // Mixed free + gated: free code items win slots ahead of gated flood; gated capped at <= 2
+    const r = (await s.rpc("tools/call", { name: "search_resources", arguments: { query: "zephyr widget", limit: 10 } })).result;
+    expect(schemaProblems(OUTPUT.search_resources, r.structuredContent)).toEqual([]);
+    const sc = r.structuredContent;
+    const freeHits = sc.components.filter((c) => c.access === "code");
+    const gatedHits = sc.components.filter((c) => c.access === "gated");
+    expect(freeHits.length).toBeGreaterThanOrEqual(4);
+    expect(gatedHits.length).toBeLessThanOrEqual(2);
+    expect(sc.components.filter((c) => c.registry === "gated-giant").length).toBeLessThanOrEqual(1);
+    // Non-focus summary header reports free code and gated separately
+    expect(textOf(r).split("\n")[0]).toMatch(/5 components with code, 14 gated/);
+
+    // Pure gated overflow (no free items match "deluxe"): per-registry round-robin in capped=false prevents gated-giant taking 7/8 slots
+    const onlyGated = (await s.rpc("tools/call", { name: "search_resources", arguments: { query: "zephyr widget deluxe", limit: 8 } })).result;
+    const giantCount = onlyGated.structuredContent.components.filter((c) => c.registry === "gated-giant").length;
+    expect(giantCount).toBeLessThanOrEqual(4);
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // Gallery-over-examples on container-intent queries: sectionmaster-com stays inside top 5 at limit: 5
+  const gal = await callTool("search_resources", { query: "a gallery of real website footers", limit: 5 });
+  expect(gal.structuredContent.resources.map((r) => r.id)).toContain("sectionmaster-com");
+  expect(gal.structuredContent.resources.length).toBeGreaterThanOrEqual(4);
+  expect(Buffer.byteLength(textOf(gal))).toBeLessThanOrEqual(3_000);
+
+  // Pure element query ("footer") still returns gallery examples and components
+  const el = await callTool("search_resources", { query: "footer", limit: 10 });
+  expect(el.structuredContent.components.length).toBeGreaterThan(0);
+  expect(el.structuredContent.gallery.length).toBeGreaterThan(0);
+  expect(Buffer.byteLength(textOf(el))).toBeLessThanOrEqual(3_000);
+});
+
+test("coss-com subpath registry: list_components, get_component, and get_install_command resolve via coss-com-ui", async () => {
+  // list_components on the root site coss-com finds the 608-item subpath registry owned by coss-com-ui
+  const listed = await callTool("list_components", { ref: "coss-com", query: "accordion", limit: 10 });
+  expect(listed.isError).not.toBe(true);
+  expect(listed.structuredContent.registry.id).toBe("coss-com");
+  expect(listed.structuredContent.registry.index_url).toBe("https://coss.com/ui/r/registry.json");
+  expect(listed.structuredContent.install_base).toBe("https://coss.com/ui/r");
+  expect(listed.structuredContent.total).toBeGreaterThan(500);
+  expect(listed.structuredContent.components.some((c) => c.name === "accordion")).toBe(true);
+
+  // get_component("coss-com/accordion") returns real component source and the /ui/r/accordion.json install URL
+  const comp = await callTool("get_component", { ref: "coss-com/accordion" });
+  expect(comp.isError).not.toBe(true);
+  expect(comp.structuredContent.status).toBe("ok");
+  expect(comp.structuredContent.registry).toBe("coss-com");
+  expect(comp.structuredContent.install_url).toBe("https://coss.com/ui/r/accordion.json");
+  expect(comp.structuredContent.install_command).toBe("npx shadcn@latest add https://coss.com/ui/r/accordion.json");
+  expect(comp.structuredContent.chars).toBeGreaterThan(100);
+  expect(textOf(comp)).toContain("Accordion");
+
+  // get_install_command(["coss-com/accordion"]) returns a ready shadcn command with zero skipped items
+  const inst = await callTool("get_install_command", { items: ["coss-com/accordion"] });
+  expect(inst.isError).not.toBe(true);
+  expect(inst.structuredContent.skipped).toEqual([]);
+  expect(inst.structuredContent.urls).toEqual(["https://coss.com/ui/r/accordion.json"]);
+  expect(inst.structuredContent.command).toBe("npx shadcn@latest add https://coss.com/ui/r/accordion.json");
+
+  // get_resource("coss-com") exposes the subpath registry metadata too
+  const res = await callTool("get_resource", { ref: "coss-com" });
+  expect(res.structuredContent.resource.registry?.url).toBe("https://coss.com/ui/r/registry.json");
+  expect(res.structuredContent.resource.registry?.items).toBeGreaterThan(500);
+});
+
+test("slash-named registry items keep exact path URLs without segment doubling or %2F encoding", async () => {
+  const cases = [
+    ["pdfcn-dev/takumi-utils", "https://pdfcn.dev/r/takumi/utils.json"],
+    ["localmode-ai/ui-lib-utils", "https://localmode.ai/r/ui/lib/utils.json"],
+    ["termcn-vercel-app/ink-types", "https://termcn.vercel.app/r/ink/types.json"],
+  ];
+  for (const [id, expectedUrl] of cases) {
+    const res = await callTool("get_resource", { ref: id });
+    expect(res.isError).not.toBe(true);
+    expect(res.structuredContent.component.install_url).toBe(expectedUrl);
+    expect(res.structuredContent.component.install_command).toBe(`npx shadcn@latest add ${expectedUrl}`);
+
+    const comp = await callTool("get_component", { ref: id });
+    expect(comp.isError).not.toBe(true);
+    expect(comp.structuredContent.status).toBe("ok");
+    expect(comp.structuredContent.install_url).toBe(expectedUrl);
+    expect(comp.structuredContent.install_command).toBe(`npx shadcn@latest add ${expectedUrl}`);
+  }
+  const inst = await callTool("get_install_command", { items: cases.map(([id]) => id) });
+  expect(inst.isError).not.toBe(true);
+  expect(inst.structuredContent.skipped).toEqual([]);
+  expect(inst.structuredContent.urls).toEqual(cases.map(([, u]) => u));
+  expect(inst.structuredContent.command).not.toContain("%2F");
+});
+
+test("dead/gated registries never emit broken remote shadcn add URLs; archived local copies stay readable via get_component", async () => {
+  // shadcn.io/popover is gated (no remote install URL)
+  const gatedInst = await callTool("get_install_command", { items: ["shadcn-io/popover"] });
+  expect(gatedInst.structuredContent.urls).toEqual([]);
+  expect(gatedInst.structuredContent.skipped[0]).toMatchObject({ input: "shadcn-io/popover", reason: "gated" });
+
+  // Dead 402/404 hosts with local corpus caches: get_install_command skips cleanly with local copy hint,
+  // while get_component still serves the archived local source without emitting a dead install_url.
+  const deadIds = [
+    "approvals-ui-vercel-app/approvals-core",
+    "onboarding-tour-vercel-app/tour",
+    "shadcn-map-vercel-app/map-with-fullscreen-control",
+    "shuip-plvo-dev/hover-reveal",
+    "ui-inference-sh/chat",
+  ];
+  const deadInst = await callTool("get_install_command", { items: deadIds });
+  expect(deadInst.structuredContent.urls).toEqual([]);
+  expect(deadInst.structuredContent.command).toBeNull();
+  expect(deadInst.structuredContent.skipped).toHaveLength(deadIds.length);
+  for (const id of deadIds) {
+    expect(textOf(deadInst)).toContain(`local copy readable via get_component("${id}")`);
+    const comp = await callTool("get_component", { ref: id });
+    expect(comp.structuredContent.status).toBe("ok");
+    expect(comp.structuredContent.chars).toBeGreaterThan(50);
+    expect(comp.structuredContent.install_url).toBeNull();
+    expect(comp.structuredContent.install_command).toBeNull();
+  }
+
+  // simple-ai.dev only ships its live 200 items (stale removed items never emit 404 URLs)
+  const simpleInst = await callTool("get_install_command", { items: ["simple-ai-dev/chat-input"] });
+  expect(simpleInst.structuredContent.urls).toEqual(["https://simple-ai.dev/r/chat-input.json"]);
+  expect(simpleInst.structuredContent.skipped).toEqual([]);
+});
+
+test("flagship repo discoverability: NumberFlow, Adobe React Aria/Spectrum, and Base UI rank in top 3", async () => {
+  const nf1 = await callTool("search_resources", { query: "numberflow animated counter", limit: 10 });
+  expect(nf1.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-barvian-number-flow");
+
+  const nf2 = await callTool("search_resources", { query: "animated number ticker", limit: 10 });
+  expect(nf2.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-barvian-number-flow");
+
+  const aria1 = await callTool("search_resources", { query: "react aria", limit: 10 });
+  expect(aria1.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-adobe-react-spectrum");
+
+  const aria2 = await callTool("search_resources", { query: "react aria components", limit: 10 });
+  expect(aria2.structuredContent.resources.slice(0, 3).map((r) => r.id)).toContain("github-com-adobe-react-spectrum");
+
+  const baseUi = await callTool("search_resources", { query: "base ui popover", limit: 10 });
+  const baseTop3 = baseUi.structuredContent.resources.slice(0, 3).map((r) => r.id);
+  expect(baseTop3.some((id) => id === "base-ui-com" || id === "github-com-mui-base-ui")).toBe(true);
+});
+
+test("www-tool-ui-com is never tagged or filtered as Vue; unified framework badges cover remotion/video; mdx-graphs lists 41 items", async () => {
+  const vueTables = await callTool("search_components", { query: "data table", framework: "vue", limit: 15 });
+  expect(vueTables.structuredContent.hits.some((h) => h.registry === "www-tool-ui-com")).toBe(false);
+
+  const toolUi = await callTool("search_components", { query: "data table", registry: "www-tool-ui-com", limit: 5 });
+  expect(textOf(toolUi)).not.toContain("[vue]");
+  expect(textOf(toolUi)).not.toContain("[react-native]");
+
+  const mdx = await callTool("list_components", { ref: "mdx-graphs-kshv-me", limit: 100 });
+  expect(mdx.isError).not.toBe(true);
+  expect(mdx.structuredContent.total).toBeGreaterThanOrEqual(41);
+  expect(mdx.structuredContent.components.length).toBe(mdx.structuredContent.total);
 });
 
 test("search_components diversifies cross-registry results: no single registry or plain primitive clone monopolises the first page", async () => {

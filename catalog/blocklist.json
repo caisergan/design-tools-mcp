@@ -316,6 +316,177 @@
       "reason": "junk",
       "detail": "not a design resource: the placeholder page of a creative-services studio, posted as a services ad (x-community)",
       "checked_at": "2026-10-13T00:00:00.000Z"
+    },
+    {
+      "url": "https://prettyfolio.com",
+      "domain": "prettyfolio.com",
+      "scope": "url",
+      "name": "prettyfolio.com",
+      "reason": "junk",
+      "detail": "hijacked domain: prettyfolio.com now serves gambling spam (Result Toto Macau) instead of a portfolio directory (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://screely.com",
+      "domain": "screely.com",
+      "scope": "url",
+      "name": "Screely",
+      "reason": "junk",
+      "detail": "expired / hijacked domain: screely.com now serves an expired default / betting spam page instead of the mockup tool (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://beautiful-ui-five.vercel.app",
+      "domain": "beautiful-ui-five.vercel.app",
+      "scope": "url",
+      "name": "Beautiful UI",
+      "reason": "junk",
+      "detail": "duplicate: Vercel staging deployment of Beautiful UI; canonical site is https://beautifului.dev (beautifului-dev)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/shadcn/ui",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "shadcn/ui",
+      "reason": "junk",
+      "detail": "duplicate: github.com/shadcn/ui redirects to https://github.com/shadcn-ui/ui (github-com-shadcn-ui-ui)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://sona-ui.vercel.app",
+      "domain": "sona-ui.vercel.app",
+      "scope": "url",
+      "name": "Sona UI",
+      "reason": "junk",
+      "detail": "duplicate: Vercel staging deployment of Sona UI; canonical site is https://sonaui.com (sonaui-com)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://beui.saura3h.xyz",
+      "domain": "beui.saura3h.xyz",
+      "scope": "url",
+      "name": "beUI",
+      "reason": "junk",
+      "detail": "duplicate: old subdomain mirror of beUI; canonical site is https://beui.dev (beui-dev)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://componentry.fun",
+      "domain": "componentry.fun",
+      "scope": "url",
+      "name": "Componentry",
+      "reason": "junk",
+      "detail": "duplicate: old domain mirror of Componentry; canonical site is https://componentry.dev (componentry-dev)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://animated-component-library.vercel.app",
+      "domain": "animated-component-library.vercel.app",
+      "scope": "url",
+      "name": "AnimateUI",
+      "reason": "junk",
+      "detail": "duplicate: Vercel staging deployment (x-community); canonical repo github.com/KaranChandekar/animated-component-library stays in catalog",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://originui.com",
+      "domain": "originui.com",
+      "scope": "url",
+      "name": "coss ui",
+      "reason": "junk",
+      "detail": "duplicate: originui.com redirects to https://coss.com/ui (coss-com-ui)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://buy.stripe.com/3cs8zHafOdUa0tG9AA",
+      "domain": "buy.stripe.com",
+      "scope": "url",
+      "name": "3cs8zHafOdUa0tG9AA (Stripe Checkout)",
+      "reason": "junk",
+      "detail": "not a design resource: a Stripe Checkout payment link (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://go.fiverr.com/visit?bta=221760&brand=fiverrmarketplace&landingPage=https%253A%252F%252Fwww.fiverr.com%252Fsaniakhan64%252Fcreate-bubble-io-saas-mvps-with-api-openai-and-stripe-integrations",
+      "domain": "go.fiverr.com",
+      "scope": "url",
+      "name": "Freelance Services Marketplace for Businesses (Fiverr)",
+      "reason": "junk",
+      "detail": "not a design resource: a Fiverr affiliate redirect link for a freelance gig (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://wsau.com/2026/09/14/eu-is-set-to-propose-ban-on-social-media-and-ai-chatbots-for-under-15s",
+      "domain": "wsau.com",
+      "scope": "url",
+      "name": "wsau.com",
+      "reason": "junk",
+      "detail": "not a design resource: an unrelated radio news article about EU social media regulation (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://ramofai.com/subscribe",
+      "domain": "ramofai.com",
+      "scope": "url",
+      "name": "Subscribe (ramofai.com)",
+      "reason": "junk",
+      "detail": "not a design resource: a newsletter lead-capture subscribe page (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://adobe.com/products/aftereffects.html",
+      "domain": "adobe.com",
+      "scope": "url",
+      "name": "Aftereffects (adobe.com)",
+      "reason": "junk",
+      "detail": "not a design resource / malformed URL: Adobe After Effects product page ingested with trailing Unicode LRM (x-community)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://shadcnui-templates.com",
+      "domain": "shadcnui-templates.com",
+      "scope": "url",
+      "name": "shadcn-ui-templates",
+      "reason": "junk",
+      "detail": "dead DNS domain: shadcnui-templates.com no longer resolves (awesome-lists)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://syncui.design/docs",
+      "domain": "syncui.design",
+      "scope": "url",
+      "name": "Docs (syncui.design)",
+      "reason": "junk",
+      "detail": "dead DNS domain: syncui.design no longer resolves (x-community); GitHub repo github.com/AbhiVarde/syncui stays in catalog",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://syncui.design/components",
+      "domain": "syncui.design",
+      "scope": "url",
+      "name": "Components (syncui.design)",
+      "reason": "junk",
+      "detail": "dead DNS domain: syncui.design no longer resolves (x-community); GitHub repo github.com/AbhiVarde/syncui stays in catalog",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://ui.gradients.com",
+      "domain": "ui.gradients.com",
+      "scope": "url",
+      "name": "ui.gradients.com",
+      "reason": "junk",
+      "detail": "dead DNS domain: typo of uigradients.com, ui.gradients.com does not resolve (curated)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://saasuji.com",
+      "domain": "saasuji.com",
+      "scope": "domain",
+      "name": "saasuji",
+      "reason": "junk",
+      "detail": "dead DNS domain: saasuji.com no longer resolves (ENOTFOUND, 0 live items)",
+      "checked_at": "2026-12-01T00:00:00.000Z"
     }
   ]
 }

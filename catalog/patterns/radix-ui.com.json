@@ -9,10 +9,9 @@
   ],
   "urls_from": [
     "/primitives/docs/components",
-    "/primitives/docs/utilities",
     "/themes/docs/components"
   ],
   "granularity": "page",
   "status": "hand",
-  "note": "Radix UI: /primitives/docs/components/<name> is one unstyled primitive's docs page (/primitives/docs/components/accordion), /primitives/docs/utilities/<name> one helper primitive (accessible-icon, direction-provider, portal, slot, visually-hidden) and /themes/docs/components/<name> one styled Radix Themes component (56 pages). The first template keeps the captured product segment in the id (primitives-accordion vs themes-accordion) — without it the two products' same-named pages would be one item. The plain HTML of the three listing pages holds every link (60 + 5 + 56). Guides, overview, colours and the icons page are not components."
+  "note": "Radix UI: /primitives/docs/components/<name> is one unstyled primitive's docs page (/primitives/docs/components/accordion), /primitives/docs/utilities/<name> one helper primitive (accessible-icon, direction-provider, portal, slot, visually-hidden — linked directly from /primitives/docs/components; the old /primitives/docs/utilities index is 404) and /themes/docs/components/<name> one styled Radix Themes component (56 pages). The first template keeps the captured product segment in the id (primitives-accordion vs themes-accordion) — without it the two products' same-named pages would be one item. Guides, overview, colours and the icons page are not components."
 }

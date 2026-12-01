@@ -1,15 +1,16 @@
 // Ranked search over catalog entries and their items (MCP-PLAN 3.5–3.6). No dependencies, no network.
 // buildIndex() turns catalog entries + items into BM25 postings (written by tools/index.mjs to
 // catalog/search-index.json); createSearch() answers queries against it with taxonomy query expansion.
-import { existsSync, statSync, openSync, readSync, closeSync, writeFileSync } from "node:fs";
+import { existsSync, statSync, openSync, readSync, closeSync, writeFileSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { FILE, loadJSON, repoParts, slug } from "./lib.mjs";
 import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii, SKIP_TYPE } from "./tag.mjs";
 
 export const INDEX_FILE = FILE.catalog.replace(/catalog\.json$/, "search-index.json");
 /** Fingerprint of the catalog entries an index was built from: content, not file times (a checkout or clone resets those). */
 export const catalogFingerprint = (entries) => createHash("sha1").update(JSON.stringify(entries)).digest("hex").slice(0, 16);
-export const INDEX_SCHEMA = 9; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25) · 8: page images in the side file, `preview` flag (brief 30) · 9: item `meta` field (parent stack/style/repo inheritance, bit 5) + deduplicated slug tokens + -able/-ible stemming
+export const INDEX_SCHEMA = 10; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25) · 8: page images in the side file, `preview` flag (brief 30) · 9: item `meta` field / repo domain & pairs · 10: unified item `meta` (bit 5), deduplicated slug tokens, -able/-ible stemming, repo/parent domain tokens, docs↔code pairs
 
 // ---------------------------------------------------------------- tokens
 
@@ -51,8 +52,109 @@ export function stemWord(w) {
 export const tokens = (s) => split(s).map(stemWord);
 
 const STOP = new Set(
-  "a an the and or of for to in on with my our your their its it is are be this that these those from by at as into when what how which who has have no not any some can i we you me show find give get need want looking like".split(" "),
+  "a an the and or of for to in on with without my our your their its it is are be this that these those from by at as into when what how which who has have no not any some can i we you me show find give get need want looking like".split(" "),
 );
+
+// ---------------------------------------------------------------- framework detection
+
+const FW_ALIASES = {
+  react: "react", reactjs: "react", "react.js": "react", nextjs: "react", "next.js": "react", "react-aria": "react",
+  svelte: "svelte", sveltekit: "svelte", "bits-ui": "svelte", "motion-sv": "svelte",
+  vue: "vue", vuejs: "vue", "vue.js": "vue", nuxt: "vue", "shadcn-vue": "vue", "reka-ui": "vue", "motion-v": "vue",
+  solid: "solid", solidjs: "solid", "solid-js": "solid", kobalte: "solid",
+  angular: "angular", "angular.js": "angular", analogjs: "angular",
+  astro: "astro",
+  "react-native": "react-native", rn: "react-native", expo: "react-native", nativewind: "react-native", uniwind: "react-native",
+  swift: "swift", swiftui: "swift", "swift-ui": "swift",
+  flutter: "flutter", dart: "flutter",
+  go: "go", golang: "go", templ: "go",
+  remotion: "remotion", editframe: "remotion", video: "remotion",
+  tui: "tui", ink: "tui", opentui: "tui", bubbletea: "tui", ratatui: "tui", textual: "tui", terminal: "tui",
+  pdf: "pdf", forme: "pdf", "react-pdf": "pdf",
+  html: "html", bootstrap: "html", nunjucks: "html", jinja: "html",
+};
+const WEB_FRAMEWORKS = new Set(["react", "svelte", "vue", "solid", "angular", "astro"]);
+const NATIVE_FRAMEWORKS = new Set(["react-native", "swift", "flutter", "go"]);
+const SPECIALTY_FW = new Set(["remotion", "tui", "pdf"]);
+const SPECIALTY_QUERY = {
+  remotion: /\b(remotion|video|remocn|framecn|snapcn|editframe|reelfolio|mp4|motion\s+graphics)\b/i,
+  tui: /\b(terminal|cli|tui|ink|opentui|termcn|termui|console|command[- ]?line|bubbletea|ratatui|ascii)\b/i,
+  pdf: /\b(pdf|pdfcn|forme|print|invoice|document)\b/i,
+};
+
+const normalizeFramework = (s) => {
+  const k = String(s || "").toLowerCase().trim().replace(/\s+/g, "-");
+  return FW_ALIASES[k] || k || null;
+};
+
+/**
+ * Canonical framework/runtime label for an entry when it clearly targets one platform or non-standard runtime
+ * ("svelte", "vue", "solid", "go", "remotion", "tui", "pdf", "react-native", "swift", "flutter", "angular", "astro",
+ * "html", or "react"), else null when unknown or multi-framework / framework-agnostic.
+ */
+export function frameworkOf(entry) {
+  if (!entry) return null;
+  const stack = [...(entry.stack || []), ...(entry.record?.stack || [])].map((s) => String(s).toLowerCase().trim()).filter(Boolean);
+  const idDomainName = [entry.id, entry.name, entry.domain, entry.url].filter(Boolean).join(" ");
+  const metaText = [idDomainName, ...(entry.labels || [])].filter(Boolean).join(" ");
+
+  // Specialty non-web-UI runtimes first (they often list "react" alongside remotion/ink/forme).
+  if (/\b(remocn|framecn|snapcn|remotion|reelfolio|editframe)\b/i.test(idDomainName) || (stack.some((s) => s === "remotion" || s === "editframe") && !stack.some((s) => s === "astro" || s === "nextjs"))) return "remotion";
+  if (stack.some((s) => s === "ink" || s === "opentui" || s === "bubbletea" || s === "ratatui" || s === "textual") || /\b(termcn|opentui|termui|bubbletea|ratatui|tui)\b/i.test(idDomainName)) return "tui";
+  if (stack.some((s) => s === "forme" || s === "react-pdf") || /\b(pdfcn|react-pdf)\b/i.test(idDomainName)) return "pdf";
+
+  const webFws = new Set();
+  const nativeFws = new Set();
+  let hasHtml = false;
+  for (const s of stack) {
+    const f = FW_ALIASES[s];
+    if (!f) continue;
+    if (WEB_FRAMEWORKS.has(f)) webFws.add(f);
+    else if (NATIVE_FRAMEWORKS.has(f)) nativeFws.add(f);
+    else if (f === "html") hasHtml = true;
+  }
+
+  // Mobile / native platforms (RN often lists "react" too, so only exclude other web/native frameworks & Next.js).
+  const nonReactWeb = [...webFws].some((f) => f !== "react");
+  if (nativeFws.has("react-native") && nativeFws.size === 1 && !nonReactWeb && !stack.includes("nextjs")) return "react-native";
+  if (nativeFws.has("swift") && nativeFws.size === 1 && webFws.size === 0) return "swift";
+  if (nativeFws.has("flutter") && nativeFws.size === 1 && webFws.size === 0) return "flutter";
+  if (nativeFws.has("go") && nativeFws.size === 1 && webFws.size === 0 && (stack.includes("templ") || !stack.some((s) => s === "python" || s === "rust" || s === "ruby" || s === "java" || s === "php"))) return "go";
+
+  if (webFws.size === 1 && nativeFws.size === 0) return [...webFws][0];
+
+  // Fallback for entries without a stack record (domain, name, url, labels).
+  if (webFws.size === 0 && nativeFws.size === 0) {
+    if (/\b(svelte|sveltekit)\b/i.test(metaText) || /^sv-(blocks|animations|table|particles|matrix|agentation)/i.test(entry.domain || "")) return "svelte";
+    if (/\b(vue|vuejs|nuxt|primevue|vuetify|shadcn-vue)\b/i.test(metaText)) return "vue";
+    if (/\b(solidjs|solid-js|shadcn-solid|kobalte)\b/i.test(metaText)) return "solid";
+    if (/\b(react[- ]?native|nativewind|nativecn|reacticx|nativebloom)\b/i.test(metaText)) return "react-native";
+    if (/\b(swiftui|swift-ui|swiftcn|shipswift)\b/i.test(metaText)) return "swift";
+    if (/\bflutter\b/i.test(metaText)) return "flutter";
+    if (/\bangular\b/i.test(metaText)) return "angular";
+    if (/\bastro\b/i.test(metaText)) return "astro";
+    if (/\b(templ|templui|golang)\b/i.test(metaText)) return "go";
+    if (hasHtml) return "html";
+    if (/\b(react|nextjs|next\.js)\b/i.test(metaText)) return "react";
+  }
+
+  return null;
+}
+
+/** Full set of canonical frameworks an entry supports (for multi-framework filtering like Ark UI or Headless UI). */
+function frameworksOf(entry) {
+  const primary = frameworkOf(entry);
+  if (primary && SPECIALTY_FW.has(primary)) return new Set([primary]);
+  const out = new Set();
+  if (primary) out.add(primary);
+  const stack = [...(entry?.stack || []), ...(entry?.record?.stack || [])];
+  for (const s of stack) {
+    const f = FW_ALIASES[String(s).toLowerCase().trim()];
+    if (f && !SPECIALTY_FW.has(f)) out.add(f);
+  }
+  if (primary === "react-native") out.delete("react");
+  return out;
+}
 
 // ---------------------------------------------------------------- item / entry classifiers (pure, zero disk bloat)
 
@@ -610,6 +712,62 @@ export const hasRecord = (e) => e.metadata === "ok" || e.metadata === "partial" 
  * `listed`, at a sixth of the weight. Equal weight put three One Page Love award pages above CTA galleries for "cta
  * inspiration" and an icon set among the first navbar resources (brief 19).
  */
+const REPO_DOMAIN_NOISE = new Set([
+  "ui", "component", "components", "design", "kit", "library", "libraries",
+  "web", "app", "doc", "docs", "www", "com", "github", "io", "dev", "org", "net", "co", "so", "sh",
+  "skill", "skills",
+]);
+const TAX_SINGLE_WORDS = new Set(
+  [TAXONOMY.categories, TAXONOMY.types, TAXONOMY.elements, TAXONOMY.synonyms]
+    .flat()
+    .flatMap((x) => x.aliases || [])
+    .filter((a) => split(a).length === 1)
+    .map((a) => stemWord(split(a)[0])),
+);
+const SITE_NAME_NOISE = new Set([
+  ...REPO_DOMAIN_NOISE,
+  "ux", "designs", "kits", "apps", "ai", "site", "sites", "website", "websites",
+  "page", "pages", "free", "pro", "open", "source", "studio", "system", "systems",
+  "collection", "collections", "css", "html", "js", "ts", "react", "tailwind", "shadcn",
+  "made", "use", "get", "good", "really", "best", "modern", "daily", "world", "society",
+  "base", "cloud", "store", "pure", "game", "interface", "brand", "branding", "email", "emails",
+  "freebies", "saas", "dark", "light", "mode", "three", "flow", "flows", "mag", "wtf", "make", "state", "states",
+]);
+
+function repoOwnerRepo(e) {
+  if (e?.kind !== "repo") return null;
+  return repoParts(e.url || "") || repoParts(e.related?.repo || e.record?.related?.repo || "");
+}
+
+function parentDomainTokens(parent) {
+  if (!parent) return { toks: [], baseLen: 0 };
+  const fw = frameworkOf(parent);
+  const spec = fw === "remotion" ? ["remotion"] : fw === "tui" ? ["tui", "terminal"] : fw === "pdf" ? ["pdf"] : [];
+  if (parent.kind === "repo") {
+    const rp = repoOwnerRepo(parent);
+    if (!rp) return { toks: spec, baseLen: 1 };
+    const kept = [...split(rp.owner), ...split(rp.repo)].filter((w) => w.length >= 2 && !STOP.has(w) && !REPO_DOMAIN_NOISE.has(w)).map(stemWord);
+    const fallback = kept.length ? kept : tokens(rp.repo).filter((t) => t !== "github");
+    const toks = [...new Set([...fallback, ...spec])];
+    return { toks, baseLen: 1 };
+  }
+  const dom = tokens(String(parent.domain || "").replace(/^www\./, "").replace(/\.[a-z]+$/, ""));
+  const seen = new Set(dom);
+  const extra = [];
+  const rawName = split(parent.name);
+  if (rawName.length <= 4) {
+    for (const w of rawName) {
+      if (w.length < 3 || STOP.has(w) || SITE_NAME_NOISE.has(w)) continue;
+      const t = stemWord(w);
+      if (!t || seen.has(t) || TAX_SINGLE_WORDS.has(t) || SITE_NAME_NOISE.has(t)) continue;
+      seen.add(t);
+      extra.push(t);
+    }
+  }
+  for (const t of spec) if (!seen.has(t)) { seen.add(t); extra.push(t); }
+  return { toks: extra.length ? [...dom, ...extra] : dom, baseLen: dom.length };
+}
+
 function entryFields(e) {
   const cats = e.categories.map((id) => TAXONOMY.categories.find((c) => c.id === id)).filter(Boolean);
   const els = e.elements || [];
@@ -619,10 +777,24 @@ function entryFields(e) {
   const about = (el) => !rec || named.has(el);
   const type = rec && e.type ? TAXONOMY.types.find((t) => t.id === e.type) : null;
   const aboutText = e.about && e.about !== e.desc ? e.about : "";
+  const baseNameToks = [...tokens(e.name), ...split(e.name).filter((w) => w.length > 2)].concat(e.name.includes(" ") ? [] : [e.name.toLowerCase()]);
+  const camelWords = String(e.name || "")
+    .split(/[\s/()]+/)
+    .filter((w) => /\p{Ll}\p{Lu}/u.test(w))
+    .map((w) => w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter((w) => w.length > 2 && !baseNameToks.includes(w));
+  const nameToks = camelWords.length ? [...baseNameToks, ...camelWords] : baseNameToks;
+  const baseDom = tokens(String(e.domain || "").replace(/^www\./, ""));
+  const rp = repoOwnerRepo(e);
+  const domainToks = rp
+    ? [...new Set([...baseDom, ...tokens(rp.owner), ...tokens(rp.repo)])]
+    : baseDom;
   return {
     elements: els,
+    nameBaseLen: baseNameToks.length,
+    domainBaseLen: baseDom.length,
     fields: {
-      name: [...tokens(e.name), ...split(e.name).filter((w) => w.length > 2)].concat(e.name.includes(" ") ? [] : [e.name.toLowerCase()]),
+      name: nameToks,
       element: els.filter((el) => !weak.has(el) && about(el)).map(elTerm),
       listed: els.filter((el) => !weak.has(el) && !about(el)).map(elTerm),
       variant: rec ? Object.entries(e.variants || {}).flatMap(([el, vs]) => vs.map((v) => vaTerm(el, v))) : [],
@@ -630,7 +802,7 @@ function entryFields(e) {
       labels: rec ? [] : tokens((e.labels || []).join(" ")),
       about: tokens(aboutText),
       category: [...cats.flatMap((c) => tokens(c.label)), ...e.categories.map(catTerm), ...(type ? tokens(type.label) : [])],
-      domain: tokens(e.domain.replace(/^www\./, "")),
+      domain: domainToks,
       // a word in many keyword phrases counts each time ("navbar" in ten phrases: the entry is about navbars), as labels did
       contains: rec ? tokens((e.contains || []).join(" \n ")) : [],
       keywords: rec ? tokens([...(e.keywords || []), ...(e.stack || []), ...(e.formats || []), ...(/^free/.test(e.pricing || "") ? [e.pricing] : [])].join(" \n ")) : [],
@@ -668,15 +840,6 @@ const META_STYLE_TRIGGERS = [
   [/\b(?:3d|three\.?js|webgl|webgpu|spline)\b/i, ["3", "d"]],
   [/\bdark[- ]?(?:mode|theme|ui)\b/i, ["dark"]],
 ];
-
-function repoDomainTokens(parent) {
-  const rp = repoParts(parent.url);
-  if (!rp) return [];
-  const raw = tokens(`${rp.owner} ${rp.repo}`);
-  const kept = [...new Set(raw.filter((t) => t.length > 1 && !REPO_GENERIC.has(t)))];
-  if (kept.length) return kept;
-  return [...new Set(tokens(rp.repo).filter((t) => t !== "github"))];
-}
 
 function parentMetaTokens(parent, parentCache) {
   if (!parent) return [];
@@ -758,12 +921,9 @@ function itemFields(i, parent, parentCache) {
   const name = slugExtra.length ? [...nameToks, ...slugExtra] : nameToks;
   const description = i.desc_from === "page" ? [] : tokens(i.description);
   const page = i.desc_from === "page" ? tokens(i.description) : [];
-  // Repo items index owner/repo words instead of useless "github" (Brief 32 #1); site items index domain without TLD.
-  const domain = !parent
-    ? []
-    : parent.kind === "repo"
-      ? repoDomainTokens(parent)
-      : [...new Set(tokens(parent.domain.replace(/^www\./, "").replace(/\.[a-z]+$/, "")))];
+  // For repos: distinctive owner + repo tokens (instead of useless "github").
+  // For sites: domain without TLD + distinctive parent.name tokens ("Magic UI" → "magic", generic UI/design noise stripped).
+  const dom = parentDomainTokens(parent);
 
   // Selective parent stack & style inheritance on code/gated/llms/repo/component-docs items (skipping 108k gallery examples).
   let meta = [];
@@ -777,7 +937,7 @@ function itemFields(i, parent, parentCache) {
       (i.granularity !== "example" &&
         (COMPONENT_PARENT_TYPES.has(parent.type) || (parent.categories || []).some((c) => c === "components" || c === "registries" || c === "motion"))));
   if (inheritMeta) {
-    const owned = new Set([...name, ...domain, ...description]);
+    const owned = new Set([...name, ...dom.toks, ...description]);
     const rawMeta = parentMetaTokens(parent, parentCache);
     if (i.stacks?.length) {
       const mset = new Set(rawMeta);
@@ -792,14 +952,169 @@ function itemFields(i, parent, parentCache) {
   }
 
   return {
-    name,
-    element: els.map(elTerm),
-    variant: Object.entries(i.variants || {}).flatMap(([el, vs]) => vs.map((v) => vaTerm(el, v))),
-    description,
-    page,
-    meta,
-    domain,
+    domainBaseLen: dom.baseLen,
+    fields: {
+      name,
+      element: els.map(elTerm),
+      variant: Object.entries(i.variants || {}).flatMap(([el, vs]) => vs.map((v) => vaTerm(el, v))),
+      description,
+      page,
+      meta,
+      domain: dom.toks,
+    },
   };
+}
+
+// ---------------------------------------------------------------- docs ↔ code pairing (brief 32)
+
+const PAIR_IGNORE_HOSTS = new Set(["github.com", "github.io", "npmjs.com", "vercel.com", "twitter.com", "x.com"]);
+const DOCS_SUBDOMAIN = /^(?:docs|ui|components|app)\./;
+const GENERIC_BRAND = new Set([
+  "ui", "docs", "doc", "design", "components", "component", "blocks", "block", "kit", "library",
+  "web", "app", "site", "theme", "themes", "icons", "icon", "react", "vue", "svelte", "solid",
+  "tailwind", "shadcn", "css", "html", "studio", "core", "pro", "next", "nextjs", "starter",
+  "template", "templates", "demo", "demos", "example", "examples", "gallery", "motion", "animation",
+  "charts", "forms", "tables", "buttons", "cards", "inputs", "layouts", "primitives", "elements",
+  "widgets", "patterns", "assets", "tools", "utils", "cli", "sdk", "api", "mcp", "ai", "skills", "skill", "agent", "agents",
+]);
+
+const hostFromUrl = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+};
+const brandSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const domainBrandSlug = (domain) => {
+  const labels = String(domain || "").toLowerCase().replace(/^www\./, "").split(".").filter(Boolean);
+  if (labels.length < 2) return brandSlug(labels[0] || "");
+  const clean = labels.length > 2 && /^(vercel|netlify|github|pages|herokuapp)$/.test(labels.at(-2)) ? labels.slice(0, -2) : labels.slice(0, -1);
+  const useful = clean.filter((l) => !GENERIC_BRAND.has(l));
+  return brandSlug(useful.join(""));
+};
+
+/**
+ * Pair docs/page site entries with their code-bearing repo entry at index build time (zero network at query time).
+ * Priority: (1) site.related.repo / repo.related.docs (exact host before docs/ui subdomain fallback),
+ * (2) cached repo tree.json homepage (guarded so pure/sandbox tests stay safe),
+ * (3) unique non-generic brand match between a page-only site and a code-bearing repo.
+ */
+function buildPairs(entries, items, { reposDir = join(FILE.corpus, "repos") } = {}) {
+  const codeParents = new Set();
+  const pageParents = new Set();
+  for (const i of items) {
+    if (i.access === "code") codeParents.add(i.parent);
+    else if (i.access === "page" || i.access === "docs") pageParents.add(i.parent);
+  }
+  const codeRepos = entries.filter((e) => e.kind === "repo" && codeParents.has(e.id));
+  if (!codeRepos.length) return {};
+
+  const repoByKey = new Map();
+  for (const r of codeRepos) {
+    const rp = repoOwnerRepo(r);
+    if (rp) repoByKey.set(`${rp.owner}/${rp.repo}`.toLowerCase(), r);
+  }
+
+  const nonRepoByHost = new Map();
+  for (const e of entries) {
+    if (e.kind === "repo" || !e.domain) continue;
+    const h = e.domain.replace(/^www\./, "").toLowerCase();
+    let list = nonRepoByHost.get(h);
+    if (!list) nonRepoByHost.set(h, (list = []));
+    list.push(e);
+  }
+  const siteRank = (e) => (pageParents.has(e.id) && !codeParents.has(e.id) ? 0 : 2) + (e.kind === "site" ? 0 : 1);
+  for (const list of nonRepoByHost.values()) list.sort((a, b) => siteRank(a) - siteRank(b));
+
+  const pickSiteForHost = (host, { allowSubdomainFallback = false } = {}) => {
+    if (!host || PAIR_IGNORE_HOSTS.has(host)) return null;
+    const exact = (nonRepoByHost.get(host) || []).find((e) => !codeParents.has(e.id));
+    if (exact) return exact;
+    if (allowSubdomainFallback && DOCS_SUBDOMAIN.test(host)) {
+      const apex = host.replace(DOCS_SUBDOMAIN, "");
+      if (apex && !PAIR_IGNORE_HOSTS.has(apex)) {
+        const hit = (nonRepoByHost.get(apex) || []).find((e) => !codeParents.has(e.id));
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+
+  const pairs = {};
+  const setPair = (siteId, repoId) => {
+    if (siteId && repoId && !pairs[siteId] && !codeParents.has(siteId)) pairs[siteId] = repoId;
+  };
+
+  // 1a. site.related.repo (or site.record.related.repo) → code-bearing repo
+  for (const s of entries) {
+    if (s.kind === "repo" || codeParents.has(s.id)) continue;
+    const rel = s.related?.repo || s.record?.related?.repo;
+    const rp = rel && repoParts(rel);
+    if (!rp) continue;
+    const r = repoByKey.get(`${rp.owner}/${rp.repo}`.toLowerCase());
+    if (r) setPair(s.id, r.id);
+  }
+
+  // 1b. repo.related.docs (or repo.record.related.docs) → site (exact host pass first, then docs/ui subdomain pass)
+  for (const allowSubdomainFallback of [false, true]) {
+    for (const r of codeRepos) {
+      const docs = r.related?.docs || r.record?.related?.docs;
+      const host = docs && hostFromUrl(docs);
+      const s = host && pickSiteForHost(host, { allowSubdomainFallback });
+      if (s) setPair(s.id, r.id);
+    }
+  }
+
+  // 2. Cached repo tree.json homepage (optional, guarded so unit tests & sandbox stay pure)
+  if (reposDir) {
+    const treeHomepages = [];
+    for (const r of codeRepos) {
+      const rp = repoOwnerRepo(r);
+      if (!rp) continue;
+      const treeFile = join(reposDir, `${rp.owner}__${rp.repo}`, "tree.json");
+      try {
+        if (!existsSync(treeFile)) continue;
+        const tree = JSON.parse(readFileSync(treeFile, "utf8"));
+        const host = typeof tree?.homepage === "string" && hostFromUrl(tree.homepage);
+        if (host) treeHomepages.push([r, host]);
+      } catch {
+        /* unreadable or outside sandbox: skip */
+      }
+    }
+    for (const allowSubdomainFallback of [false, true]) {
+      for (const [r, host] of treeHomepages) {
+        const s = pickSiteForHost(host, { allowSubdomainFallback });
+        if (s) setPair(s.id, r.id);
+      }
+    }
+  }
+
+  // 3. Unique non-generic brand match between a page-only site and a code-bearing repo
+  const reposByBrand = new Map();
+  for (const r of codeRepos) {
+    const rp = repoOwnerRepo(r);
+    if (!rp) continue;
+    const rb = brandSlug(rp.repo);
+    const ob = brandSlug(rp.owner);
+    const key = rb.length >= 3 && !GENERIC_BRAND.has(rb) ? rb : ob.length >= 3 && !GENERIC_BRAND.has(ob) ? ob : "";
+    if (!key) continue;
+    let list = reposByBrand.get(key);
+    if (!list) reposByBrand.set(key, (list = []));
+    list.push(r);
+  }
+  for (const s of entries) {
+    if (s.kind === "repo" || pairs[s.id] || codeParents.has(s.id) || !pageParents.has(s.id)) continue;
+    const keys = [...new Set([domainBrandSlug(s.domain), brandSlug(s.name)].filter((k) => k.length >= 3 && !GENERIC_BRAND.has(k)))];
+    const matched = new Set();
+    for (const k of keys) {
+      const list = reposByBrand.get(k);
+      if (list?.length === 1) matched.add(list[0].id);
+    }
+    if (matched.size === 1) setPair(s.id, [...matched][0]);
+  }
+
+  return Object.fromEntries(Object.entries(pairs).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
 }
 
 // Item records as the server shows them: short description, no per-stack registry names unless needed.
@@ -825,22 +1140,31 @@ function itemRecord(i) {
  * postings: term → flat [doc, tf×100, fieldMask, …]; tf is the field-weighted count, already
  * length-normalised (BM25, against the average of its own doc kind), so a query only adds idf and saturation.
  */
-export function buildIndex(entries, items) {
+export function buildIndex(entries, items, { reposDir = join(FILE.corpus, "repos") } = {}) {
   const byId = new Map(entries.map((e) => [e.id, e]));
   const parentCache = new Map();
   const entryEls = [];
   const docs = [];
   entries.forEach((e) => {
-    const { elements, fields } = entryFields(e);
+    const { elements, fields, nameBaseLen, domainBaseLen } = entryFields(e);
     entryEls.push(elements);
-    docs.push({ kind: 0, fields, rec: hasRecord(e), bare: false });
+    docs.push({ kind: 0, fields, nameBaseLen, domainBaseLen, rec: hasRecord(e), bare: false });
   });
-  for (const i of items) docs.push({ kind: 1, fields: itemFields(i, byId.get(i.parent), parentCache), bare: i.from === "registry" && !i.description });
+  for (const i of items) {
+    const { fields, domainBaseLen } = itemFields(i, byId.get(i.parent), parentCache);
+    docs.push({ kind: 1, fields, domainBaseLen, bare: i.from === "registry" && !i.description });
+  }
   const postings = new Map();
   // An item's description, page description and inherited parent `meta` do not count towards its length.
   // Nor do a record-backed entry's keywords, contains and about (UNCOUNTED).
-  const docLen = ({ kind, fields, rec }) =>
-    Object.entries(fields).reduce((n, [f, toks]) => n + (((f === "description" || f === "page" || f === "meta") && kind === 1) || (rec && UNCOUNTED.has(f)) ? 0 : toks.length * W[f]), 0);
+  // Keep each doc's original name/domain length (`nameBaseLen`, `domainBaseLen`) so adding CamelCase alias tokens,
+  // repo owner/name, and parent-name alias tokens never inflates or shrinks docLen relative to the baseline length distribution.
+  const docLen = ({ kind, fields, nameBaseLen, domainBaseLen, rec }) =>
+    Object.entries(fields).reduce((n, [f, toks]) => {
+      if (((f === "description" || f === "page" || f === "meta") && kind === 1) || (rec && UNCOUNTED.has(f))) return n;
+      const len = f === "domain" ? domainBaseLen : f === "name" && nameBaseLen !== undefined ? nameBaseLen : toks.length;
+      return n + len * W[f];
+    }, 0);
   const lens = docs.map(docLen);
   const avgLen = [0, 1].map((k) => {
     const l = lens.filter((_, d) => docs[d].kind === k);
@@ -877,6 +1201,7 @@ export function buildIndex(entries, items) {
     docs: docs.length,
     entry_ids: entries.map((e) => e.id),
     entry_elements: entryEls,
+    pairs: buildPairs(entries, items, { reposDir }),
     items: items.map(itemRecord),
     postings: Object.fromEntries(postings),
   };
@@ -1446,8 +1771,65 @@ export function createSearch(entries, index) {
   const isItem = (d) => d >= E;
   const itemOf = (d) => items[d - E];
   const entryOf = (d) => (d < E ? entries[d] : entries[entryOfItem[d - E]]);
+  const entryFramework = entries.map(frameworkOf);
+  const entryFrameworks = entries.map(frameworksOf);
 
-  // Cached per-entry and per-item classifiers (zero disk bloat) + lazy docs <-> code twin map.
+  // Docs ↔ code twin lookup (brief 32): index.pairs maps site entry id → code-bearing repo entry id.
+  // Only items of paired entries are indexed here (< 2k items, < 0.5 ms at startup, O(1) at query time).
+  const siteRepoPairs = new Map(Object.entries(index.pairs || {}));
+  const pairedTargets = new Set(siteRepoPairs.values());
+  const pairedSourceItems = new Map();
+  const pairedTargetCode = new Map();
+  const normSlug = (s) => split(s).join("-");
+  const compactKey = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  if (siteRepoPairs.size) {
+    for (const i of items) {
+      if (siteRepoPairs.has(i.parent)) pairedSourceItems.set(i.id, i);
+      if (pairedTargets.has(i.parent) && i.access === "code") {
+        let idxMap = pairedTargetCode.get(i.parent);
+        if (!idxMap) pairedTargetCode.set(i.parent, (idxMap = { bySlug: new Map(), byNorm: new Map(), byCompact: new Map() }));
+        const suffix = i.id.slice(i.parent.length + 1);
+        if (!idxMap.bySlug.has(suffix)) idxMap.bySlug.set(suffix, i.id);
+        if (i.slug && !idxMap.bySlug.has(i.slug)) idxMap.bySlug.set(i.slug, i.id);
+        const ns = normSlug(i.name);
+        if (ns && !idxMap.byNorm.has(ns)) idxMap.byNorm.set(ns, i.id);
+        const cs = compactKey(suffix);
+        if (cs && !idxMap.byCompact.has(cs)) idxMap.byCompact.set(cs, i.id);
+        const cn = compactKey(i.name);
+        if (cn && !idxMap.byCompact.has(cn)) idxMap.byCompact.set(cn, i.id);
+      }
+    }
+  }
+  let fallbackCodePairs = null;
+  function codeTwin(itemId) {
+    if (typeof itemId !== "string") return null;
+    const slash = itemId.indexOf("/");
+    if (slash <= 0) return null;
+    const parent = itemId.slice(0, slash);
+    const repoId = siteRepoPairs.get(parent);
+    if (repoId) {
+      const src = pairedSourceItems.get(itemId);
+      if (src && (src.access === "page" || src.access === "docs")) {
+        const target = pairedTargetCode.get(repoId);
+        if (target) {
+          const suffix = itemId.slice(slash + 1);
+          const hit =
+            target.bySlug.get(suffix) ||
+            (suffix.endsWith("-primitives") && target.bySlug.get(suffix.slice(0, -11))) ||
+            (src.slug && target.bySlug.get(src.slug)) ||
+            target.byNorm.get(normSlug(src.name)) ||
+            target.bySlug.get(normSlug(src.name)) ||
+            target.byCompact.get(compactKey(suffix)) ||
+            target.byCompact.get(compactKey(src.name)) ||
+            null;
+          if (hit) return hit;
+        }
+      }
+    }
+    return (fallbackCodePairs ??= buildCodePairs(entries, items)).get(itemId) || null;
+  }
+
+  // Cached per-entry and per-item classifiers (zero disk bloat).
   const entryMetaCache = new Map();
   const itemMetaCache = new Map();
   const nonUiFlags = new Uint8Array(items.length); // 0 = unknown, 1 = UI, 2 = non-UI (hot-loop fast path)
@@ -1479,8 +1861,6 @@ export function createSearch(entries, index) {
     }
     return m;
   };
-  let codePairs = null;
-  const codeTwin = (itemId) => (codePairs ??= buildCodePairs(entries, items)).get(itemId) || null;
 
   // Root-site <-> subdomain map (Brief 32 #4): site entry docs indexed by www-less domain, and subdomain entries pointing to their root site.
   const siteByDomain = new Map(); // domain -> [entry doc]
@@ -1507,13 +1887,14 @@ export function createSearch(entries, index) {
   });
 
   // Navigational queries (brief 19b): a query that is a site's or repo's name ("radix ui" → Radix UI, "shadcn ui" →
-  // shadcn/ui), its domain ("tailwindcss.com"), its repo name or a name it used to have ("framer motion" → Motion,
-  // "successor to Framer Motion") puts that entry first. Names compare without spaces and punctuation; a one-letter
-  // typo in a name of 6+ letters still matches. Saturated BM25 could not do it: Radix UI's name and domain scored below
-  // repos that repeat "radix" in four fields. Pages are left out: a page named like a product is about it, not it.
-  const compact = (x) => String(x || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-  const nameKeys = new Map(); // compact name, domain (with and without its TLD) or repo name → [entry doc]
+  // shadcn/ui), its domain ("tailwindcss.com"), its repo name or owner/repo ("emilkowalski skills") or a name it used
+  // to have ("framer motion" → Motion, "successor to Framer Motion") puts that entry first. Names compare without spaces
+  // and punctuation; a one-letter typo in a name of 6+ letters still matches. Pages are left out: a page named like a
+  // product is about it, not it.
+  const compact = compactKey;
+  const nameKeys = new Map(); // compact name, domain (with and without its TLD), repo name or owner+repo → [entry doc]
   const formerKeys = new Map(); // compact former name → [entry doc]
+  const brandSiteKeys = new Map(); // exact single-brand sites whose compact name === compact domain without TLD ("figma" → figma.com)
   const addKey = (map, k, d) => {
     if (k.length < 3) return;
     const l = map.get(k) || [];
@@ -1521,25 +1902,59 @@ export function createSearch(entries, index) {
   };
   entries.forEach((e, d) => {
     if (e.kind === "page") return;
-    addKey(nameKeys, compact(e.name), d);
-    const dom = String(e.domain || "").replace(/^www\./, "");
+    const cName = compact(e.name);
+    addKey(nameKeys, cName, d);
+    // Also index primary brand before a parenthetical suffix ("Base UI (mui/base-ui)" → "baseui")
+    // or explicit slash-separated dual names ("React Aria / Adobe React Spectrum" → "reactaria", "adobereactspectrum").
+    const baseLabel = String(e.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (baseLabel && baseLabel !== e.name) addKey(nameKeys, compact(baseLabel), d);
+    if (baseLabel.includes(" / ")) {
+      for (const part of baseLabel.split(/\s+\/\s+/)) {
+        const k = compact(part);
+        if (k.length >= 4) addKey(nameKeys, k, d);
+      }
+    }
+    const dom = String(e.domain || "").replace(/^www\./, "").toLowerCase();
     if (dom && dom !== "github.com") {
       addKey(nameKeys, compact(dom), d);
-      addKey(nameKeys, compact(dom.replace(/\.[a-z]+$/, "")), d);
+      const domStem = compact(dom.replace(/\.[a-z]+$/, ""));
+      addKey(nameKeys, domStem, d);
+      if (e.kind === "site" && cName && cName === domStem) addKey(brandSiteKeys, cName, d);
     }
-    const repo = e.kind === "repo" && /github\.com\/[^/]+\/([^/#?]+)/.exec(e.url || "");
-    if (repo) addKey(nameKeys, compact(repo[1]), d);
+    const rp = repoOwnerRepo(e);
+    if (rp) {
+      addKey(nameKeys, compact(rp.repo), d);
+      addKey(nameKeys, compact(`${rp.owner}${rp.repo}`), d);
+    }
     for (const m of `${e.desc || ""} ${e.about || ""}`.matchAll(/\b(?:formerly(?: known as)?|previously(?: known as)?|successor to|renamed from)\s+([A-Z][\w.\-/]*(?:\s+[A-Z][\w.\-/]*){0,2})/g))
       addKey(formerKeys, compact(m[1]), d);
   });
   // words a name may carry or drop: "lucide icons" → Lucide, "aceternity" → Aceternity UI
   const GENERIC = new Set(["ui", "icons", "icon", "library", "components", "component", "css", "illustrations", "palette", "kit", "app", "website", "site"]);
+  const ELEMENT_IDS = new Set(TAXONOMY.elements.map((e) => e.id));
+  const CATEGORY_IDS = new Set(TAXONOMY.categories.map((c) => c.id));
   function navigational(query, concepts) {
-    // a query made only of design vocabulary ("icon library") describes what it wants; it does not name a site
-    if (concepts.every((c) => ["element", "variant", "category", "tr"].includes(c.kind) || (c.kind === "word" && GENERIC.has(c.word)))) return [];
     const words = split(query.replace(/^https?:\/\//, "").replace(/^www\./, ""));
     if (!words.length) return [];
     const whole = compact(words.join(""));
+    // a query made only of design vocabulary ("icon library") describes what it wants; it does not name a site —
+    // EXCEPT a single-word exact brand whose own site name AND domain brand both equal the word ("figma" → figma.com,
+    // "spline" → spline.design), when that word is not itself an element or category id (so "footer", "cursor", "motion",
+    // "figma plugins", "figma templates" stay descriptive).
+    if (concepts.every((c) => ["element", "variant", "category", "tr"].includes(c.kind) || (c.kind === "word" && GENERIC.has(c.word)))) {
+      if (
+        words.length === 1 &&
+        concepts.length === 1 &&
+        !GENERIC.has(whole) &&
+        !ELEMENT_IDS.has(whole) &&
+        !CATEGORY_IDS.has(whole) &&
+        !ELEMENT_IDS.has(stemWord(whole)) &&
+        !CATEGORY_IDS.has(stemWord(whole))
+      ) {
+        return brandSiteKeys.get(whole) || [];
+      }
+      return [];
+    }
     const keys = [whole];
     if (words.length === 1) keys.push(whole + "ui");
     if (words.length > 1 && GENERIC.has(words.at(-1))) keys.push(compact(words.slice(0, -1).join("")));
@@ -1679,7 +2094,12 @@ export function createSearch(entries, index) {
     return e.type === "tool" || e.type === "generator" || e.type === "plugin" || e.type === "agent-skill";
   };
   const buildCtx = (query, f, hasElement = false, navHits = []) => {
-    const explicitNonUi = NON_UI_PLATFORMS.has(f.platform) || f.role === "asset" || f.role === "utility";
+    const wantFw = f.framework ? normalizeFramework(f.framework) : null;
+    const explicitNonUi =
+      NON_UI_PLATFORMS.has(f.platform) ||
+      SPECIALTY_FW.has(wantFw) ||
+      f.role === "asset" ||
+      f.role === "utility";
     const navNonUi = navHits.length > 0 && navHits.every((d) => isNonUiEntry(entries[d]));
     const wantsNonUi = explicitNonUi || navNonUi || NON_UI_QUERY_RE.test(query || "");
     return {
@@ -1700,11 +2120,25 @@ export function createSearch(entries, index) {
   // entry with a record is penalised less than one without: the record describes it fully even if its pages can't be fetched.
   const AUTO_ITEM = 0.92;
   const NON_UI_PRIOR = 0.72;
+  const UTIL_TYPES = new Set(["registry:lib", "registry:style"]);
+  const UTIL_NAMES = new Set(["utils", "util", "index", "cn", "style", "styles"]);
+  const UTIL_QUERY = /\b(utils?|utilit(?:y|ies)|styles?|themes?|configs?|index|cn)\b/i;
+  const isGenericUtilItem = (i) => {
+    if (i.type && UTIL_TYPES.has(i.type)) return true;
+    const nm = i.name;
+    if (nm && nm.length <= 8 && UTIL_NAMES.has(nm.trim().toLowerCase())) return true;
+    const sl = i.slug;
+    if (sl) return sl.length <= 6 && UTIL_NAMES.has(sl.toLowerCase());
+    const sLen = i.id.length - i.parent.length - 1;
+    return sLen >= 2 && sLen <= 6 && UTIL_NAMES.has(i.id.slice(i.parent.length + 1).toLowerCase());
+  };
+  const DOMAIN_LITERAL = /(?:^|[\s/])(?:www\.)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+)(?=$|[\s/?#])/gi;
+
   function prior(d, ctx = DEFAULT_CTX) {
     if (isItem(d)) {
       const i = itemOf(d);
       let p =
-        (i.access === "code" ? 1.06 : i.access === "gated" ? 0.94 : 1) *
+        (i.access === "code" ? 1.08 : i.access === "gated" ? 0.90 : 1) *
         (i.local ? 1.04 : 1) *
         (i.install_url ? 1.01 : 1) *
         (i.auto ? AUTO_ITEM : 1);
@@ -1728,7 +2162,7 @@ export function createSearch(entries, index) {
 
   /**
    * Filters:
-   * - element, variant, kind, category, registry, access, stack, scope ("all" | "entries" | "items")
+   * - element, variant, kind, category, registry, access, stack, framework, scope ("all" | "entries" | "items")
    * - platform (PLATFORMS; "mobile" matches react-native/ios/flutter/android)
    * - style (STYLES)
    * - role (ROLES; "component" matches component+animation, "animation" matches animation role or animated style,
@@ -1743,6 +2177,21 @@ export function createSearch(entries, index) {
     if (f.kind && (isItem(d) || entry.kind !== f.kind)) return false;
     if (f.category && !entry?.categories.includes(f.category)) return false;
     if (f.registry && (!isItem(d) || (entry.id !== f.registry && entry.domain !== f.registry))) return false;
+    if (f.framework) {
+      const want = normalizeFramework(f.framework);
+      if (want) {
+        const eIdx = isItem(d) ? entryOfItem[d - E] : d;
+        const parentFw = entryFramework[eIdx];
+        if (parentFw && SPECIALTY_FW.has(parentFw)) {
+          if (parentFw !== want) return false;
+        } else {
+          const itemStacks = isItem(d) ? (itemOf(d).stacks || []).map(normalizeFramework).filter(Boolean) : [];
+          const hasItemFw = itemStacks.some((s) => WEB_FRAMEWORKS.has(s) || NATIVE_FRAMEWORKS.has(s) || SPECIALTY_FW.has(s));
+          const fws = hasItemFw ? new Set(itemStacks) : entryFrameworks[eIdx];
+          if (!fws || !fws.has(want)) return false;
+        }
+      }
+    }
     const ex = ctx.excludedRegs;
     if (ex && entry) {
       const eid = String(entry.id || "").toLowerCase();
@@ -1846,7 +2295,8 @@ export function createSearch(entries, index) {
 
   /** → { analysis, ranked: [{ d, score, matched: [[word, field]] }] } over every doc that passes the filters */
   function rank(query, f = {}) {
-    const analysis = analyse(query || "");
+    const rawQuery = String(query || "");
+    const analysis = analyse(rawQuery);
     const { concepts } = analysis;
     const navHits = concepts.length ? navigational(query || "", concepts) : [];
     const ctx = buildCtx(query || "", f, analysis.elements.length > 0 || Boolean(f.element), navHits);
@@ -1861,6 +2311,7 @@ export function createSearch(entries, index) {
         f.variant ||
         f.access ||
         f.stack ||
+        f.framework ||
         f.platform ||
         f.style ||
         f.role ||
@@ -1870,31 +2321,62 @@ export function createSearch(entries, index) {
     const ranked = [];
     const entryHits = new Map(); // entry doc d (< E) -> hit object (avoids 40k-item Map allocation)
     const n = concepts.length;
+    const wantsUtil = UTIL_QUERY.test(rawQuery);
+    const wantFw = f.framework ? normalizeFramework(f.framework) : null;
+    const allowSpecialty = {
+      remotion: wantFw === "remotion" || SPECIALTY_QUERY.remotion.test(rawQuery),
+      tui: wantFw === "tui" || SPECIALTY_QUERY.tui.test(rawQuery),
+      pdf: wantFw === "pdf" || SPECIALTY_QUERY.pdf.test(rawQuery),
+    };
+    const matchedDomains = new Set();
+    for (const m of rawQuery.matchAll(DOMAIN_LITERAL)) {
+      const dom = m[1].toLowerCase();
+      if (siteByDomain.has(dom)) matchedDomains.add(dom);
+    }
     for (const [d, a] of acc) {
       if (hasFilter && !passes(d, f, ctx)) continue;
-      const hit = { d, score: conceptScore(d, a, n, ctx), matched: a.matched };
+      let score = conceptScore(d, a, n, ctx);
+      if (isItem(d)) {
+        const i = itemOf(d);
+        if (!wantsUtil && isGenericUtilItem(i)) score *= 0.55;
+        const fw = entryFramework[entryOfItem[d - E]];
+        if (fw && SPECIALTY_FW.has(fw) && !allowSpecialty[fw] && (ctx.wantsNonUi || !isNonUiItem(d))) score *= 0.72;
+      } else if (matchedDomains.size) {
+        const e = entries[d];
+        const dom = String(e.domain || "").replace(/^www\./, "").toLowerCase();
+        if (e.kind === "site" && matchedDomains.has(dom)) score *= 1.25;
+        else if (dom && !matchedDomains.has(dom) && [...matchedDomains].some((root) => dom.endsWith("." + root))) score *= 0.85;
+      }
+      const hit = { d, score, matched: a.matched };
       ranked.push(hit);
       if (d < E) entryHits.set(d, hit);
     }
     // Brief 32 #4: root site over its subdomains when the query names the site (e.g. "21st.dev react components")
-    const qLower = String(query || "").toLowerCase();
-    if (qLower.includes(".")) {
-      const explicitDomains = new Set([...qLower.matchAll(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/g)].map((m) => m[1].replace(/^www\./, "")));
-      for (const dom of explicitDomains) {
+    if (matchedDomains.size) {
+      for (const dom of matchedDomains) {
         const roots = siteByDomain.get(dom);
         if (!roots?.length) continue;
-        let maxSameDom = 0;
+        let maxSub = 0;
         for (const [d, r] of entryHits) {
           const edom = String(entries[d].domain || "").toLowerCase().replace(/^www\./, "");
-          if (edom === dom || edom.endsWith("." + dom)) maxSameDom = Math.max(maxSameDom, r.score);
+          if (edom.endsWith("." + dom) && !matchedDomains.has(edom) && r.score > maxSub) maxSub = r.score;
         }
-        for (const d of roots) {
-          const rr = entryHits.get(d);
-          if (rr) rr.score = Math.max(rr.score * 1.15, maxSameDom * 1.02);
+        if (maxSub > 0) {
+          for (const rootDoc of roots) {
+            if (hasFilter && !passes(rootDoc, f, ctx)) continue;
+            const cur = entryHits.get(rootDoc);
+            if (cur) cur.score = Math.max(cur.score, maxSub * 1.02);
+            else {
+              const hit = { d: rootDoc, score: maxSub * 1.02, matched: [[dom, "domain"]] };
+              ranked.push(hit);
+              entryHits.set(rootDoc, hit);
+            }
+          }
         }
       }
     }
     // Also when a creator/misc subdomain site ranks above its root site without the query naming the subdomain's label
+    const qLower = rawQuery.toLowerCase();
     const STANDARD_SUB = new Set(["ui", "docs", "pro", "app", "styles", "blog", "api", "cdn", "web"]);
     let qWords = null;
     for (const [d, r] of entryHits) {
@@ -1910,6 +2392,39 @@ export function createSearch(entries, index) {
         if (rr && rr.score < r.score && rr.score >= r.score * 0.75) rr.score = r.score * 1.02;
       }
     }
+    // When the query combines an exact root site/repo brand name with an element/topic (e.g. "base ui popover",
+    // "numberflow animated counter", "react aria components"), keep matching root site/repo entries ahead of
+    // incidental `kind: "page"` docs pages and third-party wrappers that mention the brand in passing.
+    if (concepts.length > 1) {
+      const brandParts = concepts.filter((c) => c.kind === "word" || (c.kind === "synonym" && !ELEMENT_IDS.has(c.word)));
+      const nonBrandCount = concepts.length - brandParts.length;
+      const singleWordNoise = brandParts.length === 1 && (GENERIC.has(brandParts[0].word) || SITE_NAME_NOISE.has(brandParts[0].word));
+      if (brandParts.length >= 1 && nonBrandCount >= 1 && !singleWordNoise && brandParts.some((c) => !GENERIC.has(c.word))) {
+        const brandKey = compact(brandParts.map((c) => c.word).join(""));
+        const isTaxWord =
+          SITE_NAME_NOISE.has(brandKey) ||
+          ELEMENT_IDS.has(brandKey) ||
+          CATEGORY_IDS.has(brandKey) ||
+          ELEMENT_IDS.has(stemWord(brandKey)) ||
+          CATEGORY_IDS.has(stemWord(brandKey));
+        const brandDocs = brandKey.length >= 4 && !isTaxWord ? nameKeys.get(brandKey) || [] : [];
+        if (brandDocs.length) {
+          let topEntry = 0;
+          for (const r of entryHits.values()) if (r.score > topEntry) topEntry = r.score;
+          if (topEntry > 0) {
+            for (const d of brandDocs) {
+              if (hasFilter && !passes(d, f, ctx)) continue;
+              const a = acc.get(d);
+              const hasAllEls =
+                analysis.elements.length > 0 && analysis.elements.every((el) => index.entry_elements[d].includes(el));
+              if (!a || (a.hit < n && !hasAllEls)) continue;
+              const r = entryHits.get(d);
+              if (r) r.score = Math.max(r.score, topEntry * 1.05);
+            }
+          }
+        }
+      }
+    }
 
     let top = 0;
     for (let k = 0; k < ranked.length; k++) if (ranked[k].score > top) top = ranked[k].score;
@@ -1919,7 +2434,7 @@ export function createSearch(entries, index) {
       const r = entryHits.get(d);
       if (r) r.score = Math.max(r.score, top * 1.01);
       else {
-        const hit = { d, score: top * 1.01, matched: [[String(query), "name"]] };
+        const hit = { d, score: top * 1.01, matched: [[rawQuery, "name"]] };
         ranked.push(hit);
         entryHits.set(d, hit);
       }
@@ -2020,5 +2535,5 @@ export function createSearch(entries, index) {
     return ranked;
   }
 
-  return { analyse, rank, isItem, itemOf, entryOf, metaOf, codeTwin, description, image, close, entries, items, N, E, entryElements: index.entry_elements };
+  return { analyse, rank, isItem, itemOf, entryOf, metaOf, codeTwin, siteRepoPairs, description, image, close, entries, items, N, E, entryElements: index.entry_elements };
 }

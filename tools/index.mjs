@@ -19,7 +19,7 @@ export function writeIndex(entries = loadJSON(FILE.catalog)?.items) {
   const index = buildIndex(entries, items);
   const { bytes, descriptionBytes } = writeIndexFiles(index);
   const mb = (n) => (n / 1e6).toFixed(1);
-  console.log(`search-index.json ${mb(bytes)} MB (+ item descriptions ${mb(descriptionBytes)} MB, read lazily) · ${index.docs} docs · ${Object.keys(index.postings).length} terms (${((performance.now() - t) / 1000).toFixed(1)}s)`);
+  console.log(`search-index.json ${mb(bytes)} MB (+ item descriptions ${mb(descriptionBytes)} MB, read lazily) · ${index.docs} docs · ${Object.keys(index.postings).length} terms · ${Object.keys(index.pairs || {}).length} pairs (${((performance.now() - t) / 1000).toFixed(1)}s)`);
 }
 
 if (import.meta.main) writeIndex();

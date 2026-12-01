@@ -2,7 +2,7 @@
 // Element / variant tagging (MCP-PLAN 3.4) against catalog/taxonomy.json. Pure: no corpus files read.
 // Items are pinned by name instead of a registry count, so the checks survive re-harvests.
 import { test, expect } from "bun:test";
-import { tagItem, tok, TAXONOMY, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
+import { tagItem, tok, elementsIn, TAXONOMY, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
 
 const item = (reg, name, title = "", type = "registry:block") => ({ reg, name, title, description: "", type });
 const els = (...a) => tagItem(item(...a)).elements.sort();
@@ -123,6 +123,25 @@ test("the gate holds per reg (a domain, or github.com/<owner>/<repo>); a compone
   expect(tagItem(item("icons.example", "menu-icon-table"), { overrides: ov }).elements).toEqual([]);
   expect(tagItem(item("other.example", "menu-icon-table"), { overrides: ov }).elements).toEqual(["table"]);
   expect(tagItem(item("icons.example", "hamburger-menu"), { overrides: ov }).elements).toEqual(["navbar"]);
+});
+
+test("elementsIn sorts matches by earliest span start position (tie-breaking by longest alias)", () => {
+  const hits = elementsIn("data table sorting pagination filter", { field: "name" });
+  expect([...new Set(hits.map((h) => h.el))]).toEqual(["table", "pagination"]);
+  expect(hits[0].alias).toBe("data table");
+  const rev = elementsIn("pagination for data table", { field: "name" });
+  expect([...new Set(rev.map((h) => h.el))]).toEqual(["pagination", "table"]);
+});
+
+test("ai-agent-ui excludes agent skill / coding agent / rules-for-agents phrases while keeping real agent UI", () => {
+  expect(elementsIn("agent skill", { field: "name" })).toEqual([]);
+  expect(elementsIn("agent skills for design", { field: "name" })).toEqual([]);
+  expect(elementsIn("ai agent skills", { field: "name" })).toEqual([]);
+  expect(elementsIn("coding agent guidelines", { field: "name" })).toEqual([]);
+  expect(elementsIn("claude skill pack", { field: "name" })).toEqual([]);
+  expect(elementsIn("design rules for agents", { field: "name" })).toEqual([]);
+  expect(elementsIn("agent tool call card", { field: "name" }).map((h) => h.el)).toContain("ai-agent-ui");
+  expect(elementsIn("ai agent reasoning panel", { field: "name" }).map((h) => h.el)).toContain("ai-agent-ui");
 });
 
 test("taxonomy schema integrity: aliases_tr targets exist, no duplicate Turkish phrases, synonyms valid", () => {

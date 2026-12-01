@@ -3464,7 +3464,16 @@
         "user agent",
         "travel agent",
         "insurance agent",
-        "support agent"
+        "support agent",
+        "agent skill",
+        "agent skills",
+        "ai agent skill",
+        "coding agent",
+        "claude skill",
+        "rules for agents",
+        "rules for ai agents",
+        "guidelines for agents",
+        "guidelines for ai agents"
       ]
     }
   ],
@@ -3647,6 +3656,19 @@
         "logomark",
         "logotype",
         "wordmark"
+      ]
+    },
+    {
+      "id": "unstyled",
+      "label": "Unstyled / headless",
+      "definition": "Accessible UI primitives without built-in visual styling (bring your own CSS).",
+      "aliases": [
+        "unstyled",
+        "headless",
+        "without styles",
+        "without styling",
+        "no styles",
+        "styleless"
       ]
     },
     {

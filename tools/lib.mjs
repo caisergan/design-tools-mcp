@@ -118,6 +118,7 @@ const JUNK = [/^app\.getsupers\.com\/sites\//, /^gumroad\.com\/a\//]; // affilia
 const ASSET_PATHS = [/\.(png|jpe?g|gif|webp|svg|mp4|mov|m3u8|pdf|zip|css|js)$/i, /^\/css2?\?/];
 
 export function isAssetUrl(url) {
+  if (isGitHubRepo(url)) return false;
   const u = new URL(url);
   const host = u.hostname.replace(/^www\./, "");
   return ASSET_HOSTS.some((re) => re.test(u.hostname)) || ASSET_PATHS.some((re) => re.test(u.pathname)) || JUNK.some((re) => re.test(host + u.pathname));
@@ -132,7 +133,7 @@ export const slug = (s) =>
     .slice(0, 72);
 
 /** A caller-supplied relative path is only a file name / sub-path: no `..`, no absolute path, no NUL. */
-export const SAFE_REL_PATH = /^[\w.\-]+(\/[\w.\-]+)*$/;
+export const SAFE_REL_PATH = /^[@\w.\-]+(\/[@\w.\-]+)*$/;
 export const isSafeRelPath = (rel) =>
   typeof rel === "string" && SAFE_REL_PATH.test(rel) && !rel.split("/").some((part) => part === ".." || part === ".");
 
@@ -714,6 +715,21 @@ export function itemBaseCandidates(indexUrl) {
   ];
 }
 
+/** Encode a registry item name as a URL path, preserving `/` separators for nested names (e.g. `takumi/utils`). */
+export const encodeItemPath = (name) => String(name).split("/").map(encodeURIComponent).join("/");
+
+/** Strip a registry item's `/<encoded-name>.json` suffix from its install URL to recover the registry item base. */
+export function stripItemPath(installUrl, name = null) {
+  if (typeof installUrl !== "string" || !/^https?:\/\//i.test(installUrl)) return null;
+  if (name) {
+    for (const encoded of [encodeItemPath(name), encodeURIComponent(name)]) {
+      const suffix = `/${encoded}.json`;
+      if (installUrl.endsWith(suffix)) return installUrl.slice(0, -suffix.length);
+    }
+  }
+  return installUrl.replace(/\/[^/]+\.json$/, "");
+}
+
 /** 401, or any status whose body names a licence / API key / login wall. */
 export const isGatedResponse = (status, body = "") =>
   status === 401 || /licen[cs]e|unauthoriz|unauthorized|authentication|\bapi key\b/i.test(body);
@@ -721,7 +737,7 @@ export const isGatedResponse = (status, body = "") =>
 export async function resolveItemBase(indexUrl, firstName, { ua = "Mozilla/5.0 (compatible; design-tools/1.0)", timeout = 10_000 } = {}) {
   for (const base of itemBaseCandidates(indexUrl)) {
     try {
-      const res = await fetch(`${base}/${encodeURIComponent(firstName)}.json`, {
+      const res = await fetch(`${base}/${encodeItemPath(firstName)}.json`, {
         redirect: "follow",
         headers: { "user-agent": ua },
         signal: AbortSignal.timeout(timeout),

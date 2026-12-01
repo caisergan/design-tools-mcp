@@ -88,8 +88,6 @@
   ],
   "stack": [
     "react",
-    "react-native",
-    "vue",
     "typescript",
     "tailwind",
     "radix"

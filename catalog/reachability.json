@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-13T14:34:36.803Z",
+  "generated_at": "2026-12-01T18:08:02.304Z",
   "criteria": "MCP reachability: corpus copy, repo README/SKILL on raw.githubusercontent.com, shadcn registry item JSON (or inline payload), llms.txt / llms-full.txt as text",
   "items": {
     "https://styles.refero.design": {
@@ -55,7 +55,7 @@
     "https://beautifului.dev": {
       "ok": true,
       "how": "corpus:src/",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://collectui.com": {
       "ok": false,
@@ -123,9 +123,9 @@
     },
     "https://design-md.hyperbrowser.ai": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> robots.txt unreadable (timeout) | https://design-md.hyperbrowser.ai/llms.txt -> robots.txt unreadable (timeout); https://design-md.hyperbrowser.ai/llms-full.txt -> robots.txt unreadable (timeout)",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://design-md.hyperbrowser.ai/llms.txt -> 404; https://design-md.hyperbrowser.ai/llms-full.txt -> 404",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://designmd.me": {
       "ok": true,
@@ -134,9 +134,9 @@
     },
     "https://designmd.supply": {
       "ok": false,
-      "reason": "no-endpoint",
-      "detail": "home -> 429 | https://designmd.supply/llms.txt -> 429; https://designmd.supply/llms-full.txt -> 429",
-      "checked_at": "2026-09-23T18:48:28.971Z"
+      "reason": "bot-walled",
+      "detail": "home -> 429 | https://designmd.supply/llms.txt -> 429 (bot challenge); https://designmd.supply/llms-full.txt -> 429 (bot challenge)",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://footer.design": {
       "ok": true,
@@ -156,9 +156,9 @@
     },
     "https://loadmo.re": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> robots.txt unreadable (timeout) | https://loadmo.re/llms.txt -> robots.txt unreadable (timeout); https://loadmo.re/llms-full.txt -> robots.txt unreadable (timeout)",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://loadmo.re/llms.txt -> 404; https://loadmo.re/llms-full.txt -> 404",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://miaai-lab.github.io/Fable-5.1-100-HTML-Files": {
       "ok": false,
@@ -206,9 +206,9 @@
     },
     "https://typeui.sh": {
       "ok": false,
-      "reason": "no-endpoint",
-      "detail": "home -> 429 | https://typeui.sh/llms.txt -> 429; https://typeui.sh/llms-full.txt -> 429",
-      "checked_at": "2026-09-23T18:48:28.971Z"
+      "reason": "bot-walled",
+      "detail": "home -> 429 | https://typeui.sh/llms.txt -> 429 (bot challenge); https://typeui.sh/llms-full.txt -> 429 (bot challenge)",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://ui-skills.com/skills/emilkowalski/emil-design-eng": {
       "ok": true,
@@ -260,8 +260,8 @@
     },
     "https://coss.com/ui": {
       "ok": true,
-      "how": "llms.txt",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://hover.dev": {
       "ok": false,
@@ -2070,10 +2070,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/mahmoudilyan/marmoui": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 404",
-      "checked_at": "2026-10-13T14:34:36.803Z"
+      "ok": true,
+      "how": "repo:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/arikchakma/maily.to": {
       "ok": true,
@@ -2140,8 +2139,8 @@
     },
     "https://mynaui.com": {
       "ok": true,
-      "how": "corpus:src/",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/ekmas/neobrutalism-components": {
       "ok": true,
@@ -2194,7 +2193,7 @@
       "ok": false,
       "reason": "no-endpoint",
       "detail": "home -> 200 | https://number-flow.barvian.me/llms.txt -> 404; https://number-flow.barvian.me/llms-full.txt -> 404",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/shadcn-labs/ogimagecn": {
       "ok": true,
@@ -2502,8 +2501,8 @@
     },
     "https://shadcn.io": {
       "ok": true,
-      "how": "corpus:src/",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/damianricobelli/shadcn-linear-combobox": {
       "ok": true,
@@ -2857,9 +2856,9 @@
     },
     "https://vaul.emilkowal.ski": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> 500 | https://vaul.emilkowal.ski/llms.txt -> 500; https://vaul.emilkowal.ski/llms-full.txt -> 500",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://vaul.emilkowal.ski/llms.txt -> robots.txt unreadable (http 500); https://vaul.emilkowal.ski/llms-full.txt -> robots.txt unreadable (http 500)",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://www.vengenceui.com": {
       "ok": true,
@@ -4512,9 +4511,9 @@
     },
     "https://gridddy.framer.website": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> robots.txt unreadable (timeout) | https://gridddy.framer.website/llms.txt -> robots.txt unreadable (timeout); https://gridddy.framer.website/llms-full.txt -> robots.txt unreadable (timeout)",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://gridddy.framer.website/llms.txt -> 404; https://gridddy.framer.website/llms-full.txt -> 404",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://krea.ai": {
       "ok": true,
@@ -5365,7 +5364,7 @@
     "https://base-ui.com": {
       "ok": true,
       "how": "corpus:llms.txt",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://behance.net": {
       "ok": false,
@@ -6384,8 +6383,8 @@
     },
     "https://github.com/emilkowalski/skills": {
       "ok": true,
-      "how": "repo:README.md",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/facebook/react": {
       "ok": true,
@@ -6753,7 +6752,7 @@
       "ok": false,
       "reason": "no-endpoint",
       "detail": "home -> 200 | https://radix-ui.com/llms.txt -> 404; https://radix-ui.com/llms-full.txt -> 404",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://raphaelsalaja.com/library/12-principles-of-animation": {
       "ok": false,
@@ -6943,9 +6942,9 @@
     },
     "https://the-micro.vercel.app": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> 503 | https://the-micro.vercel.app/llms.txt -> 503; https://the-micro.vercel.app/llms-full.txt -> 503",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://the-micro.vercel.app/llms.txt -> 404; https://the-micro.vercel.app/llms-full.txt -> 404",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://themefisher.com": {
       "ok": true,
@@ -8377,8 +8376,8 @@
     },
     "https://coss.com": {
       "ok": true,
-      "how": "llms.txt",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://craftwork.design/curated/websites": {
       "ok": true,
@@ -8938,9 +8937,9 @@
     },
     "https://favicon.io": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> network | https://favicon.io/llms.txt -> 404; https://favicon.io/llms-full.txt -> 404",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://favicon.io/llms.txt -> 404; https://favicon.io/llms-full.txt -> 404",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://feature101.dev": {
       "ok": false,
@@ -10598,8 +10597,8 @@
     },
     "https://github.com/radix-ui/primitives": {
       "ok": true,
-      "how": "repo:README.md",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/rdev/liquid-glass-react": {
       "ok": true,
@@ -10613,8 +10612,8 @@
     },
     "https://github.com/react-hook-form/react-hook-form": {
       "ok": true,
-      "how": "repo:README.md",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/reduxjs/redux-toolkit": {
       "ok": true,
@@ -10847,10 +10846,9 @@
       "checked_at": "2026-10-13T10:19:41.833Z"
     },
     "https://github.com/tonhowtf/omniget": {
-      "ok": false,
-      "reason": "repo-gone",
-      "detail": "home -> 404",
-      "checked_at": "2026-10-13T14:34:36.803Z"
+      "ok": true,
+      "how": "repo:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://github.com/travisvn/awesome-claude-skills": {
       "ok": true,
@@ -11365,9 +11363,9 @@
     },
     "https://ikonate.com": {
       "ok": false,
-      "reason": "dead",
-      "detail": "home -> robots.txt unreadable (network) | https://ikonate.com/llms.txt -> robots.txt unreadable (network); https://ikonate.com/llms-full.txt -> robots.txt unreadable (network)",
-      "checked_at": "2026-10-13T10:19:41.833Z"
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://ikonate.com/llms.txt -> html; https://ikonate.com/llms-full.txt -> html",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://in.pinterest.com": {
       "ok": false,
@@ -13570,8 +13568,8 @@
     },
     "https://sonaui.com": {
       "ok": true,
-      "how": "registry inline",
-      "checked_at": "2026-09-23T18:48:28.971Z"
+      "how": "corpus:src/",
+      "checked_at": "2026-12-01T17:19:06.944Z"
     },
     "https://soubiran.dev/series/the-complete-guide-to-building-a-vue-js-component-library": {
       "ok": false,
@@ -14837,6 +14835,158 @@
       "reason": "no-endpoint",
       "detail": "home -> 200 | https://madewithreactjs.com/llms.txt -> 404; https://madewithreactjs.com/llms-full.txt -> 404",
       "checked_at": "2026-10-13T10:19:41.833Z"
+    },
+    "https://github.com/emilkowalski/sonner": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://sonner.emilkowal.ski": {
+      "ok": false,
+      "reason": "no-endpoint",
+      "detail": "home -> 200 | https://sonner.emilkowal.ski/llms.txt -> robots.txt unreadable (http 500); https://sonner.emilkowal.ski/llms-full.txt -> robots.txt unreadable (http 500)",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/emilkowalski/vaul": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/dip/cmdk": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/barvian/number-flow": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/mui/base-ui": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/adobe/react-spectrum": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/ruucm/shadergradient": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/mertJF/tailblocks": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/supabase/agent-skills": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://unicorn.studio": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/zarazhangrui/frontend-slides": {
+      "ok": true,
+      "how": "corpus:SKILL.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/hardikpandya/stop-slop": {
+      "ok": true,
+      "how": "corpus:SKILL.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/google-labs-code/stitch-skills": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/jakubkrehel/skills": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/dmmulroy/anti-slop": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://developers.notion.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://clerk.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://shadcncraft.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://shuip.plvo.dev": {
+      "ok": true,
+      "how": "corpus:src/",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://dominikkoch.dev": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://efferd.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://mdx-graphs.kshv.me": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://ui.unlumen.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://blobatar.dev": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://ui.bklit.com": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://vantaui-registry.vercel.app": {
+      "ok": true,
+      "how": "corpus:src/",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://nxui.geoql.in": {
+      "ok": true,
+      "how": "corpus:llms.txt",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://saasuji.com": {
+      "ok": false,
+      "reason": "dead",
+      "detail": "home -> robots.txt unreadable (network) | https://saasuji.com/llms.txt -> robots.txt unreadable (network); https://saasuji.com/llms-full.txt -> robots.txt unreadable (network)",
+      "checked_at": "2026-12-01T17:19:06.944Z"
+    },
+    "https://github.com/chartjs/Chart.js": {
+      "ok": true,
+      "how": "corpus:README.md",
+      "checked_at": "2026-12-01T18:08:02.304Z"
     }
   }
 }

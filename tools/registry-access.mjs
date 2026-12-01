@@ -23,7 +23,7 @@
 // robots.txt disallows its /r/ path (shadcnblocks.com) is not checked and stays gated.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, isGatedResponse, itemBaseCandidates, loadJSON, pool, saveJSON, slug } from "./lib.mjs";
+import { FILE, OUT, isGatedResponse, itemBaseCandidates, loadJSON, pool, saveJSON, slug, encodeItemPath } from "./lib.mjs";
 import { paidByMeta, parentsByDomain, registryAccessFile } from "./items.mjs";
 import { createFetcher } from "./registry-urls.mjs";
 
@@ -75,9 +75,11 @@ export function codeRegistries(entries, { sites = SITES } = {}) {
     const file = join(sites, domain, "registry.json");
     if (!existsSync(file)) continue;
     const data = loadJSON(file);
-    const names = (Array.isArray(data) ? data : data?.items || []).map((r) => r?.name).filter((n) => typeof n === "string");
+    const list = (Array.isArray(data) ? data : data?.items || []).filter((r) => typeof r?.name === "string");
+    const names = list.filter((r) => !paidByMeta(r.meta)).map((r) => r.name);
     const remote = [...new Set(names)].filter((n) => !existsSync(join(sites, domain, "items", `${slug(n)}.json`)));
-    if (remote.length) out.push({ domain, base: reg.url.replace(/\/[^/]+\.json$/, ""), names: remote });
+    const base = typeof reg.item_base === "string" && /^https?:\/\//i.test(reg.item_base) ? reg.item_base.replace(/\/+$/, "") : reg.url.replace(/\/[^/]+\.json$/, "");
+    if (remote.length) out.push({ domain, base, names: remote });
   }
   return out;
 }
@@ -134,7 +136,7 @@ export async function findItemBase(index, names, scope, { tries = 3 } = {}) {
   const seen = new Map(); // status → count, for the report
   for (const name of names.slice(0, tries))
     for (const base of itemBaseCandidates(index)) {
-      const url = `${base}/${encodeURIComponent(name)}.json`;
+      const url = `${base}/${encodeItemPath(name)}.json`;
       const ok = await scope.allowed(url);
       if (ok === "retry") return { base: null, why: "robots.txt unreadable — retry later" };
       if (!ok) {
@@ -150,14 +152,16 @@ export async function findItemBase(index, names, scope, { tries = 3 } = {}) {
   return { base: null, why: seen.has("robots") && seen.size === 1 ? "robots.txt disallows every item layout" : `no layout serves item JSON (${what || "nothing asked"})` };
 }
 
+const normAccessBase = (u) => String(u || "").replace(/^http:\/\//i, "https://").replace(/\/+$/, "");
+
 async function verifyDomain({ domain, base, names }, fetcher, { force = false, label = "gated" } = {}) {
   const file = registryAccessFile(domain);
   const cache = !force && existsSync(file) ? loadJSON(file) : null;
-  const results = cache?.base === base && cache.results ? { ...cache.results } : {};
+  const results = cache && normAccessBase(cache.base) === normAccessBase(base) && cache.results ? { ...cache.results } : {};
   const todo = names.filter((n) => !Object.hasOwn(results, n));
   const scope = fetcher.scope();
   const t = performance.now();
-  const robots = todo.length ? await scope.allowed(`${base}/${encodeURIComponent(todo[0])}.json`) : true;
+  const robots = todo.length ? await scope.allowed(`${base}/${encodeItemPath(todo[0])}.json`) : true;
   let unfinished = 0;
   // a checkpoint every 250 answers: a run stopped half-way through a big registry (shadcn.io: 7.8k) resumes from it
   const checkpoint = () => saveJSON(file, { checked_at: new Date().toISOString(), base, results, stats: { names: names.length, partial: true } });
@@ -165,7 +169,7 @@ async function verifyDomain({ domain, base, names }, fetcher, { force = false, l
     let done = 0;
     await Promise.all(
       todo.map(async (n) => {
-        const v = accessVerdict(await scope.request(`${base}/${encodeURIComponent(n)}.json`));
+        const v = accessVerdict(await scope.request(`${base}/${encodeItemPath(n)}.json`));
         if (v) results[n] = v;
         else unfinished++;
         if (++done % 250 === 0) {
@@ -214,11 +218,13 @@ if (import.meta.main) {
     process.exit(0);
   }
   let regs = allCode ? codeRegistries(entries) : gatedRegistries(entries);
+  const onlySet = new Set(String(arg("only") || "").split(",").map((s) => s.trim()).filter(Boolean));
+  if (onlySet.size) regs = regs.filter((r) => onlySet.has(r.domain));
   if (allCode) console.error(`code registries with remote items: ${regs.length} · ${regs.reduce((t, r) => t + r.names.length, 0)} names`);
-  else if (!process.argv.includes("--all")) {
+  else if (!process.argv.includes("--all") && !onlySet.size) {
     const want = new Set(String(arg("verify") || "").split(",").filter(Boolean));
     if (!want.size) {
-      console.error("usage: bun tools/registry-access.mjs --verify <domain>[,…] | --all | --all-code [--force]");
+      console.error("usage: bun tools/registry-access.mjs --verify <domain>[,…] | --all | --all-code [--only=<domain>,…] [--force]");
       console.error(`gated registries with a registry.json: ${regs.map((r) => `${r.domain} (${r.names.length})`).join(", ")}`);
       process.exit(1);
     }

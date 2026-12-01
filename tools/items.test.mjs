@@ -1,10 +1,11 @@
 #!/usr/bin/env bun
 // Item layer (MCP-PLAN 3.1–3.4): the pure rules, then checks over the generated catalog/items/.
 import { test, expect } from "bun:test";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, defHasSource, localItemStatus, registryItems } from "./items.mjs";
+import { FILE } from "./lib.mjs";
+import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, loadAccessChecks, defHasSource, localItemStatus, registryItems } from "./items.mjs";
 import { SKIP_TYPE } from "./tag.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
@@ -68,7 +69,8 @@ test("a gated registry keeps gated items gated and opens the ones verified free"
   expect(registryAccess(gated, "c-button-7", null)).toEqual({ access: "gated", install_url: null });
   const open = { url: "https://magicui.design/r/registry.json", item_status: 200 };
   expect(registryAccess(open, "marquee")).toEqual({ access: "code", install_url: "https://magicui.design/r/marquee.json" });
-  expect(registryAccess({}, "x")).toEqual({ access: "code", install_url: null }); // no probe: code, no url (as before)
+  expect(registryAccess({}, "x", null, null, { kind: "repo" })).toEqual({ access: "code", install_url: null }); // repo registry: code via GitHub tree
+  expect(registryAccess({}, "x")).toEqual({ access: "page", install_url: null }); // site with no live registry and no local copy: not code
 });
 
 test("a name its registry labels paid is gated, even when its JSON is served", () => {
@@ -81,6 +83,153 @@ test("a name its registry labels paid is gated, even when its JSON is served", (
   // free labels and kinds that only look like a tier stay code
   for (const meta of [{ paid: false }, { isPro: false }, { tier: "free" }, { tier: "chart" }, { tier: "primitive" }, null, "pro"])
     expect(registryAccess(open, "card", null, meta)).toEqual({ access: "code", install_url: "https://bundui.io/r/card.json" });
+});
+
+test("registryAccess uses verified registry-access.json base and probed item_base when indexDir returned 404/0", () => {
+  const checkedShadcn = { base: "https://ui.shadcn.com/r/styles/new-york-v4", items: { sidebar: "code" } };
+  const shadcnReg = { url: "https://ui.shadcn.com/r/index.json", item_status: 404 };
+  // verified remote code item gets checked.base
+  expect(registryAccess(shadcnReg, "sidebar", checkedShadcn)).toEqual({
+    access: "code",
+    install_url: "https://ui.shadcn.com/r/styles/new-york-v4/sidebar.json",
+  });
+  // local item with source also gets checked.base even if not listed in checked.items
+  expect(registryAccess(shadcnReg, "accordion", checkedShadcn, null, { local: true })).toEqual({
+    access: "code",
+    install_url: "https://ui.shadcn.com/r/styles/new-york-v4/accordion.json",
+  });
+  // unchecked & non-local item on a registry with verified code items stays without an unverified install_url
+  expect(registryAccess(shadcnReg, "toast", checkedShadcn)).toEqual({ access: "code", install_url: null });
+  // http:// non-localhost base upgrades to https:// (e.g. efferd.com)
+  const efferdReg = { url: "http://efferd.com/r/registry.json", item_status: 404 };
+  const checkedEfferd = { base: "http://efferd.com/r/", items: { "header-1": "code", "hero-pro": "gated" } };
+  expect(registryAccess(efferdReg, "header-1", checkedEfferd)).toEqual({
+    access: "code",
+    install_url: "https://efferd.com/r/header-1.json",
+  });
+  expect(registryAccess(efferdReg, "hero-pro", checkedEfferd)).toEqual({ access: "gated", install_url: null });
+  // probed item_base wins over indexDir when probe verified an alternate layout
+  const probed = { url: "https://tweakcn.com/r/registry.json", item_status: 200, item_base: "https://tweakcn.com/r/themes" };
+  expect(registryAccess(probed, "modern-minimal")).toEqual({
+    access: "code",
+    install_url: "https://tweakcn.com/r/themes/modern-minimal.json",
+  });
+  // slash-containing names keep path separators while encoding unsafe characters
+  const slashReg = { url: "https://pdfcn.dev/r/registry.json", item_status: 200 };
+  expect(registryAccess(slashReg, "takumi/alert")).toEqual({
+    access: "code",
+    install_url: "https://pdfcn.dev/r/takumi/alert.json",
+  });
+  expect(registryAccess(slashReg, "takumi/my card")).toEqual({
+    access: "code",
+    install_url: "https://pdfcn.dev/r/takumi/my%20card.json",
+  });
+});
+
+test("registryAccess gates stale local copies on gated/absent hosts and unchecked remote items on mixed freemium hosts", () => {
+  // Host with absent probe.registry and gated verdicts (e.g. shadcn.io: 7,777 gated, old local popover.json):
+  // unverified items are gated even when local=true.
+  const gatedMap = Object.fromEntries(Array.from({ length: 10 }, (_, k) => [`block-${k}`, "gated"]));
+  const shadcnIoChecked = { base: "https://shadcn.io/r", items: gatedMap };
+  expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: true })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: false })).toEqual({ access: "gated", install_url: null });
+
+  // Dead / 402 / 404 host without gated verdicts (e.g. approvals-ui, shuip, easyui-site): local stays readable code
+  // with install_url: null, while non-local items downgrade to page; transient/robots-blocked status 0 stays code.
+  expect(registryAccess({}, "approvals-core", null, null, { local: true })).toEqual({ access: "code", install_url: null });
+  expect(registryAccess({ url: "https://approvals-ui.vercel.app/r/registry.json", item_status: 402 }, "approvals-core", null, null, { local: true })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://shuip.plvo.dev/r/registry.json", item_status: 404 }, "hover-reveal", { base: "https://shuip.plvo.dev/r", items: {} }, null, { local: true })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://easyui.site/registry.json", item_status: 404 }, "meteors", null, null, { local: false })).toEqual({
+    access: "page",
+    install_url: null,
+  });
+  expect(registryAccess({}, "shuip-skills", null, null, { local: false })).toEqual({
+    access: "page",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://hextaui.com/r/registry.json", item_status: 0 }, "theme", null, null, { local: false })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://raw.githubusercontent.com/org/repo/main/registry.json", item_status: 404 }, "card", null, null, { local: false, kind: "repo" })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+
+  // Known mixed freemium host (>= 5 gated verdicts, e.g. shadcnuikit.com): unchecked remote items default to gated,
+  // while explicitly verified free items and local cached items remain code with install_url.
+  const freemiumReg = { url: "https://shadcnuikit.com/r/registry.json", item_status: 200 };
+  const freemiumChecked = {
+    base: "https://shadcnuikit.com/r",
+    items: { "free-hero": "code", p1: "gated", p2: "gated", p3: "gated", p4: "gated", p5: "gated" },
+  };
+  expect(registryAccess(freemiumReg, "hero23", freemiumChecked, null, { local: false })).toEqual({ access: "gated", install_url: null });
+  expect(registryAccess(freemiumReg, "free-hero", freemiumChecked, null, { local: false })).toEqual({
+    access: "code",
+    install_url: "https://shadcnuikit.com/r/free-hero.json",
+  });
+  expect(registryAccess(freemiumReg, "local-free", freemiumChecked, null, { local: true })).toEqual({
+    access: "code",
+    install_url: "https://shadcnuikit.com/r/local-free.json",
+  });
+});
+
+test("loadAccessChecks reads both base and results from registry-access.json", () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-access-"));
+  try {
+    const okFile = join(dir, "registry-access.json");
+    writeFileSync(okFile, JSON.stringify({ base: "https://tweakcn.com/r/themes", results: { "modern-minimal": "code" } }));
+    expect(loadAccessChecks("tweakcn.com", { file: okFile })).toEqual({
+      base: "https://tweakcn.com/r/themes",
+      items: { "modern-minimal": "code" },
+    });
+    const badFile = join(dir, "bad.json");
+    writeFileSync(badFile, "<html>broken");
+    const warns = [];
+    expect(loadAccessChecks("bad.com", { file: badFile, warn: (m) => warns.push(m) })).toBeNull();
+    expect(warns).toHaveLength(1);
+    expect(loadAccessChecks("missing.com", { file: join(dir, "missing.json") })).toBeNull();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("defHasSource and localItemStatus catch empty stubs and corrupt HTML files", () => {
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "export const A = () => null;" }] })).toBe(true);
+  expect(defHasSource({ css: { "@keyframes a": { to: { opacity: "1" } } } })).toBe(true);
+  expect(defHasSource({ cssVars: { light: { primary: "0 0% 9%" } } })).toBe(true);
+  expect(defHasSource({ files: [] })).toBe(false);
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "   " }], cssVars: {} })).toBe(false);
+  expect(defHasSource({ cssVars: { light: {}, dark: {} } })).toBe(false);
+  expect(defHasSource(null)).toBe(false);
+
+  const dir = mkdtempSync(join(tmpdir(), "design-local-"));
+  try {
+    mkdirSync(join(dir, "src", "extracted", "ui"), { recursive: true });
+    writeFileSync(join(dir, "src", "extracted", "ui", "card.tsx"), "export const Card = () => <div />;");
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(join(dir, "items", "inline-ok.json"), JSON.stringify({ name: "inline-ok", files: [{ path: "x.tsx", content: "export default 1;" }] }));
+    writeFileSync(join(dir, "items", "meta-deps.json"), JSON.stringify({ name: "meta-deps", files: [], registryDependencies: ["button"] }));
+    writeFileSync(join(dir, "items", "font-item.json"), JSON.stringify({ name: "font-item", font: { family: "Inter" } }));
+    writeFileSync(join(dir, "items", "empty-stub.json"), JSON.stringify({ name: "empty-stub", files: [], dependencies: ["lucide-react"] }));
+    writeFileSync(join(dir, "items", "corrupt-html.json"), "<!doctype html><html><body>429 Checkpoint</body></html>");
+
+    expect(localItemStatus(dir, "extracted")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "inline-ok")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "meta-deps")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "font-item")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "empty-stub")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "corrupt-html")).toEqual({ local: false, emptyStub: true, corrupt: true });
+    expect(localItemStatus(dir, "missing")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("catalog/items exists", () => {
@@ -108,6 +257,57 @@ test("item ids are unique and point at their parent", () => {
 test("pinned navbars are items tagged navbar", () => {
   const nav = new Set(items.filter((i) => i.elements.includes("navbar")).map((i) => i.id));
   for (const id of ["ui-aceternity-com/floating-navbar", "shadcn-io/navbar-mega-menu-featured", "tailark-com/navigation-menu"]) expect(nav.has(id)).toBe(true);
+});
+
+test("generated items: verified registry-access bases fill install_url, corrupt/empty stubs are downgraded, preline.co keeps trailing slash", () => {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  // Verified registry-access.json base supplies https install_url across the 6 previously null-base registries
+  for (const [parent, prefix] of [
+    ["ui-aceternity-com", "https://ui.aceternity.com/registry/"],
+    ["tweakcn-com", "https://tweakcn.com/r/themes/"],
+    ["efferd-com", "https://efferd.com/r/"],
+    ["eldoraui-site", "https://eldoraui.site/r/"],
+    ["kibo-ui-com", "https://kibo-ui.com/r/"],
+    ["ui-shadcn-com", "https://ui.shadcn.com/r/styles/new-york-v4/"],
+  ]) {
+    const withUrl = items.filter((i) => i.parent === parent && i.access === "code" && i.install_url?.startsWith(prefix));
+    expect(withUrl.length).toBeGreaterThan(20);
+  }
+  // Corrupt HTML files on amicro.vercel.app were purged from corpus (not local); valid card-carousel stays local code
+  expect(byId.get("amicro-vercel-app/uptime-chart")?.local).toBeUndefined();
+  expect(byId.get("amicro-vercel-app/card-carousel")).toMatchObject({ access: "code", local: true });
+  // Empty stubs (local and inline) are downgraded to page without install_url
+  for (const id of ["www-launchuicomponents-com/card", "platejs-org/tailwind-scrollbar-hide", "efferd-com/index"]) {
+    const it = byId.get(id);
+    if (it) {
+      expect(it.access).toBe("page");
+      expect(it.install_url).toBeUndefined();
+    }
+  }
+  // preline.co trailing-slash sitemap URLs are preserved
+  const preline = items.filter((i) => i.parent === "preline-co");
+  expect(preline.length).toBeGreaterThan(100);
+  expect(preline.every((i) => i.url.endsWith("/"))).toBe(true);
+  // Dead/gated registries never emit broken remote install_urls
+  const shadcnPopover = byId.get("shadcn-io/popover");
+  if (shadcnPopover) {
+    expect(shadcnPopover.access).toBe("gated");
+    expect(shadcnPopover.install_url).toBeUndefined();
+  }
+  for (const deadParent of [
+    "approvals-ui-vercel-app",
+    "onboarding-tour-vercel-app",
+    "shadcn-map-vercel-app",
+    "shuip-plvo-dev",
+    "ui-inference-sh",
+  ]) {
+    const withDeadUrl = items.filter((i) => i.parent === deadParent && i.install_url);
+    expect(withDeadUrl).toEqual([]);
+  }
+  // Site registries with confirmed 404 / absent probe and no local copy never leak phantom access="code" items
+  expect(items.filter((i) => i.parent === "easyui-site" && i.access === "code")).toEqual([]);
+  expect(items.filter((i) => i.parent === "shuip-plvo-dev" && i.access === "code" && !i.local)).toEqual([]);
+  expect(items.filter((i) => i.parent === "shuip-plvo-dev" && i.access === "code" && i.local).length).toBeGreaterThan(20);
 });
 
 test("the packed on-disk index unpacks to exactly what buildIndex returned, descriptions aside", async () => {
@@ -186,8 +386,8 @@ test("localItemStatus treats corrupt HTML SPA cached JSON files as empty stubs a
     writeFileSync(join(dir, "items", "spa-html.json"), "  <HTML><BODY>Not Found</BODY></HTML>");
     writeFileSync(join(dir, "items", "truncated.json"), '{"name": "truncated", "files": [');
 
-    expect(localItemStatus(dir, "spa-doctype")).toEqual({ local: false, emptyStub: true });
-    expect(localItemStatus(dir, "spa-html")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "spa-doctype")).toEqual({ local: false, emptyStub: true, corrupt: true });
+    expect(localItemStatus(dir, "spa-html")).toEqual({ local: false, emptyStub: true, corrupt: true });
     expect(localItemStatus(dir, "truncated")).toEqual({ local: false, emptyStub: false });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -243,7 +443,7 @@ test("registryItems downgrades corrupt HTML cached items and merges local=true a
   }
 });
 
-test("amicro.vercel.app's 5 corrupt HTML cached items are downgraded while card-carousel stays local code", () => {
+test("amicro.vercel.app's 5 corrupt HTML cached items are downgraded or purged while card-carousel stays local code", () => {
   const byId = new Map(items.filter((i) => i.parent === "amicro-vercel-app").map((i) => [i.id, i]));
   const good = byId.get("amicro-vercel-app/card-carousel");
   expect(good).toBeDefined();
@@ -252,8 +452,10 @@ test("amicro.vercel.app's 5 corrupt HTML cached items are downgraded while card-
   for (const name of ["activity-heatmap", "card-cover-flow", "dither-donut-chart", "dither-growth-chart", "uptime-chart"]) {
     const it = byId.get(`amicro-vercel-app/${name}`);
     expect(it).toBeDefined();
-    expect(it.access).toBe("page");
-    expect(it.install_url).toBeUndefined();
     expect(it.local).toBeUndefined();
+    if (existsSync(join(FILE.corpus, "sites", "amicro.vercel.app", "items", `${name}.json`))) {
+      expect(it.access).toBe("page");
+      expect(it.install_url).toBeUndefined();
+    }
   }
 });
