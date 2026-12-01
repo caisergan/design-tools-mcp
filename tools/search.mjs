@@ -91,18 +91,21 @@ const SHADCN_PRIMITIVES = new Set(
 const NOVELTY_THEME_RE = /(?:warcraftcn|8bitcn|scificn|pixelcn|retrocn|nes\.css|98\.css|xp\.css|tuicss|thegridcn|glitchcn|cybercn|arcade-?ui)/i;
 
 const STYLE_PATTERNS = [
-  ["minimal", /\b(?:minimal|minimalist|clean\s+ui|swiss\s+design|monochrome|zen\s+ui)\b/i],
-  ["brutalist", /\b(?:neo[- ]?brutalis[mt]|brutalis[mt]|raw\s+ui)\b/i],
-  ["glass", /\b(?:glassmorph\w*|liquid\s+glass|frosted\s+glass|glasscn|acrylic|glass\s+(?:card|button|modal|nav|panel|ui|effect|kit|components?))\b/i],
-  ["ios-native", /\b(?:ios|cupertino|apple\s+(?:hig|design|style|ui)|swiftui|macos|visionos|sf\s+symbols?|dynamic\s+island|liquid\s+glass)\b/i],
-  ["material-3", /\b(?:material\s*(?:design\s*)?3|material\s+you|m3\.material|md3|material\s+design)\b/i],
-  ["retro", /\b(?:retro(?:ui)?|8[- ]?bit|8bitcn|pixel\s*(?:art|ui)?|win9[58]|windows\s*9[58]|xp\.css|nes\.css|crt\b|arcade|synthwave|vaporwave|vintage|warcraft)\b/i],
-  ["playful", /\b(?:playful|claymorph\w*|bouncy|cartoon|doodle|hand[- ]?drawn|sketchy|comic|kawaii|pastel|candy|confetti)\b/i],
-  ["editorial", /\b(?:editorial|magazine|typograph\w*\s+driven|newspaper|swiss\s+grid|print[- ]?inspired|bookish)\b/i],
+  ["minimal", /\b(?:minimal|minimalist|clean[\s-]+ui|swiss[\s-]+design|monochrome|zen[\s-]+ui)\b/i],
+  ["brutalist", /\b(?:neo[\s-]?brutalis[mt]|brutalis[mt]|raw[\s-]+ui)\b/i],
+  [
+    "glass",
+    /\b(?:glassmorph\w*|(?:liquid|frosted|fluid|fluted|fractal|distorted)[\s-]?glass|glasscn|acrylic|glass[\s-]?(?:surfaces?|icons?|objects?|refraction\w*)|glass[\s-]+(?:cards?|buttons?|modals?|nav(?:bar)?|panels?|ui|effects?|kit|components?|docks?|tabs?|badges?|inputs?|alerts?|bars?|menus?|overlays?|drawers?|sheets?|hero|calendar|clock|switch|toggle|pagination|radio|chart|code|shader|otp|react|vue|svelte|solid|preact|vanilla|angular)|(?:cards?|buttons?|modals?|nav(?:bar)?|panels?|docks?|tabs?|surfaces?|bars?|menus?|switch|toggle|group|input|hero)[\s-]+glass)\b/i,
+  ],
+  ["ios-native", /\b(?:ios|cupertino|apple[\s-]+(?:hig|design|style|ui)|swiftui|macos|visionos|sf[\s-]+symbols?|dynamic[\s-]+island|liquid[\s-]+glass)\b/i],
+  ["material-3", /\b(?:material[\s-]*(?:design[\s-]*)?3|material[\s-]+you|m3\.material|md3|material[\s-]+design)\b/i],
+  ["retro", /\b(?:retro(?:ui)?|8[\s-]?bit|8bitcn|pixel[\s-]*(?:art|ui)?|win9[58]|windows[\s-]*9[58]|xp\.css|nes\.css|crt\b|arcade|synthwave|vaporwave|vintage|warcraft)\b/i],
+  ["playful", /\b(?:playful|claymorph\w*|bouncy|cartoon|doodle|hand[\s-]?drawn|sketchy|comic|kawaii|pastel|candy|confetti)\b/i],
+  ["editorial", /\b(?:editorial|magazine|typograph\w*[\s-]+driven|newspaper|swiss[\s-]+grid|print[\s-]?inspired|bookish)\b/i],
   ["3d", /\b(?:3d|three\.?js|webgl|webgpu|r3f|spline|isometric|shader)\b/i],
   ["bento", /\bbento\b/i],
-  ["dark-tech", /\b(?:cyberpunk|sci[- ]?fi|scificn|futuristic|neon|matrix|holograph\w*|hud\b|dark[- ]?tech|gridcn|tron|obsidian|stealth|dark\s+mode\s+design)\b/i],
-  ["animated", /\b(?:animat\w*|motion|micro[- ]?interaction|kinetic|spring|shimmer|ripple|glitch|typewriter|marquee|sparkle|beam|aurora|meteor|particle|morph|parallax|magnetic)\b/i],
+  ["dark-tech", /\b(?:cyberpunk|sci[\s-]?fi|scificn|futuristic|neon|matrix|holograph\w*|hud\b|dark[\s-]?tech|gridcn|tron|obsidian|stealth|dark[\s-]+mode[\s-]+design)\b/i],
+  ["animated", /\b(?:animat\w*|motion|micro[\s-]?interaction|kinetic|spring|shimmer|ripple|glitch|typewriter|marquee|sparkle|beam|aurora|meteor|particle|morph|parallax|magnetic)\b/i],
 ];
 
 const ANIM_ITEM_RE = /\b(?:animat\w*|shimmer|ripple|glitch|typewriter|confetti|sparkle|beam|aurora|meteor|vortex|spotlight|parallax|marquee|morph|kinetic|orbit|particle|hover[- ]?effect|text[- ]?effect|cursor|magnetic|spring|flip|bounce|scramble|decrypt|matrix|wobble|tilt)\b/i;
@@ -280,6 +283,63 @@ function itemIsNonUiFast(item, parent, base) {
   return isAssetItemName(item);
 }
 
+const WEB_FW_PLATFORMS = new Set(["vue", "svelte", "angular", "solid"]);
+const ALL_WEB_FWS = new Set(["react", "vue", "svelte", "solid", "angular", "preact", "vanilla"]);
+const normWebFw = (s) => {
+  const x = String(s || "").toLowerCase();
+  if (x === "solidjs") return "solid";
+  return ALL_WEB_FWS.has(x) ? x : null;
+};
+
+/**
+ * Detect explicit web-framework scoping on a single item (e.g. "React: Toast", "AsciiObject (Svelte, WebGPU)",
+ * "ascii-object-react", "/react/" URL path, or item.stacks=["react"]) so single-framework items on multi-framework
+ * parents (ark-ui.com, canvasui.dev, motion.dev, storefront-ui) do not inherit sibling framework tags.
+ */
+function explicitWebFrameworks(item, itemName, itemSlug, hasParentWebFw) {
+  const found = new Set();
+  const add = (tok) => {
+    const fw = normWebFw(tok);
+    if (fw) found.add(fw);
+  };
+  // 1. Leading prefix in name: "React: Toast", "React & Vue: Toast"
+  const pre = /^(react(?!\s+native)|vue|svelte|solid(?:js)?|angular|preact|vanilla)(?:\s*(?:&|\/|,|\+|and)\s*(react(?!\s+native)|vue|svelte|solid(?:js)?|angular|preact|vanilla))*\s*:/i.exec(itemName);
+  if (pre) {
+    for (const m of pre[0].matchAll(/\b(react(?!\s+native)|vue|svelte|solid(?:js)?|angular|preact|vanilla)\b/gi)) add(m[1]);
+  }
+  // 2. Parenthetical framework list in name: "AsciiObject (React)", "AsciiObject (Svelte, WebGPU)", "Toast (React & Vue)"
+  for (const pm of itemName.matchAll(/\(([^)]+)\)/g)) {
+    for (const m of pm[1].matchAll(/\b(react(?!\s*-?\s*native)|vue|svelte|solid(?:js)?|angular|preact|vanilla)\b/gi)) add(m[1]);
+  }
+  if (hasParentWebFw) {
+    // 3. Explicit framework token in slug on multi-framework parents:
+    //    leading "react-carousel", trailing "ascii-object-react" / "ascii-object-react-webgpu", or "/react/" path segment
+    const slugLead = /^(react(?!-native)|vue|svelte|solid|angular|preact|vanilla)[-_\/]/i.exec(itemSlug);
+    if (slugLead) add(slugLead[1]);
+    const slugTail = /(?:^|[-_/])(react(?!-native)|vue|svelte|solid|angular|preact|vanilla)(?:$|[-_](?:webgpu|webgl)$)/i.exec(itemSlug);
+    if (slugTail) add(slugTail[1]);
+    for (const sm of itemSlug.matchAll(/(?:^|\/)(react(?!-native)|vue|svelte|solid|angular|preact|vanilla)(?:\/|$)/gi)) add(sm[1]);
+    // 4. Explicit framework segment in URL path on multi-framework parents (skip GitHub owner/repo prefix)
+    const url = String(item?.url || "");
+    if (url) {
+      let path = "";
+      try {
+        path = new URL(url).pathname;
+      } catch {}
+      if (path) {
+        const checkPath = /github\.com$/i.test(new URL(url).hostname) ? (path.split(/\/(?:blob|tree)\/[^/]+/)[1] || "") : path;
+        for (const um of checkPath.matchAll(/\/(react|vue|svelte|solid|angular)(?:\/|$)/gi)) add(um[1]);
+      }
+    }
+    // 5. Explicit web framework(s) in item.stacks (e.g. storefront-ui items with stacks: ["react"])
+    for (const st of item?.stacks || []) {
+      const s = String(st).toLowerCase();
+      if (s !== "react-native") add(s);
+    }
+  }
+  return found;
+}
+
 /**
  * Pure item classifier (zero disk bloat): derives platforms, role, styles, isNonUi, isGenericPrimitive, isNoveltyTheme
  * from `(item, parent)` and optional cached `parentBase = entryMeta(parent)`.
@@ -291,21 +351,35 @@ export function itemMeta(item, parent = null, parentBase = null) {
   const addP = (p) => {
     if (!platforms.includes(p)) platforms.push(p);
   };
-  if (!baseExclusiveNonUi) {
-    for (const st of item?.stacks || []) {
-      const s = String(st).toLowerCase();
-      if (s === "vue" || s === "svelte" || s === "angular" || s === "solid") {
-        addP(s);
-        addP("web");
-      }
-    }
-  }
 
   const itemName = String(item?.name || "");
   const itemSlug = String(item?.slug || (item?.id && item?.parent ? item.id.slice(item.parent.length + 1) : "") || "");
-  const itemDesc = String(item?.description || "");
-  const itemText = `${itemName} ${itemSlug} ${itemDesc}`;
+  // Keep itemText independent of item.description (packIndex moves descriptions to the side file, so loaded indexes omit them).
+  const itemText = `${itemName} ${itemSlug}`;
   const els = item?.elements || [];
+
+  if (!baseExclusiveNonUi) {
+    const hasParentWebFw = base.platforms.some((p) => WEB_FW_PLATFORMS.has(p));
+    const scoped = explicitWebFrameworks(item, itemName, itemSlug, hasParentWebFw);
+    if (scoped.size > 0) {
+      // Narrow inherited web frameworks to ONLY the item's explicitly scoped web framework(s)
+      for (let k = platforms.length - 1; k >= 0; k--) {
+        if (WEB_FW_PLATFORMS.has(platforms[k]) && !scoped.has(platforms[k])) platforms.splice(k, 1);
+      }
+      for (const fw of scoped) {
+        if (WEB_FW_PLATFORMS.has(fw)) addP(fw);
+      }
+      addP("web");
+    } else {
+      for (const st of item?.stacks || []) {
+        const s = String(st).toLowerCase();
+        if (WEB_FW_PLATFORMS.has(s)) {
+          addP(s);
+          addP("web");
+        }
+      }
+    }
+  }
 
   // Role
   const pType = parent?.type || "";
@@ -322,17 +396,19 @@ export function itemMeta(item, parent = null, parentBase = null) {
     /(?:animat|motion|kinetic|transition)/i.test(parent?.domain || "") ||
     els.includes("text-effect") ||
     els.includes("cursor") ||
-    ANIM_ITEM_RE.test(`${itemName} ${itemSlug}`)
+    ANIM_ITEM_RE.test(itemText)
   )
     role = "animation";
 
-  // Styles (parent base + item text/elements)
+  // Styles (parent base + item text/elements/variants)
   const styles = [...base.styles];
   for (const [styleId, re] of STYLE_PATTERNS) {
     if (!styles.includes(styleId) && re.test(itemText)) styles.push(styleId);
   }
-  if (!styles.includes("3d") && els.includes("3d")) styles.push("3d");
-  if (!styles.includes("bento") && els.includes("bento")) styles.push("bento");
+  const hasVariant = (v) => Object.values(item?.variants || {}).some((vs) => vs.includes(v));
+  if (!styles.includes("3d") && (els.includes("3d") || hasVariant("3d"))) styles.push("3d");
+  if (!styles.includes("bento") && (els.includes("bento") || els.includes("bento-grid") || hasVariant("bento"))) styles.push("bento");
+  if (!styles.includes("glass") && hasVariant("glass")) styles.push("glass");
   if (!styles.includes("animated") && role === "animation") styles.push("animated");
 
   const exclusiveNonUiPlatform = platforms.length > 0 && platforms.every((p) => NON_UI_PLATFORMS.has(p));
@@ -1309,7 +1385,7 @@ function phraseTable() {
 
 const TR_SUFFIXES = ["ları", "leri", "lar", "ler", "su", "sü", "sı", "si", "nu", "nü", "nı", "ni", "da", "de", "ta", "te", "u", "ü", "ı", "i"];
 const NON_UI_QUERY_RE =
-  /\b(?:video|remotion|editframe|remocn|snapcn|framecn|terminal|cli|tui|ink|opentui|termcn|termui|icons?|ikon\w*|simge\w*|illustrations?|illüstrasyon\w*|undraw|svgs?|pdfs?|pdfcn|pdfx|emails?|hooks?|themes?|styles?|fonts?|yazı\s+tipi|tipografi|skills?|prompts?|rules?|design\.md|agents?|mcp|mockups?|stock\s+photos?|vectors?)\b/i;
+  /\b(?:video|remotion|editframe|remocn|snapcn|framecn|reelfolio|terminal|cli|tui|ink|opentui|termcn|termui|icons?|ikon\w*|simge\w*|illustrations?|illüstrasyon\w*|undraw|svgs?|pdfs?|pdfcn|pdfx|emails?|reallygoodemails|hooks?|themes?|styles?|fonts?|yazı\s+tipi|tipografi|skills?|prompts?|rules?|design\.md|agents?|mcp|mockups?|stock\s+photos?|vectors?|pqoqubbw|lucide[- ]?animated|heroicons[- ]?animated|tweakcn|polyhaven|pixelbuddha|wannathis|boomlibrary|iconbuddy|nucleo|hugeicons)\b/i;
 const RESOURCE_QUERY_RE =
   /\b(?:galler(?:y|ies)|collections?|librar(?:y|ies)|director(?:y|ies)|inspiration|showcases?|catalog(?:ue)?s?|archives?|examples?\s+of|list\s+of|sets?\s+of|packs?\s+of)\b/i;
 const RESOURCE_ENTRY_TYPES = new Set([
@@ -1595,9 +1671,17 @@ export function createSearch(entries, index) {
     if (!list.length) return null;
     return new Set(list.map((x) => String(x || "").trim().toLowerCase().replace(/^www\./, "")).filter(Boolean));
   };
-  const buildCtx = (query, f, hasElement = false) => {
+  const isNonUiEntry = (e) => {
+    if (!e) return false;
+    if (isAssetParentEntry(e)) return true;
+    const em = getEntryMeta(e);
+    if (em.platforms.length > 0 && em.platforms.every((p) => NON_UI_PLATFORMS.has(p))) return true;
+    return e.type === "tool" || e.type === "generator" || e.type === "plugin" || e.type === "agent-skill";
+  };
+  const buildCtx = (query, f, hasElement = false, navHits = []) => {
     const explicitNonUi = NON_UI_PLATFORMS.has(f.platform) || f.role === "asset" || f.role === "utility";
-    const wantsNonUi = explicitNonUi || NON_UI_QUERY_RE.test(query || "");
+    const navNonUi = navHits.length > 0 && navHits.every((d) => isNonUiEntry(entries[d]));
+    const wantsNonUi = explicitNonUi || navNonUi || NON_UI_QUERY_RE.test(query || "");
     return {
       wantsNonUi,
       hasElement,
@@ -1764,7 +1848,8 @@ export function createSearch(entries, index) {
   function rank(query, f = {}) {
     const analysis = analyse(query || "");
     const { concepts } = analysis;
-    const ctx = buildCtx(query || "", f, analysis.elements.length > 0 || Boolean(f.element));
+    const navHits = concepts.length ? navigational(query || "", concepts) : [];
+    const ctx = buildCtx(query || "", f, analysis.elements.length > 0 || Boolean(f.element), navHits);
     if (!concepts.length) return { analysis, ranked: rankFilters(f, ctx) };
     const acc = scoreConcepts(concepts);
     const hasFilter = Boolean(
@@ -1829,7 +1914,7 @@ export function createSearch(entries, index) {
     let top = 0;
     for (let k = 0; k < ranked.length; k++) if (ranked[k].score > top) top = ranked[k].score;
     if (!top) top = 1;
-    for (const d of navigational(query || "", concepts)) {
+    for (const d of navHits) {
       if (hasFilter && !passes(d, f, ctx)) continue;
       const r = entryHits.get(d);
       if (r) r.score = Math.max(r.score, top * 1.01);

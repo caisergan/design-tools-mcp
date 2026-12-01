@@ -1990,3 +1990,61 @@ test("Wave-1 follow-ups & mobile get_install_command guidance", async () => {
     expect(init.instructions).toContain(kw);
   }
 });
+
+test("final polish: style glass, bare non-UI brand queries, multi-framework scoping, past-end offset, and novelty cap", async () => {
+  // 1. style: "glass" returns dozens of genuine glass code components and zero icon false positives
+  const glass = await callTool("search_components", { style: "glass", access: "code", limit: 30 });
+  expect(glass.structuredContent.total).toBeGreaterThanOrEqual(20);
+  const glassIds = glass.structuredContent.hits.map((h) => h.id);
+  for (const bad of glassIds) {
+    expect(bad).not.toMatch(/magnifying-glass|hourglass|wine-glass/i);
+  }
+  const glassLiquid = await callTool("search_components", { query: "liquid glass", style: "glass", access: "code" });
+  expect(glassLiquid.structuredContent.total).toBeGreaterThanOrEqual(1);
+  const faqGlass = await callTool("search_components", { query: "faq glass card", style: "glass", access: "code" });
+  expect(faqGlass.structuredContent.hits.map((h) => h.id)).toContain("www-ui-layouts-com/faq-glass-card");
+
+  // 2. Bare non-UI brand queries return hits even under default excludeNonUi
+  for (const brand of ["pqoqubbw", "reelfolio", "reallygoodemails", "lucide-animated"]) {
+    const r = await callTool("search_components", { query: brand, limit: 10 });
+    expect(r.structuredContent.total).toBeGreaterThan(0);
+  }
+  const lucideAnim = await callTool("search_components", { query: "lucide-animated", limit: 20 });
+  const lucideParents = new Set(lucideAnim.structuredContent.hits.map((h) => h.id.split("/")[0]));
+  expect(lucideParents.has("icons-pqoqubbw-dev") || lucideParents.has("lucide-animated-com")).toBe(true);
+
+  // 3. Multi-framework parent scoping: zero React items leak into Svelte searches
+  const svelteToast = await callTool("search_components", { query: "toast", platform: "svelte", limit: 15 });
+  for (const h of svelteToast.structuredContent.hits) {
+    expect(h.name).not.toMatch(/^React:\s|\(React(?:\b|,)/i);
+  }
+  const svelteCode = await callTool("search_components", { platform: "svelte", access: "code", limit: 15 });
+  expect(svelteCode.structuredContent.hits.length).toBeGreaterThan(0);
+  for (const h of svelteCode.structuredContent.hits) {
+    expect(h.name).not.toMatch(/^React:\s|\(React(?:\b|,)/i);
+  }
+
+  // 4. Past-end offset renders "showing 0" with no inverted range across search_components, search_resources, list_components
+  const lcPast = await callTool("list_components", { ref: "github-com-mrzachnugent-react-native-reusables", offset: 500 });
+  expect(textOf(lcPast)).toContain("showing 0 (offset 500 past end)");
+  expect(textOf(lcPast)).not.toMatch(/showing 501–/);
+  const lcRegPast = await callTool("list_components", { ref: "magicui-design", offset: 9999 });
+  expect(textOf(lcRegPast)).toContain("showing 0 (offset 9999 past end)");
+  expect(textOf(lcRegPast)).not.toMatch(/showing 10000–/);
+  const scPast = await callTool("search_components", { query: "toast", offset: 9999 });
+  expect(textOf(scPast)).toContain("showing 0 (offset 9999 past end)");
+  expect(textOf(scPast)).not.toMatch(/showing 10000–/);
+  const srPast = await callTool("search_resources", { query: "toast", offset: 4000 });
+  expect(textOf(srPast)).toContain("showing 0 (offset 4000 past end)");
+
+  // 5. Novelty cap enforced under style: "minimal" / "glass" and relaxed under "retro"
+  const NOVELTY_RE = /(?:warcraftcn|8bitcn|scificn|pixelcn|retrocn|nes\.css|98\.css|xp\.css|tuicss|thegridcn|glitchcn|cybercn|arcade-?ui)/i;
+  for (const st of ["minimal", "glass"]) {
+    const r = await callTool("search_components", { query: "card", style: st, limit: 10 });
+    const nov = r.structuredContent.hits.filter((h) => NOVELTY_RE.test(h.id) || NOVELTY_RE.test(h.name));
+    expect(nov.length).toBeLessThanOrEqual(1);
+  }
+  const retro = await callTool("search_components", { query: "card", style: "retro", limit: 10 });
+  const retroNov = retro.structuredContent.hits.filter((h) => NOVELTY_RE.test(h.id) || NOVELTY_RE.test(h.name));
+  expect(retroNov.length).toBeGreaterThanOrEqual(2);
+});

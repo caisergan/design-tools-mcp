@@ -895,3 +895,97 @@ test("wantsResource boosts gallery sites without boosting kind === page entries"
   const pageScore = res.find((r) => S.entryOf(r.d).id === "award-page").score;
   expect(siteScore).toBeGreaterThan(pageScore * 1.05);
 });
+
+test("style: glass matches hyphenated slugs and variants without false positives on icons, and stays parity-safe", () => {
+  const ui = site("www-ui-layouts-com", { domain: "ui-layouts.com", name: "UI Layouts", categories: ["components"] });
+  const icons = site("lucide-dev", { domain: "lucide.dev", name: "Lucide", type: "icon-set", categories: ["icons"] });
+  const its = [
+    { id: "www-ui-layouts-com/liquid-glass-button", parent: "www-ui-layouts-com", name: "Liquid Glass Button", slug: "liquid-glass-button", access: "code", granularity: "variant", from: "registry", elements: ["button"], variants: {} },
+    { id: "www-ui-layouts-com/glass-dock", parent: "www-ui-layouts-com", name: "Glass Dock", slug: "glass-dock", access: "code", granularity: "variant", from: "registry", elements: ["dock"], variants: {} },
+    { id: "www-ui-layouts-com/dock-glass", parent: "www-ui-layouts-com", name: "Dock Glass", slug: "dock-glass", access: "code", granularity: "variant", from: "registry", elements: ["dock"], variants: {} },
+    { id: "www-ui-layouts-com/faq-glass-card", parent: "www-ui-layouts-com", name: "FAQ Glass Card", slug: "faq-glass-card", access: "code", granularity: "variant", from: "registry", elements: ["faq", "card"], variants: { card: ["glass"] } },
+    { id: "www-ui-layouts-com/variant-only-card", parent: "www-ui-layouts-com", name: "Translucent Card", slug: "translucent-card", access: "code", granularity: "variant", from: "registry", elements: ["card"], variants: { card: ["glass"] } },
+    { id: "lucide-dev/magnifying-glass", parent: "lucide-dev", name: "Magnifying Glass", slug: "magnifying-glass", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "lucide-dev/hourglass", parent: "lucide-dev", name: "Hourglass", slug: "hourglass", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "lucide-dev/wine-glass", parent: "lucide-dev", name: "Wine Glass", slug: "wine-glass", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+  ];
+  for (const i of its.slice(0, 5)) expect(itemMeta(i, ui).styles).toContain("glass");
+  for (const i of its.slice(5)) expect(itemMeta(i, icons).styles).not.toContain("glass");
+  // Hyphenated multi-word styles in STYLE_PATTERNS (dynamic-island, material-3, swiss-design, dark-mode-design)
+  expect(itemMeta({ id: "www-ui-layouts-com/dynamic-island", parent: "www-ui-layouts-com", name: "Dynamic Island", slug: "dynamic-island" }, ui).styles).toContain("ios-native");
+  expect(itemMeta({ id: "www-ui-layouts-com/material-3-card", parent: "www-ui-layouts-com", name: "Material 3 Card", slug: "material-3-card" }, ui).styles).toContain("material-3");
+  expect(itemMeta({ id: "www-ui-layouts-com/swiss-design-grid", parent: "www-ui-layouts-com", name: "Swiss Design Grid", slug: "swiss-design-grid" }, ui).styles).toContain("minimal");
+  // Packed (no descriptions) vs in-memory parity
+  const idx = buildIndex([ui, icons], its.map((x) => ({ ...x, description: "glassmorphism demo" })));
+  const mem = createSearch([ui, icons], idx);
+  const disk = createSearch([ui, icons], unpackIndex(roundTrip(idx).packed));
+  expect(disk.rank("", { scope: "items", style: "glass" }).ranked.map((r) => disk.itemOf(r.d).id)).toEqual(
+    mem.rank("", { scope: "items", style: "glass" }).ranked.map((r) => mem.itemOf(r.d).id),
+  );
+  expect(disk.rank("", { scope: "items", style: "glass" }).ranked.map((r) => disk.itemOf(r.d).id).sort()).toEqual([
+    "www-ui-layouts-com/dock-glass",
+    "www-ui-layouts-com/faq-glass-card",
+    "www-ui-layouts-com/glass-dock",
+    "www-ui-layouts-com/liquid-glass-button",
+    "www-ui-layouts-com/variant-only-card",
+  ]);
+});
+
+test("bare non-UI brand queries bypass excludeNonUi via navigational match and NON_UI_QUERY_RE while UI queries stay clean", () => {
+  const es = [
+    site("icons-pqoqubbw-dev", { domain: "icons.pqoqubbw.dev", name: "lucide-animated", type: "icon-set", categories: ["icons", "motion"] }),
+    site("lucide-animated-com", { domain: "lucide-animated.com", name: "lucide-animated", type: "icon-set", categories: ["icons", "motion"] }),
+    site("reelfolio-io", { domain: "reelfolio.io", name: "Reelfolio", type: "generator", categories: ["motion"] }),
+    site("reallygoodemails-com", { domain: "reallygoodemails.com", name: "Really Good Emails", type: "gallery", categories: ["inspiration", "templates"] }),
+    site("custom-icon-pack-dev", { domain: "customiconpack.dev", name: "Zetapack", type: "icon-set", categories: ["icons"] }),
+    site("ui-kit", { domain: "uikit.dev", name: "UI Kit", type: "component-library", categories: ["components"] }),
+  ];
+  const its = [
+    { id: "icons-pqoqubbw-dev/home", parent: "icons-pqoqubbw-dev", name: "Home", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "lucide-animated-com/bell", parent: "lucide-animated-com", name: "Bell", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "reelfolio-io/intro-clip", parent: "reelfolio-io", name: "Intro Clip", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "reallygoodemails-com/welcome-email", parent: "reallygoodemails-com", name: "Welcome Email", access: "page", granularity: "example", from: "sitemap", elements: [], variants: {} },
+    { id: "custom-icon-pack-dev/star", parent: "custom-icon-pack-dev", name: "Star", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "ui-kit/card", parent: "ui-kit", name: "Card", access: "code", granularity: "variant", from: "registry", elements: ["card"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  expect(S.rank("pqoqubbw", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("icons-pqoqubbw-dev/home");
+  expect(S.rank("lucide-animated", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(
+    expect.arrayContaining(["icons-pqoqubbw-dev/home", "lucide-animated-com/bell"]),
+  );
+  expect(S.rank("reelfolio", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("reelfolio-io/intro-clip");
+  expect(S.rank("reallygoodemails", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("reallygoodemails-com/welcome-email");
+  // Unknown non-UI brand not in NON_UI_QUERY_RE still works via navigational(query) -> isNonUiEntry
+  expect(S.rank("zetapack", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("custom-icon-pack-dev/star");
+  // Ordinary UI query still excludes non-UI
+  expect(S.rank("card", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["ui-kit/card"]);
+});
+
+test("multi-framework parent items explicitly scoped to one framework do not leak into sibling framework filters", () => {
+  const ark = site("ark-ui-com", { domain: "ark-ui.com", name: "Ark UI", stack: ["react", "vue", "svelte", "solid"] });
+  const canvas = site("canvasui-dev", { domain: "canvasui.dev", name: "Canvas UI", stack: ["react", "vue", "svelte", "solid", "preact"] });
+  const its = [
+    { id: "ark-ui-com/toast", parent: "ark-ui-com", name: "React: Toast", url: "https://ark-ui.com/react/docs/components/toast", access: "page", granularity: "page", from: "sitemap", elements: ["toast"], variants: {} },
+    { id: "ark-ui-com/toast-svelte", parent: "ark-ui-com", name: "Svelte: Toast", url: "https://ark-ui.com/svelte/docs/components/toast", access: "page", granularity: "page", from: "sitemap", elements: ["toast"], variants: {} },
+    { id: "ark-ui-com/toast-rv", parent: "ark-ui-com", name: "Toast (React & Vue)", access: "page", granularity: "page", from: "sitemap", elements: ["toast"], variants: {} },
+    { id: "ark-ui-com/shared-dialog", parent: "ark-ui-com", name: "Dialog", url: "https://ark-ui.com/docs/dialog", access: "page", granularity: "page", from: "sitemap", elements: ["modal"], variants: {} },
+    { id: "canvasui-dev/ascii-object-react", parent: "canvasui-dev", name: "AsciiObject (React)", slug: "ascii-object-react", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "canvasui-dev/ascii-object-react-webgpu", parent: "canvasui-dev", name: "AsciiObject (React, WebGPU)", slug: "ascii-object-react-webgpu", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "canvasui-dev/ascii-object-svelte", parent: "canvasui-dev", name: "AsciiObject (Svelte)", slug: "ascii-object-svelte", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+    { id: "canvasui-dev/ascii-object-preact", parent: "canvasui-dev", name: "AsciiObject (Preact)", slug: "ascii-object-preact", access: "code", granularity: "variant", from: "registry", elements: [], variants: {} },
+  ];
+  expect(itemMeta(its[0], ark).platforms).toEqual(["web"]);
+  expect(itemMeta(its[1], ark).platforms).toEqual(["svelte", "web"]);
+  expect(itemMeta(its[2], ark).platforms).toEqual(["vue", "web"]);
+  expect(itemMeta(its[3], ark).platforms).toEqual(["vue", "svelte", "solid", "web"]);
+  expect(itemMeta(its[4], canvas).platforms).toEqual(["web"]);
+  expect(itemMeta(its[5], canvas).platforms).toEqual(["web"]);
+  expect(itemMeta(its[6], canvas).platforms).toEqual(["svelte", "web"]);
+  expect(itemMeta(its[7], canvas).platforms).toEqual(["web"]);
+
+  const S = createSearch([ark, canvas], buildIndex([ark, canvas], its));
+  const svelteToast = S.rank("toast", { scope: "items", platform: "svelte" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(svelteToast).toEqual(["ark-ui-com/toast-svelte"]);
+  const svelteCode = S.rank("", { scope: "items", platform: "svelte", access: "code" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(svelteCode).toEqual(["canvasui-dev/ascii-object-svelte"]);
+});

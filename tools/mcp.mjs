@@ -443,7 +443,7 @@ const NOVELTY_QUERY_RE = /\b(?:retro|8[- ]?bit|8bitcn|pixel(?:cn|\s+art|\s+ui)?|
 function diversifyComponents(ranked, { query = "", style = null } = {}) {
   if (ranked.length <= 1) return ranked;
   const strong = (ranked[0]?.score || 0) / 2;
-  const capNovelty = !style && !NOVELTY_QUERY_RE.test(query || "");
+  const capNovelty = style !== "retro" && style !== "dark-tech" && !NOVELTY_QUERY_RE.test(query || "");
   const seenReg = new Map();
   const seenParentName = new Map();
   const seenName = new Map();
@@ -713,6 +713,8 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   } else {
     head.push(`# ${ranked.length} matches · ${n.res} sites & repos · ${n.code} components with code · ${n.gallery} gallery examples · ${n.docs} docs pages`);
   }
+  const from = Number(offset) || 0;
+  if (!taken && from > 0) head.push(showingRange(from, 0, ranked.length));
   const titles = { res: "Sites & repos", code: "Components", gallery: "Gallery examples", docs: "Docs pages" };
   const order = Object.keys(groups)
     .filter((g) => groups[g].length)
@@ -739,6 +741,12 @@ function toolSearch({ query = "", element = "", variant = "", category = "", kin
   for (let tier = 1; tier < TIERS.length && byteSize(text) > SEARCH_MAX; tier++) text = render(tier);
   return answer(text, data);
 }
+
+const showingRange = (start, count, total, { compactFirst = false } = {}) => {
+  if (!count) return start > 0 && total > 0 ? `showing 0 (offset ${start} past end)` : "showing 0";
+  if (compactFirst && !start) return `showing ${count}`;
+  return `showing ${start + 1}–${start + count}`;
+};
 
 const SEARCH_MAX = 3_000;
 
@@ -861,14 +869,27 @@ function toolSearchComponents({
     style: style || null,
     role: role || null,
   };
-  const rankWith = (f) =>
+  const rankWith = (f, { excludeNonUi = shouldExcludeNonUi(f) } = {}) =>
     S.rank(query, {
       scope: "items",
       ...f,
       ...(excludedForSearch ? { exclude_registries: excludedForSearch } : {}),
-      excludeNonUi: shouldExcludeNonUi(f),
+      excludeNonUi,
     });
   let { analysis, ranked } = rankWith(asked);
+  // If a non-empty query with default excludeNonUi (and no explicit platform/role/style filter)
+  // matched 0 items, retry with excludeNonUi: false while preserving exclude_registries and other filters.
+  if (
+    !ranked.length &&
+    String(query).trim() &&
+    shouldExcludeNonUi(asked) &&
+    !asked.platform &&
+    !asked.role &&
+    !asked.style
+  ) {
+    const fallback = rankWith(asked, { excludeNonUi: false });
+    if (fallback.ranked.length) ({ analysis, ranked } = fallback);
+  }
   let relaxed = null;
   if (!ranked.length && Object.values(asked).filter(Boolean).length > (String(query).trim() ? 0 : 1)) {
     relaxed = relaxFilters(asked, RELAX_ORDER, rankWith, (f) => Boolean(String(query).trim() || f.element || f.variant || f.registry || f.platform || f.style || f.role));
@@ -898,7 +919,7 @@ function toolSearchComponents({
   }
   const ordered = used.registry ? ranked : diversifyComponents(ranked, { query, style: used.style });
   const page = ordered.slice(from, from + L);
-  const head = [`# ${ranked.length} components & docs pages · showing ${from + 1}–${from + page.length}`];
+  const head = [`# ${ranked.length} components & docs pages · ${showingRange(from, page.length, ranked.length)}`];
   if (relaxed) head.unshift(relaxedLine("component", { ...(String(query).trim() ? { query } : {}), ...asked, registry: registry || null }, relaxed));
   if (focus && !used.variant) {
     const fc = elementFacets(ranked, focus);
@@ -1630,7 +1651,9 @@ async function toolListComponents({ ref, query = "", type = "", limit = 60, offs
       const roles = [...new Set(repoItems.map((i) => i.type || metaOfItem(i).role).filter(Boolean))].slice(0, 10);
       return empty(`${it.name}: none of its ${repoItems.length} components match ${fStr}.${roles.length ? ` Types: ${roles.join(", ")}` : ""}`);
     }
-    const shown = fStr ? `${matching.length} match ${fStr}, showing ${start + 1}–${start + page.length}` : start ? `showing ${start + 1}–${start + page.length}` : `showing ${page.length}`;
+    const shown = fStr
+      ? `${matching.length} match ${fStr}, ${showingRange(start, page.length, matching.length)}`
+      : showingRange(start, page.length, matching.length, { compactFirst: true });
     const lines = page.map((i) => {
       const m = metaOfItem(i);
       const itemType = i.type || m.role || null;
@@ -1685,7 +1708,9 @@ async function toolListComponents({ ref, query = "", type = "", limit = 60, offs
     const types = [...new Set(list.map((c) => c.type).filter(Boolean))].slice(0, 12);
     return empty(`${it.name}: none of its ${list.length} components match ${filters}.${types.length ? ` Types: ${types.join(", ")}` : ""}`);
   }
-  const shown = filters ? `${matching.length} match ${filters}, showing ${start + 1}–${start + page.length}` : start ? `showing ${start + 1}–${start + page.length}` : `showing ${page.length}`;
+  const shown = filters
+    ? `${matching.length} match ${filters}, ${showingRange(start, page.length, matching.length)}`
+    : showingRange(start, page.length, matching.length, { compactFirst: true });
   const lines = page.map((c) => {
     const item = registryItem(it.id, c.name);
     data.components.push({ name: c.name, title: typeof c.title === "string" ? c.title : null, type: typeof c.type === "string" ? c.type : null, id: item?.id || null, url: item?.url || null });
@@ -2009,11 +2034,12 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
     return contentAnswer({ it, label: `corpus/${f}`, body, key: `${path}|${st.size}|${st.mtimeMs}`, query, section, offset });
   }
   const tried = [];
+  let cachedTree;
   const live = (url, body) => contentAnswer({ it, label: url, body, key: `${url}|${body.length}`, live: true, query, section, offset });
   if (it.kind === "repo") {
     const rp = repoParts(it.url);
     // Brief 32 #6: avoid a guaranteed 404 when a multi-skill repo has no root SKILL.md in its cached tree
-    const cachedTree = loadTree(it);
+    cachedTree = loadTree(it);
     const hasRootFile = cachedTree?.status === "ok" && Array.isArray(cachedTree.paths) && cachedTree.paths.includes(file);
     const skipDeadRootSkill =
       file &&
@@ -2023,7 +2049,7 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
       !hasRootFile &&
       S.items.some((i) => i.parent === it.id && i.from === "repo-skill");
     if (skipDeadRootSkill) {
-      const hints = repoMissingHints(it);
+      const hints = repoMissingHints(it, cachedTree);
       return answer(
         [`${it.name} has no root ${file} — its skills live in sub-folders.`, ...hints].join("\n"),
         contentData(it, {}),
@@ -2066,7 +2092,7 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
       return live(url, body);
     }
   }
-  const hints = it.kind === "repo" ? repoMissingHints(it) : [];
+  const hints = it.kind === "repo" ? repoMissingHints(it, cachedTree) : [];
   return answer(
     [
       `${it.name} publishes no model-readable text (no llms.txt, no local copy). Checked: ${tried.join("; ") || "nothing"} — open ${it.url} visually instead.`,
@@ -2077,14 +2103,14 @@ async function toolGetContent({ ref, file, follow_url, query = "", section, offs
 }
 
 /** Actionable skill IDs and markdown files in a repo when root SKILL.md / README.md / file is missing (Brief 32 #6). */
-function repoMissingHints(it) {
+function repoMissingHints(it, cachedTree) {
   const hints = [];
   const skills = S.items.filter((i) => i.parent === it.id && i.from === "repo-skill");
   if (skills.length) {
     const shown = skills.slice(0, 6).map((s) => `get_content("${s.id}")`).join(", ");
     hints.push(`skills in this repo (${skills.length}): ${shown}${skills.length > 6 ? ` +${skills.length - 6} more` : ""}`);
   }
-  const tree = loadTree(it);
+  const tree = cachedTree === undefined ? loadTree(it) : cachedTree;
   if (tree?.status === "ok" && Array.isArray(tree.paths)) {
     const docs = tree.paths
       .filter((p) => /(?:^|\/)(?:SKILL|README|DESIGN|AGENTS|CLAUDE)\.md$/i.test(p) || /^[^/]+\.md$/i.test(p))

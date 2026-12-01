@@ -3,8 +3,8 @@
 harvest/
 catalog/search-index.json
 catalog/search-index.descriptions.json
-catalog/items/
-catalog/corpus/
+catalog/items
+catalog/corpus
 __pycache__/
 catalog/crawl/
 catalog/metadata/_batches/
