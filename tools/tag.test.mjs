@@ -195,6 +195,9 @@ test("mobile and app-UI elements tag cleanly and respect excludes", () => {
   expect(els("shadcnblocks.com", "credit-card-chip-1", "Credit Card Chip 1")).toEqual(["card"]);
   expect(els("x", "microchip-status")).toEqual([]);
   expect(els("x", "poker-chip")).toEqual([]);
+  expect(els("x", "tissue-chip")).toEqual([]);
+  expect(els("x", "bet-chips")).toEqual([]);
+  expect(els("x", "get-chips")).toEqual([]);
 
   // onboarding + walkthrough excludes
   expect(els("reui.io", "onboarding-1", "Onboarding 1")).toEqual(["onboarding"]);
@@ -298,4 +301,21 @@ test("variants on card, button, tabs, drawer, modal, and input", () => {
   expect(vars("input", "x", "currency-amount-input", "Currency Input")).toEqual(["currency"]);
   expect(vars("input", "x", "floating-label-input", "Floating Label Input")).toEqual(["floating-label"]);
   expect(vars("input", "x", "mention-input", "Autocomplete Mention Input")).toEqual(["autocomplete"]);
+
+  // tightened variants reject generic false positives
+  expect(vars("button", "x", "button-destructive", "Destructive Button")).toEqual([]);
+  expect(vars("button", "x", "button-rounded", "Rounded Button")).toEqual([]);
+  expect(vars("modal", "x", "image-upload-modal", "Image Upload Modal")).toEqual([]);
+
+  // compound aliases remain in e.aliases (for sitemap elementIndex) and still fire explicit variants,
+  // while non-explicit element aliases (e.g. testimonials "social proof") still suppress inner words
+  expect(vars("testimonials", "x", "social-proof", "Social Proof")).toEqual([]);
+  const byId = new Map(TAXONOMY.elements.map((e) => [e.id, e]));
+  expect(byId.get("input").aliases).toContain("password input");
+  expect(byId.get("modal").aliases).toContain("alert dialog");
+  expect(byId.get("drawer").aliases).toContain("side sheet");
+  expect(byId.get("card").aliases).toContain("profile card");
+  expect(byId.get("button").aliases).toContain("icon button");
+  expect(byId.get("button").aliases.slice(0, 4)).not.toContain("cta button");
+  expect(byId.get("button").aliases.slice(0, 4)).not.toContain("buttongroup");
 });

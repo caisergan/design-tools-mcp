@@ -2239,6 +2239,9 @@
       "aliases": [
         "modal",
         "dialog",
+        "alert dialog",
+        "confirm dialog",
+        "lightbox",
         "popup"
       ],
       "variants": [
@@ -2250,13 +2253,11 @@
             "confirm",
             "confirmation",
             "alert",
+            "alert dialog",
+            "confirm dialog",
             "delete",
             "destructive",
             "warning"
-          ],
-          "standalone_aliases": [
-            "alert dialog",
-            "confirm dialog"
           ]
         },
         {
@@ -2299,15 +2300,14 @@
           "definition": "An image, gallery or video preview lightbox modal.",
           "aliases": [
             "lightbox",
-            "image",
+            "image viewer",
+            "photo viewer",
+            "gallery modal",
             "media",
             "gallery",
             "video",
             "image preview",
             "media preview"
-          ],
-          "standalone_aliases": [
-            "lightbox"
           ]
         }
       ]
@@ -2319,7 +2319,11 @@
       "definition": "A panel that slides in from an edge.",
       "aliases": [
         "drawer",
-        "sheet"
+        "sheet",
+        "side sheet",
+        "slide over",
+        "off canvas",
+        "offcanvas"
       ],
       "variants": [
         {
@@ -2368,12 +2372,6 @@
             "left",
             "right",
             "inset",
-            "side sheet",
-            "slide over",
-            "off canvas",
-            "offcanvas"
-          ],
-          "standalone_aliases": [
             "side sheet",
             "slide over",
             "off canvas",
@@ -2482,11 +2480,11 @@
       "definition": "A clickable control that triggers an action.",
       "aliases": [
         "button",
-        "buttons",
         "btn",
-        "cta button",
+        "icon button",
         "button group",
-        "buttongroup"
+        "buttongroup",
+        "cta button"
       ],
       "variants": [
         {
@@ -2528,7 +2526,8 @@
           "definition": "Icon-only buttons or buttons paired with icons.",
           "aliases": [
             "icon",
-            "icon only"
+            "icon only",
+            "icon button"
           ]
         },
         {
@@ -2597,12 +2596,11 @@
         {
           "id": "confirm",
           "label": "Confirm / hold",
-          "definition": "Destructive, hold-to-confirm or delete action buttons.",
+          "definition": "Hold-to-confirm or delete confirmation action buttons.",
           "aliases": [
             "confirm",
             "confirmation",
             "hold",
-            "destructive",
             "delete"
           ]
         },
@@ -2612,7 +2610,6 @@
           "definition": "Fully rounded pill-shaped buttons.",
           "aliases": [
             "pill",
-            "rounded",
             "capsule"
           ]
         },
@@ -2657,7 +2654,11 @@
         "textfield",
         "text area",
         "input field",
-        "number input"
+        "search input",
+        "password input",
+        "number input",
+        "tag input",
+        "phone input"
       ],
       "variants": [
         {
@@ -2675,7 +2676,8 @@
           "label": "Password",
           "definition": "Password input with visibility toggle or strength meter.",
           "aliases": [
-            "password"
+            "password",
+            "password input"
           ]
         },
         {
@@ -2684,6 +2686,7 @@
           "definition": "Search or filter text input.",
           "aliases": [
             "search",
+            "search input",
             "filter"
           ]
         },
@@ -2694,13 +2697,11 @@
           "aliases": [
             "tag",
             "tags",
+            "tag input",
+            "tags input",
             "chip",
             "chips",
             "pill"
-          ],
-          "standalone_aliases": [
-            "tag input",
-            "tags input"
           ]
         },
         {
@@ -2709,6 +2710,7 @@
           "definition": "Formatted phone number input with country code picker.",
           "aliases": [
             "phone",
+            "phone input",
             "mobile number"
           ]
         },
@@ -2919,6 +2921,7 @@
       "aliases": [
         "card",
         "cards",
+        "profile card",
         "product card"
       ],
       "variants": [
@@ -2993,6 +2996,7 @@
           "definition": "User, team member, author or bio profile card.",
           "aliases": [
             "profile",
+            "profile card",
             "user",
             "member",
             "author",
@@ -3143,7 +3147,10 @@
         "real chip",
         "solara chip",
         "corn chip",
-        "banana chip"
+        "banana chip",
+        "tissue chip",
+        "bet chip",
+        "get chip"
       ]
     },
     {
@@ -3651,27 +3658,6 @@
         "expo",
         "nativewind",
         "rn"
-      ]
-    },
-    {
-      "id": "bottom-sheet",
-      "label": "Bottom sheet",
-      "definition": "Mobile bottom sheet, action sheet and bottom drawer patterns.",
-      "aliases": [
-        "bottom sheet",
-        "action sheet",
-        "bottom drawer"
-      ]
-    },
-    {
-      "id": "tab-bar",
-      "label": "Tab bar / bottom nav",
-      "definition": "Mobile bottom tab bar and bottom navigation patterns.",
-      "aliases": [
-        "tab bar",
-        "bottom navigation",
-        "bottom nav",
-        "mobile nav bar"
       ]
     },
     {
@@ -4264,8 +4250,6 @@
       "label": "Text input",
       "definition": "Turkish search words for the input element.",
       "aliases": [
-        "arama",
-        "arama kutusu",
         "metin kutusu",
         "giriş alanı"
       ]
@@ -4337,19 +4321,6 @@
       "definition": "Turkish search words for the pagination element.",
       "aliases": [
         "sayfalama"
-      ]
-    },
-    {
-      "id": "app",
-      "target": "types",
-      "label": "App",
-      "definition": "Turkish search words for mobile and desktop apps.",
-      "aliases": [
-        "mobil",
-        "uygulama",
-        "mobil uygulama",
-        "ekran",
-        "mobil ekran"
       ]
     }
   ]
