@@ -1678,3 +1678,19 @@ test("list_pages: an element / variant the site has no page of relaxes to the si
   // the query words stay: a query the site has no page for still says so
   expect(textOf(await callTool("list_pages", { ref: "navbar-gallery", query: "zzqxvqq", element: "footer" }))).toMatch(/^No page of navbar\.gallery matches/);
 });
+
+test("search_components diversifies cross-registry results: no single registry or plain primitive clone monopolises the first page", async () => {
+  const cards = (await callTool("search_components", { element: "card", access: "code", limit: 10 })).structuredContent;
+  expect(cards.hits).toHaveLength(10);
+  // at most 2 plain "Card" clones, diverse registries, and real composed/distinctive cards on page 1
+  const plainCards = cards.hits.filter((h) => h.name.trim().toLowerCase() === "card");
+  expect(plainCards.length).toBeLessThanOrEqual(2);
+  expect(new Set(cards.hits.map((h) => h.registry)).size).toBeGreaterThanOrEqual(8);
+  expect(cards.hits.some((h) => h.type !== "registry:ui")).toBe(true);
+  // empty local stub must not sneak in as code
+  expect(cards.hits.some((h) => h.id === "www-launchuicomponents-com/card")).toBe(false);
+
+  // free-text query spreads across registries instead of 4 numbered blocks from one repo
+  const onboarding = (await callTool("search_components", { query: "onboarding", access: "code", limit: 10 })).structuredContent;
+  expect(new Set(onboarding.hits.map((h) => h.registry)).size).toBeGreaterThanOrEqual(8);
+});

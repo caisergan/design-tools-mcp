@@ -69,6 +69,13 @@ const PAGE_BIT = 1 << FIELDS.indexOf("page");
 
 const K1 = 1.2;
 const B = 0.75;
+// Items carry short titles (1–4 words): keeping B=0.75 lets 1-word generic primitives ("Card", "Button") dominate
+// multi-word distinctive components ("Glowing Card", "Cutout Border Card"), while too low a B lets titles that
+// repeat the element word ("Navbar1 — Navbar") crowd out clean ones. Entries stay at B=0.75.
+const B_ITEM = 0.4;
+// Undocumented bare registry items (no description) rank slightly below documented ones; repo-tree items have no
+// descriptions by design and are untouched.
+const BARE_REGISTRY_NORM = 1.12;
 
 const elTerm = (id) => `el:${id}`;
 const vaTerm = (el, v) => `va:${el}/${v}`;
@@ -162,9 +169,9 @@ export function buildIndex(entries, items) {
   entries.forEach((e) => {
     const { elements, fields } = entryFields(e);
     entryEls.push(elements);
-    docs.push({ kind: 0, fields, rec: hasRecord(e) });
+    docs.push({ kind: 0, fields, rec: hasRecord(e), bare: false });
   });
-  for (const i of items) docs.push({ kind: 1, fields: itemFields(i, byId.get(i.parent)) });
+  for (const i of items) docs.push({ kind: 1, fields: itemFields(i, byId.get(i.parent)), bare: i.from === "registry" && !i.description });
   const postings = new Map();
   // An item's description does not count towards its length: a documented component should not lose to an undocumented one.
   // Nor do a record-backed entry's keywords, contains and description (UNCOUNTED).
@@ -175,9 +182,10 @@ export function buildIndex(entries, items) {
     const l = lens.filter((_, d) => docs[d].kind === k);
     return Math.max(1, l.reduce((a, b) => a + b, 0) / Math.max(1, l.length));
   });
-  docs.forEach(({ kind, fields }, doc) => {
+  docs.forEach(({ kind, fields, bare }, doc) => {
     const tf = new Map(); // term → [normalised weighted tf, mask]
-    const norm = 1 - B + B * (lens[doc] / avgLen[kind]);
+    const b = kind === 1 ? B_ITEM : B;
+    const norm = (1 - b + b * (lens[doc] / avgLen[kind])) * (bare ? BARE_REGISTRY_NORM : 1);
     for (const [f, toks] of Object.entries(fields)) {
       if (!toks.length) continue;
       const w = f === "description" && kind === 1 ? ITEM_DESC_WEIGHT : f === "page" ? PAGE_WEIGHT : W[f];

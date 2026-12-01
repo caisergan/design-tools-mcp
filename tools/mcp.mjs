@@ -359,6 +359,45 @@ function diversify(list) {
   return out;
 }
 
+const COMP_SAME_NAME = 2; // identically named components ("Card", "Button") allowed in the first wave before other names get a turn
+const COMP_UI_SLOTS = 5;  // bare registry:ui primitives allowed in the first wave before composed blocks/components fill slots
+
+/**
+ * Diversify cross-registry search_components hits without dropping any item (paging still visits 100% of matches):
+ * strong hits (≥ half the top score) stay ahead of weaker hits; within each tier, no registry takes a second slot
+ * before every other registry has had one, identically named components cap at COMP_SAME_NAME in the first wave,
+ * and bare registry:ui primitives leave slots for blocks / custom components.
+ */
+function diversifyComponents(ranked) {
+  if (ranked.length <= 1) return ranked;
+  const strong = (ranked[0]?.score || 0) / 2;
+  const spreadTier = (hits) => {
+    const seenReg = new Map();
+    const seenName = new Map();
+    let uiCount = 0;
+    const keyed = hits.map((r, pos) => {
+      const i = S.itemOf(r.d);
+      const regRound = seenReg.get(i.parent) || 0;
+      seenReg.set(i.parent, regRound + 1);
+      let nameRound = 0;
+      let uiRound = 0;
+      if (regRound === 0) {
+        const nk = nameKey(i.name);
+        const nameCnt = seenName.get(nk) || 0;
+        seenName.set(nk, nameCnt + 1);
+        nameRound = Math.floor(nameCnt / COMP_SAME_NAME);
+        if (nameRound === 0 && i.type === "registry:ui") {
+          uiRound = Math.floor(uiCount / COMP_UI_SLOTS);
+          uiCount++;
+        }
+      }
+      return { r, round: Math.max(regRound, nameRound, uiRound), regRound, pos };
+    });
+    return keyed.sort((a, b) => a.round - b.round || a.regRound - b.regRound || a.pos - b.pos).map((x) => x.r);
+  };
+  return [...spreadTier(ranked.filter((r) => r.score >= strong)), ...spreadTier(ranked.filter((r) => r.score < strong))];
+}
+
 const ALSO_MAX = 8; // ids of `also` and `same` in structured answers (brief 29: tabs had 61)
 const ALSO_TEXT = 3; // in the text
 /** `bundui-io/navbars-01, …-02, …-03`: the first id whole, the others from where they differ (cut at a - / _ boundary). */
@@ -391,6 +430,7 @@ function entryLine(it, r, tier = 0) {
 const TIERS = [
   { item: 70, entry: 90, matched: true },
   { item: 40, entry: 60, matched: true },
+  { item: 25, entry: 45, matched: true },
   { item: 40, entry: 60, matched: false },
   { item: 0, entry: 40, matched: false },
 ];
@@ -652,7 +692,8 @@ function toolSearchComponents({ query = "", element = "", variant = "", registry
   };
   if (!ranked.length)
     return answer(`No component matches query="${query}"${element ? ` element="${element}"` : ""}${variant ? ` variant="${variant}"` : ""}. Try search_resources for sites and galleries.`, data);
-  const page = ranked.slice(from, from + L);
+  const ordered = used.registry ? ranked : diversifyComponents(ranked);
+  const page = ordered.slice(from, from + L);
   const head = [`# ${ranked.length} components & docs pages · showing ${from + 1}–${from + page.length}`];
   if (relaxed) head.unshift(relaxedLine("component", { ...(String(query).trim() ? { query } : {}), ...asked, registry: registry || null }, relaxed));
   if (focus && !used.variant) {

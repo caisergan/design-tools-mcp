@@ -1,7 +1,10 @@
 #!/usr/bin/env bun
 // Item layer (MCP-PLAN 3.1â€“3.4): the pure rules, then checks over the generated catalog/items/.
 import { test, expect } from "bun:test";
-import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess } from "./items.mjs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, defHasSource, localItemStatus } from "./items.mjs";
 import { SKIP_TYPE } from "./tag.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
@@ -139,4 +142,38 @@ test("an element's typed words count only on docs tagged with it (\"no items\" â
   expect(s.itemOf(ranked[0].d).id).toBe("a-com/list-empty");
   const listItem = ranked.find((r) => s.isItem(r.d) && s.itemOf(r.d).id === "a-com/list-item");
   expect(listItem.matched.map(([w]) => w)).toEqual(["list"]);
+});
+
+test("localItemStatus distinguishes real local source, metadata-only items and empty stubs", () => {
+  expect(defHasSource({ files: [{ path: "a.tsx", content: "export const A = () => null;" }] })).toBe(true);
+  expect(defHasSource({ files: [], cssVars: { light: { bg: "#fff" } } })).toBe(true);
+  expect(defHasSource({ files: [], dependencies: ["lucide-react"] })).toBe(false);
+
+  const dir = mkdtempSync(join(tmpdir(), "items-local-status-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    mkdirSync(join(dir, "src", "from-src"), { recursive: true });
+    writeFileSync(join(dir, "src", "from-src", "index.tsx"), "export const X = 1;");
+    writeFileSync(join(dir, "items", "real-card.json"), JSON.stringify({ name: "real-card", files: [{ path: "card.tsx", content: "export const Card = () => null;" }] }));
+    writeFileSync(join(dir, "items", "font-item.json"), JSON.stringify({ name: "font-item", type: "registry:font", files: [], font: { family: "Inter" } }));
+    writeFileSync(join(dir, "items", "dep-only.json"), JSON.stringify({ name: "dep-only", files: [], registryDependencies: ["marquee"] }));
+    writeFileSync(join(dir, "items", "empty-stub.json"), JSON.stringify({ name: "empty-stub", type: "registry:ui", files: [], dependencies: ["lucide-react"] }));
+
+    expect(localItemStatus(dir, "from-src")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "real-card")).toEqual({ local: true, emptyStub: false });
+    expect(localItemStatus(dir, "font-item")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "dep-only")).toEqual({ local: false, emptyStub: false });
+    expect(localItemStatus(dir, "empty-stub")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "not-cached")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("empty local stubs (files: [] with no css/font/registryDependencies) do not carry access=code or local=true", () => {
+  const card = items.find((i) => i.id === "www-launchuicomponents-com/card");
+  expect(card).toBeDefined();
+  expect(card.access).toBe("page");
+  expect(card.local).toBeUndefined();
+  expect(card.install_url).toBeUndefined();
 });

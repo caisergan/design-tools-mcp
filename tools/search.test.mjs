@@ -368,3 +368,26 @@ test("a query still ranks the way it did: filters only change query-less calls",
   expect(q.every((r) => r.matched.length > 0)).toBe(true);
   expect(names(q)[0]).toBe("Zed Fonts");
 });
+
+test("softer item length norm keeps multi-word distinctive components strong, and bare registry items rank below documented ones", () => {
+  const es = [
+    site("a-kit", { name: "A Kit", categories: ["components"] }),
+    site("b-kit", { name: "B Kit", categories: ["components"] }),
+    site("c-kit", { name: "C Kit", categories: ["components"] }),
+    site("d-repo", { name: "D Repo", kind: "repo", categories: ["components"] }),
+  ];
+  const its = [
+    { id: "a-kit/card", parent: "a-kit", name: "Card", access: "code", granularity: "variant", from: "registry", type: "registry:ui", elements: ["card"], variants: {}, description: "A base card surface." },
+    { id: "b-kit/cutout-border-card", parent: "b-kit", name: "Cutout Border Card", access: "code", granularity: "variant", from: "registry", type: "registry:block", elements: ["card"], variants: {}, description: "Card with a notched border along its edge." },
+    { id: "c-kit/card", parent: "c-kit", name: "Card", access: "code", granularity: "variant", from: "registry", type: "registry:ui", elements: ["card"], variants: {} },
+    { id: "d-repo/card", parent: "d-repo", name: "Card", access: "code", granularity: "variant", from: "repo-tree", elements: ["card"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  const ranked = S.rank("", { scope: "items", element: "card", access: "code" }).ranked;
+  const scoreOf = (id) => ranked.find((r) => S.itemOf(r.d).id === id).score;
+  // multi-word distinctive card stays comfortably above the 0.5 strong-hit cut
+  expect(scoreOf("b-kit/cutout-border-card") / scoreOf("a-kit/card")).toBeGreaterThan(0.75);
+  // documented registry card beats undocumented bare registry card; repo-tree is not penalised
+  expect(scoreOf("a-kit/card")).toBeGreaterThan(scoreOf("c-kit/card"));
+  expect(scoreOf("d-repo/card")).toBeGreaterThan(scoreOf("c-kit/card"));
+});
