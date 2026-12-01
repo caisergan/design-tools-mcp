@@ -184,6 +184,54 @@ export const InstallPlan = obj({
   ),
 });
 
+/** search_inspiration: visual design inspiration hits across catalog galleries and live platforms. */
+export const SearchInspirationOut = obj({
+  query: str,
+  kind: { type: "string", enum: ["all", "app", "web", "component", "kit"] },
+  sources_status: { type: "object", additionalProperties: str },
+  items: list(
+    obj({
+      index: int,
+      ref: str,
+      source: str,
+      title: str,
+      url: str,
+      image_url: nstr,
+      image_attached: bool,
+      author: nstr,
+      tags: strs,
+      media_hint: nstr,
+    }),
+  ),
+  skipped_images: int,
+  note: nstr,
+});
+
+/** inspect_inspiration: deep multi-screen / tall-page visual inspection of one design reference. */
+export const InspectInspirationOut = obj({
+  ref: str,
+  source: str,
+  title: str,
+  url: str,
+  live_url: nstr,
+  author: nstr,
+  description: nstr,
+  tags: strs,
+  palette: strs,
+  images_meta: list(
+    obj({
+      index: int,
+      label: str,
+      url: str,
+      width: nint,
+      height: nint,
+      sliced: bool,
+      attached: bool,
+    }),
+  ),
+  notes: strs,
+});
+
 /** The filters together matched nothing: the answer is the closest relaxation, these filters dropped (brief 31). */
 const Relaxed = nullable(obj({ dropped: strs, matches: int }));
 const filters = (names) => obj(Object.fromEntries(names.map((n) => [n, nstr])));
@@ -244,4 +292,6 @@ export const OUTPUT_SCHEMAS = {
   get_content: ContentAnswer,
   get_component: ComponentSource,
   get_install_command: InstallPlan,
+  search_inspiration: SearchInspirationOut,
+  inspect_inspiration: InspectInspirationOut,
 };
