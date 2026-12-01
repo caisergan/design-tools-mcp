@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the 404-page animation library is a single client-rendered grid on the root page — the only ids are #animation-grid and #accent-picker, there are no per-animation urls and no sitemap of its own (robots.txt points at the sibling host css-loaders.colorion.co; /sitemap.xml is a 404 page)",
+  "status": "hand"
+}

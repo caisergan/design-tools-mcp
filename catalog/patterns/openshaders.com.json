@@ -1,0 +1,4 @@
+{
+  "skip": "needs a closer look: OpenShaders' /explore lists 10 links — 8 creator profiles at /@<handle> (e.g. /@topg85, /@saedmorty) plus /about and /privacy — and the profile pages are 'claimed their username' stubs with no shader list; plain and rendered /explore show the same links, /shaders 404s, /robots.txt and /sitemap.xml both return the HTML app shell, so no individual shader pages are reachable, 2026-10-12",
+  "status": "hand"
+}

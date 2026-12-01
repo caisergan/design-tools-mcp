@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: designme.agency is a web-design agency's own marketing site — 13 top-level pages (/intro, /contact, /services, /careers, /clients …) plus 12 /projects/<client> case studies ('Lightdash case study: brand, site and product UI') and 19 /insights blog posts (62-URL sitemap, checked 2026-10-13). A portfolio, not a component or example gallery; the two queue entries (designme-agency-intro, -contact) are its own pages.",
+  "status": "hand"
+}

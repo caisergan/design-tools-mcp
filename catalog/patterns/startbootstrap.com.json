@@ -1,0 +1,8 @@
+{
+  "match": ["/theme/{name}", "/template/{name}"],
+  "urls_from": ["/"],
+  "render": true,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Start Bootstrap: free Bootstrap themes and templates; /theme/<name> (22, e.g. /theme/sb-admin-pro) and /template/<name> (15, e.g. /template/simple-sidebar, /template/blog-home) are one theme/template page each. No XML sitemap (/sitemap.xml 404; the robots.txt-declared /sitemap.txt is a plain URL list the sitemap tool cannot parse — it holds the same 22 + 15 + 6 /themes/* + 5 /templates/* category entries). The plain HTML links nothing (0 same-host links); the rendered homepage lists all 37 item pages in one go (no growth on scroll). /themes/<category> and /templates/<category> are category listings and stay unmatched, as do the /bundle/* bundles, /snippet* pages and /auth/* pages."
+}

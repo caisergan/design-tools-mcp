@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the archive renders its report covers into two rails (#railDec by decade, #railInd by industry) without per-report urls — rendered / has 17 links, only 4 same-host (/mcp/, /support/, …), the 'Show all' control changes nothing and three scroll rounds stay at 18 links. The plain HTML times out (client-rendered only). Nothing to map, 2026-10-12.",
+  "status": "hand"
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: the gallery is a client-rendered app of reposted X.com designs; the rendered page has 50 links but only 1 same-host, and the cards open the original post on x.com. No item pages of its own (plain shell is 3 kB, no sitemap: /sitemap.xml 404 and robots.txt declares none), 2026-10-12.",
+  "status": "hand"
+}

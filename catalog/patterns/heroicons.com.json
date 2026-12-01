@@ -1,0 +1,4 @@
+{
+  "skip": "one icon set on a single page: Heroicons (24/20/16 px, outline/solid styles) browses one set in-page — the served HTML links nothing on the domain, there is no sitemap and the icons are inline SVG, so no per-icon or per-set urls exist.",
+  "status": "hand"
+}

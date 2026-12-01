@@ -1,0 +1,7 @@
+{
+  "match": "/examples/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "next-js-views-template (Next.js App Router views starter, 'App template'). One item is one view example: /examples/table, /examples/calendar, /examples/kanban — the three pages the demo links besides '/'. Small by design: the template itself is the product and each example is a working view. No sitemap (/sitemap.xml 404). Slugs name the UI (table, calendar, kanban), so name tagging stays on."
+}

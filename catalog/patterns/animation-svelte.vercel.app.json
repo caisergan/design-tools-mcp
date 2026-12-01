@@ -1,0 +1,8 @@
+{
+  "match": ["/magic/{name}", "/luxe/{name}"],
+  "exclude": ["/luxe/usage"],
+  "urls_from": ["/magic", "/luxe"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Svelte port of Magic UI and of Luxe UI, two animated component collections on one domain: /magic/<name> is one component's docs page with its demos (/magic/animated-beam, /magic/marquee) and /luxe/<name> likewise (/luxe/button-magnetic, /luxe/text-gradient). No sitemap; the two index pages carry the full component list in plain HTML (50 + 35; the rendered pages list fewer). /luxe/usage is the install/usage guide and is excluded; /changelog, /examples and the three /templates/* pages are not components."
+}

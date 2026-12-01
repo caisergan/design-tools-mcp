@@ -1,4 +1,7 @@
 {
-  "skip": "needs coordinator decision: 17279 items in /screenshots/{name} (one video-game UI screenshot per page, e.g. /screenshots/anno-1800-24-2 200 OK; the under-cap alternative would be the 403 game hubs /games/{name}, e.g. /games/cities-skylines 200 OK); some screenshot URLs are already 404 (apex-legends-28, bad-north-11)",
-  "status": "hand"
+  "match": "/screenshots/{name}",
+  "granularity": "example",
+  "max_items": 5000,
+  "status": "hand",
+  "note": "Video-game UI screenshots: /screenshots/<game>-<screen> is one screen (/screenshots/anno-1800-24-2). 17,278 in the sitemap, capped at the first 5,000 in sitemap order; the 402 /games/<name> hubs come after them in the sitemap and are left out. Some old screenshot urls 404 (apex-legends-28, bad-north-11 were reported in October)."
 }

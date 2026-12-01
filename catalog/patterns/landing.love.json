@@ -1,0 +1,4 @@
+{
+  "skip": "dead for now: no answer on 2026-10-12 to any client (repo UA or a browser UA, curl and Bun) — robots.txt, / and every item page time out after 25 s, so robots.txt cannot be read and nothing is fetched or spot-checked. The sitemap cached on 2026-10-07 has 2,161 /sites/<name> landing pages; the pattern would be {\"match\": \"/sites/{name}\", \"granularity\": \"example\", \"tag_names\": false} once the site answers again",
+  "status": "hand"
+}

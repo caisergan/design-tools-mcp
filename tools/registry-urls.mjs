@@ -24,7 +24,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, pool, saveJSON } from "./lib.mjs";
+import { FILE, OUT, loadJSON, pool, readCapped, saveJSON } from "./lib.mjs";
 import { buildItems, parentsByDomain, registryUrlsFile } from "./items.mjs";
 import { UA, decodeXml } from "./sitemaps.mjs";
 import { sitemapFile } from "./sitemap-items.mjs";
@@ -373,6 +373,12 @@ export async function getPage(url, via = scraplingClient) {
     });
     const type = res.headers.get("content-type") || "";
     if (res.status !== 200) {
+      // a JSON error body says why (shadcnexamples.com answers 404 "Authentication is required for the pro components"):
+      // its first 4 kB are kept for tools/registry-access.mjs; any other body is dropped unread
+      if (/json/i.test(type)) {
+        const { text } = await readCapped(res, 4096).catch(() => ({ text: "" }));
+        return { status: res.status, type, finalUrl: res.url || url, title: "", text };
+      }
       await res.body?.cancel().catch(() => {});
       return { status: res.status, type, finalUrl: res.url || url, title: "", text: "" };
     }
@@ -385,40 +391,52 @@ export async function getPage(url, via = scraplingClient) {
 }
 
 /**
- * Paced fetching for one run: ≤ 1 request per `interval` ms per host, robots.txt read once per host, a host stopped
- * after `maxBad` 403/429 answers in a row (or when its robots.txt can't be read). `get`, `sleep`, `now` are seams.
+ * Paced fetching for one run: ≤ 1 request start per `interval` ms per host, at most `inflight` requests of one host open at
+ * once (1 by default: the next starts when the last answered), robots.txt read once per host, a host stopped after `maxBad`
+ * 403/429 answers in a row (or when its robots.txt can't be read). `get`, `sleep`, `now` are seams.
  * `scope()` is the same fetcher with its own request count and host list (one per domain of a parallel run).
  */
-export function createFetcher({ get = getPage, wait = sleep, now = Date.now, interval = HOST_INTERVAL, maxBad = MAX_BAD } = {}) {
-  const hosts = new Map(); // host → { chain, last, bad, stopped, robots }
+export function createFetcher({ get = getPage, wait = sleep, now = Date.now, interval = HOST_INTERVAL, maxBad = MAX_BAD, inflight = 1 } = {}) {
+  const hosts = new Map(); // host → { chain, last, bad, stopped, robots, open, waiting }
   let requests = 0;
   const state = (host) => {
     let s = hosts.get(host);
-    if (!s) hosts.set(host, (s = { chain: Promise.resolve(), last: -Infinity, bad: 0, stopped: "", robots: null }));
+    if (!s) hosts.set(host, (s = { chain: Promise.resolve(), last: -Infinity, bad: 0, stopped: "", robots: null, open: 0, waiting: [] }));
     return s;
   };
   function request(url, counter = null) {
     const host = new URL(url).host;
     const s = state(host);
     counter?.hosts.add(host);
-    const run = s.chain.then(async () => {
-      if (s.stopped) return { status: 0, type: "", finalUrl: url, title: "", error: `host stopped (${s.stopped})` };
+    // the chain orders the starts (pace + open slots); the request itself runs outside it
+    const start = s.chain.then(async () => {
+      while (s.open >= inflight) await new Promise((r) => s.waiting.push(r));
+      if (s.stopped) return false;
       const gap = s.last + interval - now();
       if (gap > 0) await wait(gap);
       s.last = now();
-      requests++;
-      if (counter) counter.n++;
-      const res = await get(url);
-      if (res.status === 403 || res.status === 429) {
-        if (++s.bad >= maxBad) s.stopped = `${maxBad}× ${res.status} in a row`;
-      } else if (res.status) s.bad = 0;
-      return res;
+      s.open++;
+      return true;
     });
-    s.chain = run.then(
+    s.chain = start.then(
       () => {},
       () => {},
     );
-    return run;
+    return start.then(async (go) => {
+      if (!go) return { status: 0, type: "", finalUrl: url, title: "", error: `host stopped (${s.stopped})` };
+      try {
+        requests++;
+        if (counter) counter.n++;
+        const res = await get(url);
+        if (res.status === 403 || res.status === 429) {
+          if (++s.bad >= maxBad) s.stopped = `${maxBad}× ${res.status} in a row`;
+        } else if (res.status) s.bad = 0;
+        return res;
+      } finally {
+        s.open--;
+        s.waiting.shift()?.();
+      }
+    });
   }
   /** true / false, or "retry" when robots.txt could not be read (the host is then stopped for this run). */
   async function allowed(url, counter = null) {

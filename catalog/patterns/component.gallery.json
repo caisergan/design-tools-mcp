@@ -1,0 +1,7 @@
+{
+  "match": "/components/{name}",
+  "urls_from": ["/components"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "The Component Gallery: /components/<component> is one UI component with its examples across design systems (/components/accordion). No sitemap; the /components index lists all 60 in plain HTML. Design-system profiles (/design-systems/<name>) are left out."
+}

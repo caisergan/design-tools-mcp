@@ -1,0 +1,8 @@
+{
+  "match": "/ui/{name}",
+  "exclude": ["/ui/installation", "/ui/cli"],
+  "urls_from": ["/ui/accordion"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Luxe UI: animated React components; /ui/<component> is one component's docs page with preview and install snippet (/ui/accordion, /ui/multi-step-modal). No sitemap (/sitemap.xml 404s); luxeui.com 308-redirects to www.luxeui.com, whose component pages carry the plain-HTML sidebar with all 19 links. /ui/installation and /ui/cli are setup pages, not components."
+}

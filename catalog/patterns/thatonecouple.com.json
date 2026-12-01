@@ -1,0 +1,8 @@
+{
+  "match": "/work/{name}",
+  "urls_from": ["/work"],
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "That One Couple — a two-person brand/web/product studio ('That One Couple — brand, web and product'). One item is one client project case study: /work/<project> ('NovaUp — case study', /work/sabrina-jeffries, /work/wylie-architecture). No sitemap in use (the one downloaded lists 16 /work/ URLs) — the /work index page lists 20 projects in plain HTML. Left out: /notes (blog), /podcast, /services, /about, /contact. Project names are client names, not UI words (tag_names false)."
+}

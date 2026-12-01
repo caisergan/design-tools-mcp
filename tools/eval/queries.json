@@ -2,17 +2,21 @@
   {
     "q": "navbar gallery",
     "expect_any": [
-      "navbar-gallery"
+      "navbar-gallery",
+      "navbar-design"
     ],
-    "note": "Navbar Gallery — section gallery"
+    "note": "Navbar Gallery — section gallery",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "navbar inspiration",
     "expect_any": [
       "navbar-gallery",
-      "unsection-com"
+      "unsection-com",
+      "navbar-design"
     ],
-    "note": "section galleries"
+    "note": "section galleries",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "hero section library",
@@ -39,9 +43,12 @@
       "shadcnstore-com",
       "shadcnstore-com/storefront-hero-1",
       "ui-aceternity-com",
-      "zepa-design"
+      "zepa-design",
+      "pro-beui-dev/hero-sections",
+      "21st-dev/uniquesonu-futurastic-hero-section"
     ],
-    "note": "hero blocks (phase 3 done-when query)"
+    "note": "hero blocks (phase 3 done-when query)",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "footer gallery",
@@ -54,34 +61,45 @@
     "q": "cta inspiration",
     "expect_any": [
       "cta-gallery",
-      "uiinspoo-com/cta-ui-design-inspiration"
+      "uiinspoo-com/cta-ui-design-inspiration",
+      "gridddy-framer-website",
+      "collectui-com/cta-ui-design-inspiration"
     ],
     "note": "CTA.gallery",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "404 page inspiration",
     "expect_any": [
-      "404s-design"
+      "404s-design",
+      "collectui-com/404-page-ui-design-inspiration"
     ],
-    "note": "404s.design"
+    "note": "404s.design",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "bento grid gallery",
     "expect_any": [
       "bentogrids-com",
-      "60fps-design-motion"
+      "60fps-design-motion",
+      "apple-summary-slides-vercel-app"
     ],
-    "note": "Bento Grids + 60fps bento gallery page"
+    "note": "Bento Grids + 60fps bento gallery page",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "landing page inspiration",
     "expect_any": [
       "landing-love",
       "landings-dev",
-      "saaslandingpage-com"
+      "saaslandingpage-com",
+      "landing-gallery",
+      "collectui-com/landing-page-ui-design-inspiration",
+      "purelanding-page",
+      "mobbin-com/landing-page-inspiration-sites-styles"
     ],
-    "note": "landing page galleries"
+    "note": "landing page galleries",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "shadcn component library",
@@ -89,9 +107,13 @@
       "ui-shadcn-com",
       "ui-aceternity-com",
       "21st-dev",
-      "shadcn-io"
+      "shadcn-io",
+      "github-com-lucioew28-extends",
+      "github-com-belkacemyerfa-shadcn-extension",
+      "github-com-pittaya-ui-ui-kit"
     ],
-    "note": "component kits"
+    "note": "component kits",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "aceternity ui components",
@@ -103,9 +125,11 @@
   {
     "q": "magic ui components",
     "expect_any": [
-      "magicui-design"
+      "magicui-design",
+      "github-com-magicuidesign-magicui"
     ],
-    "note": "specific kit"
+    "note": "specific kit",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "animated react component library",
@@ -118,10 +142,13 @@
       "github-com-karanchandekar-animated-component-library",
       "github-com-angadbari-themicro",
       "amicro-vercel-app",
-      "github-com-taqui-786-mixcnui"
+      "github-com-taqui-786-mixcnui",
+      "componentry-dev",
+      "github-com-karthikmudunuri-eldoraui",
+      "github-com-johuniq-jolyui"
     ],
     "note": "animated kits",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "21st.dev react components",
@@ -139,10 +166,11 @@
       "github-com-sadmann7-diceui",
       "tremor-so",
       "github-com-lucioew28-extends",
-      "github-com-pittaya-ui-ui-kit"
+      "github-com-pittaya-ui-ui-kit",
+      "fancycomponents-dev"
     ],
     "note": "kits whose source is copy-paste",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "marquee",
@@ -154,9 +182,13 @@
       "beui-dev",
       "beui-dev/marquee",
       "remocn-dev",
-      "remocn-dev/infinite-marquee"
+      "remocn-dev/infinite-marquee",
+      "uibeats-com/marquee",
+      "admiretheweb-com/marquee",
+      "animata-design/marquee"
     ],
-    "note": "component: marquee — component ids land in phase 3"
+    "note": "component: marquee — component ids land in phase 3",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "shimmer text",
@@ -170,9 +202,13 @@
       "tailark-com",
       "tailark-com/motion-primitives-text-shimmer",
       "chanhdai-com",
-      "chanhdai-com/shimmering-text"
+      "chanhdai-com/shimmering-text",
+      "ui-wensity-com/text-shimmer",
+      "nexus-ui-dev/text-shimmer",
+      "animatereactnative-com/shimmer-text"
     ],
-    "note": "component: shimmer text"
+    "note": "component: shimmer text",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "pricing table",
@@ -185,9 +221,13 @@
       "hextaui-com",
       "hextaui-com/billing-pricing-table",
       "shadcnexamples-com",
-      "shadcnexamples-com/column-pricing-table"
+      "shadcnexamples-com/column-pricing-table",
+      "vibeprompts-dev/pricing-comparison-table-pricing",
+      "onepagelove-com/pricing-table",
+      "ds-interlace-tools/pricing-table"
     ],
-    "note": "component: pricing table"
+    "note": "component: pricing table",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "dark mode toggle",
@@ -205,10 +245,12 @@
       "8bitcn-com/theme-selector",
       "magicui-design/animated-theme-toggler",
       "transition-kit-space",
-      "21st-dev/edil-ozi-toggle"
+      "21st-dev/edil-ozi-toggle",
+      "boardui-com/theme-toggle",
+      "60fps-design/one-year-dark-mode-toggle-interaction"
     ],
     "note": "component: theme toggle",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "date picker",
@@ -224,9 +266,14 @@
       "github-com-johnpolacek-date-range-picker-for-shadcn",
       "shadcn-datetime-picker-vercel-app",
       "date-time-range-picker-vercel-app",
-      "shadcn-datetime-picker-xi-vercel-app"
+      "shadcn-datetime-picker-xi-vercel-app",
+      "uidesigndaily-com/date-picker",
+      "heroui-com/date-picker",
+      "github-com-jiji-hoon96-kalyx",
+      "ui-shadcn-com-docs-components-base-date-picker"
     ],
-    "note": "component: date picker"
+    "note": "component: date picker",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "toast notification",
@@ -241,9 +288,14 @@
       "ds-interlace-tools",
       "ds-interlace-tools/toast",
       "nexus-ui-dev",
-      "nexus-ui-dev/toaster"
+      "nexus-ui-dev/toaster",
+      "vibeprompts-dev/bonus-toast-notification",
+      "aqua-duca-dev/toast",
+      "github-com-shadcn-labs-framecn/toast-notification",
+      "base-ui-com-react-components-toast"
     ],
-    "note": "component: toast"
+    "note": "component: toast",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "sidebar",
@@ -259,9 +311,12 @@
       "shadcn-io",
       "shadcn-io/sidebar",
       "fluid-functionalism-vercel-app",
-      "fluid-functionalism-vercel-app/sidebar"
+      "fluid-functionalism-vercel-app/sidebar",
+      "hextaui-com/sidebar",
+      "github-com-salimi-my-shadcn-ui-sidebar"
     ],
-    "note": "component: sidebar"
+    "note": "component: sidebar",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "globe",
@@ -275,9 +330,11 @@
       "eldoraui-site",
       "eldoraui-site/cobe-globe",
       "github-com-shuding-cobe",
-      "globe-graph-vercel-app"
+      "globe-graph-vercel-app",
+      "blocks-mvp-subha-me/globe"
     ],
-    "note": "component: globe"
+    "note": "component: globe",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "animated button",
@@ -292,10 +349,12 @@
       "uiable-com/button-animated",
       "www-vengenceui-com/animated-button",
       "eldoraui-site/animated-shiny-button",
-      "microinteractionsui-com/animated-buttons"
+      "microinteractionsui-com/animated-buttons",
+      "animatereactnative-com/habit-button-animation",
+      "simply-buttons-vercel-app"
     ],
     "note": "component: animated button",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "animation library",
@@ -309,10 +368,12 @@
       "animista-net",
       "animate-style",
       "github-com-greensock-gsap",
-      "lottiefiles-com"
+      "lottiefiles-com",
+      "gsap-com",
+      "github-com-motiondivision-motion"
     ],
     "note": "motion",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "framer motion components",
@@ -324,10 +385,12 @@
       "github-com-chrisabdo-motionvariants",
       "github-com-angadbari-themicro",
       "github-com-subhan-code-amicro-micro-transitions",
-      "github-com-moumen-soliman-uitripled"
+      "github-com-moumen-soliman-uitripled",
+      "reactvibe-com",
+      "github-com-ali-hussein-dev-indie-ui"
     ],
     "note": "motion",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "gsap animation",
@@ -348,10 +411,11 @@
       "hover-dev",
       "github-com-angadbari-themicro",
       "github-com-subhan-code-amicro-micro-transitions",
-      "ui-watermelon-sh/micro-interaction"
+      "ui-watermelon-sh/micro-interaction",
+      "animatereactnative-com/theme-picker-micro-interaction"
     ],
     "note": "motion",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "webgl threejs website inspiration",
@@ -368,9 +432,12 @@
       "fontjoy-com",
       "fontshare-com",
       "typeui-sh",
-      "fontain-org"
+      "fontain-org",
+      "typewolf-com",
+      "fontpair-co"
     ],
-    "note": "fonts"
+    "note": "fonts",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "free fonts",
@@ -379,9 +446,12 @@
       "freefaces-gallery",
       "bestfreefonts-com",
       "fontshare-com",
-      "collletttivo-it"
+      "collletttivo-it",
+      "fontsquirrel-com",
+      "supafonts-com"
     ],
-    "note": "fonts"
+    "note": "fonts",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "icon library",
@@ -392,9 +462,13 @@
       "github-com-react-icons-react-icons",
       "remixicon-com",
       "mingcute-com",
-      "reicon-dev"
+      "reicon-dev",
+      "nucleoapp-com",
+      "lucide-dev",
+      "untitledui-com-icons"
     ],
-    "note": "icons"
+    "note": "icons",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json); 2026-10-13 brief 26 (judge-2026-10-13-b26-eval.json)"
   },
   {
     "q": "3d icons",
@@ -420,10 +494,11 @@
       "ramps-studio",
       "grabient-com",
       "github-com-navnote-rangeen",
-      "colorbox-io"
+      "colorbox-io",
+      "uicolors-app"
     ],
     "note": "color",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "gradient generator",
@@ -432,9 +507,14 @@
       "mycolor-space",
       "grainient-supply",
       "ui-gradients-com",
-      "colorflow-ls-graphics"
+      "colorflow-ls-graphics",
+      "pryzm-design",
+      "grabient-com",
+      "github-com-johuniq-sweep",
+      "backgrounds-supply-gradient-lab"
     ],
-    "note": "gradients"
+    "note": "gradients",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "css hover effects",
@@ -445,10 +525,11 @@
       "21st-dev/llaxmi-tilt-card",
       "21st-dev/codehagen-display-cards",
       "uselayouts-com",
-      "microinteractionsui-com"
+      "microinteractionsui-com",
+      "recent-design/hdnfjhp-css-coin-hover-effects"
     ],
     "note": "color / effects",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "design rules for agents",
@@ -515,10 +596,12 @@
       "ionic-io-ionicons",
       "thenounproject-com",
       "svgator-com-blog-ui-animation-mobile-apps-android-ios/animated-icon-pack-communication",
-      "svgator-com-blog-ui-animation-mobile-apps-android-ios/animated-icons-communication-pack-coral"
+      "svgator-com-blog-ui-animation-mobile-apps-android-ios/animated-icons-communication-pack-coral",
+      "freebiesui-com/education-icons-pack-sketch-icons",
+      "lucide-dev"
     ],
     "note": "Turkish — icons",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "renk paleti",
@@ -545,10 +628,11 @@
       "onepagelove-com-section-scroll-hint",
       "nsui-irung-me",
       "tailark-com",
-      "21st-dev/landing-page"
+      "21st-dev/landing-page",
+      "landingfolio-com"
     ],
     "note": "Turkish — section galleries",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "frosted glass card effect",
@@ -596,9 +680,11 @@
       "blush-design",
       "humaaans-com",
       "icons8-com",
-      "craftwork-design"
+      "craftwork-design",
+      "storyset-com"
     ],
-    "note": "descriptive (phase 1): describes the need without naming the resource"
+    "note": "descriptive (phase 1): describes the need without naming the resource",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "put my app screenshot inside an iphone frame",
@@ -609,10 +695,11 @@
       "hano-so",
       "smartmockups-com",
       "shadcn-io/iphone-15-pro",
-      "21st-dev/solaceui-phone-mockups-1"
+      "21st-dev/solaceui-phone-mockups-1",
+      "theapplaunchpad-com"
     ],
     "note": "descriptive (phase 1): describes the need without naming the resource",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "admin panel template with charts",
@@ -626,19 +713,25 @@
       "7ovr-com/dashboard",
       "shadcnexamples-com/website-analytics-admin-dashboard",
       "boardui-com",
-      "github-com-yaminncco-deska-dashboard-template"
+      "github-com-yaminncco-deska-dashboard-template",
+      "github-com-tailwind-admin-free-tailwind-admin-dashboard-template",
+      "github-com-shadcndashboard-shadcndashboard",
+      "github-com-qualiora-shadboard",
+      "shadcnadmin-com"
     ],
     "note": "descriptive (phase 1): describes the need without naming the resource",
-    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json)"
+    "widened": "2026-10-07 blind judge (tools/eval/judge-2026-10-07.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "typewriter and glitch text animations",
     "expect_any": [
       "text-effects-colorion-co",
       "ui-soralabs-io-vn",
-      "reactbits-dev"
+      "reactbits-dev",
+      "ai-animate-vercel-app"
     ],
-    "note": "descriptive (phase 1): describes the need without naming the resource"
+    "note": "descriptive (phase 1): describes the need without naming the resource",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "spinner while data loads",
@@ -657,10 +750,11 @@
     "q": "what to show when a list has no items",
     "expect_any": [
       "emptystat-es",
-      "www-shadcnblocks-com/list-list-empty-1"
+      "www-shadcnblocks-com/list-list-empty-1",
+      "uidesigndaily-com/sketch-list-and-empty-state-dropdown-card-day-1238"
     ],
     "note": "descriptive (phase 1): describes the need without naming the resource",
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "how saas companies present their plans and prices",
@@ -707,9 +801,13 @@
       "tailark-com",
       "shadcnstudio-com",
       "smoothui-dev",
-      "bencho-dev"
+      "bencho-dev",
+      "www-launchuicomponents-com",
+      "bundui-io",
+      "nsui-irung-me"
     ],
-    "note": "descriptive (phase 1): describes the need without naming the resource"
+    "note": "descriptive (phase 1): describes the need without naming the resource",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "brand mark ideas for a new startup",
@@ -725,9 +823,12 @@
     "q": "grainy gradient backgrounds",
     "expect_any": [
       "grainient-supply",
-      "github-com-johuniq-sweep"
+      "github-com-johuniq-sweep",
+      "gradientora-com",
+      "pryzm-design"
     ],
-    "note": "descriptive (phase 1): describes the need without naming the resource"
+    "note": "descriptive (phase 1): describes the need without naming the resource",
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "newsletter email design examples",
@@ -764,19 +865,26 @@
       "animateicons-in",
       "hugeicons-animated-com",
       "icons-pqoqubbw-dev",
-      "itshover-com"
+      "itshover-com",
+      "heroicons-animated-vercel-app",
+      "lucide-animated-com",
+      "livelyicons-com"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "screenshots of real website navigation bars",
     "expect_any": [
       "navbar-gallery",
-      "navbar-design"
+      "navbar-design",
+      "sectionmaster-com",
+      "unsection-com"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "copy paste animated react components with tailwind and framer motion",
@@ -788,11 +896,14 @@
       "kokonutui-com",
       "github-com-subhan-code-amicro-micro-transitions",
       "github-com-ali-hussein-dev-indie-ui",
-      "github-com-moumen-soliman-uitripled"
+      "github-com-moumen-soliman-uitripled",
+      "componentry-dev",
+      "reactvibe-com",
+      "github-com-johuniq-jolyui"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
     "descriptive": true,
-    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json)"
+    "widened": "2026-10-12 blind judge (tools/eval/judge-2026-10-12.json); 2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "skill that stops coding agents from making generic ai looking ui",
@@ -801,20 +912,27 @@
       "github-com-pbakaus-impeccable",
       "github-com-leonxlnx-taste-skill",
       "github-com-miqdadbadjuber-anti-slop",
-      "ui-skills-com"
+      "ui-skills-com",
+      "tasteskill-dev"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "real app screenshots and user flows for ux research",
     "expect_any": [
       "mobbin-com",
       "gummble-com",
-      "uiland-design"
+      "uiland-design",
+      "refero-design",
+      "pageflows-com",
+      "uimovement-com",
+      "screensdesign-com"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "curated gallery of saas pricing pages",
@@ -828,10 +946,14 @@
   {
     "q": "visual theme editor for shadcn ui",
     "expect_any": [
-      "tweakcn-com"
+      "tweakcn-com",
+      "github-com-programming-with-ia-shadcn-theme-editor",
+      "zippystarter-com-tools-shadcn-ui-theme-generator",
+      "shadcnthemeeditor-vercel-app"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   },
   {
     "q": "free fonts you can use in commercial projects",
@@ -849,9 +971,13 @@
     "expect_any": [
       "cssgradient-io",
       "webgradients-com",
-      "haikei-app"
+      "haikei-app",
+      "grabient-com",
+      "github-com-johuniq-sweep",
+      "gradientsaas-blogspot-com"
     ],
     "note": "site description (Phase 2B): what the entry is, not its name",
-    "descriptive": true
+    "descriptive": true,
+    "widened": "2026-10-12 brief 23 blind judge (tools/eval/judge-2026-10-12-b23-eval.json)"
   }
 ]

@@ -1,0 +1,4 @@
+{
+  "skip": "landing only: the sitemap has three urls (/, /privacy, /terms) and the homepage is a single marketing page for a not-yet-released shipping tool — there is no component or example family",
+  "status": "hand"
+}

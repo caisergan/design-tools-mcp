@@ -1,0 +1,7 @@
+{
+  "match": "/react/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Headless UI: unstyled accessible React components from Tailwind Labs; /react/<component> is one component's docs page with examples and API (/react/menu, /react/dialog, /react/tabs). No sitemap (/sitemap.xml 404s); the homepage's plain HTML lists all 16 component pages (button, checkbox, combobox, dialog, disclosure, fieldset, input, listbox, menu, popover, radio-group, select, switch, tabs, textarea, transition). /v1/<framework> is the old v1 docs and is not matched; a /vue/… path 404s on the v2 site."
+}

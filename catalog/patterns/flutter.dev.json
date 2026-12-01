@@ -1,0 +1,7 @@
+{
+  "match": "/showcase/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "flutter.dev: the Flutter framework site. It has no component family of its own (the widget docs live on api.flutter.dev), so the item family is the showcase: /showcase/<app> is one app built with Flutter, with its screenshots and story (/showcase/hamilton, /showcase/kqed, /showcase/expo-city-dubai). The sitemap (already in the queue) has 389 urls: 285 /blog posts, 79 showcase pages, 16 marketing/landing pages and the sitemap root. Apps are named after companies, so tag_names is false. /brand, /events, /community and the rest are not per-item pages."
+}

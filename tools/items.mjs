@@ -5,16 +5,28 @@
 //   2 llms.txt — link lines of catalog/corpus/sites/<domain>/llms.txt that point at component pages → access page
 // After the sitemap (3) and api (5) adapters, a registry item still without a url takes the page url that
 // tools/registry-urls.mjs verified for it (catalog/corpus/sites/<domain>/registry-urls.json).
-// Tags come from tools/tag.mjs (taxonomy aliases). Output: catalog/items/<entry-id>.json (generated, never edit).
+// Repos (MCP-PLAN 6.2): a repo's saved registry.json goes through adapter 1; a repo without one gets adapter 4, the component
+// files of its cached GitHub tree (tools/repo-trees.mjs, catalog/corpus/repos/<owner>__<repo>/tree.json). A repo whose own
+// site already has registry items gets neither: the site's items carry install urls and docs pages. An agent-skill repo's
+// SKILL.md files are `docs` items (tools/repo-skills.mjs: the frontmatter cached in catalog/corpus/repos/<o>__<r>/skills.json).
+// Tags come from tools/tag.mjs (taxonomy aliases); an entry whose 2B record types it an asset set (icon-set, asset-library)
+// is re-tagged without elements when tag.mjs recordAssetGate's guard agrees. A site's items with a url and no description then
+// take what their page's <head> says (tools/page-info.mjs over the tools/page-meta.mjs cache): a description, an og image,
+// out when the page is gone, elements from the description where that is safe. Output: catalog/items/<entry-id>.json
+// (generated, never edit).
 //
 //   bun tools/items.mjs            build + write catalog/items/, print items per entry and the change since last build
 //   bun tools/items.mjs --dry      build + print the report only
 import { readdirSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { FILE, OUT, loadJSON, saveJSON, slug } from "./lib.mjs";
-import { tagItem, loadTagOverrides, SKIP_TYPE } from "./tag.mjs";
+import { FILE, OUT, loadJSON, saveJSON, slug, repoParts } from "./lib.mjs";
+import { tagItem, loadTagOverrides, SKIP_TYPE, recordAssetGate, withAssetReg, regOf } from "./tag.mjs";
 import { loadFilters, loadPattern, loadSitemap, sitemapScan } from "./sitemap-items.mjs";
 import { apiItems } from "./api-21st.mjs";
+import { repoKey, repoDirOf, repoSelection, loadTree, treeItems, siteTwins, registryOverlap, blobUrl, loadRepoOverrides, repoOverrideOf } from "./repo-trees.mjs";
+import { loadSkills, skillItems } from "./repo-skills.mjs";
+import { applyPageInfo, loadPageMeta } from "./page-info.mjs";
+import { digestFile } from "./metadata.mjs";
 
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
@@ -47,14 +59,30 @@ const demoBase = (name) => name.replace(/(^|[-_])demos?(?=[-_]|$)/i, "").replace
 export const registryAccessFile = (domain) => join(SITES, domain, "registry-access.json");
 
 /**
- * Access and install url of one registry name. A registry the probe saw gated keeps `gated` unless
- * registry-access.json verified that name's JSON as free (then `code`, installed from the registry's own base).
+ * A registry item its own index labels paid (shadcnstore `meta.paid`, bundui `meta.isPro`, shadcncraft `meta.tier: "pro"`,
+ * snapcn `meta.access: "pro"`). The vendor's licence holds even where the item JSON is served openly (bundui's is), and it
+ * is the only signal for registries whose robots.txt forbids checking ahead (shadcnstore). `tier` alone is not access:
+ * ds.interlace uses it for kinds (chart, effect …), so only pro / paid / premium values count.
  */
-export function registryAccess(reg, name, checked = null) {
+export const paidByMeta = (meta) =>
+  !!meta &&
+  typeof meta === "object" &&
+  (["paid", "isPaid", "pro", "isPro", "premium", "isPremium"].some((k) => meta[k] === true) ||
+    ["tier", "access", "plan", "license"].some((k) => /^(pro|paid|premium)$/i.test(String(meta[k] ?? ""))));
+
+/**
+ * Access and install url of one registry name. A name its registry labels paid (`meta`, paidByMeta) is `gated`. A registry
+ * the probe saw gated keeps `gated` unless registry-access.json verified that name's JSON as free (then `code`, installed
+ * from the registry's own base); one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found that
+ * name gated.
+ */
+export function registryAccess(reg, name, checked = null, meta = null) {
+  if (paidByMeta(meta)) return { access: "gated", install_url: null };
   const gated = reg?.item_status === 401 || reg?.item_status === 403;
   const free = gated && checked?.[name] === "code";
-  const base = (reg?.item_status === 200 || free) && reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
-  return { access: gated && !free ? "gated" : "code", install_url: base ? `${base}/${name}.json` : null };
+  const pro = !gated && checked?.[name] === "gated";
+  const base = (reg?.item_status === 200 || free) && !pro && reg?.url ? reg.url.replace(/\/[^/]+\.json$/, "") : null;
+  return { access: (gated && !free) || pro ? "gated" : "code", install_url: base ? `${base}/${name}.json` : null };
 }
 
 function loadAccessChecks(domain) {
@@ -68,8 +96,51 @@ function loadAccessChecks(domain) {
   }
 }
 
-function registryItems(domain, parent, ov) {
-  const file = join(SITES, domain, "registry.json");
+/** Does a cached registry item JSON hold inline source (files with content, css, or cssVars)? Matches mcp.mjs defParts. */
+export function defHasSource(def) {
+  if (Array.isArray(def?.files) && def.files.some((f) => typeof f?.content === "string" && f.content.trim().length > 0)) return true;
+  if (def?.css && typeof def.css === "object" && Object.keys(def.css).length > 0) return true;
+  if (def?.cssVars && typeof def.cssVars === "object" && Object.keys(def.cssVars).length > 0) return true;
+  return false;
+}
+
+/**
+ * Check a registry item's local corpus copy:
+ * - `local`: true only when inline source (`src/<slug>/` or `items/<slug>.json` with content/css) is saved locally.
+ * - `emptyStub`: true when `items/<slug>.json` was downloaded and holds neither source nor font/registryDependencies
+ *   (including HTML SPA fallback pages cached instead of JSON).
+ */
+export function localItemStatus(dir, name) {
+  const key = slug(name);
+  const srcDir = join(dir, "src", key);
+  if (existsSync(srcDir)) {
+    try {
+      if (readdirSync(srcDir).length > 0) return { local: true, emptyStub: false };
+    } catch {
+      /* not a readable dir */
+    }
+  }
+  const itemFile = join(dir, "items", `${key}.json`);
+  if (!existsSync(itemFile)) return { local: false, emptyStub: false };
+  try {
+    const def = loadJSON(itemFile);
+    if (defHasSource(def)) return { local: true, emptyStub: false };
+    const hasMetaInstall = Boolean(def?.font) || (Array.isArray(def?.registryDependencies) && def.registryDependencies.length > 0);
+    return { local: false, emptyStub: !hasMetaInstall };
+  } catch {
+    try {
+      const head = readFileSync(itemFile, "utf8").slice(0, 512);
+      if (/^\s*<(!doctype|html|head|body)\b/i.test(head)) return { local: false, emptyStub: true };
+    } catch {
+      /* unreadable */
+    }
+    return { local: false, emptyStub: false };
+  }
+}
+
+/** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
+export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+  const file = join(dir, "registry.json");
   let data;
   try {
     data = loadJSON(file);
@@ -78,7 +149,7 @@ function registryItems(domain, parent, ov) {
   }
   const list = (Array.isArray(data) ? data : data?.items || []).filter((r) => r?.name);
   const reg = registryOf(parent) || {};
-  const checked = reg.item_status === 401 || reg.item_status === 403 ? loadAccessChecks(domain) : null;
+  const checked = loadAccessChecks(domain);
   const out = new Map(); // id -> item
   const demos = [];
   for (const raw of list) {
@@ -93,12 +164,26 @@ function registryItems(domain, parent, ov) {
     if (prev) {
       // stack builds of one component (or a name that slugs the same): one item, every registry name kept
       if (stack && !prev.stacks?.includes(stack)) (prev.stacks ||= []).push(stack);
+      if (!prev.local && localItemStatus(dir, raw.name).local) {
+        prev.local = true;
+        if (prev.access === "page") {
+          const ra = registryAccess(reg, raw.name, checked, raw.meta);
+          if (ra.access === "code") {
+            prev.access = "code";
+            if (ra.install_url) prev.install_url = ra.install_url;
+          }
+        }
+      }
       prev.names.push(raw.name);
       continue;
     }
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
-    const local = existsSync(join(SITES, domain, "items", `${slug(raw.name)}.json`));
-    const { access, install_url } = registryAccess(reg, raw.name, checked);
+    const { local, emptyStub } = localItemStatus(dir, raw.name);
+    let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
+    if (emptyStub && access === "code") {
+      access = "page";
+      install_url = null;
+    }
     out.set(id, {
       id,
       parent: parent.id,
@@ -126,7 +211,7 @@ function registryItems(domain, parent, ov) {
       const id = `${parent.id}/${slug(raw.name)}`;
       if (out.has(id)) continue;
       const t = tagItem({ reg: domain, name: demoBase(raw.name) || raw.name, title: raw.title || "", type: "" }, { overrides: ov });
-      const { access, install_url } = registryAccess(reg, raw.name, checked);
+      const { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta);
       out.set(id, {
         id,
         parent: parent.id,
@@ -305,42 +390,221 @@ export function applyTemplateUrls(items, results) {
 export const sitemapStats = new Map();
 /** Per-entry count of urls the last buildItems() run took from registry-urls.json: entry id → { domain, filled }. */
 export const templateStats = new Map();
+/** Per-repo outcome of the last buildItems() run: entry id → { key, from, items, capped, primitives, skip, twins }. */
+export const repoStats = new Map();
+/**
+ * The record-type asset gate of the last buildItems() run, for every asset-typed entry with items: entry id →
+ * { reg, type, gate, why, tagged, items, after?, changed?, lost? } (after: items with an element once gated; changed: items
+ * whose elements changed; lost: element → items that lost it).
+ */
+export const assetGateStats = new Map();
+/** Per-entry outcome of the page records (tools/page-info.mjs) in the last buildItems() run: entry id → stats. */
+export const pageInfoStats = new Map();
+/** Hosts whose pages answered 404 / 410 for more than DEAD_SHARE of their items: kept, for a pattern review. */
+export const deadHostStats = [];
+
+/** An entry's own lines (catalog description, title, about, its homepage's meta description): never an item's description. */
+function siteLines(entry) {
+  const lines = [entry.desc, entry.title, entry.about];
+  const file = digestFile(entry.id);
+  if (existsSync(file)) {
+    try {
+      lines.push(loadJSON(file)?.pages?.[0]?.description);
+    } catch {
+      /* no digest line */
+    }
+  }
+  return lines.filter(Boolean);
+}
+
+/**
+ * The record type's asset gate (tools/tag.mjs recordAssetGate) on one entry's items: the overrides to re-tag them with
+ * when it gates, else null. A hand gate (overrides.json items.<id>.type) already holds, so it is not asked.
+ */
+function assetGateOf(entry, items, overrides) {
+  const reg = regOf(entry);
+  if (!items.length || overrides.assetDomains.has(reg)) return null;
+  const g = recordAssetGate(entry, items);
+  if (g.why !== "not an asset type") assetGateStats.set(entry.id, { reg, type: entry.type, ...g });
+  return g.gate ? withAssetReg(overrides, reg) : null;
+}
+
+/** What the gate changed: the entry's stats get `after`, `changed` and `lost` (element → items that lost it). */
+function noteAssetGate(entry, before, after) {
+  const was = new Map(before.map((i) => [i.id, i.elements]));
+  const lost = {};
+  let changed = 0;
+  for (const i of after) {
+    const old = was.get(i.id) || [];
+    if (old.join() === i.elements.join()) continue;
+    changed++;
+    for (const el of old) if (!i.elements.includes(el)) lost[el] = (lost[el] || 0) + 1;
+  }
+  Object.assign(assetGateStats.get(entry.id), { after: after.filter((i) => i.elements.length).length, changed, lost });
+}
+
+/** A repo registry item's page: the first file its registry.json lists, at the cached tree's commit (HEAD without one). */
+function repoRegistryUrls(entry, items, tree) {
+  let data;
+  try {
+    data = loadJSON(join(repoDirOf(entry), "registry.json"));
+  } catch {
+    return;
+  }
+  const { owner, repo } = repoParts(entry.url);
+  const files = new Map((Array.isArray(data) ? data : data?.items || []).filter((r) => r?.name).map((r) => [r.name, (r.files || []).map((f) => f?.path).find((x) => typeof x === "string")]));
+  for (const i of items) {
+    const path = files.get(i.names?.[0]);
+    const url = path && blobUrl(owner, repo, tree?.status === "ok" ? tree.sha : null, path);
+    if (url && !i.url) i.url = url;
+  }
+}
+
+/** Items of every repo entry (adapter 1 on a registry.json, else adapter 4), after the sites: `byEntry` holds the site items. */
+function repoItems(entries, byEntry, parents, overrides) {
+  const homepages = new Map();
+  for (const e of entries) {
+    if (e.kind !== "repo" || !repoKey(e)) continue;
+    const file = join(repoDirOf(e), "registry.json");
+    if (!existsSync(file)) continue;
+    try {
+      const home = loadJSON(file)?.homepage;
+      if (typeof home === "string") homepages.set(e.id, home);
+    } catch {
+      /* a broken registry.json gives no items either */
+    }
+  }
+  const twins = siteTwins(entries, { homepages });
+  // catalog/overrides.json repo_trees: per-repo skip, roots, exclude, max (tools/repo-trees.mjs)
+  const { byRepo, warnings } = loadRepoOverrides(entries.filter((e) => e.kind === "repo"));
+  for (const w of warnings) console.error(`warn: overrides.json ${w} — ignored`);
+  const siteRegistries = new Map(); // site entry id → its registry item ids (a tree that repeats one site's names is that site)
+  for (const [id, items] of byEntry) {
+    const ids = items.filter((i) => i.from === "registry").map((i) => i.id);
+    if (ids.length) siteRegistries.set(id, new Set(ids));
+  }
+  for (const e of entries) {
+    if (e.kind !== "repo" || !repoKey(e)) continue;
+    const stat = { key: repoKey(e), from: null, items: 0, capped: 0, primitives: 0, skip: null, twins: [] };
+    const override = repoOverrideOf(e, byRepo);
+    const sites = (twins.get(e.id) || []).map((d) => parents.get(d)).filter(Boolean);
+    stat.twins = sites.filter((p) => (byEntry.get(p.id) || []).some((i) => i.from === "registry")).map((p) => p.id);
+    const hasRegistry = existsSync(join(repoDirOf(e), "registry.json"));
+    const sel = repoSelection(e);
+    const tree = hasRegistry || sel.take ? loadTree(e) : null;
+    // the repo's items under one set of tag overrides → { items, info } (info: the stat fields it decides)
+    const build = (ov) => {
+      let items = [];
+      const info = {};
+      if (stat.twins.length) info.skip = "site has the registry";
+      else if (override?.skip) info.skip = `override: ${override.skip}`;
+      else if (hasRegistry && (items = registryItems(regOf(e), e, ov, repoDirOf(e))).length) {
+        repoRegistryUrls(e, items, tree);
+        info.from = "registry";
+      } else if (!sel.take) info.skip = sel.reason;
+      else if (!tree) info.skip = "no tree cached";
+      else if (tree.status !== "ok") info.skip = tree.status;
+      else if (sel.skills) {
+        // agent-skill repo: one docs item per SKILL.md, from the frontmatter cache of the tree's commit
+        const cache = loadSkills(e, { sha: tree.sha });
+        if (!cache) info.skip = "agent-skill (no skills cache: bun tools/repo-skills.mjs --fetch)";
+        else {
+          const s = skillItems(e, tree, cache, { overrides: ov });
+          items = s.items;
+          Object.assign(info, { from: "repo-skill", capped: s.capped });
+          if (!items.length) info.skip = "agent-skill (no SKILL.md files)";
+        }
+      } else {
+        const t = treeItems(e, tree, { overrides: ov, repoOverride: override });
+        const same = registryOverlap(t.items.map((i) => i.id), siteRegistries);
+        items = same ? [] : t.items;
+        Object.assign(info, { from: "repo-tree", capped: same ? 0 : t.capped, primitives: t.primitives });
+        if (same) Object.assign(info, { skip: "site has the same components", twins: [same] });
+        else if (!items.length) info.skip = "no component files";
+      }
+      return { items, info };
+    };
+    let { items, info } = build(overrides);
+    const gated = assetGateOf(e, items, overrides);
+    if (gated) {
+      const before = items;
+      ({ items, info } = build(gated));
+      noteAssetGate(e, before, items);
+    }
+    Object.assign(stat, info);
+    stat.items = items.length;
+    repoStats.set(e.id, stat);
+    if (items.length) byEntry.set(e.id, items);
+  }
+}
+
+/** The items of one corpus folder (adapters 1, 2, 3, 5 and the registry url templates), tagged under `overrides`. */
+function domainItems(domain, parent, overrides, { templateUrls = true, warn = true } = {}) {
+  const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides) : [];
+  const taken = new Map(reg.map((i) => [i.id, i]));
+  const docs = llmsItems(domain, parent, overrides, taken);
+  const maps = [];
+  const pattern = loadPattern(domain, { strict: false }); // adapter 3: catalog/patterns/<domain>.json
+  if (pattern && !pattern.skip) {
+    const filters = loadFilters(domain, pattern);
+    if (warn)
+      for (const e of filters.empty)
+        console.error(`warn: ${domain}: filter page ${e.kind} "${e.key}" yielded 0 matching links (JS-rendered, or not fetched)`);
+    const scan = sitemapScan(domain, parent, { overrides, taken, pattern, sitemap: loadSitemap(domain), filters });
+    maps.push(...scan.items);
+    sitemapStats.set(parent.id, { domain, scan, auto: pattern.status === "auto" });
+  }
+  const api = apiItems(domain, parent, { overrides, taken }); // adapter 5: 21st.dev component pages (gated)
+  const filled = templateUrls ? applyTemplateUrls(reg, loadTemplateUrls(domain)) : 0;
+  if (filled) templateStats.set(parent.id, { domain, filled });
+  return [...reg, ...docs, ...maps, ...api];
+}
 
 /**
  * entries = catalog.json items → Map(entry id → items[]); `only` limits the build to one corpus folder;
- * `templateUrls: false` leaves the registry-urls.json cache out (tools/registry-urls.mjs decides what to check).
+ * `templateUrls: false` leaves the registry-urls.json cache out (tools/registry-urls.mjs decides what to check);
+ * `pageInfo: false` leaves the page records out (tools/page-info.mjs).
  */
-export function buildItems(entries, { overrides = loadTagOverrides(), only = null, templateUrls = true } = {}) {
+export function buildItems(entries, { overrides = loadTagOverrides(), only = null, templateUrls = true, pageInfo = true } = {}) {
   const parents = parentsByDomain(entries);
   const byEntry = new Map();
   sitemapStats.clear();
   templateStats.clear();
+  repoStats.clear();
+  assetGateStats.clear();
+  pageInfoStats.clear();
+  deadHostStats.length = 0;
+  const pageCaches = new Map(); // host → page-meta records, read once per build
+  const pagesOf = (host) => {
+    if (!pageCaches.has(host)) pageCaches.set(host, loadPageMeta(host));
+    return pageCaches.get(host);
+  };
+  const profiles = new Map();
   const itemFixes = loadJSON(FILE.overrides, {})?.item_fixes || {};
   if (!existsSync(SITES)) return byEntry;
   for (const domain of readdirSync(SITES).sort()) {
     if (only && domain !== only) continue; // --check: one corpus folder
     const parent = parents.get(domain);
     if (!parent) continue;
-    const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides) : [];
-    const taken = new Map(reg.map((i) => [i.id, i]));
-    const docs = llmsItems(domain, parent, overrides, taken);
-    const maps = [];
-    const pattern = loadPattern(domain, { strict: false }); // adapter 3: catalog/patterns/<domain>.json
-    if (pattern && !pattern.skip) {
-      const filters = loadFilters(domain, pattern);
-      for (const e of filters.empty)
-        console.error(`warn: ${domain}: filter page ${e.kind} "${e.key}" yielded 0 matching links (JS-rendered, or not fetched)`);
-      const scan = sitemapScan(domain, parent, { overrides, taken, pattern, sitemap: loadSitemap(domain), filters });
-      maps.push(...scan.items);
-      sitemapStats.set(parent.id, { domain, scan, auto: pattern.status === "auto" });
+    let all = domainItems(domain, parent, overrides, { templateUrls });
+    const gated = assetGateOf(parent, all, overrides);
+    if (gated) {
+      const before = all;
+      all = domainItems(domain, parent, gated, { templateUrls, warn: false });
+      noteAssetGate(parent, before, all);
     }
-    const api = apiItems(domain, parent, { overrides, taken }); // adapter 5: 21st.dev component pages (gated)
-    const filled = templateUrls ? applyTemplateUrls(reg, loadTemplateUrls(domain)) : 0;
-    if (filled) templateStats.set(parent.id, { domain, filled });
-    const all = [...reg, ...docs, ...maps, ...api];
+    if (pageInfo) {
+      const pattern = loadPattern(domain, { strict: false });
+      const got = applyPageInfo(all, { pagesOf, parent, siteLines: siteLines(parent), pattern, overrides: gated || overrides, reg: regOf(parent), profiles });
+      all = got.items;
+      pageInfoStats.set(parent.id, { domain, ...got.stats });
+      deadHostStats.push(...got.deadHosts.map((d) => ({ ...d, entry: parent.id })));
+    }
     for (const i of all) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
     if (all.length) byEntry.set(parent.id, all);
   }
+  if (!only) repoItems(entries, byEntry, parents, overrides);
+  for (const [id, items] of byEntry) if (repoStats.has(id)) for (const i of items) if (itemFixes[i.id]) Object.assign(i, itemFixes[i.id]);
   return byEntry;
 }
 
@@ -359,7 +623,7 @@ export function loadItems() {
 function report(byEntry, previous) {
   const all = [...byEntry.values()].flat();
   const n = (f) => all.filter(f).length;
-  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")}`);
+  console.log(`items ${all.length} in ${byEntry.size} entries · registry ${n((i) => i.from === "registry")} · llms ${n((i) => i.from === "llms")} · sitemap ${n((i) => i.from === "sitemap")} (auto ${n((i) => i.auto)}) · api ${n((i) => i.from === "api")} · repo-tree ${n((i) => i.from === "repo-tree")} · repo-skill ${n((i) => i.from === "repo-skill")}`);
   console.log(`access: code ${n((i) => i.access === "code")} · gated ${n((i) => i.access === "gated")} · page ${n((i) => i.access === "page")} · with an element ${n((i) => i.elements.length)}`);
   console.log(`stack-merged ${n((i) => i.stacks?.length > 1)} · with demos attached ${n((i) => i.examples?.length)} · registry items with a docs url ${n((i) => i.from === "registry" && i.url)}`);
   const siteRows = [...sitemapStats.entries()]
@@ -381,6 +645,44 @@ function report(byEntry, previous) {
   if (tplRows.length) {
     console.log(`registry url templates ${tplRows.length} sites · ${tplRows.reduce((t, s) => t + s.filled, 0)} urls from templates:`);
     for (const s of tplRows) console.log(`  ${s.domain} ${s.filled} urls from templates`);
+  }
+  const repoRows = [...repoStats.values()];
+  if (repoRows.length) {
+    const n = (f) => repoRows.filter(f).length;
+    const sum = (f) => repoRows.filter(f).reduce((t, r) => t + r.items, 0);
+    console.log(`repos ${repoRows.length}: registry ${n((r) => r.from === "registry")} (${sum((r) => r.from === "registry")} items) · tree ${n((r) => r.from === "repo-tree" && r.items)} (${sum((r) => r.from === "repo-tree")} items) · skills ${n((r) => r.from === "repo-skill" && r.items)} (${sum((r) => r.from === "repo-skill")} items)`);
+    const why = {};
+    for (const r of repoRows) if (r.skip) why[r.skip] = (why[r.skip] || 0) + 1;
+    console.log(`  skipped: ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
+    const twins = repoRows.filter((r) => r.twins.length);
+    if (twins.length) console.log(`  deduped (${twins.length}): ${twins.map((r) => `${r.key} → ${r.twins.join(", ")}`).join(" · ")}`);
+    const capped = repoRows.filter((r) => r.capped);
+    if (capped.length) console.log(`  capped (${capped.length}): ${capped.map((r) => `${r.key} ${r.items} (+${r.capped})`).join(" · ")}`);
+    const prim = repoRows.filter((r) => r.primitives);
+    if (prim.length) console.log(`  vendored shadcn/ui primitives left out: ${prim.reduce((t, r) => t + r.primitives, 0)} in ${prim.length} repos`);
+  }
+  const gates = [...assetGateStats.entries()].sort((a, b) => Number(b[1].gate) - Number(a[1].gate) || b[1].tagged - a[1].tagged);
+  if (gates.length) {
+    console.log(`record-type asset gate (${gates.filter(([, g]) => g.gate).length} of ${gates.length} asset-typed entries with items gated):`);
+    for (const [id, g] of gates)
+      console.log(
+        `  ${g.gate ? "gated" : "kept "} ${id} (${g.type}) · ${g.why}` +
+          (g.gate ? ` → ${g.after} · ${g.changed} items changed${Object.keys(g.lost).length ? ` (lost: ${Object.entries(g.lost).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")})` : ""}` : ""),
+      );
+  }
+  const pages = [...pageInfoStats.values()];
+  if (pages.length) {
+    const sum = (f) => pages.reduce((t, s) => t + f(s), 0);
+    const from = {};
+    const none = {};
+    for (const s of pages) {
+      for (const [k, v] of Object.entries(s.described)) from[k] = (from[k] || 0) + v;
+      for (const [k, v] of Object.entries(s.none)) none[k] = (none[k] || 0) + v;
+    }
+    const list = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
+    console.log(`page records (tools/page-info.mjs): descriptions ${sum((s) => Object.values(s.described).reduce((a, b) => a + b, 0))} (${list(from)}) · images ${sum((s) => s.images)} · dead pages out ${sum((s) => s.dead)} · registry urls dropped ${sum((s) => s.dead_urls)} · newly tagged ${sum((s) => s.tagged.length)}`);
+    if (Object.keys(none).length) console.log(`  no description taken: ${list(none)}`);
+    for (const d of deadHostStats) console.log(`  kept for a pattern review: ${d.host} (${d.entry}) — ${d.dead} of ${d.read} read pages answered 404/410`);
   }
   const nav = all.filter((i) => i.elements.includes("navbar"));
   console.log(`navbar: ${nav.length} items · ${new Set(nav.filter((i) => i.from === "registry").map((i) => i.parent)).size} registries · ${nav.filter((i) => i.from === "llms").length} docs pages · ${nav.filter((i) => i.from === "sitemap").length} sitemap pages`);

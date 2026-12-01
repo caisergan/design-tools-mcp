@@ -1,0 +1,4 @@
+{
+  "skip": "walled: curl gets Cloudflare's 'Just a moment...' challenge (HTTP 403, 'pixabay.com') on the homepage and on a photo page (https://pixabay.com/photos/sunset-beach-sea-ocean-1751439/), and /sitemap.xml is 403 as well (2026-10-12); the sitemap the robots.txt advertises (https://pixabay.com/sitemap.xml.gz) is unreachable for the same reason",
+  "status": "hand"
+}

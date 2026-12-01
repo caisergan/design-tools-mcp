@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: the whole library is on the homepage (a gallery of text/inline/image loaders with #loaders and #gallery-title sections); the only other page is /docs, so there is no per-loader family",
+  "status": "hand"
+}

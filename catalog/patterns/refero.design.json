@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: Refero's item pages are /websites/<n>, /apps/<n>, /pages/<uuid> and product pages like /9-stripe.com — id/uuid-named or not listed anywhere. The only sitemap (refero.design/sitemap.xml) belongs to the other host styles.refero.design (already covered by catalog/patterns/styles.refero.design.json), and the rendered /, /web-apps and /pagetypes pages link only the site's own pages (/web-apps, /ios-apps, /search, /pricing …, 13-47 links), so no item family can be enumerated or named, 2026-10-12",
+  "status": "hand"
+}

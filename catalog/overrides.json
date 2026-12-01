@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "note": "Hand fixes applied last by tools/build.mjs; they survive rebuilds and metadata re-runs. Allowed fields: name, desc, about, categories (category ids from taxonomy.json). Example: \"hover-dev\": { \"name\": \"Hover.dev\" }. Read by tools/tag.mjs only: items.<id>.type (icon-set | asset-library: the entry's registry items get no elements, until Phase 2B records carry the type) and components[\"<domain>/<item name>\"] = { elements, variants } (replaces the computed tags of one registry item).",
+  "note": "Hand fixes applied last by tools/build.mjs; they survive rebuilds and metadata re-runs. Allowed fields: name, desc, about, categories (category ids from taxonomy.json). Example: \"hover-dev\": { \"name\": \"Hover.dev\" }. Read by tools/tag.mjs only: items.<id>.type (icon-set | asset-library: the entry's registry items get no elements, until Phase 2B records carry the type) and components[\"<domain>/<item name>\"] = { elements, variants } (replaces the computed tags of one registry item). repo_trees[\"owner/repo\"] (read by tools/repo-trees.mjs and tools/items.mjs): skip (\"<reason>\": no items), roots (only these folders), exclude (path prefixes left out), max (item cap), note; the build warns on an unknown repo or key. sites[\"<domain>\"] = { name, desc, categories, note? } (read by tools/build.mjs addSites): a site entry for a domain the sources only know through deep pages, so its mapped items hang on the site instead of one page; refused when the domain already has a site or repo entry.",
   "items": {
     "icons-pqoqubbw-dev": {
       "type": "icon-set"
@@ -88,6 +88,76 @@
       "categories": [
         "sections"
       ]
+    },
+    "airbnb-design": {
+      "name": "Airbnb Design",
+      "desc": "Former Airbnb design team site; airbnb.design now redirects to the Airbnb homepage and its articles are gone.",
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: airbnb.design redirects to the Airbnb homepage: the record describes the rental marketplace; name / desc say what the entry is now, category off dev-ai-tools"
+    },
+    "blog-bytebytego-com": {
+      "categories": [
+        "learning",
+        "dev-ai-tools"
+      ],
+      "type": "article",
+      "note": "brief 28 review: a system-design newsletter is reading, not a tool directory: learning first, type article"
+    },
+    "community-resource-library-vercel-app": {
+      "categories": [
+        "design-rules",
+        "dev-ai-tools"
+      ],
+      "note": "brief 28 review: a library of prompts, skills and evals for AI-assisted design: design-rules first"
+    },
+    "foundersdb-net": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: a database of SaaS revenue case studies is business reading, not design inspiration"
+    },
+    "gutenberg-org": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: public-domain ebook library is reading material, not a dev tool (type asset-library kept: book titles are not UI elements)"
+    },
+    "hvpandya-com-llm-design-systems": {
+      "categories": [
+        "learning",
+        "design-rules"
+      ],
+      "note": "brief 28 review: article on exposing a design system to coding agents: design-rules belongs next to learning"
+    },
+    "motionsites-ai": {
+      "type": "block-library",
+      "note": "brief 28 review: a prompt library of hero / section designs, not an installable agent skill: type block-library (as Jiro)"
+    },
+    "next-js-boilerplate-sage-nine-vercel-app": {
+      "name": "Next.js Boilerplate",
+      "desc": "Next.js starter with TypeScript, NextAuth.js, PostgreSQL (Prisma), Sentry, Tailwind CSS v4 and shadcn/ui; the live demo is behind a sign-in.",
+      "note": "brief 28 review: login-required record named \"unknown\": the entry shows the source's name and desc instead"
+    },
+    "openlibrary-org": {
+      "categories": [
+        "learning"
+      ],
+      "note": "brief 28 review: open book catalog is reading material, not a dev tool"
+    },
+    "promiseajacob-vercel-app": {
+      "categories": [
+        "inspiration"
+      ],
+      "note": "brief 28 review: a developer portfolio, filed like the other portfolios shared from X (inspiration), not a dev tool"
+    },
+    "vibe-coding-visual-guide-vercel-app": {
+      "categories": [
+        "learning",
+        "design-rules"
+      ],
+      "note": "brief 28 review: a visual dictionary of UI component names with prompts, like NameThatUI: learning + design-rules, not a dev tool"
     }
   },
   "components": {
@@ -106,6 +176,244 @@
         "features",
         "dock"
       ]
+    }
+  },
+  "repo_trees": {
+    "remotion-dev/remotion": {
+      "roots": [
+        "packages/transitions/src",
+        "packages/shapes/src/components",
+        "packages/player/src",
+        "packages/motion-blur/src",
+        "packages/light-leaks/src",
+        "packages/starburst/src",
+        "packages/animated-emoji/src",
+        "packages/rough-notation/src",
+        "packages/gif/src",
+        "packages/lottie/src",
+        "packages/three/src",
+        "packages/maptiler/src",
+        "packages/rive/src",
+        "packages/skia/src"
+      ],
+      "note": "a video framework: of 722 tree components, 576 are its Studio app, brand and promo compositions, the convert app and personal videos; these are the packages a video uses"
+    },
+    "Yonom/assistant-ui": {
+      "roots": [
+        "packages/ui/src/components/react/assistant-ui"
+      ],
+      "note": "the drop-in chat UI (thread, composer, markdown-text …); the other packages are API primitives, devtools and terminal (ink) parts"
+    },
+    "thesysdev/openui": {
+      "roots": [
+        "packages/react-ui/src/components",
+        "packages/react-email/src/components"
+      ],
+      "note": "the React and email component sets; devtools and the language runtimes' renderers are not UI"
+    },
+    "manfromexistence/ui": {
+      "exclude": [
+        "integration"
+      ],
+      "note": "integration/ holds vendored copies of other projects (shadcn/ui, originui, Prismui, cnblocks, 21st)"
+    },
+    "stackzero-labs/ui": {
+      "roots": [
+        "components/commerce-ui"
+      ],
+      "note": "the commerce components; components/ also holds docs-site pieces and vendored magicui copies"
+    },
+    "radix-vue/shadcn-vue": {
+      "exclude": [
+        "deprecated"
+      ],
+      "note": "deprecated/www is the old v3 site's registry"
+    },
+    "shadcnstudio/shadcn-studio": {
+      "roots": [
+        "src/components/shadcn-studio",
+        "src/components/ui"
+      ],
+      "note": "src/components/*.tsx is the website's own chrome (component-card, component-cli, code-block …)"
+    },
+    "damianricobelli/stepperize": {
+      "skip": "stepper primitives only (Item, List, Nav, Content …): API parts, no drop-in UI"
+    },
+    "K-Dense-AI/scientific-agent-skills": {
+      "skip": "skills outside UI/design (scientific research workflows (genomics, drug discovery, data analysis)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "cbrock84/headcount": {
+      "skip": "skills outside UI/design (business-department roles (strategy, M&A, administration); a dozen design-role prompts among 172): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "SnailSploit/claude-red": {
+      "skip": "skills outside UI/design (offensive-security / red-team methodology): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "google/skills": {
+      "skip": "skills outside UI/design (Google Cloud and Google API skills (GKE, Cloud SQL, Data Manager)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "coreyhaines31/marketingskills": {
+      "skip": "skills outside UI/design (marketing: CRO, ads, SEO, analytics, email): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "AgriciDaniel/claude-seo": {
+      "skip": "skills outside UI/design (SEO analysis sub-skills): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "johnakande/Agentic-AI-SEO-Skill": {
+      "skip": "skills outside UI/design (SEO analysis sub-skills): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "zubair-trabzada/ai-sales-team-claude": {
+      "skip": "skills outside UI/design (sales prospecting and outreach): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "mahimailabs/voice-ai-skills": {
+      "skip": "skills outside UI/design (real-time voice agents): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    },
+    "jeffallan/claude-skills": {
+      "skip": "skills outside UI/design (general full-stack engineering roles (APIs, DevOps, data/ML)): their SKILL.md items made design searches noisy (brief 27: 7 of 26 new top-5 hits graded 0); the repo entry stays searchable",
+      "note": "coordinator, 2026-10-13"
+    }
+  },
+  "sites": {
+    "pixelbuddha.net": {
+      "name": "Pixelbuddha",
+      "desc": "Free and premium graphic design resources: mockups, fonts, text effects, textures, graphics and UI kits.",
+      "categories": [
+        "media"
+      ],
+      "note": "3,000 mockups hung on the Knit Beanie Mockup page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "mockupcloud.com": {
+      "name": "Mockup Cloud",
+      "desc": "Mockup marketplace: premium and free PSD mockup packs, scene creators, graphics and fonts.",
+      "categories": [
+        "media"
+      ],
+      "note": "3,000 mockup packs hung on the Dark iPhone 17 Pro mockup page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "pixeden.com": {
+      "name": "Pixeden",
+      "desc": "Design resources for creatives: PSD mockup templates, web elements, icon sets, text effects and print templates.",
+      "categories": [
+        "media"
+      ],
+      "note": "2,779 resources hung on a MacBook Pro mockup page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "wannathis.one": {
+      "name": "Wannathis",
+      "desc": "Marketplace of high-quality 3D mockups and illustrations for design projects.",
+      "categories": [
+        "media"
+      ],
+      "note": "1,515 mockups hung on a skincare tube mockup page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "madewithvuejs.com": {
+      "name": "Made with Vue.js",
+      "desc": "Showcase of websites, apps and UI component libraries built with Vue.js.",
+      "categories": [
+        "components",
+        "inspiration"
+      ],
+      "note": "1,492 showcased projects hung on the Vue Bits page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "madewithreactjs.com": {
+      "name": "Made with React.js",
+      "desc": "Showcase of websites, apps and UI component libraries built with React.",
+      "categories": [
+        "components",
+        "inspiration"
+      ],
+      "note": "1,171 showcased projects hung on the Billing SDK page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "platejs.org": {
+      "name": "Plate",
+      "desc": "Rich-text editor framework for React, with a shadcn registry of editor components and plugins.",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "330 registry components hung on the Multi Select docs page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "tanstack.com": {
+      "name": "TanStack",
+      "desc": "Open-source headless libraries for the web: Query, Table, Router, Form and Charts, with a catalog of chart examples.",
+      "categories": [
+        "dev-ai-tools",
+        "components"
+      ],
+      "note": "188 TanStack Charts examples hung on the TanStack Query page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "svgator.com": {
+      "name": "SVGator",
+      "desc": "Online SVG animation maker with a library of animation templates: UI elements, icons, logos and ad designs.",
+      "categories": [
+        "motion"
+      ],
+      "note": "161 animation templates hung on a blog article about mobile app animation; its mapped items hung on a single page entry (brief 26)"
+    },
+    "boomlibrary.com": {
+      "name": "BOOM Library",
+      "desc": "Professional royalty-free sound effect packs, including UI and game interface sounds.",
+      "categories": [
+        "media"
+      ],
+      "note": "146 sound packs hung on the Magic UI pack page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "jahed.21st.dev": {
+      "name": "Hossain Jahed's UI components",
+      "desc": "Material Design 3 components for shadcn/ui and Tailwind (button, slider, switch, ripple …), published on 21st.dev.",
+      "categories": [
+        "components"
+      ],
+      "note": "63 components hung on the Expressive Slider page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "wrappixel.com": {
+      "name": "WrapPixel",
+      "desc": "Admin dashboard and website templates for Angular, React, Next.js, Bootstrap, Framer and more.",
+      "categories": [
+        "templates"
+      ],
+      "note": "60 templates hung on a blog article about animated UI libraries; its mapped items hung on a single page entry (brief 26)"
+    },
+    "zippystarter.com": {
+      "name": "ZippyStarter",
+      "desc": "Starter templates, components and a theme generator for shadcn/ui, served as a shadcn registry.",
+      "categories": [
+        "templates",
+        "registries"
+      ],
+      "note": "77 registry items hung on the theme generator tool page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "wise.design": {
+      "name": "Wise Design",
+      "desc": "Wise's design system: brand foundations, components and patterns.",
+      "categories": [
+        "components"
+      ],
+      "note": "95 components and patterns hung on the Brand section page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "gestalt.pinterest.systems": {
+      "name": "Gestalt",
+      "desc": "Pinterest's design system: foundations and React UI components with docs and examples.",
+      "categories": [
+        "components"
+      ],
+      "note": "83 web components hung on the iOS overview page; its mapped items hung on a single page entry (brief 26)"
+    },
+    "ui.arctis.sh": {
+      "name": "arctis/ui",
+      "desc": "Copy-paste React components, blocks and motion primitives for building a design system.",
+      "categories": [
+        "components",
+        "motion"
+      ],
+      "note": "80 components and blocks hung on the Motion section page; its mapped items hung on a single page entry (brief 26)"
     }
   }
 }

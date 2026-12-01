@@ -1,0 +1,7 @@
+{
+  "match": "/section/{name}",
+  "granularity": "example",
+  "max_items": 5000,
+  "status": "hand",
+  "note": "Section-first website gallery: /section/<site>-<what>-<element>-design is one section of a real site (/section/arrakis-integrations-feature-section). The sitemap (fetched 2026-10-12, it was missing) lists 5,287 sections — over the usual 3,000 per-site cap, so max_items keeps the first 3,000 in sitemap order; a candidate for the 5,000 raise (elements come from the slug's section word: feature, hero, footer, cta, pricing …). Category pages (/category/hero-section-design …) list only 30 sections each in plain HTML and are not needed for the elements. /fonts-in-use, /industry, /styles, /type are listings."
+}

@@ -1,0 +1,8 @@
+{
+  "match": "/{name}-font",
+  "urls_from": ["/all-fonts"],
+  "granularity": "page",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Supa Fonts: /<family>-font/ is one free font family page (/zodiak-font/). No sitemap; /all-fonts lists every family in plain HTML. Font generators and blog pages do not end in -font and are not matched. Font names are not UI words (tag_names false)."
+}

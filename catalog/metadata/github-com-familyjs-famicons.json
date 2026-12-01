@@ -1,0 +1,39 @@
+{
+  "id": "github-com-familyjs-famicons",
+  "url": "https://github.com/familyjs/famicons",
+  "kind": "repo",
+  "hints_hash": "a464c27923fa9347",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://github.com/familyjs/famicons/blob/HEAD/readme.md", "title": "Famicons", "status": 200},
+    {"url": "https://github.com/familyjs/famicons", "title": "Premium hand-crafted icons built by Family, for Family apps and web apps everywhere - familyjs/famicons", "status": 200},
+    {"url": "https://famicons.web.app", "title": "Famicons: Premium Open Source Icon Pack for Family Framework", "status": 200},
+    {"url": "https://raw.githubusercontent.com/familyjs/famicons/HEAD/package.json", "title": null, "status": 200}
+  ],
+  "status": "ok",
+  "name": "Famicons",
+  "summary": "Open-source icon set of 1,300 icons with filled, outline and sharp variants for web, iOS, Android and desktop.",
+  "description": "Famicons is an MIT-licensed icon set of 1,300 icons built for Family Framework, shipped as a web component that loads each icon's SVG on demand. Icons come in filled, outline and sharp variants (logo icons filled only) with Material Design and iOS versions, size, colour and stroke-width controls, and per-platform md/ios attributes.",
+  "type": "icon-set",
+  "categories": ["icons"],
+  "elements": [],
+  "keywords": ["icon", "icon set", "icon pack", "svg icon", "web component", "open source icon", "material design icon", "ios icon", "android icon", "desktop icon", "app icon", "logo icon", "filled icon", "outline icon", "sharp icon", "stroke width", "custom icon", "mit license"],
+  "contains": [
+    "1,300 icons for web, iOS, Android and desktop apps",
+    "filled, outline and sharp variants; logo icons are filled only",
+    "web component loads only the SVGs in view",
+    "size, colour and --famicon-stroke-width controls",
+    "Material Design and iOS versions; fml-icon md/ios platform attributes",
+    "custom SVG via the src attribute",
+    "npm package famicons (v7.2.3) built with rindo",
+    "MIT licensed; 27 GitHub stars"
+  ],
+  "formats": ["svg", "npm-package", "code"],
+  "stack": ["rindo", "typescript"],
+  "pricing": "free",
+  "license": "MIT",
+  "related": {"repo": "https://github.com/familyjs/famicons", "docs": "https://famicons.web.app", "npm": "famicons", "figma": null, "parent": null},
+  "confidence": 0.9
+}

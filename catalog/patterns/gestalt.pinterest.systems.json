@@ -1,0 +1,8 @@
+{
+  "match": ["/web/{name}", "/web/utilities/{name}"],
+  "exclude": ["/web/overview"],
+  "urls_from": ["/v1/web/overview"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Gestalt: Pinterest's design system; /v1/web/<component> is one React component's docs page with props table and examples (/v1/web/accordion, /v1/web/datepicker, /v1/web/modal). No sitemap (/sitemap.xml redirects to the Okta sign-in page, robots.txt too — the docs pages themselves are public and 200); the overview page's plain HTML carries the whole sidebar: 86 component and 5 utility links, written as root-relative /web/<name> hrefs. Those resolve to https://gestalt.pinterest.systems/web/<name>, which 301s to the canonical /v1/web/<name> — the pattern uses the canonical form. /v1/web/overview is the index. The foundations, get-started and team-support sections are docs about the system, not components."
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "per-weight/style pages: the sitemap's 50,000 /products/<slug> urls (the file is truncated at 50,000 and every url is /products/*) are one font style each — /products/extra-light-condensed-oblique-sansmatica-34477 is titled \"Sansmatica Extra Light Condensed Oblique Font\" — not the family pages the font-foundry rule wants, and nothing lists the families (/collections/<family> 404s).",
+  "status": "hand"
+}

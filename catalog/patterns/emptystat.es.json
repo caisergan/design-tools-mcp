@@ -1,0 +1,7 @@
+{
+  "match": "/s/{name}",
+  "element": "empty-state",
+  "granularity": "example",
+  "status": "hand",
+  "note": "Empty States is a gallery of empty-state screens: /s/<what-and-where> is one design of an empty view (/s/no-newsletters-in-get-response, /s/nothing-in-your-adobe-creative-cloud-library). 235 urls in the sitemap (found via robots.txt, it was missing), under the cap. Every page is an empty state, so the element is fixed instead of read from the slug; /tags/<tag> (39) is a listing."
+}

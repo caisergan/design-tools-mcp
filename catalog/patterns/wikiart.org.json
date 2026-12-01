@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: WikiArt is an art encyclopedia — /en/<artist>/<painting> (e.g. /en/claude-monet/a-windmill-near-zaandam) is one artwork page each, 50 000+ URLs truncated, plus artist profiles, genres, schools and museums (154 prefix groups). Paintings are not design assets or UI examples",
+  "status": "hand"
+}

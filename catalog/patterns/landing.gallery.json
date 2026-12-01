@@ -1,0 +1,7 @@
+{
+  "match": "/websites/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Landing.Gallery is a landing-page design gallery: /websites/<name> is one showcased site's landing page design (/websites/alethia = 'Alethia Landing Page Design | Landing.Gallery'). 1,929 urls in the sitemap, under the cap. Sites are named after companies / products, so tag_names false. /framework/<name> (11, framework listings) is left out."
+}

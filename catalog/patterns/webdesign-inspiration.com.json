@@ -1,4 +1,4 @@
 {
-  "skip": "needs coordinator decision: 3785 items in /web-design/<showcased-website> (one family, over the 3,000 per-site cap); the site also answers plain curl with HTTP 403",
+  "skip": "walled: headless Chrome gets Cloudflare's 'Just a moment...' challenge (rendered 2026-10-12, in the browser's language: 'Bir dakika lütfen...'), and curl gets the same page with HTTP 403; Bun's fetch happens to get the homepage, so the wall is not consistent, but brief 23 never passes a challenge. The sitemap (already cached) has 3,781 /web-design/<site> showcases, under the 5,000 cap, if the wall ever goes",
   "status": "hand"
 }

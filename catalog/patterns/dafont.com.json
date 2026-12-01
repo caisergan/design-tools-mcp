@@ -1,0 +1,9 @@
+{
+  "match": "/{name}.font",
+  "urls_from": ["/new.php"],
+  "paginate": { "param": "page", "max": 215 },
+  "granularity": "page",
+  "max_items": 3000,
+  "status": "hand",
+  "note": "DaFont: /<font>.font is one font family page (/rasley-heights.font = \"Rasley Heights Font | dafont.com\"). No sitemap (robots.txt 200 without one); the /new.php listing serves 25 families per page in plain HTML and pages on with ?page=N up to ?page=215 — 5,372 families fetched (2026-10-12), over the usual 3,000 cap, so max_items keeps the first 3,000 in url order. Theme pages (/theme.php?cat=), top lists, the /de /es /fr /it /pt locale copies and the own pages (faq, donate, login) are not items."
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: PrettySites' 30 kits are query variants of the homepage (/?prompt=habitflow, /?prompt=void-child …; each renders 'VOID CHILD — Creative website kit') — every kit URL has the path '/', and a pattern template needs at least one path segment, so none of them can be turned into an item. The rendered homepage links the 30 prompt URLs plus /backgrounds, /request, /how-it-works, /unlimited and policies; no sitemap page family exists, 2026-10-12",
+  "status": "hand"
+}

@@ -1,0 +1,6 @@
+{
+  "match": "/wallpapers/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "Backgrounds Supply: free wallpaper collections. /wallpapers/<name> is one themed collection ('ASCII Backgrounds & Wallpapers' = /wallpapers/ascii, 'Aurorix', 'Chromatica' …), 31 in the sitemap. The bigger /freebies/<name> family (118) is left out: its pages are single wallpapers and 98 of the 118 slugs are content hashes (/freebies/rFpESoAsh3Pu) with no name, both against the brief. /pricing, /faq, /gradient-lab are not items."
+}

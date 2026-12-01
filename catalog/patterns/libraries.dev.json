@@ -1,0 +1,8 @@
+{
+  "match": "/{name}.html",
+  "exclude": ["/index.html", "/privacy.html", "/terms.html", "/how-to-use.html", "/pro.html", "/studio.html", "/skill.html"],
+  "urls_from": ["/"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Jakub Antalik's effect libraries: /<library>.html is one library's playground and docs (/beam.html = 'Beam: animated border beam for React'). beam/gooey/orbs/metal.jakubantalik.com moved here. Studio, agent skill, pro, legal and how-to pages are excluded. No sitemap; the homepage links every library."
+}

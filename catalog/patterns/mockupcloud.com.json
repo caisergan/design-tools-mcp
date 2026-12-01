@@ -1,0 +1,7 @@
+{
+  "match": "/product/{name}",
+  "max_items": 3000,
+  "granularity": "page",
+  "status": "hand",
+  "note": "Mockup Cloud, a mockup marketplace: /product/<name> is one mockup pack page ('Branding Mockup Essentials', /product/burger-store-mockup-creator), 3 934 in the sitemap — over the 3 000 per-site cap, so max_items keeps the first 3 000 in sitemap order. Also left out: /graphics/product/* (743 icon/graphic packs) and /font/product/* (369 fonts) — same kind, over the cap; /scene/<name> (3 588) are single generated mockup scenes ('A4 Book Mockup 1', the single-asset flood), /free/<name> (592) free single assets, /author/* (467) profiles, /tag/* listings."
+}

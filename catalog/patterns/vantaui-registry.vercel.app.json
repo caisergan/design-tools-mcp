@@ -1,0 +1,4 @@
+{
+  "skip": "dead: vantaui-registry.vercel.app serves a 7.8 kB Next.js shell with no links and no content (plain and rendered, 2026-10-12); /, /docs, /components, /registry and /r/button answer that shell or a 404 — there is nothing to map",
+  "status": "hand"
+}

@@ -1,0 +1,9 @@
+{
+  "match": "/{name}",
+  "exclude": ["/headers", "/about", "/partners", "/privacy", "/terms", "/more-inspiration", "/changelog", "/launches", "/highlights", "/opengraph", "/article-covers", "/carousels", "/in-house", "/explorations", "/brand", "/brands", "/categories", "/trends", "/issues"],
+  "granularity": "example",
+  "tag_names": false,
+  "max_items": 5000,
+  "status": "hand",
+  "note": "Social post design gallery: every root-level page is one post or og:image design (/zapier-me-and-all-my-agents-2026-10-01 = 'Zapier: Me and all my agents — social post design example'); the 19 site pages are excluded. 3,544 in the sitemap, over the usual 3,000 per-site cap, so max_items keeps the first 3,000 in sitemap order (newest first). /brands/<name> and /headers/x/<name> are left out. Post text is no UI word (tag_names false)."
+}

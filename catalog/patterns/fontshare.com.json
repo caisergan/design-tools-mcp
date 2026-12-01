@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: even rendered and scrolled, /fonts exposes only 7 of its ~100 families as links (the cards are script-driven, no hrefs); family pages /fonts/<name> exist but nothing lists them",
+  "status": "hand"
+}

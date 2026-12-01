@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Vercel Security Checkpoint — HTTP 429 with <title>Vercel Security Checkpoint</title> on / and on /robots.txt (curl, 2026-10-12), and the tooling probe could not read robots.txt either (HTTP 429), so nothing can be fetched. No retries against the wall.",
+  "status": "hand"
+}

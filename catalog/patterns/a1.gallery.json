@@ -1,0 +1,7 @@
+{
+  "match": "/website/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "A1 website design gallery: /website/<name> is one showcased website (/website/typesafe-ai), 1,211 in the sitemap. The sitemap is enough (no render); /websites/<collection>, /category, /type, /style, /colour, /technology, /font* and /creator pages are listings and left out. Sites are named after companies (tag_names false)."
+}

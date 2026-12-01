@@ -1,0 +1,4 @@
+{
+  "skip": "one icon set on a single search-UI page: Feather's Gatsby site has 1 same-host link (itself) and shows the whole set in-page — no per-icon or per-set urls, no sitemap (robots.txt 404s).",
+  "status": "hand"
+}

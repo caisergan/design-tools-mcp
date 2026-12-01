@@ -1,0 +1,6 @@
+{
+  "match": "/showcase/{name}",
+  "granularity": "example",
+  "status": "hand",
+  "note": "Morphicons: an SVG icon-morphing library for React, Vue and Svelte. /showcase/<name> is one demo of a morphing technique with its live preview and code (/showcase/mask, /showcase/canvas). The sitemap (already in the queue) has five urls: /, /showcase, /showcase/mask, /showcase/canvas and /roadmap — a small site, so two items. The library itself is documented on the homepage (the rendered page has one #how section)."
+}

@@ -1,0 +1,4 @@
+{
+  "skip": "not a design resource: Sugar High is a syntax-highlighting library for code blocks; its site is a single documentation page (sections #benchmarks, #all-languages) plus the /react, /theme and /remark routes, which are all client-rendered shells — no UI element or example family",
+  "status": "hand"
+}

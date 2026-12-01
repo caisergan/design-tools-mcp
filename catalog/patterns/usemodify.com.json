@@ -1,0 +1,8 @@
+{
+  "match": "/fonts/{name}",
+  "urls_from": ["/"],
+  "granularity": "page",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Use & Modify: libre font families; /fonts/<family>/ is one family page (/fonts/aileron/). No sitemap; every page lists all ~190 families in its plain-HTML index (the /page2 … /page31 pages are the gallery of specimens and repeat the same list, so no paginate). www.usemodify.com does not resolve, the bare domain does. Author, keyword and licence pages are left out."
+}

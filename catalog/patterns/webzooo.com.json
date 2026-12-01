@@ -1,4 +1,7 @@
 {
-  "skip": "needs coordinator decision: 4009 items in /site/{name}",
-  "status": "hand"
+  "match": "/site/{name}",
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Website design inspiration by colour: /site/<name> is one showcased site (/site/workers-io), 4,009 pages — under the 5,000 cap. The 518 /apps/<uuid> pages are left out: their uuid slugs give no name. Showcased sites are named after companies, so tag_names is false (\"Food Hero\" is no hero section)."
 }

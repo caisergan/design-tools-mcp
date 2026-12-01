@@ -1,0 +1,2603 @@
+{
+  "schema_version": 1,
+  "about": "Review decisions of tools/metadata-check.mjs (_review.md). keep: the record is right · fix: a hand fix in catalog/overrides.json covers it · open: still to do, the note says why. A decision holds while the record's hash matches; a changed record is reviewed again.",
+  "decisions": {
+    "1panel-pro": {
+      "decision": "keep",
+      "note": "server management panel: dev tool, the X list section is the wrong side",
+      "extracted_at": "2026-10-11T18:40:06Z",
+      "hash": "10a80084bc5aab99",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "4elements-dev": {
+      "decision": "keep",
+      "note": "AI model benchmark playground: dev tool; \"components\" hint is the X section",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "2dce7418d2fdc4a8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "65711ecf32bae758b457ae34-uryqbzvojc-chromatic-com": {
+      "decision": "keep",
+      "note": "shadcn/ui Storybook behind a Chromatic login: the record says exactly that; low confidence is the login",
+      "extracted_at": "2026-10-11T19:53:02Z",
+      "hash": "a48c188e83f15be1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "a11yproject-com": {
+      "decision": "keep",
+      "note": "accessibility checklist and guidance: design-rules is right",
+      "extracted_at": "2026-10-11T20:49:26Z",
+      "hash": "15a751c756da6e61",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aave-com": {
+      "decision": "keep",
+      "note": "shared for its animated redesign: inspiration + motion, type app",
+      "extracted_at": "2026-10-11T18:45:00Z",
+      "hash": "1640822a1dc32760",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "accessgrid-com": {
+      "decision": "keep",
+      "note": "NFC wallet-pass API: dev tool",
+      "extracted_at": "2026-10-11T21:04:13Z",
+      "hash": "629d0ab4f09a5a99",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "agent-memory-dev": {
+      "decision": "keep",
+      "note": "memory server for coding agents: dev tool",
+      "extracted_at": "2026-10-11T16:22:28Z",
+      "hash": "54ffb26775ca9a38",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "agentation-com": {
+      "decision": "keep",
+      "note": "UI annotation toolbar for coding agents: design tool",
+      "extracted_at": "2026-10-11T14:23:56Z",
+      "hash": "a77ead38a8824d55",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "agentcn-vercel-app": {
+      "decision": "keep",
+      "note": "shadcn-style registry of AI agent recipes (not UI): dev-ai-tools primary is right",
+      "extracted_at": "2026-10-11T15:20:00Z",
+      "hash": "a92329bcf10d3c39",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "agentpacks-ai": {
+      "decision": "keep",
+      "note": "AI agent teams: dev tool",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "5e5e2f06694a17e6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "airbnb-design": {
+      "decision": "fix",
+      "note": "overrides.json: airbnb.design redirects to the Airbnb homepage: the record describes the rental marketplace; name / desc say what the entry is now, category off dev-ai-tools",
+      "extracted_at": "2026-10-11T21:17:00Z",
+      "hash": "ccb102d7e79f8536",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aiselfie-studio": {
+      "decision": "keep",
+      "note": "AI headshot generator: media + dev-ai-tools is right",
+      "extracted_at": "2026-10-11T21:08:17Z",
+      "hash": "2e298ef73d845b78",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aistudio-google-com-prompts-new-chat": {
+      "decision": "keep",
+      "note": "Google AI Studio chat page: accurate, low confidence is the sign-in",
+      "extracted_at": "2026-10-11T21:08:17Z",
+      "hash": "3c4d381941011c81",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aitable-ai": {
+      "decision": "keep",
+      "note": "AI visual database: dev tool",
+      "extracted_at": "2026-10-11T14:15:00Z",
+      "hash": "1d54a1ba9c588dbf",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "animatedbuttons-colorion-co": {
+      "decision": "keep",
+      "note": "99 CSS hover buttons: a component library, motion second",
+      "extracted_at": "2026-10-11T20:04:31Z",
+      "hash": "5a9414af6dd1ede6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "appinspo-com": {
+      "decision": "keep",
+      "note": "app UI inspiration gallery: matches the hint; low confidence only because the page is thin",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "1737e1b294294ab2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "arcteryx-com": {
+      "decision": "keep",
+      "note": "outdoor brand site shared for a generated DESIGN.md: inspiration, type app",
+      "extracted_at": "2026-10-11T21:22:05Z",
+      "hash": "b13b6ce5b5209c95",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "arxivisual-org": {
+      "decision": "keep",
+      "note": "turns arXiv papers into animated explainers: an AI tool",
+      "extracted_at": "2026-10-11T21:26:20Z",
+      "hash": "2ccd5b069a06e373",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "asi1-ai": {
+      "decision": "keep",
+      "note": "personal AI assistant: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:46:31Z",
+      "hash": "141f36c974617708",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aside-com": {
+      "decision": "keep",
+      "note": "AI browser: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:55:50Z",
+      "hash": "f63fd2bd35ad4817",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "assistapp-dev": {
+      "decision": "keep",
+      "note": "Mac screenshot / clipboard app: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:21:20Z",
+      "hash": "5ef57c028761b7d7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "astro-build-case-studies-evil-martians": {
+      "decision": "keep",
+      "note": "migration case study: an article, learning",
+      "extracted_at": "2026-10-11T20:51:11Z",
+      "hash": "80432038795dc3a0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "auditzap-io": {
+      "decision": "keep",
+      "note": "website audit tool",
+      "extracted_at": "2026-10-11T17:01:56Z",
+      "hash": "bca85bdf73b9cb14",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aummdev-vercel-app": {
+      "decision": "keep",
+      "note": "a personal portfolio shared as inspiration: the record says so",
+      "extracted_at": "2026-10-11T21:22:05Z",
+      "hash": "d50a9512ff17b4bc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "aura-build": {
+      "decision": "keep",
+      "note": "AI website builder: design-tools",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "ccd54b7624c36976",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "axiom-co": {
+      "decision": "keep",
+      "note": "log/data platform shared for its redesign: the record describes the product correctly",
+      "extracted_at": "2026-10-11T18:41:34Z",
+      "hash": "580f4bc2c9ea45f2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "axonprotocol-site": {
+      "decision": "keep",
+      "note": "crypto agent-identity landing page shared for its redesign: describes the site correctly",
+      "extracted_at": "2026-10-11T21:32:10Z",
+      "hash": "f2732317dca40a64",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bestdesignsonx-com": {
+      "decision": "keep",
+      "note": "gallery of design work from X: matches the hint",
+      "extracted_at": "2026-10-11T20:04:31Z",
+      "hash": "fc799adee9e12634",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bestproductivityresources-com": {
+      "decision": "keep",
+      "note": "productivity tools directory: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:10:05Z",
+      "hash": "332ed5fa00560542",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bg-ibelick-com": {
+      "decision": "keep",
+      "note": "copy-paste background snippets: color-effects is the better primary than the components hint",
+      "extracted_at": "2026-10-11T20:32:23Z",
+      "hash": "fe26c58b7a0db850",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bibliaraizes-com-br": {
+      "decision": "keep",
+      "note": "Bible study platform shared for its rebrand: describes the site correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T18:46:31Z",
+      "hash": "120737ca6839fd39",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "blog-bytebytego-com": {
+      "decision": "fix",
+      "note": "overrides.json: a system-design newsletter is reading, not a tool directory: learning first, type article",
+      "extracted_at": "2026-10-11T21:04:26Z",
+      "hash": "eeba48c7891d8880",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bookofshapes-com": {
+      "decision": "keep",
+      "note": "generative SVG patterns: media + color-effects",
+      "extracted_at": "2026-10-11T20:17:28Z",
+      "hash": "1769755ecaa44f8f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bootstrapmade-com": {
+      "decision": "keep",
+      "note": "Bootstrap template marketplace: templates",
+      "extracted_at": "2026-10-11T20:14:17Z",
+      "hash": "df1e621aaeb59658",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "brandbird-app": {
+      "decision": "keep",
+      "note": "screenshot-to-social-graphic editor: design-tools + media",
+      "extracted_at": "2026-10-11T21:08:17Z",
+      "hash": "1eff30e17f44a84f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "browser-use-com": {
+      "decision": "keep",
+      "note": "browser automation for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:22:28Z",
+      "hash": "17ad46e9e22a69af",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bubble-io": {
+      "decision": "keep",
+      "note": "no-code app builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:35:27Z",
+      "hash": "756862983958c624",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "bytebytego-com": {
+      "decision": "keep",
+      "note": "system design interview courses: learning",
+      "extracted_at": "2026-10-11T20:17:17Z",
+      "hash": "78da2ac69be98d56",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cap-so": {
+      "decision": "keep",
+      "note": "open-source screen recorder: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:32:45Z",
+      "hash": "dda0ebd1bc3da0b1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cappen-com": {
+      "decision": "keep",
+      "note": "interactive studio site shared as inspiration: inspiration + motion",
+      "extracted_at": "2026-10-12T09:30:00Z",
+      "hash": "b348b72e83a182d4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "carbon-now-sh": {
+      "decision": "keep",
+      "note": "code-to-image generator: dev-ai-tools (developer tool)",
+      "extracted_at": "2026-10-11T14:30:27Z",
+      "hash": "4283e76010a48c84",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "castmagic-io": {
+      "decision": "keep",
+      "note": "AI audio-to-content: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:12:48Z",
+      "hash": "586780f0563e47f8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "catalogue-projectsbyif-com": {
+      "decision": "keep",
+      "note": "trusted-service design patterns: design-rules",
+      "extracted_at": "2026-10-11T20:00:21Z",
+      "hash": "9bb65e99edbce632",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cdn-tailwindcss-com": {
+      "decision": "keep",
+      "note": "Tailwind CDN script: dev tool",
+      "extracted_at": "2026-10-11T18:54:09Z",
+      "hash": "85f84f5b6da6aacd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cert-br": {
+      "decision": "keep",
+      "note": "Brazilian CSIRT site: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T21:08:17Z",
+      "hash": "c9979c370c8dc7e1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "chat-b-ai-chat": {
+      "decision": "keep",
+      "note": "AI-model platform chat page: described correctly, little readable",
+      "extracted_at": "2026-10-11T20:29:50Z",
+      "hash": "1c2e91a2c5277e8e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "chat-b-ai-leaderboard": {
+      "decision": "keep",
+      "note": "AI-model platform leaderboard page: described correctly, little readable",
+      "extracted_at": "2026-10-11T21:35:45Z",
+      "hash": "796f258649cec20e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "chat-with-youtube-vercel-app": {
+      "decision": "keep",
+      "note": "YouTube summary Chrome extension: dev-ai-tools plugin",
+      "extracted_at": "2026-10-11T19:47:10Z",
+      "hash": "65837a833670221f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "chrisgregori-dev": {
+      "decision": "keep",
+      "note": "personal site shared for its redesign: inspiration",
+      "extracted_at": "2026-10-11T14:15:00Z",
+      "hash": "0d4fc605fb4dd0c8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "citeme-app": {
+      "decision": "keep",
+      "note": "citation generator: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:01:56Z",
+      "hash": "3c6c4eb3bfbd8155",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "claude-skills-free": {
+      "decision": "keep",
+      "note": "Claude skill library: dev-ai-tools agent-skill",
+      "extracted_at": "2026-10-11T20:14:17Z",
+      "hash": "94598535d5d56cac",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "clianything-cc": {
+      "decision": "keep",
+      "note": "CLI registry for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:44:04Z",
+      "hash": "6b0a7a7d108c25f4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "clipppy-com": {
+      "decision": "keep",
+      "note": "visual bookmarking app: inspiration + design-tools",
+      "extracted_at": "2026-10-11T21:18:29Z",
+      "hash": "51d2e6cc5e1a2507",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cmux-com": {
+      "decision": "keep",
+      "note": "terminal for coding agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:48:57Z",
+      "hash": "c31cd7a8d3839320",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "coarena-ai": {
+      "decision": "keep",
+      "note": "computer-use agent leaderboard: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:10:05Z",
+      "hash": "c99bd59baf098460",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "codepen-io": {
+      "decision": "keep",
+      "note": "online front-end code editor: dev-ai-tools is what it is",
+      "extracted_at": "2026-10-11T13:34:46Z",
+      "hash": "509d9c441e299c6e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "codeshots-dev": {
+      "decision": "keep",
+      "note": "code screenshot generator: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:43:05Z",
+      "hash": "39b50ae98e1f73bd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "codrops-com": {
+      "decision": "keep",
+      "note": "tutorials + showcases: learning, inspiration",
+      "extracted_at": "2026-10-11T21:26:20Z",
+      "hash": "5ea1799051947d58",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "coffitivity-com": {
+      "decision": "keep",
+      "note": "ambient cafe sound app: described correctly; thin page",
+      "extracted_at": "2026-10-11T14:00:00Z",
+      "hash": "21094d5c05d0d3a9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "community-resource-library-vercel-app": {
+      "decision": "fix",
+      "note": "overrides.json: a library of prompts, skills and evals for AI-assisted design: design-rules first",
+      "extracted_at": "2026-10-11T18:40:06Z",
+      "hash": "f943811c640c5227",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "components-bridger-to": {
+      "decision": "keep",
+      "note": "copy-paste marketing sections: sections + components",
+      "extracted_at": "2026-10-11T19:40:26Z",
+      "hash": "bc1f9d073e4ebe49",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "connectedpapers-com": {
+      "decision": "keep",
+      "note": "academic paper graph tool: described correctly; thin page",
+      "extracted_at": "2026-10-11T14:00:00Z",
+      "hash": "560ab04aedb0a9fd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "contentcore-xyz": {
+      "decision": "keep",
+      "note": "image / video creation tool: design-tools",
+      "extracted_at": "2026-10-11T20:24:40Z",
+      "hash": "95bf4f09fafdd07c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cssloaders-colorion-co": {
+      "decision": "keep",
+      "note": "99 CSS loaders: motion + components",
+      "extracted_at": "2026-10-11T20:17:50Z",
+      "hash": "225f105547087448",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cssnippets-shefali-dev": {
+      "decision": "keep",
+      "note": "copy-paste UI snippets: components (matches the hint); low confidence is a JS-rendered page",
+      "extracted_at": "2026-10-11T20:28:28Z",
+      "hash": "2798a1e67154d023",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "curations-supply": {
+      "decision": "keep",
+      "note": "directory of curated collections: inspiration (matches the hint)",
+      "extracted_at": "2026-10-11T14:21:48Z",
+      "hash": "d7e3c3c34a25db7d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cvforge-app": {
+      "decision": "keep",
+      "note": "AI resume builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:49:25Z",
+      "hash": "5b1dd84f1ee3fc0f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "cyclorama-framer-ai": {
+      "decision": "keep",
+      "note": "Framer cylinder gallery component: components + motion",
+      "extracted_at": "2026-10-11T21:18:29Z",
+      "hash": "cf6fc9dc4fbf4a98",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "daniasyrofi-com": {
+      "decision": "keep",
+      "note": "designer portfolio: inspiration + motion",
+      "extracted_at": "2026-10-11T18:55:00Z",
+      "hash": "dc28f117d3a46489",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dareful-com": {
+      "decision": "keep",
+      "note": "free stock video: media",
+      "extracted_at": "2026-10-11T20:25:37Z",
+      "hash": "90b8a16dfbba003b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dejiajetomobi-com": {
+      "decision": "keep",
+      "note": "designer portfolio: inspiration",
+      "extracted_at": "2026-10-11T20:40:44Z",
+      "hash": "dedac6bd44b7654e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "design-johnson7543-com": {
+      "decision": "keep",
+      "note": "interactive design tools and experiments: design-tools; thin page",
+      "extracted_at": "2026-10-11T16:19:02Z",
+      "hash": "1f75e449b842211b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "design-johnson7543-com-qr": {
+      "decision": "keep",
+      "note": "a route of the same JS-rendered site: light page record is right",
+      "extracted_at": "2026-10-11T16:19:02Z",
+      "hash": "d96f80d6c49e8ad8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "design-md-hyperbrowser-ai": {
+      "decision": "keep",
+      "note": "URL-to-DESIGN.md extractor: design-rules + design-tools",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "4f6917b5f2be680f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "designbookmark-com": {
+      "decision": "keep",
+      "note": "directory of design tools: design-tools",
+      "extracted_at": "2026-10-11T14:21:48Z",
+      "hash": "1a94d46a52757815",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "designdotmd-directory": {
+      "decision": "keep",
+      "note": "directory of DESIGN.md files: design-rules (matches the note); thin page",
+      "extracted_at": "2026-10-11T13:55:00Z",
+      "hash": "da2ad8fcf46daa40",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "designeng-tools": {
+      "decision": "keep",
+      "note": "directory of design-engineering resources: design-tools + inspiration",
+      "extracted_at": "2026-10-11T20:31:10Z",
+      "hash": "ac8870f4f3e599c7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "designminis-com": {
+      "decision": "keep",
+      "note": "directory of small design tools: design-tools",
+      "extracted_at": "2026-10-11T20:45:13Z",
+      "hash": "bdc953d55352fe13",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "devicon-dev": {
+      "decision": "keep",
+      "note": "programming-logo icon set: icons, type icon-set (the fonts hint is its icon-font delivery)",
+      "extracted_at": "2026-10-11T20:46:12Z",
+      "hash": "896d394e9ebfb982",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "devouringdetails-com": {
+      "decision": "keep",
+      "note": "interactive manual on interaction details: learning + motion",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "361392d08731ad3e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "devsqace-portfolio-vercel-app": {
+      "decision": "keep",
+      "note": "developer portfolio shared as inspiration",
+      "extracted_at": "2026-10-11T21:32:00Z",
+      "hash": "3ba83303583e54c6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dialectcn-xyz": {
+      "decision": "keep",
+      "note": "shadcn theme presets previewed on blocks: color-effects + design-tools",
+      "extracted_at": "2026-10-11T19:49:25Z",
+      "hash": "2156e874143eb36b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ditther-com": {
+      "decision": "keep",
+      "note": "image-effects editor: color-effects + design-tools",
+      "extracted_at": "2026-10-11T17:33:50Z",
+      "hash": "37271e4f66a3700a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dock-cool": {
+      "decision": "keep",
+      "note": "Mac dock widget app: dev-ai-tools app",
+      "extracted_at": "2026-10-11T13:55:00Z",
+      "hash": "5ff9750b7e613151",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "durves-com": {
+      "decision": "keep",
+      "note": "dot-pattern generator: color-effects + design-tools",
+      "extracted_at": "2026-10-11T21:24:25Z",
+      "hash": "3e153d09ec4449b3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dycomps-oimmi-com": {
+      "decision": "keep",
+      "note": "553 copy-paste React sections: sections first is right",
+      "extracted_at": "2026-10-11T19:41:43Z",
+      "hash": "3b2d20364e0f02d6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "dynamiclake-com": {
+      "decision": "keep",
+      "note": "Mac notch app: dev-ai-tools app",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "ab366d8d7aa5dc58",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "elastic-resonance-ca4-notion-site-ux-roadmap-1-0-da8fd55aa38e49719459fe6": {
+      "decision": "keep",
+      "note": "Notion page, client-rendered: the record says it could not be read; nothing better to state",
+      "extracted_at": "2026-10-11T20:40:37Z",
+      "hash": "cbb097a05c66f143",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "emilkowal-ski-ui-you-dont-need-animations": {
+      "decision": "keep",
+      "note": "essay on when animation helps: learning + motion",
+      "extracted_at": "2026-10-11T14:30:05Z",
+      "hash": "bb249b1e3719214d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "envin-turbostarter-dev": {
+      "decision": "keep",
+      "note": "env-var validation tool: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:41:43Z",
+      "hash": "a11cf2f0d497c748",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "excalidraw-com": {
+      "decision": "keep",
+      "note": "whiteboard / diagram tool: design-tools",
+      "extracted_at": "2026-10-11T20:14:17Z",
+      "hash": "54747289b7a1a464",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "extend-domains": {
+      "decision": "keep",
+      "note": "domain-info browser extension: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:03:57Z",
+      "hash": "42e1e8a2e90f1f10",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "fakeclients-com": {
+      "decision": "keep",
+      "note": "design-brief generator for practice: learning + design-tools",
+      "extracted_at": "2026-10-11T21:18:29Z",
+      "hash": "e16c4c5265888233",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "feature101-dev": {
+      "decision": "keep",
+      "note": "shadcn-style registry of full-stack features: registries + components",
+      "extracted_at": "2026-10-11T21:35:45Z",
+      "hash": "7bfc2e06747b9cd1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "figma-com-kejk": {
+      "decision": "keep",
+      "note": "a Figma community profile: the record says so",
+      "extracted_at": "2026-10-11T20:52:30Z",
+      "hash": "c89f2fe9bbb50ac8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "findergit-app": {
+      "decision": "keep",
+      "note": "Git-aware Mac file browser: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:40:37Z",
+      "hash": "945a1da83257cc62",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "firecrawl-dev": {
+      "decision": "keep",
+      "note": "web data API for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:53:23Z",
+      "hash": "3f090a6ba51e945c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "floguo-com-notes-design-engineering": {
+      "decision": "keep",
+      "note": "design-engineering notes page: learning",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "1730761c662f5559",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "follow-art": {
+      "decision": "keep",
+      "note": "artist portfolio-card platform: described correctly",
+      "extracted_at": "2026-10-12T00:00:00Z",
+      "hash": "f50fdbdbe09bf0e1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "foundersdb-net": {
+      "decision": "fix",
+      "note": "overrides.json: a database of SaaS revenue case studies is business reading, not design inspiration",
+      "extracted_at": "2026-10-11T20:59:58Z",
+      "hash": "a5e5ba5691c0e0c4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "framer-com-marketplace-components-rotor-gallery-preview": {
+      "decision": "keep",
+      "note": "Framer Marketplace page of an unavailable component: the record says so",
+      "extracted_at": "2026-10-11T13:40:00Z",
+      "hash": "0927075aef0388e1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "freebuff-com": {
+      "decision": "keep",
+      "note": "free coding agent: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:15:15Z",
+      "hash": "a361eb0387beb4da",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "frontendmentor-io": {
+      "decision": "keep",
+      "note": "front-end coding challenges: learning",
+      "extracted_at": "2026-10-11T20:31:10Z",
+      "hash": "abee22682d913eba",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "functional-snowflake-663-notion-site-uiux-components-3277efeb04a28091807": {
+      "decision": "keep",
+      "note": "Notion list of UI-kit sites, client-rendered: unreadable, the light record keeps the source category (components)",
+      "extracted_at": "2026-10-11T14:30:00Z",
+      "hash": "eb97782bbc8833a6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "furniqo-framer-website": {
+      "decision": "keep",
+      "note": "Framer landing page for a furniture studio: template + inspiration",
+      "extracted_at": "2026-10-12T00:00:00Z",
+      "hash": "cf5b34f325aea379",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "gatheros-co": {
+      "decision": "keep",
+      "note": "Mac app that collects design references: design-tools",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "e9bdc1645660c99c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "generaltranslation-com": {
+      "decision": "keep",
+      "note": "localization platform shared for its rebrand: described correctly",
+      "extracted_at": "2026-10-11T18:56:00Z",
+      "hash": "1829f8761ba5c25a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "getcssscan-com": {
+      "decision": "keep",
+      "note": "CSS inspector extension: design-tools",
+      "extracted_at": "2026-10-11T21:04:13Z",
+      "hash": "e1bc96ae068f3ca9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "getrescript-com": {
+      "decision": "keep",
+      "note": "transcript-based video editor: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "ba2a24ae12b4ffd2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-abderrahimghazali-shadcn-fintech": {
+      "decision": "keep",
+      "note": "fintech dashboard template: templates + components",
+      "extracted_at": "2026-10-11T16:41:44Z",
+      "hash": "d784a51484678109",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-aliabb01-invoify": {
+      "decision": "keep",
+      "note": "shadcn-built invoice app (awesome-shadcn \"apps\"): dev-ai-tools app",
+      "extracted_at": "2026-10-11T16:53:30Z",
+      "hash": "4a2f63455cd83e81",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-arnaudvolp-shadcnship": {
+      "decision": "keep",
+      "note": "shadcn block registry: sections + registries",
+      "extracted_at": "2026-10-11T16:44:04Z",
+      "hash": "195043f3177cf0c8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-arsenehuot-openhive": {
+      "decision": "keep",
+      "note": "self-hosted Slack alternative: dev-ai-tools app",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "c966610fa2ddc668",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-aryanvichare-stocks": {
+      "decision": "keep",
+      "note": "shadcn charts demo app: templates",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "9ffcc94f6e9714bd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-avalynndev-imprompt": {
+      "decision": "keep",
+      "note": "prompt-rewriting extension: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:51:55Z",
+      "hash": "b60e202896f51606",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-avalynndev-memergez": {
+      "decision": "keep",
+      "note": "meme generator app: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "8739717e27e4dc42",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-aymanch-03-shadcn-pricing-page": {
+      "decision": "keep",
+      "note": "pricing section: sections + components",
+      "extracted_at": "2026-10-11T16:39:46Z",
+      "hash": "c904076763da6480",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-ayoubben18-sharable-form-builder": {
+      "decision": "keep",
+      "note": "form-builder app: templates",
+      "extracted_at": "2026-10-11T16:58:44Z",
+      "hash": "3b985afd290b4aa6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-bitjaru-styleseed": {
+      "decision": "keep",
+      "note": "design-rule skill pack with a scored gate (README read): design-rules is right; the hint is an old tagline",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "1eb25c9341d49687",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-bradgroux-veritas-kanban": {
+      "decision": "keep",
+      "note": "Kanban + agent orchestration app: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "737337c477fb8ef8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-bramsuurdje-proxmox-helper-scripts": {
+      "decision": "keep",
+      "note": "archived Proxmox script catalog front-end: described correctly",
+      "extracted_at": "2026-10-11T17:19:00Z",
+      "hash": "18fb954a5b58b7fe",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-citrolabs-ego-lite-blob-main-skills-ego-browser-skill-md": {
+      "decision": "keep",
+      "note": "browser-driving SKILL.md: dev-ai-tools (overrides.json already pins it)",
+      "extracted_at": "2026-10-11T18:33:55Z",
+      "hash": "2472e0750ca80043",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-creativetimofficial-notus-nextjs": {
+      "decision": "keep",
+      "note": "Tailwind + Next.js UI kit / admin: templates + components",
+      "extracted_at": "2026-10-11T14:00:00Z",
+      "hash": "968d575f698fbb5d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-dembrandt-dembrandt": {
+      "decision": "keep",
+      "note": "design-system extraction CLI: design-tools + color-effects",
+      "extracted_at": "2026-10-11T17:26:05Z",
+      "hash": "fdbfcdb6957f2ecb",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-denissergeevitch-agents-best-practices": {
+      "decision": "keep",
+      "note": "agent-harness skill: dev-ai-tools (overrides.json already pins it)",
+      "extracted_at": "2026-10-11T18:44:04Z",
+      "hash": "fd25d39a2880b251",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-developaul-translate-app": {
+      "decision": "keep",
+      "note": "AI translation app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:58:44Z",
+      "hash": "2b11768ba2ea9b79",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-erkelost-wallhaven-desktop": {
+      "decision": "keep",
+      "note": "wallpaper desktop client: dev-ai-tools app",
+      "extracted_at": "2026-10-11T17:01:56Z",
+      "hash": "0d8f1129768557a0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-gsync-jobsync": {
+      "decision": "keep",
+      "note": "job-search tracker app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:55:00Z",
+      "hash": "e402f703c0b31b5a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-ibelick-background-snippets": {
+      "decision": "keep",
+      "note": "background snippets repo: color-effects",
+      "extracted_at": "2026-10-11T16:36:00Z",
+      "hash": "1b9af682461c62c9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-ilyichv-hookagain": {
+      "decision": "keep",
+      "note": "shadcn-installable React hooks: registries",
+      "extracted_at": "2026-10-11T16:52:57Z",
+      "hash": "16555c012f0d84d1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-imsandeshpandey-typelabs": {
+      "decision": "keep",
+      "note": "typing-test app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:58:44Z",
+      "hash": "6466c023185fb098",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-kaitomuraoka-swiftui-component-gallery": {
+      "decision": "keep",
+      "note": "SwiftUI gallery with an empty README: components (overrides.json already pins it); low confidence is the empty README",
+      "extracted_at": "2026-10-11T19:25:39Z",
+      "hash": "fa2f66cb8d1974e8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-kolbicz-sbtweaker": {
+      "decision": "keep",
+      "note": "iOS jailbreak tweak: dev-ai-tools (overrides.json already pins it)",
+      "extracted_at": "2026-10-11T18:48:28Z",
+      "hash": "0790da6eee97c390",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-m4nute-pricing-page-shadcn": {
+      "decision": "keep",
+      "note": "pricing section: sections + components",
+      "extracted_at": "2026-10-11T16:41:00Z",
+      "hash": "ef9c97e9a785f2ea",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-manavarya09-design-extract": {
+      "decision": "keep",
+      "note": "design-system extraction CLI: design-tools + design-rules",
+      "extracted_at": "2026-10-11T18:41:34Z",
+      "hash": "b0ccb6131c83a071",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-mattf96s-quackdb": {
+      "decision": "keep",
+      "note": "DuckDB SQL playground: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:21:00Z",
+      "hash": "5046305529250f99",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-mehrabmp-cut-it": {
+      "decision": "keep",
+      "note": "URL shortener app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:52:57Z",
+      "hash": "cb4d4f489867f721",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-melromyeah-mixcn": {
+      "decision": "keep",
+      "note": "browser DJ console: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:04:00Z",
+      "hash": "6c70813d5a2ec659",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-memfreeme-memfree": {
+      "decision": "keep",
+      "note": "AI search engine: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:57:00Z",
+      "hash": "87f61eec2bed329f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-mnfst-manifest": {
+      "decision": "keep",
+      "note": "the repo is now an LLM gateway (the \"UI blocks\" hint is its old product); overrides.json already pins dev-ai-tools",
+      "extracted_at": "2026-10-11T19:03:21Z",
+      "hash": "76fde5b5c1d92e11",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-mohdamaan1-justforpixel-expressivelab": {
+      "decision": "keep",
+      "note": "Compose Material 3 component + motion library: components + motion",
+      "extracted_at": "2026-10-11T18:46:31Z",
+      "hash": "23e8f72c0fc61357",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-msitarzewski-agency-agents": {
+      "decision": "keep",
+      "note": "agent persona roster: dev-ai-tools (overrides.json already pins it)",
+      "extracted_at": "2026-10-11T14:19:40Z",
+      "hash": "29f15eb8534d8a0c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-nexu-io-open-design": {
+      "decision": "keep",
+      "note": "agent design workspace: design-tools",
+      "extracted_at": "2026-10-11T18:32:33Z",
+      "hash": "d9707eb180fbc812",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-olliethedev-dnd-dashboard": {
+      "decision": "keep",
+      "note": "drag-and-drop dashboard demo: templates",
+      "extracted_at": "2026-10-11T16:30:18Z",
+      "hash": "e9990b36ff699e9a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-olliethedev-multiboard": {
+      "decision": "keep",
+      "note": "Kanban platform: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "621979e1f907fa95",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-premprakashcodes-payment-gateways": {
+      "decision": "keep",
+      "note": "payment-integration demo app: templates",
+      "extracted_at": "2026-10-11T14:05:00Z",
+      "hash": "e82eb0cbaa77fb81",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-quorin-pastecode-app": {
+      "decision": "keep",
+      "note": "pastebin app: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:15:00Z",
+      "hash": "0cff222e067f6bbd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-rbbydotdev-someday": {
+      "decision": "keep",
+      "note": "Calendly alternative: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:58:44Z",
+      "hash": "874d7f1bb2c377c5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-s5sajid-next-dashcommerce": {
+      "decision": "keep",
+      "note": "multi-tenant e-commerce app: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "ba19713a3249245a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-satnaing-shadcn-admin": {
+      "decision": "keep",
+      "note": "shadcn admin dashboard: templates + components",
+      "extracted_at": "2026-10-11T16:38:36Z",
+      "hash": "05a2d17d0584a618",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-shadcndashboard-shadcndashboard": {
+      "decision": "keep",
+      "note": "admin dashboard template: templates + components",
+      "extracted_at": "2026-10-11T16:44:04Z",
+      "hash": "78583d4798388222",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-shadcnspace-shadcnspace": {
+      "decision": "keep",
+      "note": "shadcn component / block registry: registries first is right",
+      "extracted_at": "2026-10-11T16:39:46Z",
+      "hash": "d0b4bb0a5f61043e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-storybookjs-storybook": {
+      "decision": "keep",
+      "note": "component workshop: a developer tool (dev-ai-tools); the \"components\" hint is the X section",
+      "extracted_at": "2026-10-11T19:02:14Z",
+      "hash": "6fb0c8d2863b03a2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-supermemoryai-opensearch-ai": {
+      "decision": "keep",
+      "note": "AI search engine: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:07:00Z",
+      "hash": "b89a7f090be13e84",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-suraj-xd-design-portfolio": {
+      "decision": "keep",
+      "note": "designer portfolio template: templates + inspiration",
+      "extracted_at": "2026-10-11T17:01:56Z",
+      "hash": "6f09644a245c12e0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-thisisfel1x-supabase-shadcn-database-example": {
+      "decision": "keep",
+      "note": "Supabase + data-table demo: templates",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "83d63b43d09d9e7f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-tonhowtf-omniget": {
+      "decision": "keep",
+      "note": "yt-dlp GUI: dev-ai-tools (overrides.json already pins it)",
+      "extracted_at": "2026-10-11T17:31:33Z",
+      "hash": "4d0f87a7342c1a33",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "github-com-tt-a1i-archify": {
+      "decision": "keep",
+      "note": "diagram agent skill: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:39:57Z",
+      "hash": "8d588838cbefd41e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "githubcreature-com": {
+      "decision": "keep",
+      "note": "GitHub profile toy: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "2fd52ea492d0c35e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "githubranker-vercel-app": {
+      "decision": "keep",
+      "note": "GitHub profile analyser: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:31:52Z",
+      "hash": "de17e4a028144a64",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "gitingest-com": {
+      "decision": "keep",
+      "note": "repo-to-prompt digest: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:35:00Z",
+      "hash": "79fa30a9d869fc75",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "goodbrief-io": {
+      "decision": "keep",
+      "note": "design-brief generator: learning + design-tools",
+      "extracted_at": "2026-10-11T21:23:47Z",
+      "hash": "f6260f182fa5152e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "grades-nstr-dev": {
+      "decision": "keep",
+      "note": "grade calculator app: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:55:10Z",
+      "hash": "429b61198ff8c175",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "graygrids-com": {
+      "decision": "keep",
+      "note": "template marketplace: templates",
+      "extracted_at": "2026-10-11T21:03:57Z",
+      "hash": "a54a4cc77f9126ed",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "gridddy-framer-website": {
+      "decision": "keep",
+      "note": "gallery of pre-footer CTA sections: sections + inspiration",
+      "extracted_at": "2026-10-11T20:01:16Z",
+      "hash": "91c6bf1096a45807",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "grok-com": {
+      "decision": "keep",
+      "note": "AI assistant: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:30:00Z",
+      "hash": "13f38fb7a28599c2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "gutenberg-org": {
+      "decision": "fix",
+      "note": "overrides.json: public-domain ebook library is reading material, not a dev tool (type asset-library kept: book titles are not UI elements)",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "476964f4d940bfc7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "hano-so": {
+      "decision": "keep",
+      "note": "3D device mockup studio: design-tools + media",
+      "extracted_at": "2026-10-11T17:21:06Z",
+      "hash": "f4d3623e82b0ba4d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "hephzibahluxe-com": {
+      "decision": "keep",
+      "note": "event studio site shared as a website build: inspiration",
+      "extracted_at": "2026-10-11T21:04:26Z",
+      "hash": "418497006157487a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "heroicons-animated-vercel-app": {
+      "decision": "keep",
+      "note": "316 animated Heroicons: icons + motion (overrides.json already pins type icon-set)",
+      "extracted_at": "2026-10-11T16:36:00Z",
+      "hash": "eac96c763b81cf9b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "heygen-com": {
+      "decision": "keep",
+      "note": "AI avatar video: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:12:48Z",
+      "hash": "1567c4c19719c530",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ht-ml-app": {
+      "decision": "keep",
+      "note": "HTML hosting API for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:48:57Z",
+      "hash": "79b80ab37affc8f0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "html2pptx-app": {
+      "decision": "keep",
+      "note": "HTML-to-PPTX API / MCP: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:21:06Z",
+      "hash": "c2ae14a745be5024",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "hvpandya-com-llm-design-systems": {
+      "decision": "fix",
+      "note": "overrides.json: article on exposing a design system to coding agents: design-rules belongs next to learning",
+      "extracted_at": "2026-10-11T21:06:38Z",
+      "hash": "a545cec0edf5f27a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "hyperbrowser-ai": {
+      "decision": "keep",
+      "note": "cloud browsers for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:21:22Z",
+      "hash": "4fe8c82de4df746c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "index-grinkevy-ch": {
+      "decision": "keep",
+      "note": "curated website gallery: inspiration (matches the hint); thin page",
+      "extracted_at": "2026-10-11T20:52:30Z",
+      "hash": "30693505cabba434",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "interfacecraft-dev": {
+      "decision": "keep",
+      "note": "paid library on interface craft: learning",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "2ae6c7f4a6354ac3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "interfaces-dev-cheat-sheet": {
+      "decision": "keep",
+      "note": "UI best-practice cheat sheet: design-rules",
+      "extracted_at": "2026-10-11T20:46:12Z",
+      "hash": "87bfd88789cd6563",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "interfaces-rauno-me": {
+      "decision": "keep",
+      "note": "Web Interface Guidelines: design-rules",
+      "extracted_at": "2026-10-11T20:32:23Z",
+      "hash": "b2cc7415126f4cc8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "invoicegenerator-io": {
+      "decision": "keep",
+      "note": "invoice generator: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:24:40Z",
+      "hash": "85a7c3cecb019750",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "isocons-app": {
+      "decision": "keep",
+      "note": "isometric icon set: icons (matches the hint); JS-rendered page",
+      "extracted_at": "2026-10-11T20:04:31Z",
+      "hash": "a2595732dcd9a957",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "isreadyforlaunch-com": {
+      "decision": "keep",
+      "note": "site launch checker: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:22:28Z",
+      "hash": "a49daa3f457de596",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "jiro-build": {
+      "decision": "keep",
+      "note": "1,200+ section / page prompt designs: sections + templates",
+      "extracted_at": "2026-10-11T20:04:11Z",
+      "hash": "770bbf4b7f6a89ba",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "jobboardsearch-com": {
+      "decision": "keep",
+      "note": "directory of job boards: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T18:32:45Z",
+      "hash": "f25a5237a7c6bf23",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "justpaste-it": {
+      "decision": "keep",
+      "note": "paste-and-share tool: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:00:00Z",
+      "hash": "62bb678c717f33b6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "justwatch-com": {
+      "decision": "keep",
+      "note": "streaming guide: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "ea780f3a445388a0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "jwhnlwnnwn-itch-io-pixel-guns-ui-asset-pack-devlog-1647638-released-the-": {
+      "decision": "keep",
+      "note": "animated pixel-art game UI pack: media, type asset-library",
+      "extracted_at": "2026-10-11T21:15:23Z",
+      "hash": "c1cdcc1f8e200cb3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "kaido-sh": {
+      "decision": "keep",
+      "note": "OSINT search: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:08:17Z",
+      "hash": "621cbae18c00806f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "kaneo-app": {
+      "decision": "keep",
+      "note": "project management: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:44:04Z",
+      "hash": "af8dc285570c069a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "keygen-omega-vercel-app": {
+      "decision": "keep",
+      "note": "key / password generators: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:53:00Z",
+      "hash": "f255f0dc2f8e953e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "keyzen-theshiva-xyz": {
+      "decision": "keep",
+      "note": "typing test: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:53:00Z",
+      "hash": "33769a9d8c5fe8c7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "kickresume-com": {
+      "decision": "keep",
+      "note": "resume builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:43:05Z",
+      "hash": "ce9ad6e382003bd7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "koboyo-com": {
+      "decision": "keep",
+      "note": "whiteboard / diagram canvas (digest read: no icon library, the X note is about another link): design-tools",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "61b0ac06af518b6e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ky-fyi-posts-data-driven": {
+      "decision": "keep",
+      "note": "design-system case study: learning",
+      "extracted_at": "2026-10-11T21:31:52Z",
+      "hash": "826ef4a337f1a090",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "leeflets-com": {
+      "decision": "keep",
+      "note": "AI sales agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:19:56Z",
+      "hash": "f21dac1f8e5831a5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "leehireme-xyz": {
+      "decision": "keep",
+      "note": "CV builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "734535e8a6f46211",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "leonardo-ai": {
+      "decision": "keep",
+      "note": "generative image platform: dev-ai-tools + media",
+      "extracted_at": "2026-10-11T20:01:16Z",
+      "hash": "cd73def7b3c6b32a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "lexingtonthemes-com-templates-alfred": {
+      "decision": "keep",
+      "note": "Astro SaaS theme: templates",
+      "extracted_at": "2026-10-11T18:56:00Z",
+      "hash": "3c075c1e9d98bd28",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "libraries-dev": {
+      "decision": "keep",
+      "note": "React effect libraries: motion + components",
+      "extracted_at": "2026-10-11T20:17:50Z",
+      "hash": "9193e96417a2e66d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "library-relume-io-figma-kits": {
+      "decision": "keep",
+      "note": "Relume Figma component library: sections + components",
+      "extracted_at": "2026-10-11T19:28:21Z",
+      "hash": "28dcdd9438e5c6a1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "made-design": {
+      "decision": "keep",
+      "note": "architecture firm site shared as inspiration",
+      "extracted_at": "2026-10-11T20:59:58Z",
+      "hash": "856963d71d30db7f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "magify-design": {
+      "decision": "keep",
+      "note": "AI product-design generator: design-tools",
+      "extracted_at": "2026-10-11T21:06:38Z",
+      "hash": "43f7c58f1d4a92c2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "meddleconnect-com": {
+      "decision": "keep",
+      "note": "industrial monitoring app redesigned with shadcn: described correctly",
+      "extracted_at": "2026-10-11T19:41:00Z",
+      "hash": "6d75996b5c41abe4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "mehularora-dev": {
+      "decision": "keep",
+      "note": "developer portfolio: inspiration",
+      "extracted_at": "2026-10-11T21:06:38Z",
+      "hash": "aeec7c1d2161185e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "midjourney-com": {
+      "decision": "keep",
+      "note": "AI image generation: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:59:24Z",
+      "hash": "c4a417fe4e558479",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "mobbin-com-apps-box-box-club-ios-fc3841ad-d140-4ffc-b823-1e231f4a0c52-14": {
+      "decision": "keep",
+      "note": "one Mobbin app page: light record is right",
+      "extracted_at": "2026-10-11T19:20:26Z",
+      "hash": "7cb6b5a03e3d16f9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "mobbin-com-mcp": {
+      "decision": "keep",
+      "note": "Mobbin MCP server: dev-ai-tools + inspiration",
+      "extracted_at": "2026-10-11T14:31:14Z",
+      "hash": "c99cbe2203db6b5f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "mobirise-com": {
+      "decision": "keep",
+      "note": "website builder: design-tools + templates",
+      "extracted_at": "2026-10-11T21:04:13Z",
+      "hash": "edbe409ba599681a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "mockups-com": {
+      "decision": "keep",
+      "note": "Moqups wireframing app: design-tools",
+      "extracted_at": "2026-10-11T21:14:19Z",
+      "hash": "06fc189f8df3a94d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "moicons-vercel-app": {
+      "decision": "keep",
+      "note": "animated React icons: icons + motion",
+      "extracted_at": "2026-10-12T09:30:00Z",
+      "hash": "d0756cc632c5b41c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "motionographer-com": {
+      "decision": "keep",
+      "note": "motion design publication: inspiration + motion",
+      "extracted_at": "2026-10-12T09:30:00Z",
+      "hash": "58ed0841e68edb08",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "motionsites-ai": {
+      "decision": "fix",
+      "note": "overrides.json: a prompt library of hero / section designs, not an installable agent skill: type block-library (as Jiro)",
+      "extracted_at": "2026-10-11T14:30:05Z",
+      "hash": "0f8b2d7cad0ba86e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "namethatui-com": {
+      "decision": "keep",
+      "note": "UI-element name dictionary: learning + design-rules",
+      "extracted_at": "2026-10-11T17:17:05Z",
+      "hash": "98b7ee75a32a0760",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "nativebloom-dev": {
+      "decision": "keep",
+      "note": "React Native UI block catalog: components",
+      "extracted_at": "2026-10-11T19:20:26Z",
+      "hash": "bf740d3657058a8e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "netbird-io": {
+      "decision": "keep",
+      "note": "zero-trust networking: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "978006be32753a61",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "neuform-ai": {
+      "decision": "keep",
+      "note": "AI landing-page builder: design-tools",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "483b68b128e7cbfc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "next-js-boilerplate-sage-nine-vercel-app": {
+      "decision": "fix",
+      "note": "overrides.json: login-required record named \"unknown\": the entry shows the source's name and desc instead",
+      "extracted_at": "2026-10-11T19:55:43Z",
+      "hash": "6ab4a366e631f08c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "niblet-com": {
+      "decision": "keep",
+      "note": "UI references + MCP for agents: inspiration + dev-ai-tools",
+      "extracted_at": "2026-10-11T17:28:30Z",
+      "hash": "9f0f61b9014006a4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "noiced-com": {
+      "decision": "keep",
+      "note": "video link list for designers: learning",
+      "extracted_at": "2026-10-11T13:46:00Z",
+      "hash": "a3729f72a24d699d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "nugunapass-com-learn-react-react-28": {
+      "decision": "keep",
+      "note": "Korean React course lesson: learning",
+      "extracted_at": "2026-10-11T21:36:40Z",
+      "hash": "b98c029c106af43c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "nutrient-io": {
+      "decision": "keep",
+      "note": "document SDK platform: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:20:00Z",
+      "hash": "4eeb24325664c767",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ogimagecn-com": {
+      "decision": "keep",
+      "note": "shadcn registry of OG image components: registries",
+      "extracted_at": "2026-10-11T18:32:45Z",
+      "hash": "90dee575e28374bb",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ojo-art": {
+      "decision": "keep",
+      "note": "AI design agent: design-tools",
+      "extracted_at": "2026-10-11T21:21:56Z",
+      "hash": "319a017ca7bd014d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "omarchy-org": {
+      "decision": "keep",
+      "note": "Linux distribution: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:40:44Z",
+      "hash": "6a65302305ed74a7",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "oneworks-cloud-avatar": {
+      "decision": "keep",
+      "note": "3D avatar editor with SVG / GIF export: media + design-tools",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "d33dc0a81a9277b3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "open-design-ai": {
+      "decision": "keep",
+      "note": "agent design workspace: design-tools + design-rules",
+      "extracted_at": "2026-10-11T14:23:56Z",
+      "hash": "57880152603226f0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "openclaude-gitlawb-com": {
+      "decision": "keep",
+      "note": "coding agent CLI: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:19:02Z",
+      "hash": "0fe1685ec74bc8f8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "opencli-info": {
+      "decision": "keep",
+      "note": "browser automation CLI: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:53:23Z",
+      "hash": "ac68af48a3ed6376",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "openlibrary-org": {
+      "decision": "fix",
+      "note": "overrides.json: open book catalog is reading material, not a dev tool",
+      "extracted_at": "2026-10-11T14:31:14Z",
+      "hash": "cf98768c4f858a28",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "openstatus-dev": {
+      "decision": "keep",
+      "note": "status pages / uptime: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:50:00Z",
+      "hash": "f5a95fa6154b2724",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "openstax-org": {
+      "decision": "keep",
+      "note": "free college textbooks: learning; thin page",
+      "extracted_at": "2026-10-11T14:33:19Z",
+      "hash": "cabe20132e980671",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "openusage-ai": {
+      "decision": "keep",
+      "note": "AI usage tracker app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:20:00Z",
+      "hash": "d6f160617ed41042",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "orcball-com": {
+      "decision": "keep",
+      "note": "browser arcade game: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "f28a755f7621af0e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "orgbots-dev": {
+      "decision": "keep",
+      "note": "Grok bot pack directory: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:19:56Z",
+      "hash": "f885428263715fb8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pagy-co": {
+      "decision": "keep",
+      "note": "no-code website builder: design-tools + templates",
+      "extracted_at": "2026-10-11T20:24:40Z",
+      "hash": "311a2018b0598946",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "patternpad-com": {
+      "decision": "keep",
+      "note": "seamless pattern generator: color-effects",
+      "extracted_at": "2026-10-11T20:21:34Z",
+      "hash": "834968dd3d905e68",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "patttterns-net": {
+      "decision": "keep",
+      "note": "gallery of 400+ UI patterns: inspiration + components",
+      "extracted_at": "2026-10-11T14:20:00Z",
+      "hash": "6b6a6a0634278a7d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "payhip-com-b-78cjr": {
+      "decision": "keep",
+      "note": "paid UEFN weapon pack with purchase UI: media asset-library, described correctly",
+      "extracted_at": "2026-10-11T20:56:00Z",
+      "hash": "5d8639979ef69353",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pdfmavericks-com": {
+      "decision": "keep",
+      "note": "browser PDF tools: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "97990d87630383b5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "peakflo-ayushray-in": {
+      "decision": "keep",
+      "note": "a rebuilt marketing site shared as a build: inspiration",
+      "extracted_at": "2026-10-11T21:29:35Z",
+      "hash": "ee7c34ef0f4d41ec",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pendlark-piy11z-polsia-app": {
+      "decision": "keep",
+      "note": "small SaaS app, little readable: described as far as the page goes",
+      "extracted_at": "2026-10-11T19:41:00Z",
+      "hash": "89f1e29eec6ab338",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "philotheephilix-github-io-reactbits-dev-skill": {
+      "decision": "keep",
+      "note": "React Bits source skill: dev-ai-tools agent-skill",
+      "extracted_at": "2026-10-11T20:31:10Z",
+      "hash": "1df3bedab12ba28b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "phonescreen-ai": {
+      "decision": "keep",
+      "note": "AI phone screening: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:43:05Z",
+      "hash": "0e59e29c32ee3fcd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "photogradient-com": {
+      "decision": "keep",
+      "note": "image-to-mesh-gradient tool: color-effects (matches the hint); thin page",
+      "extracted_at": "2026-10-11T21:22:05Z",
+      "hash": "7c3958d842bd0636",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "picocam-app": {
+      "decision": "keep",
+      "note": "iPhone camera app: media",
+      "extracted_at": "2026-10-11T21:21:56Z",
+      "hash": "833731891d84eeb0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "picsum-photos": {
+      "decision": "keep",
+      "note": "placeholder photo service: media",
+      "extracted_at": "2026-10-11T21:21:56Z",
+      "hash": "5c99e8fb5bea237c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pixelcut-ai": {
+      "decision": "keep",
+      "note": "AI photo editor: design-tools + media",
+      "extracted_at": "2026-10-11T19:23:45Z",
+      "hash": "5767e842ced0ecea",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pixlo-me": {
+      "decision": "keep",
+      "note": "photos-to-slideshow tool: described correctly; thin page",
+      "extracted_at": "2026-10-11T20:49:26Z",
+      "hash": "45af0e474cf5c5af",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "plane-so": {
+      "decision": "keep",
+      "note": "project management: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:21:06Z",
+      "hash": "e721a349e3affe27",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "polar-sh-blog-orbit-llm-safe-design-system": {
+      "decision": "keep",
+      "note": "essay on an LLM-safe design system: design-rules + learning",
+      "extracted_at": "2026-10-11T18:55:00Z",
+      "hash": "af2d3323a76d5c1f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ponytail-dev": {
+      "decision": "keep",
+      "note": "least-code rule set for agents: dev-ai-tools + design-rules",
+      "extracted_at": "2026-10-11T16:20:00Z",
+      "hash": "0c2fc5b6f9696666",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "pricingpages-design": {
+      "decision": "keep",
+      "note": "pricing page gallery: sections + inspiration",
+      "extracted_at": "2026-10-11T19:02:14Z",
+      "hash": "ebaa1ccb80d80efe",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "producthunt-com-products-nextadmin": {
+      "decision": "keep",
+      "note": "Next.js admin template: templates",
+      "extracted_at": "2026-10-11T19:00:41Z",
+      "hash": "bffc9f159d0b435c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "promiseajacob-vercel-app": {
+      "decision": "fix",
+      "note": "overrides.json: a developer portfolio, filed like the other portfolios shared from X (inspiration), not a dev tool",
+      "extracted_at": "2026-10-11T21:16:00Z",
+      "hash": "e6771ece483d5738",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "puszke-itch-io-pucks-texture-ripper": {
+      "decision": "keep",
+      "note": "texture ripper / seamless tool: media",
+      "extracted_at": "2026-10-11T21:10:56Z",
+      "hash": "4973605cbfedad4f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "qaskills-sh": {
+      "decision": "keep",
+      "note": "QA skills directory: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:41:00Z",
+      "hash": "11f3e5894eac089e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "raindrop-io": {
+      "decision": "keep",
+      "note": "bookmark manager: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:31:14Z",
+      "hash": "2b80939af28641c9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "rcrut-com": {
+      "decision": "keep",
+      "note": "AI hiring platform: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T21:09:31Z",
+      "hash": "121f0ce44305c57f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "reacher-email": {
+      "decision": "keep",
+      "note": "email verification API: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:55:00Z",
+      "hash": "30018f1391964b27",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "react-grab-com": {
+      "decision": "keep",
+      "note": "copy a UI element for an agent: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:40:06Z",
+      "hash": "bb9e88158128b58a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "react-scan-com": {
+      "decision": "keep",
+      "note": "React render profiler: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:09:31Z",
+      "hash": "766b8de78813c16d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "reader-edgarodey-com": {
+      "decision": "keep",
+      "note": "PDF read-aloud app: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:16:00Z",
+      "hash": "0b560207c5754bb6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "recraft-ai": {
+      "decision": "keep",
+      "note": "AI vector / logo design: design-tools",
+      "extracted_at": "2026-10-11T18:46:31Z",
+      "hash": "faa296aa1f611667",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "rectangles-fm": {
+      "decision": "keep",
+      "note": "design livestream / newsletter: learning",
+      "extracted_at": "2026-10-12T09:30:00Z",
+      "hash": "ec240305c327234e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "refactoring-guru": {
+      "decision": "keep",
+      "note": "refactoring and design-pattern guides: learning",
+      "extracted_at": "2026-10-11T13:52:00Z",
+      "hash": "3372c352bf14da75",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "remocn-dev": {
+      "decision": "keep",
+      "note": "shadcn registry of Remotion components: motion + registries",
+      "extracted_at": "2026-10-11T16:19:02Z",
+      "hash": "d2b30bb391c09b34",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "repostars-dev": {
+      "decision": "keep",
+      "note": "star-history charts: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "e2252758b52dbfd1",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "responsively-app": {
+      "decision": "keep",
+      "note": "multi-device preview browser: design-tools",
+      "extracted_at": "2026-10-11T20:44:58Z",
+      "hash": "ced4f842e4281c29",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "restorephotos-io": {
+      "decision": "keep",
+      "note": "AI photo restoration: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:25:00Z",
+      "hash": "eff3964f49fa8827",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "reui-io-templates": {
+      "decision": "keep",
+      "note": "shadcn page templates: templates",
+      "extracted_at": "2026-10-11T13:40:00Z",
+      "hash": "392f2d5cf4a86c06",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "revone-app": {
+      "decision": "keep",
+      "note": "revenue tracker app: dev-ai-tools",
+      "extracted_at": "2026-10-11T13:52:00Z",
+      "hash": "d83f8a0208bc2c0e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "roll-bar-itgtib": {
+      "decision": "keep",
+      "note": "Rollbar MCP server: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:22:14Z",
+      "hash": "e56362278da7135f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "sales-crm-kargulstudio-vercel-app": {
+      "decision": "keep",
+      "note": "CRM demo app: described as far as its llms.txt goes",
+      "extracted_at": "2026-10-11T17:31:33Z",
+      "hash": "f207f1baf4f59e72",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "scale-design": {
+      "decision": "keep",
+      "note": "studio landing page (digest read: modelmaking studio, JS-rendered); the \"design system starter\" label points elsewhere",
+      "extracted_at": "2026-10-11T21:22:05Z",
+      "hash": "26a1cd04bf4b32ac",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "scandinavian-design-vercel-app": {
+      "decision": "keep",
+      "note": "before / after restyle showcase: inspiration; thin page",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "2d80a6c4baf121c4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "screen-movie": {
+      "decision": "keep",
+      "note": "screen recorder / editor: dev-ai-tools + motion",
+      "extracted_at": "2026-10-11T14:30:27Z",
+      "hash": "358d697249a06544",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "screenkite-com": {
+      "decision": "keep",
+      "note": "screen recorder: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:32:45Z",
+      "hash": "d6ab0468da31c541",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "screensdesign-com": {
+      "decision": "keep",
+      "note": "iOS screen library: inspiration + components",
+      "extracted_at": "2026-10-11T17:26:00Z",
+      "hash": "3dbbcc90f38ce7e8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "screenshottocode-com": {
+      "decision": "keep",
+      "note": "screenshot-to-code: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:20:00Z",
+      "hash": "8c068a7c6476b099",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "sfumato-cloud": {
+      "decision": "keep",
+      "note": "generative pattern studio: color-effects; thin page",
+      "extracted_at": "2026-10-11T21:04:26Z",
+      "hash": "82769d6a7773d193",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadcn-cal-com-vercel-app-date-2024-04-29": {
+      "decision": "keep",
+      "note": "Cal.com calendar replica: components; thin page",
+      "extracted_at": "2026-10-11T19:45:00Z",
+      "hash": "5a942a57c9b777a3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadcn-color-picker-vercel-app": {
+      "decision": "keep",
+      "note": "color picker component: components; thin page",
+      "extracted_at": "2026-10-11T19:45:00Z",
+      "hash": "5b7e1c31c36fc51f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadcn-hooks-com": {
+      "decision": "keep",
+      "note": "shadcn-style hooks: components",
+      "extracted_at": "2026-10-11T16:58:44Z",
+      "hash": "09ee9cdd8bd4cb7b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadcn-io": {
+      "decision": "keep",
+      "note": "shadcn blocks / components / icons registry: registries",
+      "extracted_at": "2026-10-11T16:41:44Z",
+      "hash": "e7100b7fa25fabcd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadcn-table-maker-vercel-app": {
+      "decision": "keep",
+      "note": "data-table scaffolder: design-tools + components",
+      "extracted_at": "2026-10-11T19:45:00Z",
+      "hash": "dc793e339cf9abc4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shadscan-com": {
+      "decision": "keep",
+      "note": "shadcn UI audit CLI: dev-ai-tools + design-tools",
+      "extracted_at": "2026-10-11T19:53:00Z",
+      "hash": "2a5403b319f1dc50",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shieldcn-dev": {
+      "decision": "keep",
+      "note": "README badge generator: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:44:04Z",
+      "hash": "17c16b2e8fef86b4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ship-studio": {
+      "decision": "keep",
+      "note": "agentic dev desktop app: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:24:40Z",
+      "hash": "fbe478b1909383c8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shipper-club": {
+      "decision": "keep",
+      "note": "paid builders' community: described correctly",
+      "extracted_at": "2026-10-11T21:01:00Z",
+      "hash": "6e06a29e634158a0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shipper-now": {
+      "decision": "keep",
+      "note": "AI app builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:02:44Z",
+      "hash": "80387b3f8a2977c8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shipswift-app": {
+      "decision": "keep",
+      "note": "SwiftUI component library + studio: components",
+      "extracted_at": "2026-10-11T20:49:26Z",
+      "hash": "33ac39ce98d9dcea",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shoogle-dev": {
+      "decision": "keep",
+      "note": "shadcn component search engine: registries + design-tools",
+      "extracted_at": "2026-10-11T19:53:23Z",
+      "hash": "0c4a1fe8355be3f0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "shortap-app": {
+      "decision": "keep",
+      "note": "MacBook tap-gesture app: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:59:58Z",
+      "hash": "039556eee4696d86",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "simply-buttons-vercel-app": {
+      "decision": "keep",
+      "note": "button specimen lab: components + motion",
+      "extracted_at": "2026-10-11T13:52:00Z",
+      "hash": "fb8ce7646cadf7a3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "skills-sh-dmmulroy-anti-slop": {
+      "decision": "keep",
+      "note": "lint-rule agent skill: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:29:35Z",
+      "hash": "57acf2ae8a47d0fc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "skills-sh-tt-a1i-archify": {
+      "decision": "keep",
+      "note": "diagram agent skill: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:20:00Z",
+      "hash": "b7cbe71e29fe9854",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "skills-sh-vercel-labs-agent-browser-agent-browser": {
+      "decision": "keep",
+      "note": "browser-automation agent skill: dev-ai-tools",
+      "extracted_at": "2026-10-12T00:00:00Z",
+      "hash": "2f9d0cbfda86abaf",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "skillsagentes-com": {
+      "decision": "keep",
+      "note": "Spanish agent-skill / MCP directory: dev-ai-tools",
+      "extracted_at": "2026-10-11T13:40:00Z",
+      "hash": "9f3de8bf64632fc2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "skt-ch-ios27": {
+      "decision": "keep",
+      "note": "redirects to a JS-only shared Sketch document: unreadable; the X note (Apple's iOS 27 UI kit) is a hint, not checked",
+      "extracted_at": "2026-10-11T20:45:13Z",
+      "hash": "c93ae438f16e1cb3",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "sleek-design": {
+      "decision": "keep",
+      "note": "AI mobile app designer: design-tools",
+      "extracted_at": "2026-10-11T14:30:05Z",
+      "hash": "6851c181a4598b6c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "smartmockups-com": {
+      "decision": "keep",
+      "note": "Smartmockups redirects to Canva's mockup tool: the record says so",
+      "extracted_at": "2026-10-11T16:22:32Z",
+      "hash": "44052a3a3e5cc2d8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "snapcn-dev": {
+      "decision": "keep",
+      "note": "shadcn registry of Remotion components: motion + registries",
+      "extracted_at": "2026-10-11T16:44:04Z",
+      "hash": "f8b2755628a3ec9c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "squoosh-app": {
+      "decision": "keep",
+      "note": "image compression app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:22:32Z",
+      "hash": "cf44f5e81a959707",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "startbootstrap-com": {
+      "decision": "keep",
+      "note": "Bootstrap themes / templates: templates",
+      "extracted_at": "2026-10-11T20:24:40Z",
+      "hash": "5369ab9f0b6a043c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "stateofaidesign-com": {
+      "decision": "keep",
+      "note": "AI-in-design report: learning + design-rules",
+      "extracted_at": "2026-10-11T20:21:06Z",
+      "hash": "0673b4106e804572",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "stitch-withgoogle-com": {
+      "decision": "keep",
+      "note": "AI UI design tool: design-tools",
+      "extracted_at": "2026-10-11T19:42:00Z",
+      "hash": "c210eed404c4d61d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "styleshift-shefali-dev": {
+      "decision": "keep",
+      "note": "CSS-to-Tailwind converter: a design / front-end tool; the components hint is the X section; JS-only page, partial record",
+      "extracted_at": "2026-10-13T14:12:30Z",
+      "hash": "ef30dc20ea456efa",
+      "decided_at": "2026-10-13T14:22:22.004Z"
+    },
+    "supaste-com": {
+      "decision": "keep",
+      "note": "clipboard history app: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:30:27Z",
+      "hash": "c1315fe94ebce091",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "superfile-dev": {
+      "decision": "keep",
+      "note": "terminal file manager: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:43:05Z",
+      "hash": "d65fce4a8bbab4fc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "superset-sh": {
+      "decision": "keep",
+      "note": "coding-agent orchestration app: dev-ai-tools",
+      "extracted_at": "2026-10-11T16:19:02Z",
+      "hash": "8da83cb3f036006e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "sv-agentation-com": {
+      "decision": "keep",
+      "note": "Svelte annotation inspector for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:22:14Z",
+      "hash": "e09d9ea38372fb43",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "swiped-design": {
+      "decision": "keep",
+      "note": "weekly swipe file of design posts: learning",
+      "extracted_at": "2026-10-11T17:20:36Z",
+      "hash": "8768152ff9ceb231",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "systemdesign-one": {
+      "decision": "keep",
+      "note": "system design articles: learning",
+      "extracted_at": "2026-10-11T20:59:58Z",
+      "hash": "1954127775e93cf2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tabbied-com": {
+      "decision": "keep",
+      "note": "generative patterns + templates: color-effects",
+      "extracted_at": "2026-10-11T17:38:42Z",
+      "hash": "fc6fe18ce0f69cd5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tailwindcss-com": {
+      "decision": "keep",
+      "note": "CSS framework: not a UI kit, so the \"components\" hint is no better than design-tools",
+      "extracted_at": "2026-10-11T14:30:00Z",
+      "hash": "d9975069eaa1a162",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "termy-sh": {
+      "decision": "keep",
+      "note": "terminal app: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:32:45Z",
+      "hash": "ecc4d2bfc66becb6",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "theapplaunchpad-com": {
+      "decision": "keep",
+      "note": "app store screenshot generator: design-tools + media",
+      "extracted_at": "2026-10-11T21:41:59Z",
+      "hash": "3c63c185fe4ca0e0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "thebase-design": {
+      "decision": "keep",
+      "note": "free design-asset catalog: media, type asset-library",
+      "extracted_at": "2026-10-11T18:42:50Z",
+      "hash": "e85d362d4d3aa01a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tidb-ai": {
+      "decision": "keep",
+      "note": "GraphRAG demo: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:53:02Z",
+      "hash": "ac695e3b6b1e1874",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tinypng-com": {
+      "decision": "keep",
+      "note": "image compressor: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:00:00Z",
+      "hash": "239013326d2aa12c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "toggles-colorion-co": {
+      "decision": "keep",
+      "note": "36 pure-CSS toggles: components",
+      "extracted_at": "2026-10-11T20:36:20Z",
+      "hash": "eb98964249e0aa9c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "toolfolio-com": {
+      "decision": "keep",
+      "note": "tools directory: dev-ai-tools + design-tools",
+      "extracted_at": "2026-10-11T20:24:33Z",
+      "hash": "afe8ae6a86b0d227",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "travelwithme-rest": {
+      "decision": "keep",
+      "note": "photo project site shared as inspiration: described as far as readable",
+      "extracted_at": "2026-10-11T21:22:05Z",
+      "hash": "d6a5b6fda08f1fa4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "trickle-so": {
+      "decision": "keep",
+      "note": "AI app builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T20:59:58Z",
+      "hash": "8ccd04a93228e7be",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "trigger-dev": {
+      "decision": "keep",
+      "note": "background-task platform: dev-ai-tools",
+      "extracted_at": "2026-10-11T18:56:00Z",
+      "hash": "63480afe5b814b0b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tstack-dev-guide-stop-vibe-coding": {
+      "decision": "keep",
+      "note": "guide to better agent code: dev-ai-tools + learning",
+      "extracted_at": "2026-10-11T21:41:59Z",
+      "hash": "90c86b21684876fb",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "tt-a1i-github-io-archify": {
+      "decision": "keep",
+      "note": "diagram agent skill page: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:30:05Z",
+      "hash": "3fdcb5de75808387",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ui-indie-starter-dev-form-builder": {
+      "decision": "keep",
+      "note": "shadcn form builder: components + registries",
+      "extracted_at": "2026-10-11T19:49:25Z",
+      "hash": "a7ee67e3577a17b8",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ui-live": {
+      "decision": "keep",
+      "note": "design-sharing platform: inspiration",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "7379c51f0ed50669",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "ui-patterns-com": {
+      "decision": "keep",
+      "note": "UI pattern library: design-rules + inspiration",
+      "extracted_at": "2026-10-11T21:14:42Z",
+      "hash": "8425144fd0d8adaa",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "uipedia-design": {
+      "decision": "keep",
+      "note": "design resource directory: design-tools",
+      "extracted_at": "2026-10-11T20:46:12Z",
+      "hash": "b55114fb10d1f156",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "uiplaybook-dev": {
+      "decision": "keep",
+      "note": "documented UI component patterns: design-rules",
+      "extracted_at": "2026-10-11T20:00:00Z",
+      "hash": "536b672804fa4abc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "unfair-so": {
+      "decision": "keep",
+      "note": "creator marketing platform: described correctly (not a design resource; x-community)",
+      "extracted_at": "2026-10-11T19:12:00Z",
+      "hash": "169b6c11458babe5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "unicornclub-dev": {
+      "decision": "keep",
+      "note": "product design newsletter: learning",
+      "extracted_at": "2026-10-11T13:45:00Z",
+      "hash": "310fcb6a9dc90933",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "usemotion-com": {
+      "decision": "keep",
+      "note": "AI calendar / productivity app (not motion design): dev-ai-tools",
+      "extracted_at": "2026-10-11T17:28:24Z",
+      "hash": "c7ca852c8a92019e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "userinterface-wiki": {
+      "decision": "keep",
+      "note": "interactive UI / motion principles: design-rules",
+      "extracted_at": "2026-10-11T13:55:00Z",
+      "hash": "9123538a7a39cb9b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "utopia-fyi": {
+      "decision": "keep",
+      "note": "fluid type / space calculators: design-tools",
+      "extracted_at": "2026-10-11T20:35:27Z",
+      "hash": "3610493c508a36df",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "uxdesign-cc": {
+      "decision": "keep",
+      "note": "UX publication: learning",
+      "extracted_at": "2026-10-11T21:12:14Z",
+      "hash": "dce6a05112db7549",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "uxmatters-com": {
+      "decision": "keep",
+      "note": "UX magazine: learning",
+      "extracted_at": "2026-10-11T21:12:14Z",
+      "hash": "5e169dd2751b8143",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "uxplanet-org": {
+      "decision": "keep",
+      "note": "UX publication: learning",
+      "extracted_at": "2026-10-11T21:12:14Z",
+      "hash": "324d5af5de60ffbf",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "v0-app": {
+      "decision": "keep",
+      "note": "AI app builder: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:41:59Z",
+      "hash": "a4752ea6326a2c99",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "v0-dev": {
+      "decision": "keep",
+      "note": "AI UI / app builder: dev-ai-tools + design-tools",
+      "extracted_at": "2026-10-11T19:53:23Z",
+      "hash": "605556254fd21223",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "valessa-riotters-com": {
+      "decision": "keep",
+      "note": "3D product visualizer: media",
+      "extracted_at": "2026-10-11T20:32:23Z",
+      "hash": "6bbf6551c6745d37",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vantaui-com-explore-components-disperse-text": {
+      "decision": "keep",
+      "note": "one VantaUI component page: light record is right",
+      "extracted_at": "2026-10-11T21:22:54Z",
+      "hash": "85f864658a0356fe",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vantaui-com-explore-components-sketch-button": {
+      "decision": "keep",
+      "note": "one VantaUI component page: light record is right",
+      "extracted_at": "2026-10-11T21:22:54Z",
+      "hash": "acb129926ac59bdb",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "variant-com": {
+      "decision": "keep",
+      "note": "design-direction explorer: design-tools; thin page",
+      "extracted_at": "2026-10-11T21:04:26Z",
+      "hash": "0bff286c2db8bb0e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vercel-status-tracker-vercel-app": {
+      "decision": "keep",
+      "note": "deployment dashboard: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:53:23Z",
+      "hash": "5e7f92014f81c3d4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vessa-design": {
+      "decision": "keep",
+      "note": "animated brand guidelines: design-tools + motion",
+      "extracted_at": "2026-10-11T14:30:00Z",
+      "hash": "69bdefd7e680183c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vestberry-com": {
+      "decision": "keep",
+      "note": "VC portfolio software shared for an animated component: described correctly",
+      "extracted_at": "2026-10-11T19:07:12Z",
+      "hash": "4fe1a22ffa4988a0",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vibe-coding-visual-guide-vercel-app": {
+      "decision": "fix",
+      "note": "overrides.json: a visual dictionary of UI component names with prompts, like NameThatUI: learning + design-rules, not a dev tool",
+      "extracted_at": "2026-10-11T21:14:42Z",
+      "hash": "9db783d377cd437f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vibeprompts-dev": {
+      "decision": "keep",
+      "note": "UI section prompt library: sections + components",
+      "extracted_at": "2026-10-11T14:23:33Z",
+      "hash": "e31c28a6a2e7f5b5",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "viewstats-com": {
+      "decision": "keep",
+      "note": "YouTube research tool: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:04:26Z",
+      "hash": "13431131d9923b02",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "viggle-ai": {
+      "decision": "keep",
+      "note": "AI character animation: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:11:08Z",
+      "hash": "ce8a11cb1a5396f4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "voiceflow-com": {
+      "decision": "keep",
+      "note": "conversational AI platform: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:00:41Z",
+      "hash": "8fb3ef0b463dc545",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vorssaint-com": {
+      "decision": "keep",
+      "note": "macOS menu bar toolkit: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:22:55Z",
+      "hash": "854d5a3ed4e814df",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "vreteno-polsia-app": {
+      "decision": "keep",
+      "note": "AI sales agent: dev-ai-tools",
+      "extracted_at": "2026-10-11T21:41:34Z",
+      "hash": "4f6d47b5407bd86d",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "w3-org-wai-aria-apg": {
+      "decision": "keep",
+      "note": "ARIA patterns guide: design-rules",
+      "extracted_at": "2026-10-11T21:35:03Z",
+      "hash": "0c41f31af2f5eb3f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "webaim-org": {
+      "decision": "keep",
+      "note": "accessibility resource: design-rules + learning",
+      "extracted_at": "2026-10-11T21:31:20Z",
+      "hash": "3add652fd470a64b",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "whichai-dev": {
+      "decision": "keep",
+      "note": "gallery comparing AI-built landing pages: dev-ai-tools + inspiration",
+      "extracted_at": "2026-10-11T21:33:58Z",
+      "hash": "16ccd318369f48fd",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "why-zero-university": {
+      "decision": "keep",
+      "note": "learning platform shared for its animation: learning + inspiration",
+      "extracted_at": "2026-10-12T09:30:00Z",
+      "hash": "3d77d75e0bee158f",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "wrappixel-com-animated-ui-component-libraries": {
+      "decision": "keep",
+      "note": "article listing animated component libraries: learning",
+      "extracted_at": "2026-10-11T19:15:15Z",
+      "hash": "ac135bb15f4ad7cc",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "www-5devs-com-br": {
+      "decision": "keep",
+      "note": "fake Brazilian test data: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:49:25Z",
+      "hash": "c233ec8045a15aa2",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "www-launchuicomponents-com": {
+      "decision": "keep",
+      "note": "landing page blocks: sections + templates",
+      "extracted_at": "2026-10-11T16:33:54Z",
+      "hash": "a0cd67462940ea7e",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "www-openui-com": {
+      "decision": "keep",
+      "note": "generative UI standard: dev-ai-tools + components",
+      "extracted_at": "2026-10-11T17:12:00Z",
+      "hash": "74e8598909638390",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "www-payload-components-xyz": {
+      "decision": "keep",
+      "note": "Payload CMS block registry: registries",
+      "extracted_at": "2026-10-11T14:05:00Z",
+      "hash": "1d0af163ad5d52e9",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "www-shadcn-builder-com": {
+      "decision": "keep",
+      "note": "shadcn form builder: design-tools + components",
+      "extracted_at": "2026-10-11T19:45:00Z",
+      "hash": "9b6ee55e29231e5c",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "xdguru-com": {
+      "decision": "keep",
+      "note": "UI design publication: learning",
+      "extracted_at": "2026-10-11T18:55:00Z",
+      "hash": "a469e84c25dc48a4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "xeramail-com": {
+      "decision": "keep",
+      "note": "temporary email service: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:55:10Z",
+      "hash": "ee0064b24597b1b4",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "xquik-com": {
+      "decision": "keep",
+      "note": "X automation API: dev-ai-tools",
+      "extracted_at": "2026-10-11T17:00:44Z",
+      "hash": "ffa0e897724bd079",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "you-com": {
+      "decision": "keep",
+      "note": "search APIs for agents: dev-ai-tools",
+      "extracted_at": "2026-10-11T14:00:00Z",
+      "hash": "92348932b88c118a",
+      "decided_at": "2026-10-13T00:00:00Z"
+    },
+    "zod-dev": {
+      "decision": "keep",
+      "note": "schema validation library docs: dev-ai-tools",
+      "extracted_at": "2026-10-11T19:12:00Z",
+      "hash": "550503618dd00539",
+      "decided_at": "2026-10-13T00:00:00Z"
+    }
+  }
+}

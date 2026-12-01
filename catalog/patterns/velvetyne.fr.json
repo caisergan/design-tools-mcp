@@ -1,0 +1,4 @@
+{
+  "skip": "dead: every path but the homepage answers 500 (/fonts/, /fonts/<name>/, /sitemap.xml, /about/; 2026-10-13); the homepage is a static strike notice with no links",
+  "status": "hand"
+}

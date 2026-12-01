@@ -1,0 +1,9 @@
+{
+  "anchors_from": ["/"],
+  "render": true,
+  "scroll": { "max": 10 },
+  "granularity": "example",
+  "tag_names": false,
+  "status": "hand",
+  "note": "Devfolios is a one-page showcase of developer portfolio sites: the page is an empty 1 kB shell in plain HTML; rendered, its 25 portfolio sections (#portfolio-antfu, #portfolio-alyssaxuu, #portfolio-satnaing …) are the items (anchors_from) and there is no per-portfolio url. Sections are named after their owners, so tag_names false."
+}

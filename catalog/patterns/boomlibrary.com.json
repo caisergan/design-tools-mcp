@@ -1,0 +1,8 @@
+{
+  "match": "/sound-effects/{name}",
+  "urls_from": ["/shop/"],
+  "paginate": { "path": "/page/{n}", "max": 20 },
+  "granularity": "page",
+  "status": "hand",
+  "note": "BOOM Library: professional sound-effect packs; /sound-effects/<name>/ is one pack page ('BOOM ONE' = /sound-effects/boom-one/, /sound-effects/signature-series-bundle/). No XML sitemap at /sitemap.xml (404) and robots.txt advertises none — the Yoast index at /sitemap_index.xml (which the tool does not look for) has a product-sitemap.xml with 151 /sound-effects/* URLs, so the family is complete. The url source is the WooCommerce shop index /shop/ (which /sound-effects/ redirects to): its plain HTML links the first packs and the /shop/page/2 … /shop/page/13 pagination, walked here until a page adds nothing (page 14 is a 404). It yields 146 of the product sitemap's 151 packs — the five it does not link (e.g. /sound-effects/soe-bundle-stereo, /sound-effects/the-complete-boom-basics) are bundle/variant pages; if the sitemap tool ever reads /sitemap_index.xml, that family is the better source. Other root pages (/sound-design-plug-ins/, /support/*, /credits/*) are not packs."
+}

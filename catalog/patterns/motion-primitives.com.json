@@ -1,0 +1,8 @@
+{
+  "match": "/docs/{name}",
+  "exclude": ["/docs/installation"],
+  "urls_from": ["/docs"],
+  "granularity": "page",
+  "status": "hand",
+  "note": "Motion-Primitives (animated React components): /docs/<component> is one component's docs page with demo and code. No sitemap; the /docs sidebar lists every component in plain HTML (the homepage does not)."
+}

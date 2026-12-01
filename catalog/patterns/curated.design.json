@@ -1,0 +1,4 @@
+{
+  "skip": "no item names: its 2,909 showcase pages are /sites/s/<id>/ (/sites/s/84572/, /sites/s/4366/), ids only. The rest of the 6,562-url sitemap-content.xml is /sites/page/<n>/ and /inspiration/<category>/ listings, and the 16 urls the tooling fetched from sitemap-index.xml → sitemap-build-index.xml are the same static pages. Clean family to map if the slugs ever name the site: {\"match\": \"/sites/s/{name}\", \"granularity\": \"example\", \"tag_names\": false}.",
+  "status": "hand"
+}

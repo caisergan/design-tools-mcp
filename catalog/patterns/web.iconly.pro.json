@@ -1,0 +1,4 @@
+{
+  "skip": "needs a closer look: Iconly Pro's web-icons app is a Vite SPA — /, /icons and /packs answer 200 but serve a 4 kB shell, the rendered probe of /packs timed out twice (2026-10-12) and the plain HTML links no icons, so no per-icon, per-pack or per-set urls are discoverable. Icons are not taxonomy elements either (cf. iconly.pro).",
+  "status": "hand"
+}

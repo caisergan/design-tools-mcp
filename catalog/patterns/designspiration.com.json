@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: Designspiration's image grids are JS-lazy and click into a modal, so no per-image link is reachable — the rendered /topics/3d/ page has 40 links, 30 of them /topics/ listings, and plain HTML has 51 /topics/ + 30 /save links only. Its 50,000-url sitemap (truncated) holds only 49,700 /source/<domain> and 300 /color/<hex> listing pages; item urls are ids with no names. 2026-10-12.",
+  "status": "hand"
+}

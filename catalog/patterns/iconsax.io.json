@@ -1,0 +1,4 @@
+{
+  "skip": "one icon set on a single page: the Iconsax Nuxt app (1 same-host link, 292 kB shell) browses one set in-page — no per-icon or per-set urls and no sitemap (robots.txt 200 without one).",
+  "status": "hand"
+}

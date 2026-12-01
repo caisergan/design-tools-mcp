@@ -1,0 +1,4 @@
+{
+  "skip": "walled: Cloudflare challenge — the rendered probe of / gets \"Attention Required! | Cloudflare\" (2026-10-12) and curl gets HTTP 403 with the same page on /font/fear-logo-fires, so the item pages cannot be spot-checked. Bun's plain fetch does read the homepage (58 /font/<family> links), but the wall rule applies.",
+  "status": "hand"
+}

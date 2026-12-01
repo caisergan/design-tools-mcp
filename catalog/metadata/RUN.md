@@ -9,7 +9,8 @@ a no-LLM digest. Everything downstream works with any number of records, so the 
 | crawl | `bun tools/crawl.mjs --pilot` · `--queue [--limit n]` · `--id a,b` | `catalog/crawl/<id>.json` (gitignored, third-party text); `--report` prints sizes and failures |
 | batches | `bun tools/metadata-batch.mjs --from-queue --size 20` · `--ids a,b --size 10` | `_batches/<n>.md` (gitignored): prompt + taxonomy view + ids + steps + marker `METADATA-BATCH-<n>-DONE` |
 | extract | one omp session per batch file (below) | `catalog/metadata/<id>.json` |
-| check | `bun tools/metadata-check.mjs` | normalizes keywords in place, `_review.md`; exit 1 on any error |
+| check | `bun tools/metadata-check.mjs` | normalizes keywords in place, `_review.md` (minus the records `_reviewed.json` decided); exit 1 on any error |
+| decide | `bun tools/metadata-check.mjs --decide keep\|fix\|open --id a,b --note "why"` | `_reviewed.json`: one review decision per record, held while the record is unchanged |
 | build | `bun tools/build.mjs` | catalog.json (records merged, `metadata: "missing"` elsewhere), ROUTER.md, llms.txt, items, search index |
 
 ## 1. Work in one run worktree
@@ -94,8 +95,33 @@ bun tools/metadata-queue.mjs                    # what is left: records missing,
 ```
 
 Fix a record by editing its file and running the check (or add a hand fix to `catalog/overrides.json`: it beats
-metadata). Add search words for one entry in `keywords_manual`: a re-run never overwrites them. Commit
-`catalog/metadata/<id>.json`, `_review.md` and the rebuilt catalog; never `catalog/crawl/`, `_batches/` or the corpus.
+metadata and survives a re-extraction; give the patch a `note` that says why). An override of name, desc, about or
+categories also changes the entry's source hints, so `metadata-queue.mjs` re-queues the record as `hints-changed`; the
+override wins either way, so set the record's `hints_hash` to the entry's new `hintsHash` (tools/metadata.mjs) instead of
+re-extracting it. Add search words for one entry in
+`keywords_manual`: a re-run never overwrites them.
+
+Remember each review decision, so a reviewed record leaves `_review.md`:
+
+```sh
+bun tools/metadata-check.mjs --decide keep --id a,b --note "the record is right: a dev tool, the X hint is the wrong side"
+bun tools/metadata-check.mjs --decide fix  --id c   --note "overrides.json: categories learning"
+bun tools/metadata-check.mjs --decide open --id d   --note "JS-only page, needs a re-extraction"
+```
+
+`catalog/metadata/_reviewed.json` keeps id → decision, note, `extracted_at` and a hash of the fields a reviewer judges
+(name, summary, description, type, categories, elements, confidence, status, extracted_at — not keywords). keep and fix
+leave the list; open stays on it with its note. A re-extracted or hand-edited record no longer matches its hash and is
+back on the list ("reviewed before …, but the record changed since"). An entry that is not a design resource at all
+(a job post, a booking page, a Discord invite) gets a `catalog/blocklist.json` line (`scope: "url"`, `reason: "junk"`)
+instead, and its record is removed.
+
+A repo the reachability sweep marks `repo-gone` (or a site marked `dead`) can still be live — the sweep only tries
+`README.md` at the root. `bun tools/crawl.mjs --id <ids> --dead` crawls such entries anyway; batch and extract them as
+usual.
+
+Commit `catalog/metadata/<id>.json`, `_review.md`, `_reviewed.json` and the rebuilt catalog; never `catalog/crawl/`,
+`_batches/` or the corpus.
 
 Blocked digests (walled, JavaScript-only, robots, disabled Scrapling hosts) still get a short `status: "blocked"`
 record. The entry keeps its source description and is not queued again for 90 days. The 3 hosts that

@@ -1,0 +1,34 @@
+{
+  "id": "madewithreactjs-com",
+  "url": "https://madewithreactjs.com",
+  "kind": "site",
+  "hints_hash": "985dbcbd22c849fa",
+  "schema_version": 1,
+  "extracted_at": "2026-10-13T14:12:30Z",
+  "extractor": {"agent": "omp", "model": "deepseek-v4.1-flash:max", "prompt": "metadata-v2"},
+  "evidence": [
+    {"url": "https://madewithreactjs.com", "title": "React.js Showcase - Made With React.js", "status": null},
+    {"url": "https://madewithreactjs.com/templates", "title": "Templates - Made with React.js", "status": null}
+  ],
+  "status": "ok",
+  "name": "Made with React.js",
+  "summary": "Showcase of 1,171 websites, apps, UI component libraries and templates built with React.",
+  "description": "A community showcase of projects made with React.js: websites, apps, UI component libraries, frameworks, templates, dev tools and native apps. Projects are listed as cards with topic tags and their own pages, sorted into categories (UI components, frameworks, dashboards, templates, tables, animation ...); sponsored entries are marked.",
+  "type": "gallery",
+  "categories": ["inspiration", "components"],
+  "elements": [],
+  "keywords": ["react", "react.js", "showcase", "gallery", "website showcase", "app showcase", "ui library", "ui component", "component library", "template", "admin dashboard", "open source project", "web app", "react native", "developer tool", "inspiration"],
+  "contains": [
+    "1,171 catalogued projects",
+    "categories: UI components, frameworks, templates, boilerplates, dashboards, utilities, tables, animation, native, apps",
+    "community submissions and newsletter",
+    "projects have their own pages with topic tags",
+    "sponsored placements marked"
+  ],
+  "formats": ["screenshots", "links"],
+  "stack": [],
+  "pricing": "free",
+  "license": "unknown",
+  "related": {"repo": null, "docs": null, "npm": null, "figma": null, "parent": null},
+  "confidence": 0.85
+}

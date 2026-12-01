@@ -1,0 +1,4 @@
+{
+  "skip": "index not linkable: 'Free Figma Design Resources' renders its resource cards client-side from ?category=… and the cards carry no hrefs — plain and rendered the page has 0 same-host links (2 links in total, none of them a resource), /sitemap.xml 404s and robots.txt is the homepage, so no resource has a url of its own",
+  "status": "hand"
+}

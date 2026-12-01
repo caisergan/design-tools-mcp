@@ -1,0 +1,6 @@
+{
+  "match": ["/component/{name}", "/designs/{name}-landing-page"],
+  "granularity": "example",
+  "status": "hand",
+  "note": "Kage is a site-section design gallery: /component/<site>-<element> is one real component/section with its code (/component/subscrr-navigation = 'Minimal product navigation by Subscrr · Kage', 1,978 urls, 85% name a UI element) and /designs/<site>-landing-page is a full landing-page design of a real site (203 urls) — 2,181 items. /designs/<site>-og-image (169 social images) and /designs/<site>-logo are left out, as are the /components/<element>, /industry, /products, /style, /color, /stack listings. /designs pages are client-rendered: the served HTML has no <title>."
+}

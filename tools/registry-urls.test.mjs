@@ -280,6 +280,37 @@ test("createFetcher: paced per host, robots read once, a host stopped after 3× 
   expect((await f.request("https://b.dev/x")).status).toBe(200); // another host is not affected
 });
 
+test("createFetcher inflight: two requests of a host open at once, starts still ≥ interval apart", async () => {
+  let clock = 0;
+  let open = 0;
+  let most = 0;
+  const starts = [];
+  const answers = [];
+  const f = createFetcher({
+    inflight: 2,
+    now: () => clock,
+    wait: async (ms) => {
+      clock += ms;
+    },
+    get: async (url) => {
+      starts.push(clock);
+      most = Math.max(most, ++open);
+      await new Promise((r) => answers.push(r)); // answered by the test, after the starts
+      open--;
+      return { status: 200, type: "application/json", finalUrl: url, title: "" };
+    },
+  });
+  const all = [1, 2, 3, 4].map((n) => f.request(`https://a.dev/r/${n}.json`));
+  for (let k = 0; k < 4; k++) {
+    while (answers.length <= k) await new Promise((r) => setTimeout(r, 1));
+    if (k >= 1) answers[k - 1]();
+  }
+  answers[3]();
+  expect((await Promise.all(all)).map((r) => r.status)).toEqual([200, 200, 200, 200]);
+  expect(most).toBe(2);
+  for (let k = 1; k < starts.length; k++) expect(starts[k] - starts[k - 1]).toBeGreaterThanOrEqual(500);
+});
+
 test("createFetcher: an unreadable robots.txt stops the host; an html or 404 robots.txt allows everything", async () => {
   const mk = (robots) =>
     createFetcher({ wait: async () => {}, get: async (url) => (url.endsWith("/robots.txt") ? robots : { status: 200, type: "text/html", finalUrl: url, title: "" }) });
@@ -348,6 +379,22 @@ test("the Accept header asks for html first and never lists text/plain (Mintlify
     globalThis.fetch = real;
   }
   expect(sent.accept).toBe(ACCEPT);
+});
+
+test("a non-200 JSON answer keeps the first 4 kB of its body (registry-access reads a licence wall from it); html is dropped", async () => {
+  const real = globalThis.fetch;
+  const wall = JSON.stringify({ error: "Authentication error!", message: "Authentication is required" + " x".repeat(5_000) });
+  globalThis.fetch = async (url) =>
+    url.endsWith(".json") ? new Response(wall, { status: 404, headers: { "content-type": "application/json" } }) : new Response("<h1>gone</h1>", { status: 404, headers: { "content-type": "text/html" } });
+  try {
+    const j = await getPage("https://x.dev/r/pro.json", null);
+    expect(j.status).toBe(404);
+    expect(j.text.startsWith('{"error":"Authentication error!"')).toBe(true);
+    expect(j.text.length).toBe(4096);
+    expect((await getPage("https://x.dev/r/gone", null)).text).toBe("");
+  } finally {
+    globalThis.fetch = real;
+  }
 });
 
 test("carve-out: a sitemap-listed candidate passes a blind or soft probe, every other rule still applies", () => {

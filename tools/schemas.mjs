@@ -38,9 +38,13 @@ export const ResourceHit = obj({
   matched: Matched,
 });
 
-/** A component, gallery example or docs page mapped inside an entry. */
+/**
+ * A component, gallery example or docs page mapped inside an entry. `same`: the ids of its registry's same-name variants
+ * (itself first) shown as one hit; `also`: same-name hits in other registries, ≤ 8, `also_more` the rest.
+ */
 export const ComponentHit = obj({
   id: str,
+  same: strs,
   name: str,
   registry: str,
   host: str,
@@ -52,12 +56,18 @@ export const ComponentHit = obj({
   elements: strs,
   kinds: strs,
   stacks: strs,
+  platforms: strs,
+  role: str,
+  styles: strs,
+  code_twin: nstr,
   also: strs,
+  also_more: int,
+  preview: bool, // its page names an image of it (brief 30): get_resource include_preview shows it
   matched: Matched,
 });
 
-/** One line of list_pages: a mapped page (name, url, id for code items) or a raw sitemap url. */
-export const PageHit = obj({ name: nstr, url: nstr, id: nstr, access: nenum(ACCESS), kinds: strs });
+/** One line of list_pages: a mapped page (name, url, id, its page's image) or a raw sitemap url (no id). */
+export const PageHit = obj({ name: nstr, url: nstr, id: nstr, access: nenum(ACCESS), kinds: strs, image: nstr });
 
 /** get_resource for a catalog entry. */
 export const Resource = obj({
@@ -92,6 +102,8 @@ export const Resource = obj({
   pricing: nstr,
   license: nstr,
   related: nullable(obj({ repo: nstr, docs: nstr, npm: nstr, figma: nstr, parent: nstr })),
+  preview_image: nstr, // og:image / twitter:image of its page (MCP-PLAN 6.5); get_resource include_preview embeds it
+  screenshot: nullable(obj({ taken_at: str, bytes: int })), // a local screenshot (6.6), embedded when there is no preview_image
 });
 
 /** get_resource for a component id: tags, url and how to get the code. */
@@ -112,6 +124,8 @@ export const Component = obj({
   local: bool,
   install_url: nstr,
   install_command: nstr,
+  code_twin: nstr,
+  image: nstr, // the og image its page names (brief 30); include_preview embeds it
 });
 
 /** get_component: what the source is, where it comes from, and which window of it the text holds. */
@@ -127,6 +141,7 @@ export const ComponentSource = obj({
   install_url: nstr,
   install_command: nstr,
   page_url: nstr,
+  code_twin: nstr,
   source: nstr,
   stack: nstr,
   stacks: strs,
@@ -175,6 +190,8 @@ export const InstallPlan = obj({
   ),
 });
 
+/** The filters together matched nothing: the answer is the closest relaxation, these filters dropped (brief 31). */
+const Relaxed = nullable(obj({ dropped: strs, matches: int }));
 const filters = (names) => obj(Object.fromEntries(names.map((n) => [n, nstr])));
 const withDefs = ($defs, properties) => ({ ...obj(properties), $defs });
 
@@ -195,13 +212,24 @@ export const OUTPUT_SCHEMAS = {
   }),
   search_components: obj({
     query: str,
-    filters: filters(["element", "variant", "registry", "access", "stack"]),
+    filters: obj({
+      element: nstr,
+      variant: nstr,
+      registry: nstr,
+      access: nstr,
+      stack: nstr,
+      platform: nstr,
+      style: nstr,
+      role: nstr,
+      exclude_registries: strs,
+    }),
     total: int,
     focus: nstr,
     kinds: KindCounts,
     hits: list(ComponentHit),
     offset: int,
     next_offset: nextOffset,
+    relaxed: Relaxed,
   }),
   list_pages: obj({
     ref: str,
@@ -214,6 +242,7 @@ export const OUTPUT_SCHEMAS = {
     pages: list(PageHit),
     offset: int,
     next_offset: nextOffset,
+    relaxed: Relaxed,
   }),
   get_resource: obj({ resource: nullable(Resource), component: nullable(Component) }),
   list_components: obj({

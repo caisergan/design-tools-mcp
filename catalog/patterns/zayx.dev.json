@@ -1,0 +1,4 @@
+{
+  "skip": "walled: headless Chrome gets a 'Press and hold' challenge on / (rendered 2026-10-12) and on the second probe; the plain page does load and lists six /components/<name> pages, but brief 23 treats a partial wall as walled",
+  "status": "hand"
+}

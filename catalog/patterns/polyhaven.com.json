@@ -1,0 +1,6 @@
+{
+  "match": "/a/{name}",
+  "granularity": "page",
+  "status": "hand",
+  "note": "Poly Haven, the free HDRI / texture / 3D-model library: /a/<name> is one asset page that carries all its downloads and variants ('Arm Chair 01 Model' = /a/ArmChair_01, /a/brushed_concrete_2, /a/signal_hill_dawn) — 2 384 in the sitemap, asset names come from the slug. The /models/<category> (15), /textures/<category> (13), /hdris/<category> (12) pages are category listings and stay unmatched; /collections is a listing too."
+}

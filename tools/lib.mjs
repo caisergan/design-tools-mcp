@@ -1,8 +1,10 @@
 // Shared helpers for the design-tools catalog pipeline.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, accessSync, statSync, mkdtempSync, rmSync, constants as FS } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep, delimiter } from "node:path";
 import { isIP } from "node:net";
+import { tmpdir } from "node:os";
+import { spawn } from "node:child_process";
 
 export const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const OUT = join(ROOT, "catalog");
@@ -16,6 +18,7 @@ export const FILE = {
   llms: join(OUT, "llms.txt"),
   corpus: join(OUT, "corpus"),
   manifest: join(OUT, "corpus", "MANIFEST.md"),
+  screenshots: join(OUT, "corpus", "screenshots.json"),
   sources: join(OUT, "sources"),
   overrides: join(OUT, "overrides.json"),
   taxonomy: join(OUT, "taxonomy.json"),
@@ -198,10 +201,11 @@ export function llmsUrls(text, origin) {
 
 /**
  * May the server fetch `url` for an entry whose own url is `origin`? Only https on the default port, a public host
- * name, and either the entry's own site (with or without www.) or a url its llms.txt lists (`listed`, from
- * llmsUrls). Returns null when allowed, else why not. Redirect targets go through the same check.
+ * name, and either the entry's own site (with or without www.), a host in `sites` (the host of an item's own recorded
+ * url, brief 29: ui.beste.co's items live on beste.dev) or a url its llms.txt lists (`listed`, from llmsUrls).
+ * Returns null when allowed, else why not. Redirect targets go through the same check.
  */
-export function followProblem(url, { origin, listed = new Set() } = {}) {
+export function followProblem(url, { origin, listed = new Set(), sites = [] } = {}) {
   let u;
   try {
     u = new URL(url);
@@ -220,8 +224,435 @@ export function followProblem(url, { origin, listed = new Set() } = {}) {
     /* no own site: only listed urls */
   }
   if (own && site(u.hostname) === site(own.hostname)) return null;
+  if (sites.some((h) => site(h) === site(u.hostname))) return null;
   if (listed.has(listedKey(u.href))) return null;
   return `${u.host} is not the entry's site${own ? ` (${own.host})` : ""} and the url is not listed in its llms.txt`;
+}
+
+// ---------------------------------------------------------------- guarded fetches (get_content follow_url, item pages)
+
+/** Read at most `max` bytes of a response body; `cut` says whether there was more. */
+export async function readCapped(res, max) {
+  const reader = res.body?.getReader();
+  if (!reader) return { text: "", cut: false };
+  const chunks = [];
+  let size = 0;
+  let cut = false;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (size >= max) {
+      cut = size > max;
+      await reader.cancel().catch(() => {});
+      break;
+    }
+  }
+  const bytes = Buffer.concat(chunks.map((c) => Buffer.from(c))).subarray(0, max);
+  return { text: new TextDecoder("utf-8").decode(bytes), cut };
+}
+
+// The Accept of a follow_url fetch: a docs site that serves markdown sends it; heroui answers 404 to it while its html page
+// is 200, so a 404 / 406 to the markdown Accept is asked once more as html (brief 29).
+export const MARKDOWN_ACCEPT = "text/markdown, text/plain;q=0.9, text/html;q=0.8, */*;q=0.1";
+export const HTML_ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
+
+/** A follow_url fetch that is refused or failed; the message is the agent's (tools/mcp.mjs turns it into its tool error). */
+export class FetchRefusal extends Error {}
+
+/**
+ * GET one url under the follow_url rules (followProblem for every hop, the host's addresses checked against private ranges,
+ * `max` body bytes, `timeout` for the whole exchange) → { url, status, type, text, cut }. A non-2xx answer throws, or with
+ * `anyStatus` comes back with its status and no text. Throws a FetchRefusal named `label`. `fetchImpl` / `lookupImpl` are
+ * seams (tests stub them).
+ */
+export async function guardedFetch(url, rule, { max = 2_000_000, timeout = 15_000, redirects = 5, markdown = true, label = "follow_url", anyStatus = false, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", fetchImpl = fetch, lookupImpl } = {}) {
+  const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
+  const signal = AbortSignal.timeout(timeout);
+  let current = url;
+  let accept = markdown ? MARKDOWN_ACCEPT : HTML_ACCEPT;
+  for (let hop = 0; hop <= redirects; hop++) {
+    const problem = followProblem(current, rule);
+    if (problem) throw new FetchRefusal(`${label} refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
+    const host = new URL(current).hostname;
+    const addrs = await lookup(host, { all: true }).catch(() => []);
+    if (!addrs.length) throw new FetchRefusal(`${label}: ${host} does not resolve.`);
+    if (addrs.some((a) => isPrivateAddress(a.address))) throw new FetchRefusal(`${label} refused: ${host} resolves to a private address.`);
+    let res;
+    try {
+      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept }, signal });
+    } catch (e) {
+      throw new FetchRefusal(`${label}: ${current} -> ${e?.name === "TimeoutError" ? `no answer within ${timeout / 1000} s` : "network error"}.`);
+    }
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {}); // an undrained body holds the connection the next hop needs
+      const location = res.headers.get("location");
+      if (!location) throw new FetchRefusal(`${label}: ${current} -> HTTP ${res.status} without a location.`);
+      const from = new URL(current);
+      const to = new URL(location, current);
+      // a site that moved (termcn.vercel.app/docs/x → www.termcn.dev/docs/x): the same path on another host joins the
+      // allowed sites; the https, port, public-host and private-address checks still run on it
+      if (to.host !== from.host && to.pathname === from.pathname && to.search === from.search) rule = { ...rule, sites: [...(rule.sites || []), to.hostname] };
+      current = to.href;
+      continue;
+    }
+    if ((res.status === 404 || res.status === 406) && accept === MARKDOWN_ACCEPT) {
+      await res.body?.cancel().catch(() => {});
+      accept = HTML_ACCEPT; // once: the same url as a browser asks for it, not a hop
+      hop--;
+      continue;
+    }
+    const type = res.headers.get("content-type") || "";
+    const refuse = async (why) => {
+      await res.body?.cancel().catch(() => {});
+      throw new FetchRefusal(`${label}: ${current} ${why}.`);
+    };
+    if (!res.ok && anyStatus) {
+      await res.body?.cancel().catch(() => {});
+      return { url: current, status: res.status, type, text: "", cut: false };
+    }
+    if (!res.ok) await refuse(`-> HTTP ${res.status}${isGatedResponse(res.status) ? " (login/licence)" : ""}`);
+    if (type && !/^(text\/|application\/(json|xml|xhtml\+xml|markdown|x-markdown)\b)/i.test(type)) await refuse(`is ${type.split(";")[0]}, not text`);
+    const { text, cut } = await readCapped(res, max).catch(() => {
+      throw new FetchRefusal(`${label}: ${current} -> the body did not arrive within ${timeout / 1000} s.`);
+    });
+    return { url: current, status: res.status, type, text, cut };
+  }
+  throw new FetchRefusal(`${label}: more than ${redirects} redirects from ${url}.`);
+}
+
+
+// ---------------------------------------------------------------- page heads (brief 29)
+
+const HEAD_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeHtml = (s) =>
+  String(s || "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] !== "#") return HEAD_ENTITIES[e.toLowerCase()] ?? m;
+    const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+const tagAttrs = (tag) => {
+  const out = {};
+  for (const m of tag.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) out[m[1].toLowerCase()] = decodeHtml(m[3] ?? m[4] ?? m[5] ?? "");
+  return out;
+};
+const HEAD_IMAGE = ["og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src"];
+
+/**
+ * What a page's <head> says about it: { title, description, image } (image: og:image, else twitter:image, as an absolute
+ * http(s) url), each null when missing. Reads the first <meta> of each name; `base` resolves a relative image url.
+ */
+export function headMeta(html, base) {
+  const meta = {};
+  for (const m of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
+    const a = tagAttrs(m[0]);
+    const key = (a.property || a.name || "").toLowerCase();
+    if (key && typeof a.content === "string" && a.content.trim() && !(key in meta)) meta[key] = a.content.replace(/\s+/g, " ").trim();
+  }
+  const title = decodeHtml(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(String(html || ""))?.[1] || "").replace(/\s+/g, " ").trim() || meta["og:title"] || meta["twitter:title"] || null;
+  const description = meta.description || meta["og:description"] || meta["twitter:description"] || null;
+  let image = null;
+  for (const k of HEAD_IMAGE) {
+    if (!meta[k]) continue;
+    try {
+      const u = new URL(meta[k], base);
+      if (/^https?:$/.test(u.protocol)) {
+        image = u.href;
+        break;
+      }
+    } catch {
+      /* not a url: try the next tag */
+    }
+  }
+  return { title, description, image };
+}
+
+// ---------------------------------------------------------------- preview images (MCP-PLAN 6.5)
+
+/** get_resource include_preview embeds an image up to this size; a bigger one is converted when a tool is on PATH (embedPreview). */
+export const PREVIEW_MAX_BYTES = 300_000;
+export const PREVIEW_TIMEOUT = 10_000;
+const EMBED_TYPES = /^image\/(png|jpeg|gif|webp)$/i;
+// only what can be embedded: a CDN that negotiates (framerusercontent, imagedelivery, vimeocdn) sent avif to `image/avif` first
+const EMBED_ACCEPT = "image/webp,image/png,image/jpeg,image/gif;q=0.9,image/*;q=0.5";
+
+/** May a preview image url be fetched? https on the default port, no credentials, a public host name. null = yes, else why not. */
+export function imageUrlProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return `"${String(url).slice(0, 100)}" is not a url`;
+  }
+  if (u.protocol !== "https:") return `${u.protocol.replace(/:$/, "")} is not allowed, https only`;
+  if (u.username || u.password) return "a url with credentials is not allowed";
+  if (u.port && u.port !== "443") return `port ${u.port} is not allowed`;
+  if (!isPublicHostname(u.hostname)) return `${u.hostname} is not a public host name`;
+  return null;
+}
+
+/** GitHub's generated social card (the repo name and stats on a template), not a picture of the resource. */
+export const isGeneratedRepoCard = (url) => /^https:\/\/opengraph\.githubassets\.com\//i.test(String(url));
+
+/** Can a fetched preview be embedded as an MCP image? null = yes, else why not (the agent gets the url instead). */
+export function previewEmbedProblem({ type = "", bytes = 0, cut = false } = {}) {
+  const t = String(type).split(";")[0].trim().toLowerCase();
+  if (!/^image\//.test(t)) return `it answers ${t || "no content type"}, not an image`;
+  if (!EMBED_TYPES.test(t)) return `${t} is not embedded (png, jpeg, gif and webp only)`;
+  if (cut || bytes > PREVIEW_MAX_BYTES)
+    return `it is ${cut ? "over " : ""}${Math.ceil(bytes / 1000)} kB, over the ${PREVIEW_MAX_BYTES / 1000} kB cap`;
+  return null;
+}
+
+/**
+ * GET a preview image under the SSRF rules of get_content follow_url: https only, a public host name that does not resolve
+ * to a private address, every redirect re-checked, PREVIEW_TIMEOUT for the whole exchange, at most `max` body bytes read
+ * (0 = headers only). → { url, status, type, bytes, data, cut } or { problem }. `lookupImpl` is node:dns lookup (tests stub it).
+ */
+export async function fetchImage(url, { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", lookupImpl, fetchImpl = fetch, redirects = 5 } = {}) {
+  const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
+  const signal = AbortSignal.timeout(PREVIEW_TIMEOUT);
+  let current = url;
+  for (let hop = 0; hop <= redirects; hop++) {
+    const problem = imageUrlProblem(current);
+    if (problem) return { problem: `${problem}${hop ? ` (redirected to ${current})` : ""}` };
+    const host = new URL(current).hostname;
+    const addrs = await lookup(host, { all: true }).catch(() => []);
+    if (!addrs.length) return { problem: `${host} does not resolve` };
+    if (addrs.some((a) => isPrivateAddress(a.address))) return { problem: `${host} resolves to a private address` };
+    let res;
+    try {
+      res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept: EMBED_ACCEPT }, signal });
+    } catch (e) {
+      return { problem: e?.name === "TimeoutError" || e?.name === "AbortError" ? `no answer within ${PREVIEW_TIMEOUT / 1000} s` : "network error" };
+    }
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {});
+      const location = res.headers.get("location");
+      if (!location) return { problem: `HTTP ${res.status} without a location` };
+      current = new URL(location, current).href;
+      continue;
+    }
+    const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const declared = Number(res.headers.get("content-length")) || 0;
+    if (!res.ok || !max || declared > max) {
+      await res.body?.cancel().catch(() => {});
+      return { url: current, status: res.status, type, bytes: declared, data: null, cut: false }; // a declared size is exact
+    }
+    const reader = res.body?.getReader();
+    const chunks = [];
+    let size = 0;
+    let cut = false;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        size += value.length;
+        if (size > max) {
+          cut = true;
+          await reader.cancel().catch(() => {});
+          break;
+        }
+      }
+    } catch {
+      return { problem: `the body did not arrive within ${PREVIEW_TIMEOUT / 1000} s` };
+    }
+    return { url: current, status: res.status, type, bytes: cut ? size : declared || size, data: cut ? null : Buffer.concat(chunks.map((c) => Buffer.from(c))), cut };
+  }
+  return { problem: `more than ${redirects} redirects` };
+}
+
+// ---------------------------------------------------------------- preview conversion (brief 31)
+// Claude takes png, jpeg, gif and webp. An avif / heic preview (navbar.gallery's Webflow CDN serves every og:image as a
+// literal .avif), or one over the cap, is converted to a jpeg no wider than CONVERT_STEPS[0].width px by a platform tool when
+// one is on PATH — `sips` on macOS, else ImageMagick's `magick` — and embedded when it then fits the cap. No npm dependency
+// (MCP-PLAN decision 1); no tool on PATH = the url, as before. The bytes go through a temp folder under the OS temp dir,
+// removed after; each conversion has a time limit; only raster formats the magic bytes confirm are handed over.
+
+/** Bytes of an image read to convert it (a bigger one keeps its url). */
+export const CONVERT_INPUT_MAX = 6_000_000;
+/** One conversion, every step included. */
+export const CONVERT_TIMEOUT = 8_000;
+// the second step only when the first is still over the cap (a tall full-page shot)
+export const CONVERT_STEPS = [
+  { width: 1280, quality: 80 },
+  { width: 800, quality: 70 },
+];
+const CONVERT_MAX_PIXELS = 60_000_000; // a decompression bomb is refused before it is decoded
+const CONVERT_EXT = { "image/avif": "avif", "image/heic": "heic", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/bmp": "bmp", "image/tiff": "tiff" };
+
+/** The raster type an image's first bytes show (avif, heic, png, jpeg, gif, webp, bmp, tiff), else null — never svg or html. */
+export function sniffImageType(data) {
+  if (!data || data.length < 12) return null;
+  const ascii = (a, b) => data.toString("latin1", a, b);
+  if (data[0] === 0x89 && ascii(1, 4) === "PNG") return "image/png";
+  if (data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return "image/jpeg";
+  if (ascii(0, 4) === "GIF8") return "image/gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(0, 2) === "BM") return "image/bmp";
+  if (ascii(0, 4) === "II*\0" || ascii(0, 4) === "MM\0*") return "image/tiff";
+  if (ascii(4, 8) === "ftyp") {
+    const brand = ascii(8, 12);
+    if (/^avi[fs]$/.test(brand)) return "image/avif";
+    if (/^(hei[cx]|hev[cx]|mif1|msf1)$/.test(brand)) return "image/heic";
+  }
+  return null;
+}
+
+const isExecutable = (file) => {
+  try {
+    accessSync(file, FS.X_OK);
+    return statSync(file).isFile();
+  } catch {
+    return false;
+  }
+};
+
+/** The converter on this machine: { name: "sips" | "magick", bin } (sips on macOS first), or null. `path` etc. are seams. */
+export function findConverter({ path = process.env.PATH || "", platform = process.platform, executable = isExecutable } = {}) {
+  const dirs = path.split(delimiter).filter(Boolean);
+  const which = (name) => dirs.map((d) => join(d, name)).find((f) => executable(f)) || null;
+  const sips = platform === "darwin" ? which("sips") : null;
+  if (sips) return { name: "sips", bin: sips };
+  const magick = which("magick");
+  return magick ? { name: "magick", bin: magick } : null;
+}
+
+/** Run a tool → { stdout }; killed (SIGKILL) past `timeout` ms (the error then has `killed`). stdin is closed. */
+function runTool(bin, args, { timeout }) {
+  return new Promise((ok, fail) => {
+    let child;
+    try {
+      child = spawn(bin, args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    } catch (e) {
+      return fail(e);
+    }
+    const out = [];
+    const err = [];
+    let killed = false;
+    const timer = setTimeout(() => {
+      killed = true;
+      child.kill("SIGKILL");
+    }, Math.max(1, timeout));
+    child.stdout.on("data", (d) => out.length < 64 && out.push(d));
+    child.stderr.on("data", (d) => err.length < 16 && err.push(d));
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      fail(e);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (killed) return fail(Object.assign(new Error(`killed after ${timeout} ms`), { killed: true }));
+      if (code !== 0) return fail(new Error(`exit ${code}: ${Buffer.concat(err).toString().trim().slice(0, 200)}`));
+      ok({ stdout: Buffer.concat(out).toString() });
+    });
+  });
+}
+
+/**
+ * Convert one image to a jpeg ≤ `max` bytes, no wider than CONVERT_STEPS[0].width px (never upscaled) → { data, width,
+ * height, step } or { problem }. `run(bin, args, { timeout })` is the process seam (tests stub it); `tmp` the parent folder
+ * of the temp folder, which is always removed.
+ */
+export async function convertImage(data, { converter, max = PREVIEW_MAX_BYTES, timeout = CONVERT_TIMEOUT, run = runTool, tmp = tmpdir(), now = Date.now } = {}) {
+  if (!converter) return { problem: "no converter on this machine" };
+  const type = sniffImageType(data);
+  if (!type) return { problem: "its bytes are not a raster image this server converts" };
+  const end = now() + timeout;
+  const left = () => end - now();
+  const failed = (e) => ({ problem: e?.killed ? `no result within ${timeout / 1000} s` : `${converter.name} failed (${String(e?.message || e).split("\n")[0].slice(0, 120)})` });
+  let dir;
+  try {
+    dir = mkdtempSync(join(tmp, "design-preview-"));
+    const input = join(dir, `in.${CONVERT_EXT[type]}`);
+    const output = join(dir, "out.jpg");
+    writeFileSync(input, data);
+    let width = 0;
+    let height = 0;
+    if (converter.name === "sips") {
+      // sips -Z / --resampleWidth also upscale: read the size first and resample only a wider image
+      const { stdout } = await run(converter.bin, ["-g", "pixelWidth", "-g", "pixelHeight", input], { timeout: left() });
+      width = Number(/pixelWidth:\s*(\d+)/.exec(stdout)?.[1]) || 0;
+      height = Number(/pixelHeight:\s*(\d+)/.exec(stdout)?.[1]) || 0;
+      if (!width || !height) return { problem: `${converter.name} could not read its size` };
+      if (width * height > CONVERT_MAX_PIXELS) return { problem: `${width}×${height} px is too big to convert` };
+    }
+    for (const [n, step] of CONVERT_STEPS.entries()) {
+      if (left() <= 0) return { problem: `no result within ${timeout / 1000} s` };
+      rmSync(output, { force: true });
+      const args =
+        converter.name === "sips"
+          ? ["-s", "format", "jpeg", "-s", "formatOptions", String(step.quality), ...(width > step.width ? ["--resampleWidth", String(step.width)] : []), input, "--out", output]
+          : ["-limit", "width", "20000", "-limit", "height", "20000", "-limit", "area", "60MP", `${CONVERT_EXT[type].replace("jpg", "jpeg")}:${input}[0]`, "-auto-orient", "-resize", `${step.width}x>`, "-strip", "-quality", String(step.quality), `jpeg:${output}`];
+      await run(converter.bin, args, { timeout: left() });
+      let out;
+      try {
+        out = readFileSync(output);
+      } catch {
+        return { problem: `${converter.name} wrote no file` };
+      }
+      if (sniffImageType(out) !== "image/jpeg") return { problem: `${converter.name} did not write a jpeg` };
+      if (out.length <= max) return { data: out, width: width ? Math.min(width, step.width) : null, step: n };
+      if (n === CONVERT_STEPS.length - 1) return { problem: `still ${Math.ceil(out.length / 1000)} kB as a ${step.width} px jpeg, over the ${max / 1000} kB cap` };
+    }
+    return { problem: "no step ran" };
+  } catch (e) {
+    return failed(e);
+  } finally {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * A fetchImage result → { note, image? }: embedded as it is when the rules allow, else converted when a converter is given
+ * and the image is avif / heic / another raster type or over the cap, else the url and why. `convert` is a seam.
+ */
+export async function embedPreview(got, url, { converter = null, convert = convertImage } = {}) {
+  if (got.problem) return { note: `preview not embedded: ${got.problem} — open ${url}` };
+  if (got.status !== 200) return { note: `preview not embedded: ${url} -> HTTP ${got.status}` };
+  const why = previewEmbedProblem(got);
+  if (!why && got.data) return { note: `preview image attached (${got.type}, ${Math.ceil(got.data.length / 1000)} kB)`, image: { data: got.data.toString("base64"), mimeType: got.type } };
+  // a converter takes what fetchImage read whole (≤ CONVERT_INPUT_MAX) and what its bytes show to be a raster image
+  if (converter && got.data && !got.cut && sniffImageType(got.data)) {
+    const c = await convert(got.data, { converter });
+    const was = `${String(got.type || "?").split(";")[0]}, ${Math.ceil(got.data.length / 1000)} kB`;
+    if (c.data)
+      return {
+        note: `preview image attached (image/jpeg, ${Math.ceil(c.data.length / 1000)} kB${c.width ? `, ${c.width} px wide` : ""}; converted from ${was} with ${converter.name})`,
+        image: { data: c.data.toString("base64"), mimeType: "image/jpeg" },
+      };
+    return { note: `preview not embedded: ${why || "empty body"}; converting it failed: ${c.problem} — open ${url}` };
+  }
+  const tooBig = converter && (got.cut || got.bytes > CONVERT_INPUT_MAX) ? ` (over the ${CONVERT_INPUT_MAX / 1_000_000} MB a conversion reads)` : "";
+  return { note: `preview not embedded: ${why || "empty body"}${tooBig} — open ${url}` };
+}
+
+// ---------------------------------------------------------------- screenshots (MCP-PLAN 6.6)
+
+/**
+ * The screenshot manifest tools/screenshot.mjs writes (`{ <entry id>: { file, url, taken_at, bytes, w, h, reason? } }`,
+ * `file` relative to the manifest's folder) → Map(entry id → { path, taken_at, bytes, w, h }) of the rows that hold an
+ * image. Rows with a `reason` (walled, blank …), without a file or with a path outside the folder are left out. A missing
+ * manifest is no screenshots; an unreadable one too, with `problem` saying why.
+ */
+export function loadScreenshots(file = FILE.screenshots) {
+  const shots = new Map();
+  if (!existsSync(file)) return { shots, problem: null };
+  let rows;
+  try {
+    rows = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    return { shots, problem: `${file}: ${e.message}` };
+  }
+  if (!rows || typeof rows !== "object" || Array.isArray(rows)) return { shots, problem: `${file}: not an object of entry ids` };
+  for (const [id, r] of Object.entries(rows)) {
+    if (!r || r.reason || typeof r.file !== "string" || typeof r.taken_at !== "string") continue;
+    const path = safeJoin(dirname(file), r.file);
+    if (path) shots.set(id, { path, taken_at: r.taken_at, bytes: Number(r.bytes) || 0, w: Number(r.w) || 0, h: Number(r.h) || 0 });
+  }
+  return { shots, problem: null };
 }
 
 export const loadJSON = (p, fallback = null) =>

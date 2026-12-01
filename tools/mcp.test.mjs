@@ -5,11 +5,13 @@
 // a second server negotiates 2025-03-26 for the older protocol.
 import { test, expect, beforeAll, afterAll } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
-import { createReadStream, createWriteStream, mkdtempSync, openSync, rmSync } from "node:fs";
+import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ROOT, followProblem, isPublicHostname, isPrivateAddress, llmsUrls } from "./lib.mjs";
+import { ROOT, FILE, OUT, loadJSON, followProblem, isPublicHostname, isPrivateAddress, llmsUrls, repoParts } from "./lib.mjs";
+import { buildIndex, writeIndexFiles, descriptionsFile, PLATFORMS, STYLES, ROLES } from "./search.mjs";
+import { loadTree, treeComponents, loadRepoOverrides, repoOverrideOf, repoTreeOptions, rawFileUrl } from "./repo-trees.mjs";
 import { schemaProblems as validateSchema } from "./json-schema.mjs";
 
 const SERVER = join(ROOT, "tools", "mcp.mjs");
@@ -17,12 +19,13 @@ const TIMEOUT = 30_000;
 
 let server;
 let legacy;
+let plain; // the default mode: a 2025-06-18 session without the structured opt-in
 let OUTPUT; // tool name -> outputSchema, from tools/list
 const validated = new Set();
 
 /** Server with piped stdio — the normal case. */
-function withPipes() {
-  const proc = spawn(process.execPath, [SERVER], { stdio: ["pipe", "pipe", "pipe"] });
+function withPipes(env) {
+  const proc = spawn(process.execPath, [SERVER], { stdio: ["pipe", "pipe", "pipe"], env });
   const err = [];
   proc.stderr.on("data", (d) => err.push(d));
   return { proc, input: proc.stdin, output: proc.stdout, stderr: () => Buffer.concat(err).toString() };
@@ -33,32 +36,42 @@ function withPipes() {
  * scanned file (20k in this catalog), after which pipe() fails with EBADF. Wire the child's stdio
  * to two FIFOs instead, so it still gets a real stdin/stdout pair.
  */
-function withFifos() {
+function withFifos(env) {
   const dir = mkdtempSync(join(tmpdir(), "design-mcp-test-"));
   const inFifo = join(dir, "in.fifo");
   const outFifo = join(dir, "out.fifo");
+  const errFile = join(dir, "stderr.log");
   const mkfifo = spawnSync("mkfifo", [inFifo, outFifo], { stdio: ["inherit", "inherit", "inherit"] });
   if (mkfifo.status !== 0) throw new Error(`mkfifo failed (${mkfifo.status}) — cannot reach the server's stdio`);
-  const proc = spawn("/bin/sh", ["-c", `exec '${process.execPath}' '${SERVER}' < '${inFifo}' > '${outFifo}'`], {
+  const proc = spawn("/bin/sh", ["-c", `exec '${process.execPath}' '${SERVER}' < '${inFifo}' > '${outFifo}' 2> '${errFile}'`], {
     stdio: ["inherit", "inherit", "inherit"],
+    env,
   });
   // O_RDWR on a FIFO never blocks, so both ends can be opened without ordering the child's opens.
   return {
     proc,
     input: createWriteStream(null, { fd: openSync(inFifo, "r+"), autoClose: false }),
     output: createReadStream(null, { fd: openSync(outFifo, "r+"), autoClose: false }),
-    stderr: () => "",
+    stderr: () => (existsSync(errFile) ? readFileSync(errFile, "utf8") : ""),
     cleanup: () => rmSync(dir, { recursive: true, force: true }),
   };
 }
 
-function startServer() {
+/**
+ * `env` extends the test's environment (the hot-reload tests point a server at a scratch catalog). The servers of this
+ * file run in the structured opt-in (DESIGN_RESOURCES_STRUCTURED=1) unless `structured: false`: the default mode, which
+ * answers with text alone (brief 29), has its own server (`plain`) and tests.
+ */
+function startServer({ env, structured = true } = {}) {
+  const full = { ...process.env, ...env };
+  if (structured) full.DESIGN_RESOURCES_STRUCTURED = "1";
+  else delete full.DESIGN_RESOURCES_STRUCTURED;
   let transport;
   try {
-    transport = withPipes();
+    transport = withPipes(full);
   } catch (e) {
     if (e.code !== "EBADF") throw e;
-    transport = withFifos();
+    transport = withFifos(full);
   }
   const pending = new Map();
   let nextId = 0;
@@ -95,20 +108,23 @@ function startServer() {
     transport.proc.kill();
     transport.cleanup?.();
   };
-  return { rpc, stop };
+  return { rpc, stop, stderr: () => transport.stderr() };
 }
 
 beforeAll(async () => {
   server = startServer();
   legacy = startServer();
+  plain = startServer({ structured: false });
   await server.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+  await plain.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
   await legacy.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
   OUTPUT = Object.fromEntries((await server.rpc("tools/list", {})).result.tools.map((t) => [t.name, t.outputSchema]));
-});
+}, 60_000); // three servers load the index at once: seconds each on a busy machine
 
 afterAll(() => {
   server?.stop();
   legacy?.stop();
+  plain?.stop();
 });
 
 // The JSON Schema subset tools/schemas.mjs uses (tools/json-schema.mjs). Stricter than JSON Schema in one way
@@ -288,14 +304,15 @@ test("an unknown ref is an error that suggests ids", async () => {
 
 test("search results carry ids an agent can pass back", async () => {
   const text = textOf(await callTool("search_resources", { query: "navbar", limit: 3 }));
-  const ids = bulletsOf(text).map((l) => /· id:(\S+)/.exec(l)?.[1]);
+  const ids = bulletsOf(text).map((l) => /· id:([^\s,]+)/.exec(l)?.[1]);
   expect(ids.every(Boolean)).toBe(true);
   expect(textOf(await callTool("get_resource", { ref: ids[0] }))).toContain(`id: ${ids[0]}\n`);
 });
 
 test("tools carry titles and read-only annotations", async () => {
   const { result } = await server.rpc("tools/list", {});
-  const local = ["search_resources", "search_components", "list_pages", "get_resource"];
+  // get_resource is open-world since include_preview fetches the preview image (brief 21)
+  const local = ["search_resources", "search_components", "list_pages"];
   for (const tool of result.tools) {
     expect(tool.title?.length).toBeGreaterThan(0);
     expect(tool.annotations.readOnlyHint).toBe(true);
@@ -305,14 +322,17 @@ test("tools carry titles and read-only annotations", async () => {
   // schemas are for the client's validator, not the model's context: they have a budget of their own.
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
   expect(JSON.stringify({ tools: visible }).length).toBeLessThan(8_000);
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(13_000);
+  // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
+  // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
+  // + search_components platform/style/role/exclude_registries filters, hit metadata & docs<->code code_twin (Wave 2A)
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(14_700);
   const old = (await legacy.rpc("tools/list", {})).result;
   expect(JSON.stringify(old).length).toBeLessThan(8_000);
 });
 
 // ------------------------------------------------------------------ phase 3: item layer + ranked search
 
-const idsOf = (text) => bulletsOf(text).map((l) => /· id:(\S+)/.exec(l)?.[1]);
+const idsOf = (text) => bulletsOf(text).map((l) => /· id:([^\s,]+)/.exec(l)?.[1]);
 
 test("navbar: counts and kinds, components and the gallery, within 3 KB", async () => {
   const text = textOf(await callTool("search_resources", { query: "navbar" }));
@@ -414,14 +434,26 @@ test("searches stay fast", async () => {
 
 // ------------------------------------------------------------------ phase 6: list_pages + gallery examples
 
+test("an example's page words and image (brief 30): get_resource shows them, search hit lines flag the image", async () => {
+  const r = await callTool("get_resource", { ref: "navbar-gallery/adaline" });
+  const text = textOf(r);
+  expect(text).toMatch(/^description: .*Adaline/m); // the page's own description, the item had none
+  expect(text).toMatch(/^image: https:\/\/cdn\.prod\.website-files\.com\/\S+$/m);
+  const kage = textOf(await callTool("get_resource", { ref: "kage-design/subscrr-landing-page" }));
+  expect(kage).toMatch(/^description: A warm off-white landing page/m);
+  const hits = textOf(await callTool("search_components", { query: "adaline", element: "navbar" }));
+  expect(hits).toMatch(/^- Adaline .*· preview\b/m);
+  expect(Buffer.byteLength(hits)).toBeLessThanOrEqual(3_000);
+});
+
 test("list_pages opens one site's gallery examples, within 2.5 KB", async () => {
   const text = textOf(await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "mega-menu" }));
-  expect(Buffer.byteLength(text)).toBeLessThanOrEqual(2_500);
+  expect(Buffer.byteLength(text)).toBeLessThanOrEqual(2_550); // 2,500 + brief 30's "· 9/20 with a preview" (main was at 2,495)
   expect(text).toMatch(/^# navbar\.gallery · \d+ pages · kinds: mega-menu \d+/);
+  expect(text.split("\n")[0]).toMatch(/ · \d+\/20 with a preview$/); // the page images the crawl stored (brief 30)
   const lines = bulletsOf(text);
   expect(lines).toHaveLength(20); // default limit
-  expect(lines.every((l) => /^- .+ · https:\/\/www\.navbar\.gallery\/navbar\/\S+ · \S/.test(l))).toBe(true);
-  expect(lines.every((l) => !l.includes("id:"))).toBe(true); // a page's url is its handle, not an id
+  expect(lines.every((l) => /^- .+ · id:navbar-gallery\/\S+ · https:\/\/www\.navbar\.gallery\/navbar\/\S+ · \S/.test(l))).toBe(true); // every line carries its id (brief 29)
   expect(text).toContain("more: offset=20");
   // a bad variant lists the valid ids for the element instead of returning nothing
   const bad = await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "huge" });
@@ -456,23 +488,24 @@ test("a skipped site answers with the skip reason instead of its sitemap URLs", 
 });
 
 test("list_pages says so when a site has neither pages nor a sitemap", async () => {
-  const result = await callTool("list_pages", { ref: "anthropics/skills" });
+  // (anthropics/skills was the example until its skills became docs items, brief 27)
+  const result = await callTool("list_pages", { ref: "google-labs-code/design.md" });
   expect(result.isError).toBe(true);
   expect(textOf(result)).toContain("has no mapped pages yet");
-  expect(textOf(result)).toContain("https://github.com/anthropics/skills");
+  expect(textOf(result)).toContain("https://github.com/google-labs-code/design.md");
 });
 
 test("an entry with mapped pages says pages:N instead of unreadable:<reason>", async () => {
   const nav = textOf(await callTool("search_resources", { query: "navbar design" }));
   const line = nav.split("\n").find((l) => l.includes("id:navbar-design"));
-  expect(line).toContain("`pages:29`"); // 29 mapped pages, even though the site has no llms.txt
+  expect(line).toContain("`llms.txt pages:29`"); // the 6.7 re-probe (brief 26) found an llms.txt; it had only its 29 pages
   expect(line).not.toContain("unreadable");
   expect(nav.split("\n").find((l) => l.includes("id:navbar-gallery"))).toContain("`llms.txt pages:496`");
   const sup = textOf(await callTool("search_resources", { query: "supahero" }));
-  expect(sup).toContain("`pages:573`");
+  expect(sup).toContain("`pages:573`"); // marked unreadable:no-endpoint (no llms.txt), shown with its pages instead
   expect(sup).not.toContain("unreadable");
   // the reachability problem is still reported where it gates a fetch
-  expect(textOf(await callTool("get_resource", { ref: "navbar-design" }))).toContain("reachable: NO");
+  expect(textOf(await callTool("get_resource", { ref: "supahero-io" }))).toContain("reachable: NO");
 });
 
 // ------------------------------------------------------------------ phase 6: get_content asks for a part, not the first 80 KB
@@ -622,7 +655,7 @@ test("list_pages and get_resource answer with structuredContent and the primary 
   const pages = (await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", limit: 3 })).structuredContent;
   expect(pages.source).toBe("items");
   expect(pages.pages).toHaveLength(3);
-  expect(pages.pages.every((p) => p.url.startsWith("https://www.navbar.gallery/navbar/") && p.id === null)).toBe(true);
+  expect(pages.pages.every((p) => p.url.startsWith("https://www.navbar.gallery/navbar/") && p.id.startsWith("navbar-gallery/"))).toBe(true);
   expect(pages.next_offset).toBe(3);
   const raw = (await callTool("list_pages", { ref: "letterboxx.app" })).structuredContent;
   expect(raw.source).toBe("sitemap");
@@ -827,6 +860,30 @@ test("follow_url: the SSRF rules", () => {
   expect(isPublicHostname("magicui.design")).toBe(true);
 });
 
+test("an agent skill is a docs item: get_content reads its SKILL.md (whole from the skills cache, no fetch), get_component points there", async () => {
+  // emilkowalski/skills' pick-ui-library SKILL.md fits whole in tools/repo-skills.mjs's read, so it is in skills.json
+  const id = "github-com-emilkowalski-skills/pick-ui-library";
+  const whole = await callTool("get_content", { ref: id });
+  expect(whole.structuredContent).toMatchObject({ ref: id, live: false, mode: "whole" });
+  expect(whole.structuredContent.source).toContain("skills.json → skills/pick-ui-library/SKILL.md");
+  expect(textOf(whole)).toContain("<untrusted-content");
+  expect(textOf(whole)).toContain("pick-ui-library");
+  const q = await callTool("get_content", { ref: id, query: "charts" });
+  expect(q.structuredContent.mode).toBe("query");
+  // files and follow_url belong to the repo, not to one skill
+  for (const extra of [{ file: "README.md" }, { follow_url: "https://example.com/" }]) {
+    const bad = await callTool("get_content", { ref: id, ...extra });
+    expect(bad.isError).toBe(true);
+    expect(textOf(bad)).toContain("github-com-emilkowalski-skills");
+  }
+  const comp = await callTool("get_component", { ref: id });
+  expect(comp.structuredContent.status).toBe("page");
+  expect(textOf(comp)).toContain(`get_content("${id}")`);
+  // search finds it as a docs page of the repo
+  const hit = (await callTool("search_components", { query: "pick ui library", registry: "github-com-emilkowalski-skills" })).structuredContent;
+  expect(hit.hits.map((c) => c.id)).toContain(id);
+});
+
 test("get_content refuses a follow_url that breaks the rules before any fetch", async () => {
   for (const [url, message] of [
     ["http://magicui.design/llms.txt", "https only"],
@@ -873,17 +930,1121 @@ test("get_resource with a metadata record: record fields, no X labels, ≤ 2 KB,
 });
 
 test("get_resource without a record keeps its source text: labels, no record lines, metadata missing", async () => {
-  // after the 2B run only dead entries (reach dead / repo-gone) are left without a record
-  const r = await callTool("get_resource", { ref: "github-com-pmndrs-react-three-fiber" });
+  // after the 2B run only dead entries (reach dead / repo-gone) are left without a record (brief 28 wrote the live
+  // repo-gone ones, React Three Fiber among them); this repo is DMCA-blocked (HTTP 451)
+  const r = await callTool("get_resource", { ref: "github-com-sarwarbeing-ai-agentic-design-patterns" });
   const text = textOf(r);
-  expect(text).toContain('people call it: "React Three Fiber"');
+  expect(text).toContain('people call it: "Agentic System Design Patterns"');
   for (const line of ["type: ", "keywords: ", "contains: ", "elements: ", "formats: "]) expect(text).not.toContain(`\n${line}`);
   const res = r.structuredContent.resource;
   expect(res).toMatchObject({ metadata: "missing", type: null, keywords: [], contains: [], pricing: null, related: null });
-  expect(res.elements).toEqual(["3d"]); // provisional, from its hints (catalog.json elements_from: "hints")
+  expect(res.elements).toEqual([]); // its hints name no element (the hint fallback itself: metadata.test.mjs)
 });
 
 test("a record's keywords are searchable: an entry ranks by what its record says", async () => {
   const text = textOf(await callTool("search_resources", { query: "anti ai slop design skill", limit: 5 }));
   expect(idsOf(text)[0]).toBe("github-com-nutlope-hallmark");
+});
+
+// ------------------------------------------------------------------ phase 5: resource templates, prompts, completion
+
+const readUri = (uri) => server.rpc("resources/read", { uri });
+const contentOf = async (uri) => {
+  const { result, error } = await readUri(uri);
+  expect(error).toBeUndefined();
+  expect(result.contents).toHaveLength(1);
+  expect(result.contents[0].uri).toBe(uri);
+  return result.contents[0];
+};
+
+test("initialize announces tools, resources, prompts and completions, version 2.0.0", async () => {
+  const { result } = await legacy.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+  expect(result.capabilities).toEqual({ tools: {}, resources: { listChanged: false }, prompts: {}, completions: {} });
+  expect(result.serverInfo).toEqual({ name: "design-resources", version: "2.0.0" });
+  expect(result.instructions).toContain("design://component/{+id}");
+  expect(result.instructions).toContain("build-section");
+  await legacy.rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+});
+
+test("resources: router and manifest stay listed, four templates are listed", async () => {
+  const { result } = await server.rpc("resources/list", {});
+  expect(result.resources.map((r) => r.uri)).toEqual(["design://router", "design://corpus-manifest"]);
+  expect(result.resources[0].name).toMatch(/^Agent router \(all \d+ entries\)$/);
+  expect((await contentOf("design://router")).text.length).toBeGreaterThan(1_000);
+  const templates = (await server.rpc("resources/templates/list", {})).result.resourceTemplates;
+  expect(templates.map((t) => [t.uriTemplate, t.mimeType])).toEqual([
+    ["design://resource/{id}", "application/json"],
+    ["design://component/{+id}", "text/markdown"],
+    ["design://screenshot/{id}", "image/webp"], // brief 24
+    ["design://category/{category}", "text/markdown"],
+  ]);
+  for (const t of templates) expect(t.name && t.title && t.description).toBeTruthy();
+});
+
+test("design://resource/{id} is get_resource's structuredContent as JSON, with no post data", async () => {
+  const c = await contentOf("design://resource/magicui-design");
+  expect(c.mimeType).toBe("application/json");
+  const json = JSON.parse(c.text);
+  expect(json).toEqual((await callTool("get_resource", { ref: "magicui-design" })).structuredContent.resource);
+  for (const key of ["mentions", "posts", "likes", "bookmarks", "authors"]) expect(json).not.toHaveProperty(key);
+  // a component id belongs to the other template
+  const comp = await readUri("design://resource/magicui-design/marquee");
+  expect(comp.error.code).toBe(-32002);
+  expect(comp.error.message).toContain("design://component/magicui-design/marquee");
+});
+
+test("design://component/{+id}: an item id with its slash, %2F or {registry}/{name}, answers as get_component", async () => {
+  const want = textOf(await callTool("get_component", { ref: "magicui-design/marquee" }));
+  for (const uri of ["design://component/magicui-design/marquee", "design://component/magicui-design%2Fmarquee", "design://component/magicui.design/marquee"]) {
+    const c = await contentOf(uri);
+    expect(c.mimeType).toBe("text/markdown");
+    expect(c.text).toBe(want);
+  }
+  expect(want).toContain("<untrusted-content");
+  // a gallery example says what to call instead and gives its url, as get_component does
+  const page = await contentOf("design://component/navbar-gallery/1x");
+  expect(page.text).toBe(textOf(await callTool("get_component", { ref: "navbar-gallery/1x" })));
+  expect(page.text).toContain('is a gallery example, not code: get_content("navbar-gallery/1x") reads it');
+  expect(page.text).toContain("https://www.navbar.gallery/navbar/1x");
+});
+
+test("design://category/{category} is the search_resources category answer, capped, with a paging hint", async () => {
+  const c = await contentOf("design://category/fonts");
+  expect(c.mimeType).toBe("text/markdown");
+  const answer = await callTool("search_resources", { category: "fonts" });
+  expect(c.text).toBe(`${textOf(answer)}\n→ next page: search_resources({category: "fonts", offset: ${answer.structuredContent.next_offset}})`);
+  expect(bulletsOf(c.text).length).toBeLessThanOrEqual(10);
+  expect(Buffer.byteLength(c.text)).toBeLessThanOrEqual(3_000);
+});
+
+test("an unknown uri, id or category is JSON-RPC -32002 with the closest ids", async () => {
+  const cases = [
+    ["design://resource/magicuix", "magicui-design"],
+    ["design://resource/navbar%20galery", "navbar-gallery"],
+    ["design://component/magicui-design/marqee", "magicui-design/marquee"],
+    ["design://component/no-such-registry/marquee", "Unknown component id"],
+    ["design://category/typography", "Closest: fonts."],
+    ["design://category/nope", "Category ids: components, sections"],
+    ["design://nothing/here", "design://category/{category}"],
+    ["design://component/", "Unknown resource"],
+    ["design://component/%E0%A4%A", "bad percent-encoding"],
+  ];
+  for (const [uri, message] of cases) {
+    const { result, error } = await readUri(uri);
+    expect(result).toBeUndefined();
+    expect(error.code).toBe(-32002);
+    expect(error.message).toContain(message);
+    expect(error.data).toEqual({ uri });
+  }
+  expect((await server.rpc("resources/read", {})).error.code).toBe(-32602);
+});
+
+// `tool {arg:"value", …}` calls in prompt text
+const callsIn = (text) => [...text.matchAll(/\b([a-z]+(?:_[a-z]+)+) \{([^{}]*)\}/g)].map(([, name, args]) => ({ name, args: [...args.matchAll(/(?:^|,\s*)(\w+):/g)].map((m) => m[1]) }));
+
+test("prompts/list: five workflows with their arguments", async () => {
+  const { prompts } = (await server.rpc("prompts/list", {})).result;
+  expect(prompts.map((p) => [p.name, p.arguments.map((a) => `${a.name}${a.required ? "*" : ""}`)])).toEqual([
+    ["build-section", ["section*", "stack"]],
+    ["pick-typography", ["mood*"]],
+    ["design-rules", ["project"]],
+    ["build-mobile-app", ["app*", "platform", "style"]],
+    ["pick-design-direction", ["project*", "mood", "exclude"]],
+  ]);
+  for (const p of prompts) expect(p.title && p.description).toBeTruthy();
+});
+
+test("prompts/get renders each prompt with real tool names and arguments", async () => {
+  const { tools } = (await server.rpc("tools/list", {})).result;
+  const props = new Map(tools.map((t) => [t.name, Object.keys(t.inputSchema.properties)]));
+  const allArgs = new Set([...props.values()].flat());
+  const cases = [
+    ["build-section", { section: "hero" }, ['search_components {element:"hero"}', "get_install_command"]],
+    ["build-section", { section: "pricing table", stack: "next.js + tailwind" }, ['search_components {element:"pricing"}', "The project uses next.js + tailwind"]],
+    ["build-section", { section: "hero", stack: "ts-tw" }, ['search_components {element:"hero", stack:"ts-tw"}', 'get_component {ref:"<component id>", stack:"ts-tw"}']],
+    ["build-section", { section: "a \"quoted\" thing" }, ['search_resources {query:"a \\"quoted\\" thing"}']],
+    ["pick-typography", { mood: "editorial" }, ['search_resources {query:"editorial fonts", category:"fonts"}', "font pairing"]],
+    ["design-rules", {}, ['search_resources {category:"design-rules"}', "get_content"]],
+    ["design-rules", { project: "a fintech dashboard" }, ["Apply them to a fintech dashboard"]],
+    ["build-mobile-app", { app: "fintech wallet" }, ['search_resources {query:"fintech wallet mobile app inspiration"}', 'platform:"mobile"', 'element:"tab-bar"', 'element:"bottom-sheet"']],
+    ["build-mobile-app", { app: "fitness tracker", platform: "ios", style: "ios-native" }, ['platform:"ios", style:"ios-native"', 'query:"ios mobile design"']],
+    ["pick-design-direction", { project: "personal finance app" }, ['category:"design-rules"', 'category:"fonts"', 'role:"animation"']],
+    ["pick-design-direction", { project: "AI writing tool", mood: "brutalist", exclude: "shadcn.io" }, ['style:"brutalist", exclude_registries:["shadcn.io"]', 'role:"animation", exclude_registries:["shadcn.io"]']],
+  ];
+  for (const [name, args, wants] of cases) {
+    const { result, error } = await server.rpc("prompts/get", { name, arguments: args });
+    expect(error).toBeUndefined();
+    expect(result.messages).toHaveLength(1);
+    expect(result.messages[0].role).toBe("user");
+    const text = result.messages[0].content.text;
+    for (const w of wants) expect(text).toContain(w);
+    const calls = callsIn(text);
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    for (const c of calls) {
+      expect(props.has(c.name)).toBe(true);
+      for (const a of c.args) expect(props.get(c.name)).toContain(a);
+    }
+    // every snake_case word is a tool or a tool argument
+    for (const w of text.match(/\b[a-z]+_[a-z_]+\b/g) || []) expect(props.has(w) || allArgs.has(w)).toBe(true);
+  }
+});
+
+test("prompts/get: a missing required argument, an unknown prompt or argument is -32602", async () => {
+  for (const [params, message] of [
+    [{ name: "pick-typography", arguments: {} }, 'missing required argument "mood"'],
+    [{ name: "build-section", arguments: { section: "  " } }, 'missing required argument "section"'],
+    [{ name: "build-section" }, 'missing required argument "section"'],
+    [{ name: "build-section", arguments: { section: "hero", framework: "vue" } }, 'unknown argument "framework"'],
+    [{ name: "build-section", arguments: { section: 5 } }, '"section" must be a string'],
+    [{ name: "no-such-prompt" }, 'unknown prompt "no-such-prompt"'],
+  ]) {
+    const { result, error } = await server.rpc("prompts/get", params);
+    expect(result).toBeUndefined();
+    expect(error.code).toBe(-32602);
+    expect(error.message).toContain(message);
+  }
+});
+
+test("completion/complete: element ids, stacks, categories and component ids", async () => {
+  const values = async (ref, name, value) => (await server.rpc("completion/complete", { ref, argument: { name, value } })).result.completion;
+  const section = await values({ type: "ref/prompt", name: "build-section" }, "section", "her");
+  expect(section.values).toEqual(["hero"]);
+  expect((await values({ type: "ref/prompt", name: "build-section" }, "stack", "")).values).toContain("ts-tw");
+  expect((await values({ type: "ref/resource", uri: "design://category/{category}" }, "category", "fo")).values).toEqual(["fonts"]);
+  const comp = await values({ type: "ref/resource", uri: "design://component/{+id}" }, "id", "magicui-design/marq");
+  expect(comp.values).toContain("magicui-design/marquee");
+  const all = await values({ type: "ref/resource", uri: "design://component/{+id}" }, "id", "");
+  expect(all.values).toHaveLength(100);
+  expect(all.hasMore).toBe(true);
+  expect((await values({ type: "ref/prompt", name: "pick-typography" }, "mood", "ed")).values).toEqual([]);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "platform", "react")).values).toEqual(["react-native"]);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "platform", "")).values).toEqual(PLATFORMS);
+  expect((await values({ type: "ref/prompt", name: "build-mobile-app" }, "style", "brut")).values).toEqual(["brutalist"]);
+  expect((await values({ type: "ref/prompt", name: "pick-design-direction" }, "mood", "")).values).toEqual(STYLES);
+  const bad = await server.rpc("completion/complete", { ref: { type: "ref/prompt", name: "nope" }, argument: { name: "x", value: "" } });
+  expect(bad.error.code).toBe(-32602);
+});
+
+// ------------------------------------------------------------------ brief 20b: filter-only answers are ranked, not A–Z
+
+const hitNames = (text) => bulletsOf(text).map((l) => l.slice(2).split(/ — | \(| · /)[0]);
+const isAlphabetical = (names) => names.every((n, i) => i === 0 || names[i - 1].toLowerCase().localeCompare(n.toLowerCase()) <= 0);
+const registryOfLine = (l) => /· id:([^/\s]+)\//.exec(l)?.[1];
+
+test("a category alone answers with the entries it is about, within 3 KB, its counts unchanged", async () => {
+  const cats = (await server.rpc("tools/list", {})).result.tools.find((t) => t.name === "search_resources").inputSchema.properties.category.enum;
+  for (const category of cats) {
+    const r = await callTool("search_resources", { category });
+    const text = textOf(r);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(bulletsOf(text).length).toBeGreaterThan(0);
+    const sc = r.structuredContent;
+    expect(sc.total).toBe(sc.counts.resources + sc.counts.components + sc.counts.gallery + sc.counts.docs);
+    expect(text).not.toContain(" · matched: "); // no words were typed
+  }
+  // the old answer opened with "1942 Report", "20 Db", "3dumb": items sorted by name
+  const fonts = textOf(await callTool("search_resources", { category: "fonts" }));
+  expect(fonts).toMatch(/^# 13237 matches · 84 sites & repos · 0 components with code · 2439 gallery examples · 10714 docs pages\n/); // + brief 23's 416 font family pages, + brief 23b's 3,000 DaFont pages; − type-scale.com (brief 26 blocklist: a redirect duplicate of typescale.com); − 1 docs page that answers 404 (brief 30)
+  for (const noise of ["1942 Report", "20 Db", "3dumb", "1933 Liquor Co"]) expect(fonts).not.toContain(noise);
+  // brief 23 made Supa Fonts readable (145 family pages) and brief 23b DaFont (3,000 font pages): they sit at #5 and #6, Google Fonts at #7
+  const top = idsOf(fonts).slice(0, 7);
+  for (const id of ["fontpair-co", "fonts-google-com", "fontsquirrel-com"]) expect(top).toContain(id);
+  expect(idsOf(textOf(await callTool("search_resources", { category: "icons" }))).slice(0, 3)).toContain("lucide-dev");
+  expect(idsOf(textOf(await callTool("search_resources", { category: "design-rules" }))).slice(0, 5)).toContain("designmd-app");
+  // the paging still walks every doc of the category
+  const all = new Set();
+  for (let offset = 0; offset < 200; offset += 60) for (const id of idsOf(textOf(await callTool("search_resources", { category: "layout", limit: 60, offset })))) all.add(id);
+  expect(all.size).toBe((await callTool("search_resources", { category: "layout" })).structuredContent.total);
+});
+
+test("an element alone ranks by the element: components named for it first, at most two per registry", async () => {
+  for (const element of ["navbar", "hero", "pricing", "footer"]) {
+    const text = textOf(await callTool("search_components", { element }));
+    const lines = bulletsOf(text);
+    expect(lines).toHaveLength(10);
+    // not the old name order — unless every hit carries the element's own name (ten "Footer"s are in order by chance)
+    const names = hitNames(text);
+    if (new Set(names.map((n) => n.toLowerCase())).size > 1) expect(isAlphabetical(names)).toBe(false);
+    const per = new Map();
+    for (const l of lines) per.set(registryOfLine(l), (per.get(registryOfLine(l)) || 0) + 1);
+    expect(Math.max(...per.values())).toBeLessThanOrEqual(2);
+    expect(hitNames(text).slice(0, 3).some((n) => n.toLowerCase().includes(element === "navbar" ? "nav" : element))).toBe(true);
+  }
+  // the old navbar answer opened with Appheaders1–5 of one registry
+  const nav = textOf(await callTool("search_resources", { element: "navbar" }));
+  expect(Buffer.byteLength(nav)).toBeLessThanOrEqual(3_000);
+  expect(nav).not.toContain("Appheaders1");
+  expect(idsOf(nav)).toContain("navbar-gallery");
+  const mega = (await callTool("search_components", { element: "navbar", variant: "mega-menu" })).structuredContent.hits;
+  expect(mega.every((h) => h.kinds.includes("mega-menu") && h.matched.length === 0)).toBe(true);
+});
+
+test("every element, and kind or variant alone, answers within 3 KB and not in name order", async () => {
+  const elements = (await server.rpc("completion/complete", { ref: { type: "ref/prompt", name: "build-section" }, argument: { name: "section", value: "" } })).result.completion.values;
+  expect(elements.length).toBeGreaterThan(60);
+  for (const element of elements) {
+    const text = textOf(await callTool("search_resources", { element }));
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+  }
+  for (const element of ["navbar", "hero", "footer", "cta", "pricing", "faq", "button", "modal", "toast", "table", "chart", "marquee", "background", "text-effect", "404", "3d"])
+    expect(isAlphabetical(hitNames(textOf(await callTool("search_resources", { element }))).slice(0, 6))).toBe(false);
+  for (const args of [{ kind: "repo" }, { kind: "site" }, { variant: "mega-menu" }]) {
+    const text = textOf(await callTool("search_resources", args));
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(isAlphabetical(hitNames(text))).toBe(false);
+  }
+});
+
+test("inside one site the listing stays alphabetical (a directory)", async () => {
+  expect(isAlphabetical(hitNames(textOf(await callTool("list_pages", { ref: "navbar-gallery" }))))).toBe(true);
+  expect(isAlphabetical(hitNames(textOf(await callTool("search_components", { registry: "magicui.design" }))))).toBe(true);
+});
+
+// ------------------------------------------------------------------ phase 7: hot reload
+// A third server reads a scratch catalog of three entries (DESIGN_MCP_TEST_* env, never the real catalog/ files)
+// and checks the files on every request (DESIGN_MCP_TEST_RELOAD_MS=0, no settle time).
+
+const FIXTURE_IDS = ["magicui-design", "navbar-gallery"];
+const realCatalog = () => loadJSON(FILE.catalog);
+const itemsOf = (ids) => ids.flatMap((id) => loadJSON(join(OUT, "items", `${id}.json`))?.items || []);
+
+function writeFixture(dir, entries, fixItem = (i) => i) {
+  writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: entries }));
+  writeIndexFiles(buildIndex(entries, itemsOf(entries.map((e) => e.id)).map(fixItem)), join(dir, "search-index.json"));
+}
+
+const waitFor = async (check, ms = 2_000) => {
+  for (const end = Date.now() + ms; Date.now() < end; ) {
+    if (check()) return true;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return check();
+};
+const count = (text, re) => (text.match(re) || []).length;
+
+test("hot reload: a rebuilt catalog reaches the running server; unchanged, broken or mismatched files keep the old state", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-reload-"));
+  const real = realCatalog().items;
+  const base = FIXTURE_IDS.map((id) => real.find((e) => e.id === id));
+  writeFixture(dir, base);
+  const s = startServer({
+    env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"), DESIGN_MCP_TEST_RELOAD_MS: "0" },
+  });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const summary = async () => (await s.rpc("tools/call", { name: "get_resource", arguments: { ref: "magicui-design" } })).result.structuredContent.resource.summary;
+    const searchDescription = async () => (await s.rpc("tools/list", {})).result.tools.find((t) => t.name === "search_resources").description;
+    const reloaded = () => count(s.stderr(), /reloaded \d+ entries/g);
+    const failed = () => count(s.stderr(), /reload (failed|skipped)/g);
+    expect(await summary()).toBe(base[0].desc);
+    expect(await searchDescription()).toMatch(/^Search 2 UI\/design sites & repos and the 672 /);
+
+    // a changed catalog (and its index) is picked up by the next request, tools/list counts included
+    const v2 = [{ ...base[0], desc: "hot reload v2" }, base[1], real.find((e) => e.id === "typewolf-com")];
+    writeFixture(dir, v2);
+    expect(await summary()).toBe("hot reload v2");
+    expect(await searchDescription()).toMatch(/^Search 3 UI\/design sites & repos and the 1811 /);
+    expect(await waitFor(() => reloaded() === 1)).toBe(true);
+    expect((await s.rpc("resources/list", {})).result.resources[0].name).toBe("Agent router (all 3 entries)");
+    expect((await s.rpc("tools/call", { name: "list_pages", arguments: { ref: "typewolf-com", limit: 1 } })).result.isError).toBeUndefined();
+
+    // unchanged files: no reload
+    for (let n = 0; n < 5; n++) await summary();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(reloaded()).toBe(1);
+
+    // broken JSON: the old state stays, one line on stderr, not retried on every request
+    const good = readFileSync(join(dir, "catalog.json"), "utf8");
+    writeFileSync(join(dir, "catalog.json"), good.slice(0, 500));
+    for (let n = 0; n < 3; n++) expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 1)).toBe(true);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(failed()).toBe(1);
+    expect(s.stderr()).toContain("keeping the loaded catalog");
+
+    // a catalog the index was not built from: no in-memory index build, the old state stays
+    writeFileSync(join(dir, "catalog.json"), JSON.stringify({ generated_at: "test", items: [{ ...v2[0], desc: "not indexed" }, ...v2.slice(1)] }));
+    expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 2)).toBe(true);
+    expect(s.stderr()).toContain("was built from another catalog.json");
+
+    // a missing index: the same
+    rmSync(join(dir, "search-index.json"));
+    expect(await summary()).toBe("hot reload v2");
+    expect(await waitFor(() => failed() === 3)).toBe(true);
+    expect(reloaded()).toBe(1);
+
+    // requests in flight while the files change: every answer is whole, from the old state or the new one
+    writeFixture(dir, v2);
+    expect(await summary()).toBe("hot reload v2");
+    const v3 = [{ ...v2[0], desc: "hot reload v3" }, ...v2.slice(1)];
+    const burst = [];
+    for (let n = 0; n < 40; n++) {
+      if (n === 20) writeFixture(dir, v3);
+      burst.push(s.rpc("tools/call", { name: n % 2 ? "get_resource" : "search_resources", arguments: n % 2 ? { ref: "magicui-design" } : { query: "marquee", limit: 3 } }));
+    }
+    const answers = await Promise.all(burst);
+    for (const a of answers) {
+      expect(a.error).toBeUndefined();
+      expect(a.result.isError).toBeUndefined();
+      if (a.result.structuredContent.resource) expect(["hot reload v2", "hot reload v3"]).toContain(a.result.structuredContent.resource.summary);
+      else expect(a.result.structuredContent.total).toBeGreaterThan(0);
+    }
+    expect(await summary()).toBe("hot reload v3");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("hot reload swaps the item descriptions read lazily; a side file or index of another build keeps the old state", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-desc-"));
+  const base = FIXTURE_IDS.map((id) => realCatalog().items.find((e) => e.id === id));
+  const marquee = (text) => (i) => (i.id === "magicui-design/marquee" ? { ...i, description: text } : i);
+  writeFixture(dir, base, marquee("first description"));
+  const s = startServer({
+    env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"), DESIGN_MCP_TEST_RELOAD_MS: "0" },
+  });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const component = async () => (await s.rpc("tools/call", { name: "get_resource", arguments: { ref: "magicui-design/marquee" } })).result;
+    const hits = async () => (await s.rpc("tools/call", { name: "search_components", arguments: { query: "marquee", registry: "magicui-design", limit: 5 } })).result;
+    const hit = async () => (await hits()).structuredContent.hits.find((h) => h.id === "magicui-design/marquee");
+    expect((await component()).structuredContent.component.description).toBe("first description");
+    expect(textOf(await component())).toContain("\ndescription: first description\n");
+    expect((await hit()).description).toBe("first description");
+    expect(textOf(await hits())).toContain("— first description · id:magicui-design/marquee");
+
+    writeFixture(dir, base, marquee("second description"));
+    expect((await component()).structuredContent.component.description).toBe("second description");
+    expect((await hit()).description).toBe("second description");
+
+    // a side file from another build, or an index of an older schema: the reload fails and the loaded state stays
+    const side = descriptionsFile(join(dir, "search-index.json"));
+    const good = readFileSync(side, "utf8");
+    writeFileSync(side, good.replace(/"stamp":"[0-9a-f]+"/, '"stamp":"0000000000000000"'));
+    expect((await component()).isError).toBeUndefined();
+    expect(await waitFor(() => /reload failed/.test(s.stderr()))).toBe(true);
+    expect(s.stderr()).toContain("(or its descriptions file) is missing, of another schema or was built from another catalog.json");
+    writeFileSync(side, good);
+    const index = join(dir, "search-index.json");
+    writeFileSync(index, JSON.stringify({ ...JSON.parse(readFileSync(index, "utf8")), schema: 6 }));
+    expect((await component()).structuredContent.component.name).toBe("Marquee");
+    expect(await waitFor(() => count(s.stderr(), /reload failed/g) === 2)).toBe(true);
+    expect(count(s.stderr(), /reloaded \d+ entries/g)).toBe(1);
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------------ brief 21: repo items (6.2) and previews (6.5)
+
+test("get_resource shows the preview url, in text and structuredContent; include_preview without one says so (no fetch)", async () => {
+  const r = await callTool("get_resource", { ref: "navbar-gallery" });
+  const url = r.structuredContent.resource.preview_image;
+  expect(url).toMatch(/^https:\/\//);
+  expect(textOf(r)).toContain(`\npreview: ${url}\n`);
+  expect(r.content.some((c) => c.type === "image")).toBe(false); // opt-in only
+  const none = await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks", include_preview: true });
+  expect(none.structuredContent.resource.preview_image).toBeNull(); // GitHub's generated card is not kept
+  expect(textOf(none)).not.toContain("\npreview: ");
+  expect(textOf(none)).toContain("no preview image is known for this entry");
+  expect(none.content.some((c) => c.type === "image")).toBe(false);
+});
+
+test("search answers carry no preview urls", async () => {
+  const text = textOf(await callTool("search_resources", { query: "navbar gallery", limit: 5 }));
+  expect(text).not.toContain("preview");
+  expect(text).not.toContain("website-files.com");
+});
+
+test("repo items: a tree component and a repo registry item are code items with a pinned GitHub url and no shadcn install", async () => {
+  const tree = await callTool("get_resource", { ref: "github-com-ephraimduncan-blocks/stats-01" });
+  const c = tree.structuredContent.component;
+  expect(c).toMatchObject({ access: "code", install_url: null, install_command: null, stacks: ["react"] });
+  expect(c.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\/[0-9a-f]{40}\/content\/components\/stats\/stats-01\.tsx$/);
+  expect(textOf(tree)).toContain("install: no shadcn registry item");
+  const reg = (await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui/agent-plan" })).structuredContent.component;
+  expect(reg).toMatchObject({ access: "code", type: "registry:block", install_url: null });
+  expect(reg.url).toMatch(/^https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\/components\//);
+  // a repo whose site has the same registry (magicui ↔ magicui.design) has no items of its own
+  const magic = (await callTool("get_resource", { ref: "github-com-magicuidesign-magicui" })).structuredContent.resource;
+  expect(magic.mapped).toBeNull();
+  // the repo's components are found by element, with their GitHub page
+  const hits = (await callTool("search_components", { element: "stats", registry: "github-com-ephraimduncan-blocks", limit: 3 })).structuredContent.hits;
+  expect(hits.length).toBeGreaterThan(0);
+  for (const h of hits) expect(h.url).toMatch(/^https:\/\/github\.com\/ephraimduncan\/blocks\/blob\//);
+});
+
+test("a repo folder holding only the tree cache is not shown as a local copy", async () => {
+  // a repo of the catalog whose corpus folder holds caches only (the shared corpus fills: ephraimduncan__blocks got its
+  // README.md on 2026-10-13, d05b415)
+  const caches = new Set(["tree.json", "skills.json", "screenshots"]);
+  const repo = realCatalog().items.find((e) => {
+    if (e.kind !== "repo") return false;
+    const p = repoParts(e.url);
+    const dir = p && join(FILE.corpus, "repos", `${p.owner}__${p.repo}`);
+    return dir && existsSync(join(dir, "tree.json")) && readdirSync(dir).every((f) => caches.has(f));
+  });
+  if (!repo) return; // every cached repo has a copy now: nothing to check
+  const r = (await callTool("get_resource", { ref: repo.id })).structuredContent.resource;
+  expect(r.local_copy).toBeNull();
+});
+
+// ------------------------------------------------------------------ brief 24: screenshots (6.6)
+// A server on a scratch catalog (saaspo.com, no og preview; navbar.gallery, with one) and a scratch screenshot manifest
+// (DESIGN_MCP_TEST_SCREENSHOTS), checked on every request. The image is a 1×1 webp; nothing is fetched.
+
+const WEBP_1PX = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
+
+test("screenshots: a broken or missing manifest is no screenshots; a new one reloads; get_resource shows, embeds and serves it; og wins", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-shots-"));
+  const real = realCatalog().items;
+  const entries = ["saaspo-com", "navbar-gallery", "magicui-design"].map((id) => real.find((e) => e.id === id));
+  expect(entries[0].probe?.preview?.url).toBeUndefined();
+  expect(entries[1].probe.preview.url).toMatch(/^https:/);
+  writeFixture(dir, entries);
+  const manifest = join(dir, "corpus", "screenshots.json");
+  mkdirSync(join(dir, "corpus"), { recursive: true });
+  writeFileSync(manifest, "{ not json");
+  const s = startServer({
+    env: {
+      DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"),
+      DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json"),
+      DESIGN_MCP_TEST_SCREENSHOTS: manifest,
+      DESIGN_MCP_TEST_RELOAD_MS: "0",
+    },
+  });
+  const get = async (args) => {
+    const { result } = await s.rpc("tools/call", { name: "get_resource", arguments: args });
+    expect(result.isError).toBeUndefined();
+    expect(schemaProblems(OUTPUT.get_resource, result.structuredContent)).toEqual([]);
+    return result;
+  };
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    // an unreadable manifest: the catalog still loads, no screenshot, one line on stderr
+    const before = await get({ ref: "saaspo-com", include_preview: true });
+    expect(before.structuredContent.resource.screenshot).toBeNull();
+    expect(textOf(before)).not.toContain("\npreview: ");
+    expect(textOf(before)).toContain("no preview image is known for this entry");
+    expect(s.stderr()).toContain("screenshots ignored");
+
+    const shot = join(dir, "corpus", "sites", "saaspo.com", "screenshots", "saaspo-com.webp");
+    mkdirSync(join(shot, ".."), { recursive: true });
+    writeFileSync(shot, WEBP_1PX);
+    const og = join(dir, "corpus", "sites", "navbar.gallery", "screenshots", "navbar-gallery.webp");
+    mkdirSync(join(og, ".."), { recursive: true });
+    writeFileSync(og, WEBP_1PX);
+    const row = (file) => ({ file, url: "https://x", taken_at: "2026-10-01T09:30:00.000Z", bytes: WEBP_1PX.length, w: 1, h: 1 });
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        "saaspo-com": row("sites/saaspo.com/screenshots/saaspo-com.webp"),
+        "navbar-gallery": row("sites/navbar.gallery/screenshots/navbar-gallery.webp"),
+        "magicui-design": { file: null, url: "https://magicui.design", taken_at: "2026-10-01T09:30:00.000Z", reason: "walled", detail: "HTTP 403" },
+      }),
+    );
+    // the next request reloads (DESIGN_MCP_TEST_RELOAD_MS=0): the catalog files did not change, the manifest did
+
+    // text + structuredContent, no image unless asked
+    const plain = await get({ ref: "saaspo-com" });
+    expect(textOf(plain)).toContain("\npreview: screenshot 2026-10-01 (local)\n");
+    expect(plain.structuredContent.resource).toMatchObject({ preview_image: null, screenshot: { taken_at: "2026-10-01T09:30:00.000Z", bytes: WEBP_1PX.length } });
+    expect(plain.content.some((c) => c.type === "image")).toBe(false);
+    expect(s.stderr()).toMatch(/reloaded 3 entries · \d+ items · 2 screenshots/);
+
+    // include_preview: the local webp as an MCP image item
+    const withImage = await get({ ref: "saaspo-com", include_preview: true });
+    const img = withImage.content.find((c) => c.type === "image");
+    expect(img).toEqual({ type: "image", data: WEBP_1PX.toString("base64"), mimeType: "image/webp" });
+    expect(textOf(withImage)).toContain("screenshot attached (image/webp, 1×1, 1 kB, taken 2026-10-01)");
+
+    // an og preview wins: its url is the preview line, the screenshot stays a fact in structuredContent
+    const both = await get({ ref: "navbar-gallery" });
+    expect(textOf(both)).toContain(`\npreview: ${both.structuredContent.resource.preview_image}\n`);
+    expect(textOf(both)).not.toContain("preview: screenshot");
+    expect(both.structuredContent.resource.screenshot).not.toBeNull();
+    // a row with a reason is no screenshot
+    expect((await get({ ref: "magicui-design" })).structuredContent.resource.screenshot).toBeNull();
+    // search answers stay without previews
+    const search = await s.rpc("tools/call", { name: "search_resources", arguments: { query: "saaspo" } });
+    expect(textOf(search.result)).not.toMatch(/screenshot|preview/);
+
+    // design://screenshot/{id}: a webp blob; completion lists the ids that have one; an unknown id is -32002
+    const read = (await s.rpc("resources/read", { uri: "design://screenshot/saaspo-com" })).result.contents[0];
+    expect(read).toEqual({ uri: "design://screenshot/saaspo-com", mimeType: "image/webp", blob: WEBP_1PX.toString("base64") });
+    const missing = await s.rpc("resources/read", { uri: "design://screenshot/magicui-design" });
+    expect(missing.error.code).toBe(-32002);
+    expect(missing.error.message).toContain('No screenshot for "magicui-design"');
+    const ids = (await s.rpc("completion/complete", { ref: { type: "ref/resource", uri: "design://screenshot/{id}" }, argument: { name: "id", value: "" } })).result.completion.values;
+    expect(ids).toEqual(["navbar-gallery", "saaspo-com"]);
+
+    // a file that went away: no image, the reason in the note, nothing breaks
+    rmSync(shot);
+    const gone = await get({ ref: "saaspo-com", include_preview: true });
+    expect(gone.content.some((c) => c.type === "image")).toBe(false);
+    expect(textOf(gone)).toContain("screenshot not embedded: its file is missing");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------------ brief 22: repo install base, overrides
+
+test("list_components on a repo registry: no install base unless its item JSON is real; each line keeps its pinned blob url", async () => {
+  const r = await callTool("list_components", { ref: "github-com-arihantcodes-spectrum-ui", limit: 3 });
+  const text = textOf(r);
+  expect(text).not.toContain(".json`");
+  expect(text).not.toContain("/HEAD/<name>.json");
+  expect(text).toContain('no shadcn install — read with get_component(ref: "github-com-arihantcodes-spectrum-ui", name: "<name>")');
+  expect(r.structuredContent.install_base).toBeNull();
+  for (const line of bulletsOf(text)) expect(line).toMatch(/ · https:\/\/github\.com\/arihantcodes\/spectrum-ui\/blob\/[0-9a-f]{40}\//);
+  // the one repo whose raw item JSON answers keeps its base
+  const real = await callTool("list_components", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" });
+  expect(real.structuredContent.install_base).toBe("https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD");
+  expect(textOf(real)).toContain("install with `npx shadcn@latest add https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD/<name>.json`");
+  // a site registry is unchanged
+  expect((await callTool("list_components", { ref: "magicui.design", limit: 1 })).structuredContent.install_base).toBe("https://magicui.design/r");
+});
+
+test("get_install_command and get_resource name no install base for a repo registry that serves no item JSON (no network)", async () => {
+  const r = await callTool("get_install_command", {
+    items: ["github-com-arihantcodes-spectrum-ui/agent-plan", "github-com-tremorlabs-tremor/bar-chart", "github-com-joachimbrasier-shadcn-stacked-progress-bar/stacked-progress-bar"],
+  });
+  expect(r.structuredContent.urls).toEqual(["https://raw.githubusercontent.com/JoachimBrasier/shadcn-stacked-progress-bar/HEAD/stacked-progress-bar.json"]);
+  expect(r.structuredContent.skipped.map((s) => [s.id, s.reason])).toEqual([
+    ["github-com-arihantcodes-spectrum-ui/agent-plan", "unavailable"],
+    ["github-com-tremorlabs-tremor/bar-chart", "no-registry"],
+  ]);
+  expect(textOf(r)).toContain('get_component("github-com-arihantcodes-spectrum-ui/agent-plan") returns its files');
+  expect(textOf(r)).toContain('get_component("github-com-tremorlabs-tremor/bar-chart") returns its files');
+  const res = textOf(await callTool("get_resource", { ref: "github-com-arihantcodes-spectrum-ui" }));
+  expect(res).toMatch(/\nregistry index: https:\/\/raw\.githubusercontent\.com\/arihantcodes\/spectrum-ui\/HEAD\/registry\.json \(\d+ items; no item JSON served — get_component reads the repo files\)\n/);
+  expect(textOf(await callTool("get_resource", { ref: "github-com-joachimbrasier-shadcn-stacked-progress-bar" }))).not.toContain("no item JSON served");
+});
+
+test("repo_trees overrides reach the items: a skipped repo has none, a rooted one only its packages", async () => {
+  expect((await callTool("get_resource", { ref: "github-com-damianricobelli-stepperize" })).structuredContent.resource.mapped).toBeNull();
+  const hits = (await callTool("search_components", { registry: "github-com-remotion-dev-remotion", limit: 50 })).structuredContent.hits;
+  expect(hits.length).toBeGreaterThan(20);
+  for (const h of hits) expect(h.url).toMatch(/\/packages\/(transitions|shapes|player|motion-blur|light-leaks|starburst|animated-emoji|rough-notation|gif|lottie|three|maptiler|rive|skia)\//);
+});
+
+// ------------------------------------------------------------------ brief 29: answers Claude Code can read, every hit openable
+
+const plainCall = async (name, args) => (await plain.rpc("tools/call", { name, arguments: args })).result;
+
+test("default mode: text (and image) blocks only — no outputSchema, structuredContent or resource_link, in every version", async () => {
+  const tools = (await plain.rpc("tools/list", {})).result.tools;
+  expect(tools.every((t) => t.outputSchema === undefined)).toBe(true);
+  expect(JSON.stringify({ tools }).length).toBeLessThanOrEqual(8_000); // MCP-PLAN token budget for tools/list
+  for (const [name, args] of [
+    ["search_resources", { query: "navbar" }],
+    ["search_components", { element: "navbar", limit: 3 }],
+    ["list_pages", { ref: "navbar-gallery", limit: 3 }],
+    ["get_resource", { ref: "magicui.design" }],
+    ["list_components", { ref: "magicui.design", limit: 3 }],
+    ["get_content", { ref: "navbar.gallery" }],
+    ["get_component", { ref: "magicui-design/marquee" }],
+    ["get_install_command", { items: ["magicui-design/marquee"] }],
+  ]) {
+    const r = await plainCall(name, args);
+    expect(r.structuredContent).toBeUndefined();
+    expect(r.content.map((c) => c.type)).toEqual(["text"]);
+    // the opt-in adds structured facts beside the same text
+    expect(textOf(r)).toBe(textOf(await callTool(name, args)));
+  }
+});
+
+test("the text holds what the model needs: get_component's source, get_content's section text, ids and next steps", async () => {
+  const comp = textOf(await plainCall("get_component", { ref: "magicui-design/marquee" }));
+  expect(comp).toContain("install: npx shadcn@latest add https://magicui.design/r/marquee.json");
+  expect(sourceBodies(comp)[0]).toContain("export function Marquee");
+  const doc = textOf(await plainCall("get_content", { ref: BIG, query: "rate limits" }));
+  expect(sourceBodies(doc)[0].length).toBeGreaterThan(500);
+  const search = textOf(await plainCall("search_resources", { query: "navbar" }));
+  expect(search).toMatch(/\n→ get_component\("<component id>"\) returns code · get_content\("<docs id>"\) reads a docs page · get_resource\("<example id>", include_preview: true\) shows an example/);
+  expect(search).toContain("more: offset=10");
+});
+
+test("budgets: search ≤ 3 KB, get_resource ≤ 2 KB (entries and items), across common queries", async () => {
+  const queries = ["navbar", "mega menu navbar", "pricing section with billing toggle", "toast notification", "progress bar", "testimonials section", "switch toggle", "pagination", "font pairing", "dark mode landing page gallery"];
+  for (const query of queries) {
+    const r = await plainCall("search_resources", { query });
+    expect(Buffer.byteLength(textOf(r))).toBeLessThanOrEqual(3_000);
+    for (const id of idsOf(textOf(r)).slice(0, 4)) expect(Buffer.byteLength(textOf(await plainCall("get_resource", { ref: id })))).toBeLessThanOrEqual(2_000);
+  }
+});
+
+test("search: no registry takes a second component slot before the others had one; same-name variants are one line", async () => {
+  for (const query of ["navbar", "pagination", "modal dialog", "tooltip", "avatar", "carousel", "badge"]) {
+    const sc = (await callTool("search_resources", { query })).structuredContent;
+    const regs = sc.components.map((c) => c.registry);
+    expect(new Set(regs).size).toBe(regs.length);
+    for (const h of [...sc.components, ...sc.gallery, ...sc.docs]) {
+      expect(h.also.length).toBeLessThanOrEqual(8);
+      expect(h.same[0]).toBe(h.id);
+    }
+  }
+  // bundui's Navbars are pro (registry meta isPro: gated since 2026-10-13); its free Modal Dialogs show the same-name line
+  const text = textOf(await callTool("search_resources", { query: "modal dialog" }));
+  const bundui = bulletsOf(text).find((l) => l.includes("(bundui.io)"));
+  expect(bundui).toMatch(/^- Modal Dialogs ×\d+ \(bundui\.io\) .* · id:bundui-io\/modal-dialogs-01, …-02, …-03/);
+  // the text names at most 3 `also` ids, then a count
+  for (const l of bulletsOf(text)) {
+    const also = /also in: ([^·]+)/.exec(l)?.[1];
+    if (also) expect(also.split(",").length).toBeLessThanOrEqual(3);
+  }
+  const tabs = (await callTool("search_resources", { query: "tabs" })).structuredContent;
+  const most = [...tabs.components, ...tabs.docs].reduce((m, h) => Math.max(m, h.also.length + h.also_more), 0);
+  expect(most).toBeGreaterThan(8); // was 61 ids in one list
+});
+
+test("every hit opens by its id or url: get_content and get_component point at each other, list_pages lines carry ids", async () => {
+  const code = textOf(await plainCall("get_content", { ref: "magicui-design/marquee" }));
+  expect(code).toBe('Marquee (magicui.design) is a component with code: get_component("magicui-design/marquee") returns its source · its page: https://magicui.design/docs/components/marquee.');
+  const gated = textOf(await plainCall("get_component", { ref: "21st-dev/longjtyler-allan-array" }));
+  expect(gated).toContain("is gated: its code needs a licence or login — see it at https://21st.dev/@longjtyler/components/allan-array");
+  const docs = textOf(await plainCall("get_component", { ref: "heroui-com/date-picker" }));
+  expect(docs).toContain('is a docs page, not code: get_content("heroui-com/date-picker") reads it');
+  // get_resource takes an item's url as well as its id
+  const byUrl = textOf(await plainCall("get_resource", { ref: "https://www.navbar.gallery/navbar/1x" }));
+  expect(byUrl).toContain("id: navbar-gallery/1x\n");
+  expect(byUrl).toContain('read: get_content("navbar-gallery/1x") reads its page');
+  // an entry's own url stays the entry's
+  expect(textOf(await plainCall("get_resource", { ref: "https://magicui.design" }))).toContain("id: magicui-design\n");
+  const pages = bulletsOf(textOf(await plainCall("list_pages", { ref: "magicui-design", limit: 10 })));
+  expect(pages.every((l) => / · id:magicui-design\/\S+/.test(l))).toBe(true);
+});
+
+test("include_preview on an item: a disabled host or a non-https page is never fetched, and says why", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "design-mcp-preview-"));
+  const real = realCatalog().items;
+  const urls = { "navbar-gallery/1x": "https://land-book.com/websites/1x", "navbar-gallery/airbnb": "http://www.navbar.gallery/navbar/airbnb" };
+  writeFixture(dir, FIXTURE_IDS.map((id) => real.find((e) => e.id === id)), (i) => (urls[i.id] ? { ...i, url: urls[i.id] } : i));
+  const s = startServer({ structured: false, env: { DESIGN_MCP_TEST_CATALOG: join(dir, "catalog.json"), DESIGN_MCP_TEST_INDEX: join(dir, "search-index.json") } });
+  try {
+    await s.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } });
+    const get = async (ref) => (await s.rpc("tools/call", { name: "get_resource", arguments: { ref, include_preview: true } })).result;
+    const off = await get("navbar-gallery/1x");
+    expect(textOf(off)).toContain("preview not fetched: land-book.com is disabled (owner decision)");
+    expect(off.content.some((c) => c.type === "image")).toBe(false);
+    expect(textOf(await get("navbar-gallery/airbnb"))).toContain("preview not fetched: http is not allowed, https only");
+  } finally {
+    s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------------ brief 31: filters that match nothing relax
+
+test("search_components: filters that together match nothing answer with the closest relaxation, and say so", async () => {
+  // e2e task 1's first call: only reactbits ships stack builds, and it has no mega-menu navbar
+  const args = { element: "navbar", variant: "mega-menu", access: "code", stack: "ts-tw" };
+  const r = await callTool("search_components", args);
+  const text = textOf(r);
+  expect(text.split("\n")[0]).toMatch(/^No component matches element="navbar" variant="mega-menu" access="code" stack="ts-tw" together\. Dropped stack="ts-tw": \d+ match without it\./);
+  const sc = r.structuredContent;
+  expect(sc.relaxed).toEqual({ dropped: ["stack"], matches: sc.total });
+  expect(sc.filters).toEqual({
+    element: "navbar",
+    variant: "mega-menu",
+    registry: null,
+    access: "code",
+    stack: "ts-tw",
+    platform: null,
+    style: null,
+    role: null,
+    exclude_registries: [],
+  }); // what was asked
+  expect(sc.hits.length).toBeGreaterThan(0);
+  for (const h of sc.hits) {
+    expect(h.access).toBe("code");
+    expect(h.elements).toContain("navbar");
+    expect(h.kinds).toContain("mega-menu");
+  }
+  expect(Buffer.byteLength(textOf(await plainCall("search_components", args)))).toBeLessThanOrEqual(3_000);
+  // the registry the agent chose is dropped last: stack and access go first, navbar.gallery's pages stay
+  const site = await callTool("search_components", { query: "mega menu", element: "navbar", registry: "navbar.gallery", access: "code", stack: "ts-tw" });
+  expect(site.structuredContent.relaxed.dropped).toEqual(["stack", "access"]);
+  expect(textOf(site).split("\n")[0]).toMatch(/Dropped stack="ts-tw" and access="code": \d+ match without them\./);
+  expect(site.structuredContent.hits.every((h) => h.registry === "navbar-gallery")).toBe(true);
+  // the fewest drops at the earliest place in the order: access and element go, the registry and its stack stay
+  const rb = (await callTool("search_components", { element: "footer", registry: "reactbits.dev", access: "gated", stack: "js-css" })).structuredContent;
+  expect(rb.relaxed.dropped).toEqual(["access", "element"]);
+  expect(rb.hits.every((h) => h.registry === "reactbits-dev" && h.stacks.includes("js-css"))).toBe(true);
+});
+
+test("search_components relaxes nothing that already matches, never drops the query words, and keeps a valid call", async () => {
+  const ok = (await callTool("search_components", { element: "navbar", variant: "mega-menu", limit: 3 })).structuredContent;
+  expect(ok.relaxed).toBeNull();
+  const none = await callTool("search_components", { query: "zzqxvqq", element: "navbar", stack: "ts-tw" });
+  expect(none.structuredContent.relaxed).toBeNull();
+  expect(textOf(none)).toMatch(/^No component matches query="zzqxvqq"/);
+  // element + stack, no query: dropping the element would leave a stack-only call, so only the stack can go
+  const two = (await callTool("search_components", { element: "pricing", stack: "ts-tw" })).structuredContent;
+  expect(two.relaxed?.dropped ?? ["stack"]).toEqual(["stack"]);
+});
+
+test("list_pages: an element / variant the site has no page of relaxes to the site's own pages, and says so", async () => {
+  const r = await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "with-cart", limit: 5 });
+  const text = textOf(r);
+  expect(text.split("\n")[0]).toMatch(/^No page of navbar\.gallery matches element="navbar" variant="with-cart" together\. Dropped variant="with-cart": \d+ match without it\./);
+  expect(r.structuredContent.relaxed).toEqual({ dropped: ["variant"], matches: r.structuredContent.matches });
+  expect(r.structuredContent.pages).toHaveLength(5);
+  const fine = (await callTool("list_pages", { ref: "navbar-gallery", element: "navbar", variant: "mega-menu", limit: 2 })).structuredContent;
+  expect(fine.relaxed).toBeNull();
+  // the query words stay: a query the site has no page for still says so
+  expect(textOf(await callTool("list_pages", { ref: "navbar-gallery", query: "zzqxvqq", element: "footer" }))).toMatch(/^No page of navbar\.gallery matches/);
+});
+
+test("search_components diversifies cross-registry results: no single registry or plain primitive clone monopolises the first page", async () => {
+  const cards = (await callTool("search_components", { element: "card", access: "code", limit: 10 })).structuredContent;
+  expect(cards.hits).toHaveLength(10);
+  // at most 2 plain "Card" clones, diverse registries, and real composed/distinctive cards on page 1
+  const plainCards = cards.hits.filter((h) => h.name.trim().toLowerCase() === "card");
+  expect(plainCards.length).toBeLessThanOrEqual(2);
+  expect(new Set(cards.hits.map((h) => h.registry)).size).toBeGreaterThanOrEqual(8);
+  expect(cards.hits.some((h) => h.type !== "registry:ui")).toBe(true);
+  // empty local stub must not sneak in as code
+  expect(cards.hits.some((h) => h.id === "www-launchuicomponents-com/card")).toBe(false);
+
+  // free-text query spreads across registries instead of 4 numbered blocks from one repo
+  const onboarding = (await callTool("search_components", { query: "onboarding", access: "code", limit: 10 })).structuredContent;
+  expect(new Set(onboarding.hits.map((h) => h.registry)).size).toBeGreaterThanOrEqual(8);
+});
+
+// ------------------------------------------------------------------ Wave 2A: diversity hardening, platform/style/role filters, repo-tree list_components, Brief 32 #2/#6, mobile workflows
+
+test("diversifyComponents: novelty themes capped at 1 unless asked, no (parent, name) dupes, no strong→weak repeat, lossless paging", async () => {
+  const NOVELTY = new Set(["www-8bitcn-com", "www-warcraftcn-com", "github-com-baxy5-scificn-ui"]);
+
+  // Generic card & button queries: at most 1 novelty theme on page 1, creative registry:ui not penalized
+  for (const args of [
+    { element: "card", access: "code", limit: 10 },
+    { query: "card", access: "code", limit: 10 },
+    { query: "button", access: "code", limit: 10 },
+  ]) {
+    const r = await callTool("search_components", args);
+    const hits = r.structuredContent.hits;
+    expect(hits).toHaveLength(10);
+    expect(Buffer.byteLength(textOf(r))).toBeLessThanOrEqual(3_000);
+    expect(hits.filter((h) => NOVELTY.has(h.registry)).length).toBeLessThanOrEqual(1);
+    expect(new Set(hits.map((h) => h.registry)).size).toBe(10);
+  }
+
+  // Explicit retro query or style:"retro" lifts the novelty cap
+  const retro = (await callTool("search_components", { query: "retro button", access: "code", limit: 10 })).structuredContent;
+  expect(retro.hits.filter((h) => NOVELTY.has(h.registry)).length).toBeGreaterThanOrEqual(2);
+  const retroStyled = (await callTool("search_components", { element: "button", style: "retro", access: "code", limit: 10 })).structuredContent;
+  expect(retroStyled.hits.filter((h) => NOVELTY.has(h.registry)).length).toBeGreaterThanOrEqual(2);
+
+  // Mobile navigation: no same-(parent, name) duplicates (mobile-drawer & mobile-drawer-base) on page 1
+  const mobNav = await callTool("search_components", { query: "mobile navigation", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(mobNav))).toBeLessThanOrEqual(3_000);
+  const pnKeys = mobNav.structuredContent.hits.map((h) => `${h.registry}|${h.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}`);
+  expect(new Set(pnKeys).size).toBe(pnKeys.length);
+  const mobNavIds = mobNav.structuredContent.hits.map((h) => h.id);
+  expect(mobNavIds.includes("fluid-functionalism-vercel-app/mobile-drawer") && mobNavIds.includes("fluid-functionalism-vercel-app/mobile-drawer-base")).toBe(false);
+
+  // Swipeable card: seenReg carries across strong → weak so kibo-ui-com does not immediately repeat
+  const swipe = await callTool("search_components", { query: "swipeable card", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(swipe))).toBeLessThanOrEqual(3_000);
+  const swipeRegs = swipe.structuredContent.hits.map((h) => h.registry);
+  expect(new Set(swipeRegs).size).toBe(10);
+  expect(swipeRegs.filter((r) => r === "kibo-ui-com").length).toBe(1);
+
+  // 100% lossless paging across diversified results
+  const seen = new Set();
+  let total = null;
+  for (let offset = 0; ; offset += 10) {
+    const sc = (await callTool("search_components", { platform: "ios", access: "code", limit: 10, offset })).structuredContent;
+    total ??= sc.total;
+    for (const h of sc.hits) seen.add(h.id);
+    if (sc.next_offset === null) break;
+  }
+  expect(total).toBeGreaterThan(10);
+  expect(seen.size).toBe(total);
+});
+
+test("search_components: platform, style, role, exclude_registries filters, smart excludeNonUi, badges and ≤ 3 KB budgets", async () => {
+  const tools = (await server.rpc("tools/list", {})).result.tools;
+  const scSchema = tools.find((t) => t.name === "search_components").inputSchema.properties;
+  expect(scSchema.platform.enum).toEqual(PLATFORMS);
+  expect(scSchema.style.enum).toEqual(STYLES);
+  expect(scSchema.role.enum).toEqual(ROLES);
+
+  // Platform-only calls (mobile, react-native, ios, flutter)
+  for (const [platform, badge] of [
+    ["mobile", /\[(react-native|ios|flutter|android|mobile)/],
+    ["react-native", /\[react-native/],
+    ["ios", /\[ios/],
+    ["flutter", /\[flutter/],
+  ]) {
+    const r = await callTool("search_components", { platform, access: "code", limit: 10 });
+    const text = textOf(r);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(3_000);
+    expect(r.structuredContent.hits.length).toBeGreaterThan(0);
+    expect(r.structuredContent.hits.every((h) => h.platforms.includes(platform))).toBe(true);
+    expect(text).toMatch(badge);
+  }
+
+  // Style-only and role filters
+  const brutal = await callTool("search_components", { style: "brutalist", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(brutal))).toBeLessThanOrEqual(3_000);
+  expect(brutal.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(brutal.structuredContent.hits.every((h) => h.styles.includes("brutalist"))).toBe(true);
+  expect(textOf(brutal)).toContain("brutalist");
+
+  const blocks = await callTool("search_components", { element: "hero", role: "block", access: "code", limit: 10 });
+  expect(Buffer.byteLength(textOf(blocks))).toBeLessThanOrEqual(3_000);
+  expect(blocks.structuredContent.hits.length).toBeGreaterThan(0);
+  expect(blocks.structuredContent.hits.every((h) => h.role === "block")).toBe(true);
+  expect(textOf(blocks)).toContain("[block");
+
+  // exclude_registries skips ids and domains and is NEVER dropped by relaxation
+  const ex = ["fluid-functionalism-vercel-app", "uibeats.com", "shadcn.io"];
+  const filtered = (await callTool("search_components", { query: "card", access: "code", exclude_registries: ex, limit: 10 })).structuredContent;
+  expect(filtered.filters.exclude_registries).toEqual(ex);
+  for (const h of filtered.hits) {
+    expect(h.registry).not.toBe("fluid-functionalism-vercel-app");
+    expect(h.registry).not.toBe("uibeats-com");
+    expect(h.registry).not.toBe("shadcn-io");
+  }
+  const relaxedEx = (
+    await callTool("search_components", {
+      element: "navbar",
+      variant: "mega-menu",
+      access: "code",
+      stack: "ts-tw",
+      exclude_registries: ["www-launchuicomponents-com"],
+    })
+  ).structuredContent;
+  expect(relaxedEx.relaxed?.dropped).toEqual(["stack"]);
+  expect(relaxedEx.hits.every((h) => h.registry !== "www-launchuicomponents-com")).toBe(true);
+
+  // Smart default excludeNonUi hides video/TUI/asset/utility on generic queries, shows them when requested
+  const genericCard = (await callTool("search_components", { query: "card", access: "code", limit: 30 })).structuredContent;
+  for (const h of genericCard.hits) {
+    expect(["asset", "utility"]).not.toContain(h.role);
+    expect(h.platforms.every((p) => p !== "video" && p !== "terminal")).toBe(true);
+  }
+  const video = (await callTool("search_components", { platform: "video", limit: 10 })).structuredContent;
+  expect(video.hits.length).toBeGreaterThan(0);
+  expect(video.hits.every((h) => h.platforms.includes("video"))).toBe(true);
+  const remocn = (await callTool("search_components", { query: "remocn", limit: 10 })).structuredContent;
+  expect(remocn.hits.some((h) => h.registry === "remocn-dev")).toBe(true);
+  const assets = (await callTool("search_components", { role: "asset", limit: 5 })).structuredContent;
+  expect(assets.hits.length).toBeGreaterThan(0);
+  expect(assets.hits.every((h) => h.role === "asset")).toBe(true);
+
+  // Compact budgets across realistic web & mobile queries
+  for (const args of [
+    { query: "bottom sheet", access: "code" },
+    { query: "navbar", access: "code" },
+    { query: "react native button" },
+    { query: "neobrutalism card" },
+  ]) {
+    expect(Buffer.byteLength(textOf(await callTool("search_components", args)))).toBeLessThanOrEqual(3_000);
+  }
+
+  // Plain React web primitive carries zero redundant [web] / [component] badge clutter
+  const plainCard = textOf(await callTool("search_components", { query: "card", registry: "shadcn-io", limit: 3 }));
+  expect(plainCard).not.toContain("[web");
+  expect(plainCard).not.toContain("[component");
+
+  // Bad enum values rejected cleanly
+  for (const [args, msg] of [
+    [{ platform: "blackberry" }, '"platform" must be one of:'],
+    [{ style: "baroque" }, '"style" must be one of:'],
+    [{ role: "widget" }, '"role" must be one of:'],
+  ]) {
+    const bad = await callTool("search_components", args);
+    expect(bad.isError).toBe(true);
+    expect(textOf(bad)).toContain(msg);
+  }
+});
+
+test("search_resources: entry root-domain dedup (Mobbin ≤ 2) and cross-group ## Components floor at limit=10", async () => {
+  const fin = await callTool("search_resources", { query: "fintech mobile app inspiration" });
+  expect(Buffer.byteLength(textOf(fin))).toBeLessThanOrEqual(3_000);
+  const mobbinHits = fin.structuredContent.resources.filter((r) => /mobbin\.(com|design)/i.test(r.url));
+  expect(mobbinHits.length).toBeLessThanOrEqual(2);
+  expect(fin.structuredContent.resources.length).toBeGreaterThanOrEqual(5);
+
+  // Default limit=10 reserves real UI code hits in ## Components for "react native components"
+  const rn = await callTool("search_resources", { query: "react native components" });
+  expect(Buffer.byteLength(textOf(rn))).toBeLessThanOrEqual(3_000);
+  expect(textOf(rn)).toContain("## Components");
+  expect(rn.structuredContent.components.length).toBeGreaterThanOrEqual(1);
+  expect(rn.structuredContent.components.every((c) => c.access === "code")).toBe(true);
+  // limit=5 (eval top-5) stays undisturbed — cross-group floor only runs at L >= 6
+  const rn5 = await callTool("search_resources", { query: "react native components", limit: 5 });
+  expect(rn5.structuredContent.components).toEqual([]);
+});
+
+test("list_components: repo-tree fallback lists components for mobile and non-shadcn GitHub repos (structured & plain)", async () => {
+  // Wix react-native-ui-lib: filtered + paged
+  const wix = await callTool("list_components", { ref: "github-com-wix-react-native-ui-lib", query: "button" });
+  expect(wix.structuredContent.source).toBe("local");
+  expect(wix.structuredContent.install_base).toBeNull();
+  expect(wix.structuredContent.total).toBeGreaterThanOrEqual(60);
+  expect(wix.structuredContent.matches).toBeGreaterThanOrEqual(2);
+  expect(textOf(wix)).toContain("id:github-com-wix-react-native-ui-lib/button");
+  expect(textOf(wix)).toContain('read with get_component("<id>")');
+  expect(textOf(await plainCall("list_components", { ref: "github-com-wix-react-native-ui-lib", query: "button" }))).toBe(textOf(wix));
+
+  // React Native Reusables & Cosmic UI: primitive-exempt repos show full component sets including button/card
+  const rnr = await callTool("list_components", { ref: "github-com-mrzachnugent-react-native-reusables", limit: 50 });
+  expect(rnr.structuredContent.total).toBeGreaterThanOrEqual(30);
+  expect(rnr.structuredContent.components.map((c) => c.id)).toContain("github-com-mrzachnugent-react-native-reusables/button");
+  expect(rnr.structuredContent.components.map((c) => c.id)).toContain("github-com-mrzachnugent-react-native-reusables/card");
+
+  const cosmic = await callTool("list_components", { ref: "github-com-rizkimuhammada-cosmic-ui", limit: 50 });
+  expect(cosmic.structuredContent.total).toBeGreaterThanOrEqual(30);
+  expect(cosmic.structuredContent.components.map((c) => c.id)).toContain("github-com-rizkimuhammada-cosmic-ui/button");
+
+  // Swiftcn UI: SwiftPM path with space is cleanly %20-encoded
+  const swift = await callTool("list_components", { ref: "github-com-mobilecn-ui-swiftcn-ui", limit: 20 });
+  expect(swift.structuredContent.total).toBeGreaterThanOrEqual(10);
+  expect(swift.structuredContent.components.every((c) => c.url.includes("Swiftcn%20Playground.swiftpm"))).toBe(true);
+
+  // Gallery site with neither shadcn registry nor mapped code items still says "has no shadcn registry"
+  const gal = await callTool("list_components", { ref: "navbar.gallery" });
+  expect(textOf(gal)).toContain("has no shadcn registry");
+});
+
+test("Brief 32 #2 (docs <-> code pointer) and #6 (missing root SKILL.md lists repo skill IDs)", async () => {
+  const twinId = "github-com-tremorlabs-tremor/bar-chart";
+  const comp = await callTool("get_component", { ref: "tremor-so/bar-chart" });
+  expect(comp.structuredContent.status).toBe("page");
+  expect(comp.structuredContent.code_twin).toBe(twinId);
+  expect(textOf(comp)).toContain(`its code: get_component("${twinId}")`);
+
+  const res = await callTool("get_resource", { ref: "tremor-so/bar-chart" });
+  expect(res.structuredContent.component.code_twin).toBe(twinId);
+  expect(textOf(res)).toContain(`code: get_component("${twinId}") (paired project repo)`);
+
+  const sc = await callTool("search_components", { query: "bar chart", registry: "tremor-so", limit: 5 });
+  const bar = sc.structuredContent.hits.find((h) => h.id === "tremor-so/bar-chart");
+  expect(bar?.code_twin).toBe(twinId);
+  expect(textOf(sc)).toContain(`code: ${twinId}`);
+
+  // Brief 32 #6: missing root SKILL.md on an agent-skill repo lists its mapped skill IDs offline (no 404 dead end)
+  const sk = await callTool("get_content", { ref: "github-com-emilkowalski-skills", file: "SKILL.md" });
+  expect(sk.structuredContent.mode).toBe("none");
+  expect(textOf(sk)).toContain("skills in this repo (");
+  expect(textOf(sk)).toContain('get_content("github-com-emilkowalski-skills/');
+  expect(textOf(sk)).toContain("files in this repo:");
+});
+
+test("Wave-1 follow-ups & mobile get_install_command guidance", async () => {
+  // repoTreeOptions(override, entry) keeps primitives for react-native-reusables and cosmic-ui
+  const entries = realCatalog().items;
+  const byRepo = loadRepoOverrides(entries.filter((e) => e.kind === "repo")).byRepo;
+  for (const id of ["github-com-mrzachnugent-react-native-reusables", "github-com-rizkimuhammada-cosmic-ui"]) {
+    const entry = entries.find((e) => e.id === id);
+    const tree = loadTree(entry);
+    const opts = repoTreeOptions(repoOverrideOf(entry, byRepo), entry);
+    expect(opts.keepPrimitives).toBe(true);
+    const extracted = treeComponents(tree.paths || [], opts).items.map((c) => c.slug);
+    expect(extracted).toContain("button");
+    expect(extracted).toContain("dialog");
+  }
+
+  // rawFileUrl encodes spaces in SwiftPM paths cleanly
+  expect(
+    rawFileUrl({
+      owner: "Mobilecn-UI",
+      repo: "swiftcn-ui",
+      ref: "515a26e0861f28fdaa1808e22789573d46f8c60e",
+      path: "Swiftcn Playground.swiftpm/Components/CustomButton.swift",
+    }),
+  ).toBe("https://raw.githubusercontent.com/Mobilecn-UI/swiftcn-ui/515a26e0861f28fdaa1808e22789573d46f8c60e/Swiftcn%20Playground.swiftpm/Components/CustomButton.swift");
+
+  // get_install_command gives actionable repo/mobile guidance without breaking schema
+  const inst = await callTool("get_install_command", {
+    items: [
+      "github-com-mrzachnugent-react-native-reusables/button",
+      "github-com-mobilecn-ui-swiftcn-ui/custom-button",
+    ],
+  });
+  expect(inst.structuredContent.command).toBeNull();
+  expect(inst.structuredContent.skipped.map((s) => [s.id, s.reason])).toEqual([
+    ["github-com-mrzachnugent-react-native-reusables/button", "no-registry"],
+    ["github-com-mobilecn-ui-swiftcn-ui/custom-button", "no-registry"],
+  ]);
+  expect(textOf(inst)).toContain("react-native repo");
+  expect(textOf(inst)).toContain('get_component("github-com-mrzachnugent-react-native-reusables/button") returns its files');
+  expect(textOf(inst)).toContain("git clone https://github.com/mrzachnugent/react-native-reusables.git");
+  expect(textOf(inst)).toContain("ios repo");
+  expect(textOf(inst)).toContain("git clone https://github.com/Mobilecn-UI/swiftcn-ui.git");
+
+  // Updated INSTRUCTIONS stay concise (≤ 14 lines) and name the new filters & prompts
+  const init = (await server.rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "bun-test", version: "1.0.0" } })).result;
+  expect(init.instructions.split("\n").length).toBeLessThanOrEqual(14);
+  for (const kw of ["platform", "style", "role", "exclude_registries", "build-mobile-app", "pick-design-direction"]) {
+    expect(init.instructions).toContain(kw);
+  }
+});
+
+test("final polish: style glass, bare non-UI brand queries, multi-framework scoping, past-end offset, and novelty cap", async () => {
+  // 1. style: "glass" returns dozens of genuine glass code components and zero icon false positives
+  const glass = await callTool("search_components", { style: "glass", access: "code", limit: 30 });
+  expect(glass.structuredContent.total).toBeGreaterThanOrEqual(20);
+  const glassIds = glass.structuredContent.hits.map((h) => h.id);
+  for (const bad of glassIds) {
+    expect(bad).not.toMatch(/magnifying-glass|hourglass|wine-glass/i);
+  }
+  const glassLiquid = await callTool("search_components", { query: "liquid glass", style: "glass", access: "code" });
+  expect(glassLiquid.structuredContent.total).toBeGreaterThanOrEqual(1);
+  const faqGlass = await callTool("search_components", { query: "faq glass card", style: "glass", access: "code" });
+  expect(faqGlass.structuredContent.hits.map((h) => h.id)).toContain("www-ui-layouts-com/faq-glass-card");
+
+  // 2. Bare non-UI brand queries return hits even under default excludeNonUi
+  for (const brand of ["pqoqubbw", "reelfolio", "reallygoodemails", "lucide-animated"]) {
+    const r = await callTool("search_components", { query: brand, limit: 10 });
+    expect(r.structuredContent.total).toBeGreaterThan(0);
+  }
+  const lucideAnim = await callTool("search_components", { query: "lucide-animated", limit: 20 });
+  const lucideParents = new Set(lucideAnim.structuredContent.hits.map((h) => h.id.split("/")[0]));
+  expect(lucideParents.has("icons-pqoqubbw-dev") || lucideParents.has("lucide-animated-com")).toBe(true);
+
+  // 3. Multi-framework parent scoping: zero React items leak into Svelte searches
+  const svelteToast = await callTool("search_components", { query: "toast", platform: "svelte", limit: 15 });
+  for (const h of svelteToast.structuredContent.hits) {
+    expect(h.name).not.toMatch(/^React:\s|\(React(?:\b|,)/i);
+  }
+  const svelteCode = await callTool("search_components", { platform: "svelte", access: "code", limit: 15 });
+  expect(svelteCode.structuredContent.hits.length).toBeGreaterThan(0);
+  for (const h of svelteCode.structuredContent.hits) {
+    expect(h.name).not.toMatch(/^React:\s|\(React(?:\b|,)/i);
+  }
+
+  // 4. Past-end offset renders "showing 0" with no inverted range across search_components, search_resources, list_components
+  const lcPast = await callTool("list_components", { ref: "github-com-mrzachnugent-react-native-reusables", offset: 500 });
+  expect(textOf(lcPast)).toContain("showing 0 (offset 500 past end)");
+  expect(textOf(lcPast)).not.toMatch(/showing 501–/);
+  const lcRegPast = await callTool("list_components", { ref: "magicui-design", offset: 9999 });
+  expect(textOf(lcRegPast)).toContain("showing 0 (offset 9999 past end)");
+  expect(textOf(lcRegPast)).not.toMatch(/showing 10000–/);
+  const scPast = await callTool("search_components", { query: "toast", offset: 9999 });
+  expect(textOf(scPast)).toContain("showing 0 (offset 9999 past end)");
+  expect(textOf(scPast)).not.toMatch(/showing 10000–/);
+  const srPast = await callTool("search_resources", { query: "toast", offset: 4000 });
+  expect(textOf(srPast)).toContain("showing 0 (offset 4000 past end)");
+
+  // 5. Novelty cap enforced under style: "minimal" / "glass" and relaxed under "retro"
+  const NOVELTY_RE = /(?:warcraftcn|8bitcn|scificn|pixelcn|retrocn|nes\.css|98\.css|xp\.css|tuicss|thegridcn|glitchcn|cybercn|arcade-?ui)/i;
+  for (const st of ["minimal", "glass"]) {
+    const r = await callTool("search_components", { query: "card", style: st, limit: 10 });
+    const nov = r.structuredContent.hits.filter((h) => NOVELTY_RE.test(h.id) || NOVELTY_RE.test(h.name));
+    expect(nov.length).toBeLessThanOrEqual(1);
+  }
+  const retro = await callTool("search_components", { query: "card", style: "retro", limit: 10 });
+  const retroNov = retro.structuredContent.hits.filter((h) => NOVELTY_RE.test(h.id) || NOVELTY_RE.test(h.name));
+  expect(retroNov.length).toBeGreaterThanOrEqual(2);
 });

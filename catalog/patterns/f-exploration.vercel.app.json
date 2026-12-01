@@ -1,0 +1,4 @@
+{
+  "skip": "one-page demo: 'F|Exploration' is one client-rendered page — the served shell has 0 links, the rendered page 0 links and 0 sections (only 'Explore More' / 'Learn More' labels), robots.txt is the app's own HTML and /sitemap.xml fails (000), checked 2026-10-13.",
+  "status": "hand"
+}

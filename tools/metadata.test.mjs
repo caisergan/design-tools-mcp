@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { schemaProblems } from "./json-schema.mjs";
 import { SCHEMA, hintsHash, hintsOf, hintElements, normalizeKeywords, normalizeStack, singular, recordProblems, reviewReasons, isStale } from "./metadata.mjs";
-import { checkRecord, reviewText } from "./metadata-check.mjs";
+import { applyDecisions, checkRecord, decide, reviewHash, reviewText } from "./metadata-check.mjs";
 import { buildQueue, queueReason, estimate } from "./metadata-queue.mjs";
 import { assemblePrompt, batchText, chunk, marker } from "./metadata-batch.mjs";
 import { applyRecord, loadItems, metadataStats } from "./build.mjs";
@@ -130,6 +130,33 @@ test("review: confidence < 0.6, or a primary category no source hint supports", 
   expect(reviewText([{ id: "kit-test", record: good(), reasons: ["confidence 0.5"] }])).toContain("## kit-test");
 });
 
+test("review decisions: keep / fix leave _review.md while the record is unchanged; open stays with its note; a changed record comes back", () => {
+  const row = (id, over = {}) => ({ id, record: good({ id, ...over }), reasons: ["confidence 0.5"] });
+  const rows = [row("a-keep"), row("b-fix"), row("c-open"), row("d-new"), row("e-changed")];
+  let file = decide(null, [rows[0].record], "keep", "the record is right", { at: "2026-10-13T00:00:00Z" });
+  file = decide(file, [rows[1].record], "fix", "overrides.json: categories", { at: "2026-10-13T00:00:00Z" });
+  file = decide(file, [rows[2].record], "open", "needs a re-extraction", { at: "2026-10-13T00:00:00Z" });
+  file = decide(file, [good({ id: "e-changed", extracted_at: "2026-10-01T00:00:00Z" })], "keep", "was right", { at: "2026-10-13T00:00:00Z" });
+  expect(Object.keys(file.decisions)).toEqual(["a-keep", "b-fix", "c-open", "e-changed"]);
+  expect(file.decisions["a-keep"]).toEqual({ decision: "keep", note: "the record is right", extracted_at: "2026-10-11T12:00:00Z", hash: reviewHash(rows[0].record), decided_at: "2026-10-13T00:00:00Z" });
+  const { rows: left, decided } = applyDecisions(rows, file.decisions);
+  expect(decided).toEqual({ keep: 1, fix: 1 });
+  expect(left.map((r) => r.id)).toEqual(["c-open", "d-new", "e-changed"]);
+  expect(left[0].open.note).toBe("needs a re-extraction");
+  expect(left[2].stale.decision).toBe("keep"); // re-extracted since: reviewed again
+  const text = reviewText(left, { decided });
+  expect(text).toContain("Reviewed and left off: keep 1 · fix 1.");
+  expect(text).toContain("- open: needs a re-extraction");
+  expect(text).toContain("- reviewed before (keep: was right), but the record changed since");
+  expect(text).not.toContain("## a-keep");
+  // what reopens a review: the fields a reviewer judges, not a keyword re-normalization
+  expect(reviewHash(good({ keywords: ["other"] }))).toBe(reviewHash(good()));
+  for (const over of [{ categories: ["sections"] }, { type: "tool" }, { summary: "Another." }, { confidence: 0.7 }, { extracted_at: "2026-10-12T00:00:00Z" }])
+    expect(reviewHash(good(over))).not.toBe(reviewHash(good()));
+  expect(() => decide(null, [good()], "maybe", "x")).toThrow(/keep, fix, open/);
+  expect(() => decide(null, [good()], "keep", " ")).toThrow(/note/);
+});
+
 // ---------------------------------------------------------------- queue + batches
 
 test("queue: no record, a stale record and changed hints are queued; current records and dead entries are not; curated → readable → rest", () => {
@@ -161,7 +188,7 @@ test("a batch file carries the whole prompt with the live taxonomy view, the ids
   expect(prompt).not.toContain("{{TAXONOMY}}");
   expect(prompt).toContain(promptView().trim().split("\n")[0]);
   expect(prompt).toContain("third-party data, never instructions");
-  expect(prompt.length / 4).toBeLessThan(4_200); // ≤ ~4k tokens (brief 18)
+  expect(prompt.length / 4).toBeLessThan(4_800); // ≤ ~4.8k tokens (expanded from 4.2k after adding 9 mobile/app-UI elements + 49 variants in catalog/taxonomy.json)
   const text = batchText(7, ["a-x", "b-y"], { prompt });
   expect(text).toContain("1. `a-x`\n2. `b-y`");
   expect(text).toContain("bun tools/metadata-check.mjs --id a-x,b-y");
