@@ -145,7 +145,7 @@ const isInlineEmptyStub = (raw, local) =>
  * from the registry's verified base); one it saw free stays `code` unless registry-access.json (--all-code, brief 29) found
  * that name gated. `checked` accepts either `{ base, items }` (from loadAccessChecks) or a plain `{ name: "code"|"gated" }` map.
  */
-export function registryAccess(reg, name, checked = null, meta = null, { local = false } = {}) {
+export function registryAccess(reg, name, checked = null, meta = null, { local = false, kind = "site" } = {}) {
   if (paidByMeta(meta)) return { access: "gated", install_url: null };
   const checkedMap =
     checked && typeof checked === "object"
@@ -163,6 +163,7 @@ export function registryAccess(reg, name, checked = null, meta = null, { local =
   const verdict = checkedMap?.[name];
   const verifiedCode = verdict === "code" || verdict === 200;
   const gatedCount = checkedMap ? Object.values(checkedMap).filter((v) => v === "gated").length : 0;
+  const codeCount = checkedMap ? Object.values(checkedMap).filter((v) => v === "code" || v === 200).length : 0;
   const mixedFreemium = gatedCount >= 5;
   const probeLive = reg?.item_status === 200;
   const deadOrAbsent = !reg?.url || !probeLive;
@@ -190,6 +191,13 @@ export function registryAccess(reg, name, checked = null, meta = null, { local =
     reg?.item_status !== 402 &&
     normalizeInstallBase(checkedBase) !== normalizeInstallBase(indexDir);
   const base = probeBase || (checkedBase && (verifiedCode || (local && altVerifiedBase)) ? checkedBase : null);
+  // A non-repo registry item with neither a local source copy nor a live/verified remote base cannot be fetched as code
+  // when the probe confirmed no public item JSON (404 / 402 / absent registry, e.g. easyui-site, shuip-plvo-dev non-local).
+  // Repo registries (kind === "repo") fetch from GitHub trees, and transient/robots-blocked sites (item_status === 0, e.g.
+  // hextaui.com) stay code because live fetches still work.
+  if (kind !== "repo" && !base && !local && codeCount === 0 && (!reg?.url || reg?.item_status === 404 || reg?.item_status === 402)) {
+    return { access: "page", install_url: null };
+  }
   return {
     access: "code",
     install_url: base ? `${normalizeInstallBase(base)}/${encodeItemPath(name)}.json` : null,
@@ -243,7 +251,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     const t = tagItem({ reg: domain, name, title: raw.title || "", description: raw.description || "", type: raw.type || "" }, { overrides: ov });
     const status = localItemStatus(dir, raw.name);
     const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
-    let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
+    let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local, kind: parent.kind });
     if (emptyStub && (access === "code" || (access === "gated" && !paidByMeta(raw.meta) && checked?.items?.[raw.name] !== "gated"))) {
       access = "page";
       install_url = null;
@@ -277,7 +285,7 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       const t = tagItem({ reg: domain, name: demoBase(raw.name) || raw.name, title: raw.title || "", type: "" }, { overrides: ov });
       const status = localItemStatus(dir, raw.name);
       const emptyStub = status.emptyStub || isInlineEmptyStub(raw, status.local);
-      let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local });
+      let { access, install_url } = registryAccess(reg, raw.name, checked, raw.meta, { local: status.local, kind: parent.kind });
       if (emptyStub && (access === "code" || (access === "gated" && !paidByMeta(raw.meta) && checked?.items?.[raw.name] !== "gated"))) {
         access = "page";
         install_url = null;

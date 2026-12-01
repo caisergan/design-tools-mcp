@@ -68,7 +68,8 @@ test("a gated registry keeps gated items gated and opens the ones verified free"
   expect(registryAccess(gated, "c-button-7", null)).toEqual({ access: "gated", install_url: null });
   const open = { url: "https://magicui.design/r/registry.json", item_status: 200 };
   expect(registryAccess(open, "marquee")).toEqual({ access: "code", install_url: "https://magicui.design/r/marquee.json" });
-  expect(registryAccess({}, "x")).toEqual({ access: "code", install_url: null }); // no probe: code, no url (as before)
+  expect(registryAccess({}, "x", null, null, { kind: "repo" })).toEqual({ access: "code", install_url: null }); // repo registry: code via GitHub tree
+  expect(registryAccess({}, "x")).toEqual({ access: "page", install_url: null }); // site with no live registry and no local copy: not code
 });
 
 test("a name its registry labels paid is gated, even when its JSON is served", () => {
@@ -96,7 +97,7 @@ test("registryAccess uses verified registry-access.json base and probed item_bas
     access: "code",
     install_url: "https://ui.shadcn.com/r/styles/new-york-v4/accordion.json",
   });
-  // unchecked & non-local item stays without an unverified install_url
+  // unchecked & non-local item on a registry with verified code items stays without an unverified install_url
   expect(registryAccess(shadcnReg, "toast", checkedShadcn)).toEqual({ access: "code", install_url: null });
   // http:// non-localhost base upgrades to https:// (e.g. efferd.com)
   const efferdReg = { url: "http://efferd.com/r/registry.json", item_status: 404 };
@@ -132,13 +133,30 @@ test("registryAccess gates stale local copies on gated/absent hosts and unchecke
   expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: true })).toEqual({ access: "gated", install_url: null });
   expect(registryAccess({}, "popover", shadcnIoChecked, null, { local: false })).toEqual({ access: "gated", install_url: null });
 
-  // Dead / 402 / 404 host without gated verdicts (e.g. approvals-ui, shuip): local stays readable code with install_url: null.
+  // Dead / 402 / 404 host without gated verdicts (e.g. approvals-ui, shuip, easyui-site): local stays readable code
+  // with install_url: null, while non-local items downgrade to page; transient/robots-blocked status 0 stays code.
   expect(registryAccess({}, "approvals-core", null, null, { local: true })).toEqual({ access: "code", install_url: null });
   expect(registryAccess({ url: "https://approvals-ui.vercel.app/r/registry.json", item_status: 402 }, "approvals-core", null, null, { local: true })).toEqual({
     access: "code",
     install_url: null,
   });
   expect(registryAccess({ url: "https://shuip.plvo.dev/r/registry.json", item_status: 404 }, "hover-reveal", { base: "https://shuip.plvo.dev/r", items: {} }, null, { local: true })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://easyui.site/registry.json", item_status: 404 }, "meteors", null, null, { local: false })).toEqual({
+    access: "page",
+    install_url: null,
+  });
+  expect(registryAccess({}, "shuip-skills", null, null, { local: false })).toEqual({
+    access: "page",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://hextaui.com/r/registry.json", item_status: 0 }, "theme", null, null, { local: false })).toEqual({
+    access: "code",
+    install_url: null,
+  });
+  expect(registryAccess({ url: "https://raw.githubusercontent.com/org/repo/main/registry.json", item_status: 404 }, "card", null, null, { local: false, kind: "repo" })).toEqual({
     access: "code",
     install_url: null,
   });
@@ -285,6 +303,10 @@ test("generated items: verified registry-access bases fill install_url, corrupt/
     const withDeadUrl = items.filter((i) => i.parent === deadParent && i.install_url);
     expect(withDeadUrl).toEqual([]);
   }
+  // Site registries with confirmed 404 / absent probe and no local copy never leak phantom access="code" items
+  expect(items.filter((i) => i.parent === "easyui-site" && i.access === "code")).toEqual([]);
+  expect(items.filter((i) => i.parent === "shuip-plvo-dev" && i.access === "code" && !i.local)).toEqual([]);
+  expect(items.filter((i) => i.parent === "shuip-plvo-dev" && i.access === "code" && i.local).length).toBeGreaterThan(20);
 });
 
 test("the packed on-disk index unpacks to exactly what buildIndex returned, descriptions aside", async () => {
