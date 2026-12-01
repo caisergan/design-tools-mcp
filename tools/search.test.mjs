@@ -4,7 +4,27 @@ import { test, expect } from "bun:test";
 import { mkdtempSync, writeFileSync, readFileSync, utimesSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildIndex, packIndex, unpackIndex, writeIndexFiles, loadIndex, catalogFingerprint, createSearch, descriptionsFile, descriptionReader, encodePostings, decodePostings, INDEX_SCHEMA } from "./search.mjs";
+import {
+  buildIndex,
+  packIndex,
+  unpackIndex,
+  writeIndexFiles,
+  loadIndex,
+  catalogFingerprint,
+  createSearch,
+  descriptionsFile,
+  descriptionReader,
+  encodePostings,
+  decodePostings,
+  stemWord,
+  PLATFORMS,
+  ROLES,
+  STYLES,
+  itemMeta,
+  entryMeta,
+  buildCodePairs,
+  INDEX_SCHEMA,
+} from "./search.mjs";
 
 const entries = [{ id: "a", name: "Navbar Gallery", url: "https://navbar.gallery", domain: "navbar.gallery", categories: ["section-gallery"], desc: "navbars" }];
 const items = [{ id: "a/x", parent: "a", name: "Mega menu", url: "https://navbar.gallery/x", elements: ["navbar"], variants: {}, access: "page", granularity: "example", from: "sitemap" }];
@@ -390,4 +410,256 @@ test("softer item length norm keeps multi-word distinctive components strong, an
   // documented registry card beats undocumented bare registry card; repo-tree is not penalised
   expect(scoreOf("a-kit/card")).toBeGreaterThan(scoreOf("c-kit/card"));
   expect(scoreOf("d-repo/card")).toBeGreaterThan(scoreOf("c-kit/card"));
+});
+
+// ---------------------------------------------------------------- search-core fixes, classifiers & Brief 32
+
+test("slug tokens already in name are not double-counted; unique slug tokens still match", () => {
+  const es = [
+    site("a-kit", { name: "A Kit", categories: ["components"] }),
+    site("b-kit", { name: "B Kit", categories: ["components"] }),
+    site("c-repo", { name: "C Repo", kind: "repo", url: "https://github.com/acme/c-repo", domain: "github.com", categories: ["components"] }),
+  ];
+  const its = [
+    { id: "a-kit/tooltip", parent: "a-kit", name: "UI Tooltip", slug: "tooltip", access: "code", granularity: "variant", from: "registry", elements: ["tooltip"], variants: {}, description: "Hover overlay." },
+    { id: "b-kit/tooltip", parent: "b-kit", name: "Tooltip", slug: "tooltip", access: "code", granularity: "variant", from: "registry", elements: ["tooltip"], variants: {}, description: "Hover overlay." },
+    { id: "c-repo/tooltip", parent: "c-repo", name: "Tooltip", access: "code", granularity: "variant", from: "repo-tree", elements: ["tooltip"], variants: {} },
+    { id: "b-kit/bar-chart", parent: "b-kit", name: "Bar Chart", slug: "barchart", access: "code", granularity: "variant", from: "registry", elements: ["chart"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  const ranked = S.rank("tooltip", { scope: "items" }).ranked;
+  const scoreOf = (id) => ranked.find((r) => S.itemOf(r.d).id === id).score;
+  // Clean "Tooltip" must beat "UI Tooltip" (no artificial 2x TF from duplicate slug)
+  expect(scoreOf("b-kit/tooltip")).toBeGreaterThan(scoreOf("a-kit/tooltip"));
+  expect(scoreOf("c-repo/tooltip")).toBeGreaterThan(scoreOf("a-kit/tooltip"));
+  // Unique slug token ("barchart") still matches when not in name
+  expect(S.rank("barchart", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id)).toContain("b-kit/bar-chart");
+});
+
+test("Brief 32 #1 + parent metadata inheritance: repo words, stack and style keywords reach items without distorting IDF or docLen", () => {
+  const es = [
+    site("tremor", { kind: "repo", name: "Tremor", url: "https://github.com/tremorlabs/tremor", domain: "github.com", stack: ["react", "tailwind"] }),
+    site("shadcn-svelte", { kind: "repo", name: "shadcn-svelte", url: "https://github.com/huntabyte/shadcn-svelte", domain: "github.com", stack: ["svelte", "tailwind"] }),
+    site("rn-kit", { kind: "repo", name: "Native UI", url: "https://github.com/acme/native-ui", domain: "github.com", stack: ["react-native", "expo", "nativewind"] }),
+    site("retro", { name: "NeoBrutalism", domain: "retroui.dev", keywords: ["neo brutalism", "retro ui"], stack: ["react", "tailwind"] }),
+    site("plain", { name: "Plain Kit", domain: "plainkit.dev", stack: ["react", "tailwind"] }),
+  ];
+  const its = [
+    { id: "tremor/bar-chart", parent: "tremor", name: "Bar Chart", access: "code", granularity: "variant", from: "repo-tree", elements: ["chart"], variants: {} },
+    { id: "shadcn-svelte/sonner", parent: "shadcn-svelte", name: "Sonner", access: "code", granularity: "variant", from: "repo-tree", elements: ["toast"], variants: {}, stacks: ["svelte"] },
+    { id: "rn-kit/button", parent: "rn-kit", name: "Button", access: "code", granularity: "variant", from: "repo-tree", elements: ["button"], variants: {} },
+    { id: "retro/card", parent: "retro", name: "Card", access: "code", granularity: "variant", from: "registry", elements: ["card"], variants: {} },
+    { id: "plain/card", parent: "plain", name: "Card", access: "code", granularity: "variant", from: "registry", elements: ["card"], variants: {} },
+    // Many items inheriting "expo" must not crush global idf("expo") for entries named "Expo"
+    ...Array.from({ length: 40 }, (_, n) => ({ id: `rn-kit/c${n}`, parent: "rn-kit", name: `Widget ${n}`, access: "code", granularity: "variant", from: "repo-tree", elements: [], variants: {} })),
+  ];
+  const idx = buildIndex(es, its);
+  const S = createSearch(es, idx);
+
+  expect(S.rank("BarChart tremor", { scope: "items" }).ranked[0] && S.itemOf(S.rank("BarChart tremor", { scope: "items" }).ranked[0].d).id).toBe("tremor/bar-chart");
+  expect(S.itemOf(S.rank("toast svelte", { scope: "items" }).ranked[0].d).id).toBe("shadcn-svelte/sonner");
+  expect(S.itemOf(S.rank("react native button", { scope: "items" }).ranked[0].d).id).toBe("rn-kit/button");
+  expect(S.itemOf(S.rank("expo button", { scope: "items" }).ranked[0].d).id).toBe("rn-kit/button");
+  expect(S.itemOf(S.rank("neobrutalism card", { scope: "items" }).ranked[0].d).id).toBe("retro/card");
+  // Inherited `meta` does not inflate docLen: retro/card (with inherited meta) scores equal to plain/card on "card"
+  const cardScores = S.rank("card", { scope: "items" }).ranked;
+  expect(cardScores.find((r) => S.itemOf(r.d).id === "retro/card").score).toBe(cardScores.find((r) => S.itemOf(r.d).id === "plain/card").score);
+  // Repo items do not index "github"
+  expect(S.rank("github", { scope: "items" }).ranked).toHaveLength(0);
+});
+
+test("exported constants & itemMeta classify platforms, roles, styles, isNonUi, isGenericPrimitive and isNoveltyTheme", () => {
+  expect(PLATFORMS).toEqual(["web", "mobile", "react-native", "ios", "flutter", "android", "vue", "svelte", "angular", "solid", "terminal", "video", "pdf-email"]);
+  expect(ROLES).toEqual(["component", "block", "animation", "asset", "utility"]);
+  expect(STYLES).toEqual(["minimal", "brutalist", "glass", "ios-native", "material-3", "retro", "playful", "editorial", "3d", "bento", "dark-tech", "animated"]);
+
+  const remocn = site("remocn-dev", { domain: "remocn.dev", name: "Remocn", stack: ["react", "remotion"] });
+  const termcn = site("termcn-vercel-app", { domain: "termcn.vercel.app", name: "Termcn", stack: ["react", "ink", "opentui"] });
+  const pdfcn = site("pdfcn-dev", { domain: "pdfcn.dev", name: "PDFCN", stack: ["react", "takumi", "forme"] });
+  const rn = site("github-com-mobilecn-ui-nativecn-ui", { kind: "repo", domain: "github.com", name: "nativecn-ui", stack: ["react-native", "expo", "nativewind"] });
+  const icons = site("icons-pqoqubbw-dev", { domain: "icons.pqoqubbw.dev", name: "pqoqubbw icons", type: "icon-set", categories: ["icons", "motion"] });
+  const warcraft = site("www-warcraftcn-com", { domain: "warcraftcn.com", name: "WarcraftCN", stack: ["react", "tailwind"] });
+  const magic = site("magicui-design", { domain: "magicui.design", name: "Magic UI", stack: ["react", "framer-motion"], categories: ["components", "motion"] });
+  const retro = site("retroui-dev", { domain: "retroui.dev", name: "NeoBrutalism", keywords: ["neo brutalism", "retro ui"] });
+
+  const mVideo = itemMeta({ id: "remocn-dev/tooltip", parent: "remocn-dev", name: "UI Tooltip", type: "registry:ui", elements: ["tooltip"], from: "registry" }, remocn);
+  expect(mVideo.platforms).toEqual(["video"]);
+  expect(mVideo.isNonUi).toBe(true);
+  expect(mVideo.isGenericPrimitive).toBe(true);
+
+  const mTerm = itemMeta({ id: "termcn-vercel-app/spinner", parent: "termcn-vercel-app", name: "Spinner", type: "registry:ui", elements: ["loader"], from: "registry" }, termcn);
+  expect(mTerm.platforms).toEqual(["terminal"]);
+  expect(mTerm.isNonUi).toBe(true);
+
+  const mPdf = itemMeta({ id: "pdfcn-dev/invoice", parent: "pdfcn-dev", name: "Invoice", type: "registry:block", elements: [], from: "registry" }, pdfcn);
+  expect(mPdf.platforms).toEqual(["pdf-email"]);
+  expect(mPdf.isNonUi).toBe(true);
+
+  const mRn = itemMeta({ id: "github-com-mobilecn-ui-nativecn-ui/button", parent: "github-com-mobilecn-ui-nativecn-ui", name: "Button", elements: ["button"], from: "repo-tree" }, rn);
+  expect(mRn.platforms).toContain("react-native");
+  expect(mRn.platforms).toContain("mobile");
+  expect(mRn.isNonUi).toBe(false);
+  expect(mRn.isGenericPrimitive).toBe(true);
+
+  const mAsset = itemMeta({ id: "icons-pqoqubbw-dev/home", parent: "icons-pqoqubbw-dev", name: "Home", elements: [], from: "registry" }, icons);
+  expect(mAsset.role).toBe("asset");
+  expect(mAsset.isNonUi).toBe(true);
+
+  const mShadcnIcon = itemMeta({ id: "efferd-com/shadcn-icon", parent: "efferd-com", name: "Shadcn Icon", elements: [], from: "registry" }, site("efferd-com", { domain: "efferd.com" }));
+  expect(mShadcnIcon.role).toBe("asset");
+  expect(mShadcnIcon.isNonUi).toBe(true);
+
+  const mHook = itemMeta({ id: "magicui-design/use-mobile", parent: "magicui-design", name: "use-mobile", type: "registry:hook", elements: [], from: "registry" }, magic);
+  expect(mHook.role).toBe("utility");
+  expect(mHook.isNonUi).toBe(true);
+
+  const mShimmer = itemMeta({ id: "magicui-design/shimmer-button", parent: "magicui-design", name: "Shimmer Button", type: "registry:ui", elements: ["button"], from: "registry" }, magic);
+  expect(mShimmer.isGenericPrimitive).toBe(false);
+  expect(mShimmer.styles).toContain("animated");
+  expect(mShimmer.isNoveltyTheme).toBe(false);
+
+  const mWar = itemMeta({ id: "www-warcraftcn-com/card", parent: "www-warcraftcn-com", name: "Card", type: "registry:ui", elements: ["card"], from: "registry" }, warcraft);
+  expect(mWar.isNoveltyTheme).toBe(true);
+
+  const mRetro = itemMeta({ id: "retroui-dev/card", parent: "retroui-dev", name: "Card", type: "registry:ui", elements: ["card"], from: "registry" }, retro);
+  expect(mRetro.styles).toContain("brutalist");
+  expect(mRetro.isNoveltyTheme).toBe(false);
+
+  expect(entryMeta(rn).platforms).toContain("mobile");
+});
+
+test("passes() supports platform, style, role, exclude_registries and excludeNonUi filters; prior gently downweights non-UI", () => {
+  const es = [
+    site("remocn-dev", { domain: "remocn.dev", name: "Remocn", stack: ["react", "remotion"] }),
+    site("magicui-design", { domain: "magicui.design", name: "Magic UI", stack: ["react", "framer-motion"], categories: ["components", "motion"] }),
+    site("rn-kit", { kind: "repo", domain: "github.com", url: "https://github.com/acme/rn-kit", name: "RN Kit", stack: ["react-native", "expo"] }),
+    site("retro", { domain: "retroui.dev", name: "NeoBrutalism", keywords: ["neo brutalism"] }),
+    site("hero-reg", { domain: "heroreg.dev", name: "HeroReg" }),
+  ];
+  const its = [
+    { id: "remocn-dev/tooltip", parent: "remocn-dev", name: "Tooltip", access: "code", granularity: "variant", from: "registry", type: "registry:ui", elements: ["tooltip"], variants: {} },
+    { id: "magicui-design/tooltip", parent: "magicui-design", name: "Tooltip", access: "code", granularity: "variant", from: "registry", type: "registry:ui", elements: ["tooltip"], variants: {} },
+    { id: "magicui-design/use-tooltip", parent: "magicui-design", name: "useTooltip", access: "code", granularity: "variant", from: "registry", type: "registry:hook", elements: [], variants: {} },
+    { id: "rn-kit/button", parent: "rn-kit", name: "Button", access: "code", granularity: "variant", from: "repo-tree", elements: ["button"], variants: {} },
+    { id: "retro/card", parent: "retro", name: "Card", access: "code", granularity: "variant", from: "registry", type: "registry:ui", elements: ["card"], variants: {} },
+    { id: "hero-reg/hero-01", parent: "hero-reg", name: "Hero Section", access: "code", granularity: "variant", from: "registry", type: "registry:block", elements: ["hero"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+
+  // Gentle non-UI prior: magicui tooltip beats remocn video tooltip on "tooltip"
+  const tipHits = S.rank("tooltip", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(tipHits[0]).toBe("magicui-design/tooltip");
+
+  // excludeNonUi removes video & hook items on UI queries, but keeps them when query or filter asks for video/hook
+  expect(S.rank("tooltip", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["magicui-design/tooltip"]);
+  expect(S.rank("remotion tooltip", { scope: "items", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toContain("remocn-dev/tooltip");
+  expect(S.rank("tooltip", { scope: "items", platform: "video", excludeNonUi: true }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["remocn-dev/tooltip"]);
+
+  // platform, style, role, exclude_registries
+  expect(S.rank("", { scope: "items", platform: "mobile" }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["rn-kit/button"]);
+  expect(S.rank("", { scope: "items", style: "brutalist" }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["retro/card"]);
+  expect(S.rank("", { scope: "items", role: "block" }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["hero-reg/hero-01"]);
+  expect(S.rank("", { scope: "items", role: "utility" }).ranked.map((r) => S.itemOf(r.d).id)).toEqual(["magicui-design/use-tooltip"]);
+  expect(S.rank("tooltip", { scope: "items", exclude_registries: ["www.magicui.design"] }).ranked.map((r) => S.itemOf(r.d).id)).not.toContain("magicui-design/tooltip");
+  expect(S.rank("tooltip", { scope: "items", exclude_registries: new Set(["remocn-dev"]) }).ranked.map((r) => S.itemOf(r.d).id)).not.toContain("remocn-dev/tooltip");
+  expect(S.metaOf(S.E).platforms).toEqual(["video"]);
+});
+
+test("aliases_tr & Turkish suffixes: buton ranks Button over Button Group and buton animasyonu matches both", () => {
+  const es = [site("kit", { name: "Kit", categories: ["components"] })];
+  const its = [
+    { id: "kit/button", parent: "kit", name: "Button", access: "code", granularity: "variant", from: "registry", elements: ["button"], variants: {} },
+    { id: "kit/button-group", parent: "kit", name: "Button Group", access: "code", granularity: "variant", from: "registry", elements: ["button"], variants: {} },
+    { id: "kit/animated-button", parent: "kit", name: "Animated Button", access: "code", granularity: "variant", from: "registry", elements: ["button"], variants: {}, description: "Button with spring motion animation." },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  // "buton" must rank Button above Button Group (no multi-word "button group" inflation)
+  const bHits = S.rank("buton", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(bHits.indexOf("kit/button")).toBeLessThan(bHits.indexOf("kit/button-group"));
+  // "buton animasyonu" strips Turkish possessive -u on animasyonu -> animasyon -> motion/animation
+  const ba = S.analyse("buton animasyonu");
+  expect(ba.concepts.map((c) => c.kind)).toEqual(["tr", "tr"]);
+  expect(S.itemOf(S.rank("buton animasyonu", { scope: "items" }).ranked[0].d).id).toBe("kit/animated-button");
+});
+
+test("stemWord handles -able/-ible while protecting excluded words and -table/-label compounds", () => {
+  expect(stemWord("swipeable")).toBe("swipe");
+  expect(stemWord("draggable")).toBe("drag");
+  expect(stemWord("scrollable")).toBe("scroll");
+  expect(stemWord("expandable")).toBe("expand");
+  expect(stemWord("collapsible")).toBe("collaps");
+  expect(stemWord("resizable")).toBe("resiz");
+  for (const keep of ["disable", "enable", "variable", "nullable", "table", "datatable", "label", "mobile", "visible", "flexible", "accessible", "compatible"]) {
+    expect(stemWord(keep)).toBe(keep);
+  }
+});
+
+test("plain = 0.7 IDF guard preserves high-IDF domain qualifiers alongside generic taxonomy words", () => {
+  const filler = Array.from({ length: 60 }, (_, n) => site(`g${n}`, { categories: ["inspiration"], desc: "mobile app design inspiration showcase" }));
+  const entries = [
+    ...filler,
+    site("bumble", { categories: ["inspiration"], desc: "Bumble mobile app inspiration" }),
+    site("cred", { categories: ["motion"], desc: "CRED fintech mobile app" }),
+  ];
+  const S = createSearch(entries, buildIndex(entries, []));
+  const ids = S.rank("fintech mobile app inspiration").ranked.map((r) => entries[r.d].id);
+  expect(ids.indexOf("cred")).toBeLessThan(ids.indexOf("bumble"));
+});
+
+test("Brief 32 #4: root site outranks its subdomain when the query names the site", () => {
+  const es = [
+    site("21st-dev", { name: "21st", domain: "21st.dev", desc: "Community registry of React components" }),
+    site("jahed-21st-dev", { name: "Hossain Jahed's UI components", domain: "jahed.21st.dev", desc: "React components published on 21st.dev" }),
+  ];
+  const S = createSearch(es, buildIndex(es, []));
+  expect(S.entryOf(S.rank("21st.dev react components").ranked[0].d).id).toBe("21st-dev");
+  // Querying the subdomain explicitly still puts the subdomain first
+  expect(S.entryOf(S.rank("jahed.21st.dev").ranked[0].d).id).toBe("jahed-21st-dev");
+});
+
+test("Brief 32 #5: gallery query boosts the gallery over its own examples while plain element queries keep examples unpenalised", () => {
+  const es = [site("sm", { name: "Sectionmaster", domain: "sectionmaster.com", type: "gallery", categories: ["sections"], desc: "Gallery of real website footers", elements: ["footer"], metadata: "ok" })];
+  const its = [
+    { id: "sm/ex-1", parent: "sm", name: "Acme Footer", url: "https://sectionmaster.com/f/1", description: "Real website footer gallery example", desc_from: "page", access: "page", granularity: "example", from: "sitemap", elements: ["footer"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  const gal = S.rank("a gallery of real website footers").ranked;
+  const plain = S.rank("footer").ranked;
+  const ratio = (ranked) => ranked.find((r) => !S.isItem(r.d)).score / ranked.find((r) => S.isItem(r.d)).score;
+  expect(S.isItem(gal[0].d)).toBe(false);
+  expect(ratio(gal)).toBeGreaterThan(ratio(plain) * 1.2);
+});
+
+test("Brief 32 #2: buildCodePairs and codeTwin map docs pages to their project's code items and reject generic repo names", () => {
+  const es = [
+    site("tremor-so", { name: "Tremor", domain: "tremor.so" }),
+    site("github-com-tremorlabs-tremor", { kind: "repo", name: "Tremor", domain: "github.com", url: "https://github.com/tremorlabs/tremor", related: { docs: "https://tremor.so" } }),
+    site("gluestack-io", { name: "gluestack-ui", domain: "gluestack.io", related: { repo: "https://github.com/gluestack/gluestack-ui" } }),
+    site("github-com-gluestack-gluestack-ui", { kind: "repo", name: "gluestack-ui", domain: "github.com", url: "https://github.com/gluestack/gluestack-ui" }),
+    site("unique-site", { name: "SparkleKit", domain: "sparklekit.dev" }),
+    site("github-com-dev-sparklekit", { kind: "repo", name: "sparklekit", domain: "github.com", url: "https://github.com/dev/sparklekit" }),
+    // Generic repo name "ui" must NOT match an unrelated site "ui.dev"
+    site("ui-dev", { name: "UI", domain: "ui.dev" }),
+    site("github-com-someone-ui", { kind: "repo", name: "ui", domain: "github.com", url: "https://github.com/someone/ui" }),
+  ];
+  const its = [
+    { id: "tremor-so/bar-chart", parent: "tremor-so", name: "Bar Chart", access: "page", granularity: "page", from: "sitemap", elements: ["chart"], variants: {} },
+    { id: "github-com-tremorlabs-tremor/bar-chart", parent: "github-com-tremorlabs-tremor", name: "Bar Chart", access: "code", granularity: "variant", from: "repo-tree", elements: ["chart"], variants: {} },
+    { id: "gluestack-io/button", parent: "gluestack-io", name: "Button", access: "page", granularity: "page", from: "sitemap", elements: ["button"], variants: {} },
+    { id: "github-com-gluestack-gluestack-ui/button", parent: "github-com-gluestack-gluestack-ui", name: "Button", access: "code", granularity: "variant", from: "repo-tree", elements: ["button"], variants: {} },
+    { id: "unique-site/badge", parent: "unique-site", name: "Badge", access: "page", granularity: "page", from: "llms", elements: ["badge"], variants: {} },
+    { id: "github-com-dev-sparklekit/badge", parent: "github-com-dev-sparklekit", name: "Badge", access: "code", granularity: "variant", from: "repo-tree", elements: ["badge"], variants: {} },
+    { id: "ui-dev/card", parent: "ui-dev", name: "Card", access: "page", granularity: "page", from: "llms", elements: ["card"], variants: {} },
+    { id: "github-com-someone-ui/card", parent: "github-com-someone-ui", name: "Card", access: "code", granularity: "variant", from: "repo-tree", elements: ["card"], variants: {} },
+  ];
+  const pairs = buildCodePairs(es, its);
+  expect(pairs.get("tremor-so/bar-chart")).toBe("github-com-tremorlabs-tremor/bar-chart");
+  expect(pairs.get("gluestack-io/button")).toBe("github-com-gluestack-gluestack-ui/button");
+  expect(pairs.get("unique-site/badge")).toBe("github-com-dev-sparklekit/badge");
+  expect(pairs.has("ui-dev/card")).toBe(false);
+
+  const S = createSearch(es, buildIndex(es, its));
+  expect(S.codeTwin("tremor-so/bar-chart")).toBe("github-com-tremorlabs-tremor/bar-chart");
+  expect(S.codeTwin("github-com-tremorlabs-tremor/bar-chart")).toBeNull();
+  expect(S.codeTwin("ui-dev/card")).toBeNull();
 });

@@ -3,13 +3,13 @@
 // catalog/search-index.json); createSearch() answers queries against it with taxonomy query expansion.
 import { existsSync, statSync, openSync, readSync, closeSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { FILE, loadJSON } from "./lib.mjs";
-import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii } from "./tag.mjs";
+import { FILE, loadJSON, repoParts, slug } from "./lib.mjs";
+import { TAXONOMY, elementsIn, variantsIn, tok as tokAscii, SKIP_TYPE } from "./tag.mjs";
 
 export const INDEX_FILE = FILE.catalog.replace(/catalog\.json$/, "search-index.json");
 /** Fingerprint of the catalog entries an index was built from: content, not file times (a checkout or clone resets those). */
 export const catalogFingerprint = (entries) => createHash("sha1").update(JSON.stringify(entries)).digest("hex").slice(0, 16);
-export const INDEX_SCHEMA = 8; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25) · 8: page images in the side file, `preview` flag (brief 30)
+export const INDEX_SCHEMA = 9; // 3: item records carry `auto`, prior() reads it · 4: packed on disk (packIndex / unpackIndex) · 5: keywords field (Phase 2B) · 6: listed field (brief 19) · 7: descriptions side file, derived urls and names, self-delimiting postings (brief 25) · 8: page images in the side file, `preview` flag (brief 30) · 9: item `meta` field (parent stack/style/repo inheritance, bit 5) + deduplicated slug tokens + -able/-ible stemming
 
 // ---------------------------------------------------------------- tokens
 
@@ -24,7 +24,13 @@ export const split = (s) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
 
-/** Light English stemming: plurals, -ing, -ed, -ation (animated / animating / animation → animat). */
+// Words ending in -able/-ible that must NOT be stripped (non-verb roots or distinct meanings).
+const NO_ABLE = new Set(
+  "disable enable variable nullable table label mobile visible flexible accessible compatible available capable portable reliable suitable notable probable possible impossible responsible sensible tangible invisible inflexible incompatible unavailable unstable mutable immutable durable payable readable unreadable".split(" "),
+);
+const KEEP_ABLE_SUFFIX = /(?:table|label|mobile|enable|disable|visible|possible)$/;
+
+/** Light English stemming: plurals, -ing, -ed, -ation, -able/-ible (swipeable → swipe, draggable → drag). */
 export function stemWord(w) {
   if (w.length < 4 || /\d/.test(w)) return w;
   if (/(ss|us|is)$/.test(w)) return w;
@@ -34,6 +40,11 @@ export function stemWord(w) {
   if (w.length > 6 && w.endsWith("ation")) return w.slice(0, -3);
   if (w.length > 5 && w.endsWith("ing")) return w.slice(0, -3);
   if (w.length > 5 && w.endsWith("ed")) return w.slice(0, -2);
+  if (w.length > 6 && /(?:able|ible)$/.test(w) && !NO_ABLE.has(w) && !KEEP_ABLE_SUFFIX.test(w)) {
+    let base = w.slice(0, -4);
+    if (/([bdfgmnprt])\1$/.test(base)) base = base.slice(0, -1);
+    if (base.length >= 3) return base;
+  }
   return w;
 }
 
@@ -43,6 +54,364 @@ const STOP = new Set(
   "a an the and or of for to in on with my our your their its it is are be this that these those from by at as into when what how which who has have no not any some can i we you me show find give get need want looking like".split(" "),
 );
 
+// ---------------------------------------------------------------- item / entry classifiers (pure, zero disk bloat)
+
+export const PLATFORMS = ["web", "mobile", "react-native", "ios", "flutter", "android", "vue", "svelte", "angular", "solid", "terminal", "video", "pdf-email"];
+export const ROLES = ["component", "block", "animation", "asset", "utility"];
+export const STYLES = ["minimal", "brutalist", "glass", "ios-native", "material-3", "retro", "playful", "editorial", "3d", "bento", "dark-tech", "animated"];
+
+const NON_UI_PLATFORMS = new Set(["video", "terminal", "pdf-email"]);
+const MOBILE_PLATFORMS = new Set(["react-native", "ios", "flutter", "android"]);
+const SHADCN_PRIMITIVES = new Set(
+  "accordion alert alert-dialog aspect-ratio avatar badge breadcrumb button button-group calendar card carousel chart checkbox collapsible combobox command context-menu dialog drawer dropdown-menu empty field form hover-card input input-group input-otp item kbd label menubar native-select navigation-menu pagination popover progress radio-group resizable scroll-area select separator sheet sidebar skeleton slider sonner spinner switch table tabs textarea toast toaster toggle toggle-group tooltip".split(" "),
+);
+const NOVELTY_THEME_RE = /(?:warcraftcn|8bitcn|scificn|pixelcn|retrocn|nes\.css|98\.css|xp\.css|tuicss|thegridcn|glitchcn|cybercn|arcade-?ui)/i;
+
+const STYLE_PATTERNS = [
+  ["minimal", /\b(?:minimal|minimalist|clean\s+ui|swiss\s+design|monochrome|zen\s+ui)\b/i],
+  ["brutalist", /\b(?:neo[- ]?brutalis[mt]|brutalis[mt]|raw\s+ui)\b/i],
+  ["glass", /\b(?:glassmorph\w*|liquid\s+glass|frosted\s+glass|glasscn|acrylic|glass\s+(?:card|button|modal|nav|panel|ui|effect|kit|components?))\b/i],
+  ["ios-native", /\b(?:ios|cupertino|apple\s+(?:hig|design|style|ui)|swiftui|macos|visionos|sf\s+symbols?|dynamic\s+island|liquid\s+glass)\b/i],
+  ["material-3", /\b(?:material\s*(?:design\s*)?3|material\s+you|m3\.material|md3|material\s+design)\b/i],
+  ["retro", /\b(?:retro|8[- ]?bit|8bitcn|pixel\s*(?:art|ui)?|win9[58]|windows\s*9[58]|xp\.css|nes\.css|crt\b|arcade|synthwave|vaporwave|vintage|warcraft)\b/i],
+  ["playful", /\b(?:playful|claymorph\w*|bouncy|cartoon|doodle|hand[- ]?drawn|sketchy|comic|kawaii|pastel|candy|confetti)\b/i],
+  ["editorial", /\b(?:editorial|magazine|typograph\w*\s+driven|newspaper|swiss\s+grid|print[- ]?inspired|bookish)\b/i],
+  ["3d", /\b(?:3d|three\.?js|webgl|webgpu|r3f|spline|isometric|shader)\b/i],
+  ["bento", /\bbento\b/i],
+  ["dark-tech", /\b(?:cyberpunk|sci[- ]?fi|scificn|futuristic|neon|matrix|holograph\w*|hud\b|dark[- ]?tech|gridcn|tron|obsidian|stealth|dark\s+mode\s+design)\b/i],
+  ["animated", /\b(?:animat\w*|motion|micro[- ]?interaction|kinetic|spring|shimmer|ripple|glitch|typewriter|marquee|sparkle|beam|aurora|meteor|particle|morph|parallax|magnetic)\b/i],
+];
+
+const ANIM_ITEM_RE = /\b(?:animat\w*|shimmer|ripple|glitch|typewriter|confetti|sparkle|beam|aurora|meteor|vortex|spotlight|parallax|marquee|morph|kinetic|orbit|particle|hover[- ]?effect|text[- ]?effect|cursor|magnetic|spring|flip|bounce|scramble|decrypt|matrix|wobble|tilt)\b/i;
+
+/** Entry-level platform, style and novelty metadata (pure, cached per entry in createSearch). */
+export function entryMeta(entry) {
+  if (!entry) return { platforms: ["web"], styles: [], isNoveltyTheme: false };
+  const id = String(entry.id || "").toLowerCase();
+  const domain = String(entry.domain || "").toLowerCase().replace(/^www\./, "");
+  const name = String(entry.name || "");
+  const desc = String(entry.desc || "");
+  const stack = (entry.stack || []).map((s) => String(s).toLowerCase());
+  const stackSet = new Set(stack);
+  const kws = (entry.keywords || []).join(" ");
+  const idDom = `${id} ${domain}`;
+  const text = `${name} ${desc} ${kws}`;
+  const full = `${idDom} ${text}`;
+
+  const platforms = [];
+  const addP = (p) => {
+    if (!platforms.includes(p)) platforms.push(p);
+  };
+
+  // Exclusive non-UI platforms first (video, terminal, pdf-email)
+  const isVideo =
+    /(?:remocn|snapcn|framecn|reelfolio|remotion)/.test(idDom) ||
+    ((stackSet.has("remotion") || stackSet.has("editframe")) && !stackSet.has("nextjs") && !stackSet.has("astro"));
+  const isTerminal =
+    /(?:termcn|opentui|term-ink|termui)/.test(idDom) ||
+    stackSet.has("ink") ||
+    stackSet.has("opentui") ||
+    stackSet.has("bubbletea") ||
+    /\b(?:terminal\s+ui|tui\s+components?|cli\s+ui\s+components?)\b/i.test(text);
+  const isPdfEmail =
+    /(?:pdfcn|pdfx|react-email|reallygoodemails)/.test(idDom) ||
+    stackSet.has("react-pdf") ||
+    stackSet.has("takumi") ||
+    stackSet.has("forme") ||
+    /\b(?:pdf\s+components?|email\s+(?:components?|templates?)|react\s+email)\b/i.test(text);
+
+  if (isVideo) addP("video");
+  if (isTerminal) addP("terminal");
+  if (isPdfEmail) addP("pdf-email");
+
+  if (!platforms.length) {
+    // Mobile platforms
+    if (
+      stackSet.has("react-native") ||
+      stackSet.has("expo") ||
+      stackSet.has("nativewind") ||
+      stackSet.has("uniwind") ||
+      /(?:react[- ]?native|nativecn|nativebloom|animatereactnative|gluestack|tamagui|rn-reusables|tetra-ui)/.test(idDom)
+    )
+      addP("react-native");
+    if (stackSet.has("swiftui") || stackSet.has("swift") || stackSet.has("uikit") || /\b(?:swiftui|uikit)\b/i.test(full)) addP("ios");
+    if (stackSet.has("flutter") || stackSet.has("dart") || /(?:flutter|forui)/.test(idDom)) addP("flutter");
+    if (stackSet.has("kotlin") || stackSet.has("android") || stackSet.has("jetpack-compose") || /\b(?:jetpack\s+compose|android\s+(?:components?|ui|kit))\b/i.test(text))
+      addP("android");
+
+    if (platforms.some((p) => MOBILE_PLATFORMS.has(p)) || /\b(?:mobile\s+app\s+(?:design|screens?|inspiration|ui)|ios\s+and\s+android\s+app)\b/i.test(text)) {
+      addP("mobile");
+    }
+
+    // Web frameworks
+    if (
+      stackSet.has("vue") ||
+      stackSet.has("nuxt") ||
+      stackSet.has("reka-ui") ||
+      stackSet.has("shadcn-vue") ||
+      stackSet.has("primevue") ||
+      stackSet.has("vuetify") ||
+      stackSet.has("motion-v") ||
+      /(?:vue|nuxt|inspira-ui|primevue)/.test(idDom)
+    )
+      addP("vue");
+    if (
+      stackSet.has("svelte") ||
+      stackSet.has("sveltekit") ||
+      stackSet.has("bits-ui") ||
+      stackSet.has("shadcn-svelte") ||
+      stackSet.has("motion-sv") ||
+      /(?:svelte|^sv-|more-shadcn-noair)/.test(idDom)
+    )
+      addP("svelte");
+    if (stackSet.has("angular") || stackSet.has("analogjs") || /(?:angular|spartan)/.test(idDom)) addP("angular");
+    if (stackSet.has("solid") || stackSet.has("solidjs") || stackSet.has("kobalte") || /(?:shadcn-solid|solid-ui)/.test(idDom)) addP("solid");
+
+    // Default web UI unless exclusively a native mobile kit
+    const hasWebFramework =
+      platforms.some((p) => p === "vue" || p === "svelte" || p === "angular" || p === "solid") ||
+      ["nextjs", "astro", "html", "css", "scss", "sass", "radix", "base-ui", "ark-ui", "qwik", "preact", "lit"].some((s) => stackSet.has(s));
+    const isMobileOnly =
+      platforms.some((p) => MOBILE_PLATFORMS.has(p)) &&
+      !hasWebFramework &&
+      (/(?:react-native|nativecn|nativebloom|animatereactnative|tetra-ui|forui|flutter|swiftui|ios|android)/.test(idDom) ||
+        stackSet.has("expo") ||
+        stackSet.has("nativewind") ||
+        stackSet.has("uniwind") ||
+        stackSet.has("flutter") ||
+        stackSet.has("swiftui"));
+    if (!isMobileOnly) addP("web");
+  }
+
+  const styles = [];
+  for (const [styleId, re] of STYLE_PATTERNS) {
+    if (re.test(full)) styles.push(styleId);
+  }
+  if (!styles.includes("animated") && ((entry.categories || []).includes("motion") || stack.some((s) => /framer|motion|gsap|lottie|rive/.test(s)))) {
+    styles.push("animated");
+  }
+  if (!styles.includes("brutalist") && /(?:neobrutal|retroui-dev)/.test(idDom)) styles.push("brutalist");
+
+  const isNoveltyTheme = NOVELTY_THEME_RE.test(idDom) || NOVELTY_THEME_RE.test(name);
+  return { platforms, styles, isNoveltyTheme };
+}
+
+const isAssetParentEntry = (parent) => {
+  if (!parent) return false;
+  const pType = parent.type || "";
+  if (pType === "icon-set" || pType === "asset-library") return true;
+  const pCats = parent.categories || [];
+  return pCats.length > 0 && pCats.every((c) => c === "icons" || c === "media" || c === "registries") && (pCats.includes("icons") || pCats.includes("media"));
+};
+
+const isAssetItemName = (item) => {
+  const name = item?.name || "";
+  const sl = item?.slug || (item?.id && item?.parent ? item.id.slice(item.parent.length + 1) : "");
+  if (/^icons?[-_/]/i.test(name) || /^icons?[-_/]/i.test(sl) || /^components-animate-icons/i.test(sl)) return true;
+  if (item?.elements?.length) return false;
+  return /(?:^|[-_\s])icons?$/i.test(name) || /(?:^|[-_])icons?$/i.test(sl);
+};
+
+/** Fast non-UI check matching itemMeta().isNonUi without running style regexes (used in hot scoring loops). */
+function itemIsNonUiFast(item, parent, base) {
+  if (item?.from === "repo-skill") return true;
+  const t = item?.type;
+  if (t && (t === "registry:example" || SKIP_TYPE.test(t))) return true;
+  if (base.platforms.length > 0 && base.platforms.every((p) => NON_UI_PLATFORMS.has(p))) return true;
+  if (isAssetParentEntry(parent)) return true;
+  return isAssetItemName(item);
+}
+
+/**
+ * Pure item classifier (zero disk bloat): derives platforms, role, styles, isNonUi, isGenericPrimitive, isNoveltyTheme
+ * from `(item, parent)` and optional cached `parentBase = entryMeta(parent)`.
+ */
+export function itemMeta(item, parent = null, parentBase = null) {
+  const base = parentBase || entryMeta(parent);
+  const platforms = [...base.platforms];
+  const addP = (p) => {
+    if (!platforms.includes(p)) platforms.push(p);
+  };
+  for (const st of item?.stacks || []) {
+    const s = String(st).toLowerCase();
+    if (s === "vue" || s === "svelte" || s === "angular" || s === "solid") {
+      addP(s);
+      if (!platforms.some((p) => NON_UI_PLATFORMS.has(p))) addP("web");
+    }
+  }
+
+  const itemName = String(item?.name || "");
+  const itemSlug = String(item?.slug || (item?.id && item?.parent ? item.id.slice(item.parent.length + 1) : "") || "");
+  const itemDesc = String(item?.description || "");
+  const itemText = `${itemName} ${itemSlug} ${itemDesc}`;
+  const els = item?.elements || [];
+
+  // Role
+  const pType = parent?.type || "";
+  const pCats = parent?.categories || [];
+  const isAssetParent = isAssetParentEntry(parent);
+  const isAssetName = isAssetItemName(item);
+
+  let role = "component";
+  if (SKIP_TYPE.test(item?.type || "") || item?.type === "registry:example") role = "utility";
+  else if (isAssetParent || isAssetName) role = "asset";
+  else if (item?.type === "registry:block" || item?.type === "registry:page" || (pType === "block-library" && item?.type !== "registry:ui")) role = "block";
+  else if (
+    pCats[0] === "motion" ||
+    /(?:animat|motion|kinetic|transition)/i.test(parent?.domain || "") ||
+    els.includes("text-effect") ||
+    els.includes("cursor") ||
+    ANIM_ITEM_RE.test(`${itemName} ${itemSlug}`)
+  )
+    role = "animation";
+
+  // Styles (parent base + item text/elements)
+  const styles = [...base.styles];
+  for (const [styleId, re] of STYLE_PATTERNS) {
+    if (!styles.includes(styleId) && re.test(itemText)) styles.push(styleId);
+  }
+  if (!styles.includes("3d") && els.includes("3d")) styles.push("3d");
+  if (!styles.includes("bento") && els.includes("bento")) styles.push("bento");
+  if (!styles.includes("animated") && role === "animation") styles.push("animated");
+
+  const exclusiveNonUiPlatform = platforms.length > 0 && platforms.every((p) => NON_UI_PLATFORMS.has(p));
+  const isNonUi = role === "asset" || role === "utility" || exclusiveNonUiPlatform || item?.from === "repo-skill";
+
+  // Bare single-concept primitive (NOT multi-word distinctive components like "Tweet Card", "Shimmer Button")
+  const normName = slug(itemName);
+  const normNoUi = normName.replace(/^ui-/, "");
+  const normSlug = slug(itemSlug);
+  const isGenericPrimitive =
+    SHADCN_PRIMITIVES.has(normName) ||
+    SHADCN_PRIMITIVES.has(normNoUi) ||
+    (Boolean(normName) && normName === normSlug && els.includes(normName));
+
+  const isNoveltyTheme = base.isNoveltyTheme || NOVELTY_THEME_RE.test(itemName);
+  return { platforms, role, styles, isNonUi, isGenericPrimitive, isNoveltyTheme };
+}
+
+// ---------------------------------------------------------------- docs <-> code pair map (Brief 32 #2)
+
+const GENERIC_PAIR_NAMES = new Set(
+  "ui components component blocks block design kit web app docs icons icon templates template library starter theme themes styles style core primitives react vue svelte angular solid next nextjs tailwind shadcn motion animate animation charts chart forms form table tables buttons cards layout layouts grid colors fonts tools utils hooks cli mcp skills rules examples demo demos website site landing dashboard admin blog portfolio gallery showcase".split(" "),
+);
+const hostOfUrl = (u) => {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+};
+const repoUrlKey = (u) => String(u || "").toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+const compactAlnum = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * Pure, zero-network docs ↔ code pair map (Brief 32 #2).
+ * Maps `page` item IDs (`tremor-so/bar-chart`, etc.) → their matching `code` item IDs
+ * (`github-com-tremorlabs-tremor/bar-chart`, etc.) when parent site & repo are paired and slugs match cleanly.
+ */
+export function buildCodePairs(entries, items) {
+  const pairs = new Map();
+  if (!entries?.length || !items?.length) return pairs;
+
+  const pageItemsByParent = new Map();
+  const codeByParent = new Map(); // parentId -> { bySlug: Map, byName: Map }
+  for (const i of items) {
+    if (i.access === "page") {
+      let arr = pageItemsByParent.get(i.parent);
+      if (!arr) pageItemsByParent.set(i.parent, (arr = []));
+      arr.push(i);
+    } else if (i.access === "code") {
+      let maps = codeByParent.get(i.parent);
+      if (!maps) codeByParent.set(i.parent, (maps = { bySlug: new Map(), byName: new Map() }));
+      const rawSlug = slug(i.slug || i.id.slice(i.parent.length + 1));
+      if (rawSlug && !maps.bySlug.has(rawSlug)) maps.bySlug.set(rawSlug, i.id);
+      const rawName = slug(i.name || "");
+      if (rawName && !maps.byName.has(rawName)) maps.byName.set(rawName, i.id);
+    }
+  }
+  if (!pageItemsByParent.size || !codeByParent.size) return pairs;
+
+  const repoEntries = entries.filter((e) => e.kind === "repo" && codeByParent.has(e.id));
+  const siteEntries = entries.filter((e) => e.kind !== "repo" && pageItemsByParent.has(e.id));
+  const repoByUrl = new Map(repoEntries.map((r) => [repoUrlKey(r.url), r]));
+  const siteByHost = new Map();
+  for (const s of siteEntries) {
+    const h = String(s.domain || "").replace(/^www\./, "").toLowerCase();
+    if (h && !siteByHost.has(h)) siteByHost.set(h, s);
+  }
+
+  // Pair site -> candidate repos (ordered by signal strength: related.repo > related.docs > unique name match)
+  const siteRepo = new Map(); // site.id -> repo
+  const setPair = (siteId, repo) => {
+    if (!siteRepo.has(siteId)) siteRepo.set(siteId, repo);
+  };
+
+  // 1. site.related.repo
+  for (const s of siteEntries) {
+    if (!s.related?.repo) continue;
+    const r = repoByUrl.get(repoUrlKey(s.related.repo));
+    if (r) setPair(s.id, r);
+  }
+  // 2. repo.related.docs
+  for (const r of repoEntries) {
+    if (!r.related?.docs) continue;
+    const h = hostOfUrl(r.related.docs);
+    if (!h) continue;
+    const hosts = [h];
+    const parts = h.split(".");
+    if (parts.length > 2) hosts.push(parts.slice(1).join("."));
+    for (const c of hosts) {
+      const s = siteByHost.get(c);
+      if (s) setPair(s.id, r);
+    }
+  }
+  // 3. unique non-generic site <-> repo name match
+  const repoByName = new Map();
+  for (const r of repoEntries) {
+    const rp = repoParts(r.url);
+    if (!rp) continue;
+    const rn = compactAlnum(rp.repo);
+    if (rn.length < 4 || GENERIC_PAIR_NAMES.has(rn)) continue;
+    const list = repoByName.get(rn) || [];
+    list.push(r);
+    repoByName.set(rn, list);
+  }
+  for (const s of siteEntries) {
+    if (siteRepo.has(s.id)) continue;
+    const h = String(s.domain || "").replace(/^www\./, "").toLowerCase();
+    const base = compactAlnum(h.split(".")[0]);
+    const candidates = [base];
+    const ename = compactAlnum(s.name);
+    if (ename.length >= 5 && ename !== base) candidates.push(ename);
+    for (const key of candidates) {
+      if (key.length < 4 || GENERIC_PAIR_NAMES.has(key)) continue;
+      const matches = repoByName.get(key);
+      if (matches?.length === 1) {
+        setPair(s.id, matches[0]);
+        break;
+      }
+    }
+  }
+
+  for (const [siteId, repo] of siteRepo) {
+    const sItems = pageItemsByParent.get(siteId);
+    const { bySlug, byName } = codeByParent.get(repo.id);
+    for (const si of sItems) {
+      const sSlug = slug(si.slug || si.id.slice(si.parent.length + 1));
+      const sName = slug(si.name || "");
+      const hit =
+        (sSlug && bySlug.get(sSlug)) ||
+        (sSlug && sSlug.endsWith("-primitives") && bySlug.get(sSlug.slice(0, -11))) ||
+        (sName && bySlug.get(sName)) ||
+        (sName && byName.get(sName)) ||
+        null;
+      if (hit) pairs.set(si.id, hit);
+    }
+  }
+  return pairs;
+}
+
 // ---------------------------------------------------------------- index
 
 // Field ids and their BM25F weights. `matched` names the field a query word hit.
@@ -51,8 +420,10 @@ const STOP = new Set(
 // `listed` holds the elements a record lists but its entry is not about (see entryFields); `matched` shows it as element.
 // `page`: an item description taken from its page's <head> (brief 30), apart from the descriptions sources give. Its bit stays
 // low: an item posting's mask is one posting digit up to 63, and 127k items match through it (bit 11 cost 5 MB).
-export const FIELDS = ["name", "element", "variant", "description", "page", "labels", "about", "category", "domain", "keywords", "contains", "listed"];
-const W = { name: 3, element: 3, variant: 2, description: 2, labels: 2, about: 1, category: 1, domain: 1, keywords: 3, contains: 1, listed: 0.5, page: 1 };
+// `meta`: selective inherited parent metadata (stack/platform/style keywords) on component/docs items — bit 5 (mask 32,
+// 1 posting digit), uncounted in docLen and excluded from global idf (DF_EXCLUDE) so it never distorts term weights.
+export const FIELDS = ["name", "element", "variant", "description", "page", "meta", "labels", "about", "category", "domain", "keywords", "contains", "listed"];
+const W = { name: 3, element: 3, variant: 2, description: 2, labels: 2, about: 1, category: 1, domain: 1, keywords: 3, contains: 1, listed: 0.5, page: 1, meta: 0.9 };
 // Fields of a record-backed entry that do not count towards its length: its keywords and content facts are dense lists and
 // its description is written to be complete, not a longer page. Counted, an entry with a record loses to the same entry
 // without one (navbar-gallery 17.7 → 14.3 on "navbar", magicui 35.7 → 30.0 on "magic ui components").
@@ -66,6 +437,8 @@ const ITEM_DESC_WEIGHT = 1; // item descriptions are long and generic: they coun
 // (designmd.app left the design-rules answer, Google Fonts the fonts one).
 const PAGE_WEIGHT = 0.5;
 const PAGE_BIT = 1 << FIELDS.indexOf("page");
+const META_BIT = 1 << FIELDS.indexOf("meta");
+const DF_EXCLUDE = PAGE_BIT | META_BIT;
 
 const K1 = 1.2;
 const B = 0.75;
@@ -124,18 +497,167 @@ function entryFields(e) {
   };
 }
 
-function itemFields(i, parent) {
+// Generic boilerplate tokens excluded from repo owner/repo `domain` indexing (Brief 32 #1).
+const REPO_GENERIC = new Set(
+  "github ui component design kit web app doc site src www io dev com lib library react shadcn css tailwind nextjs next ts js typescript javascript open source awesome free core pkg lab block template starter example".split(" "),
+);
+
+// Selective stack/library tokens inherited into item `meta` (never bloated generic web tokens like react/tailwind/ts).
+const INHERIT_STACKS = new Set(
+  "vue nuxt svelte sveltekit solid solidjs angular astro qwik preact lit expo nativewind uniwind swift swiftui uikit flutter dart kotlin android compose remotion editframe ink opentui tui three webgl webgpu gsap lottie rive recharts tanstack reka kobalte ark mantine chakra heroui gluestack tamagui daisyui primevue flowbite tremor tiptap plate radix pdf email".split(" "),
+);
+const COMPONENT_PARENT_TYPES = new Set(["component-library", "registry", "block-library", "design-system"]);
+const META_STYLE_TRIGGERS = [
+  [/\b(?:neobrutal\w*|neo[- ]?brutalis[mt]|brutalis[mt])\b/i, ["neobrutalism", "brutalist"]],
+  [/\b(?:glassmorph\w*|glasscn)\b/i, ["glassmorphism", "glass"]],
+  [/\bliquid[- ]?glass\b/i, ["liquid", "glass", "glassmorphism"]],
+  [/\bfrosted[- ]?glass\b/i, ["frosted", "glass"]],
+  [/\bclaymorph\w*\b/i, ["claymorphism", "playful"]],
+  [/\bneumorph\w*\b/i, ["neumorphism"]],
+  [/\b(?:retro|8[- ]?bit|8bitcn|pixel[- ]?art|warcraft|arcade|crt)\b/i, ["retro"]],
+  [/\b8[- ]?bit|8bitcn\b/i, ["8", "bit"]],
+  [/\bpixel(?:cn|[- ]?art|[- ]?ui)\b/i, ["pixel"]],
+  [/\bbento\b/i, ["bento"]],
+  [/\bcyberpunk\b/i, ["cyberpunk"]],
+  [/\b(?:sci[- ]?fi|scificn)\b/i, ["scifi"]],
+  [/\b(?:material\s*(?:design\s*)?3|material\s+you|md3)\b/i, ["material"]],
+  [/\bminimal(?:ist)?\b/i, ["minimal"]],
+  [/\beditorial\b/i, ["editorial"]],
+  [/\bpastel\b/i, ["pastel"]],
+  [/\b(?:3d|three\.?js|webgl|webgpu|spline)\b/i, ["3", "d"]],
+  [/\bdark[- ]?(?:mode|theme|ui)\b/i, ["dark"]],
+];
+
+function repoDomainTokens(parent) {
+  const rp = repoParts(parent.url);
+  if (!rp) return [];
+  const raw = tokens(`${rp.owner} ${rp.repo}`);
+  const kept = [...new Set(raw.filter((t) => t.length > 1 && !REPO_GENERIC.has(t)))];
+  if (kept.length) return kept;
+  return [...new Set(tokens(rp.repo).filter((t) => t !== "github"))];
+}
+
+function parentMetaTokens(parent, parentCache) {
+  if (!parent) return [];
+  const cached = parentCache?.get(parent.id);
+  if (cached) return cached;
+  const out = new Set();
+  const em = entryMeta(parent);
+  const stack = (parent.stack || []).map((s) => String(s).toLowerCase());
+  for (const s of stack) {
+    if (s === "react-native" || s === "expo" || s === "nativewind" || s === "uniwind") {
+      out.add("react");
+      out.add("native");
+      out.add("mobile");
+    }
+    for (const t of tokens(s)) {
+      if (INHERIT_STACKS.has(t)) out.add(t);
+    }
+  }
+  if (em.platforms.includes("react-native")) {
+    out.add("react");
+    out.add("native");
+    out.add("mobile");
+  }
+  if (em.platforms.includes("ios")) {
+    out.add("ios");
+    out.add("mobile");
+  }
+  if (em.platforms.includes("flutter")) {
+    out.add("flutter");
+    out.add("mobile");
+  }
+  if (em.platforms.includes("android")) {
+    out.add("android");
+    out.add("mobile");
+  }
+  for (const p of ["vue", "svelte", "angular", "solid"]) if (em.platforms.includes(p)) out.add(p);
+  if (em.platforms.includes("video")) out.add("remotion");
+  if (em.platforms.includes("terminal")) {
+    out.add("terminal");
+    out.add("tui");
+  }
+
+  const text = `${parent.name || ""} ${(parent.keywords || []).join(" ")} ${parent.desc || ""} ${parent.domain || ""}`;
+  for (const [re, words] of META_STYLE_TRIGGERS) {
+    if (re.test(text)) for (const w of words) out.add(stemWord(w));
+  }
+  if ((parent.categories || [])[0] === "motion" || /(?:animat|motion|kinetic)/i.test(`${parent.name || ""} ${parent.domain || ""}`)) {
+    out.add("animat");
+    out.add("motion");
+  }
+  // Distinctive brand words from parent name (e.g. retroui.dev named "NeoBrutalism")
+  let brandAdded = 0;
+  for (const t of tokens(parent.name || "")) {
+    if (brandAdded >= 2) break;
+    if (t.length >= 4 && !REPO_GENERIC.has(t) && !STOP.has(t)) {
+      out.add(t);
+      brandAdded++;
+    }
+  }
+  const arr = [...out];
+  parentCache?.set(parent.id, arr);
+  return arr;
+}
+
+function itemFields(i, parent, parentCache) {
   const els = i.elements || [];
+  // Deduplicate slug tokens already present in name (prevents 2x TF double-counting vs repo-tree items).
+  const nameToks = tokens(i.name);
+  const nameSet = new Set(nameToks);
+  const slugExtra = [];
+  if (i.slug) {
+    for (const t of tokens(i.slug)) {
+      if (!nameSet.has(t)) {
+        nameSet.add(t);
+        slugExtra.push(t);
+      }
+    }
+  }
+  const name = slugExtra.length ? [...nameToks, ...slugExtra] : nameToks;
+  const description = i.desc_from === "page" ? [] : tokens(i.description);
+  const page = i.desc_from === "page" ? tokens(i.description) : [];
+  // Repo items index owner/repo words instead of useless "github" (Brief 32 #1); site items index domain without TLD.
+  const domain = !parent
+    ? []
+    : parent.kind === "repo"
+      ? repoDomainTokens(parent)
+      : [...new Set(tokens(parent.domain.replace(/^www\./, "").replace(/\.[a-z]+$/, "")))];
+
+  // Selective parent stack & style inheritance on code/gated/llms/repo/component-docs items (skipping 108k gallery examples).
+  let meta = [];
+  const inheritMeta =
+    parent &&
+    (i.access === "code" ||
+      i.access === "gated" ||
+      i.from === "llms" ||
+      i.from === "repo-tree" ||
+      i.from === "repo-skill" ||
+      (i.granularity !== "example" &&
+        (COMPONENT_PARENT_TYPES.has(parent.type) || (parent.categories || []).some((c) => c === "components" || c === "registries" || c === "motion"))));
+  if (inheritMeta) {
+    const owned = new Set([...name, ...domain, ...description]);
+    const rawMeta = parentMetaTokens(parent, parentCache);
+    if (i.stacks?.length) {
+      const mset = new Set(rawMeta);
+      for (const st of i.stacks) {
+        const t = stemWord(String(st).toLowerCase());
+        if (INHERIT_STACKS.has(t)) mset.add(t);
+      }
+      meta = [...mset].filter((t) => !owned.has(t));
+    } else {
+      meta = rawMeta.filter((t) => !owned.has(t));
+    }
+  }
+
   return {
-    name: [...tokens(i.name), ...(i.slug ? tokens(i.slug) : [])],
+    name,
     element: els.map(elTerm),
     variant: Object.entries(i.variants || {}).flatMap(([el, vs]) => vs.map((v) => vaTerm(el, v))),
-    description: i.desc_from === "page" ? [] : tokens(i.description),
-    page: i.desc_from === "page" ? tokens(i.description) : [],
-    // the parent's domain without its TLD ("magicui.design" → magicui): its name can be a page title
-    // ("… shadcn/ui theme generator") and its TLD a query word ("design") that every item would inherit.
-    // The registry type (ui, block, example) is a filter, not text.
-    domain: parent ? tokens(parent.domain.replace(/^www\./, "").replace(/\.[a-z]+$/, "")) : [],
+    description,
+    page,
+    meta,
+    domain,
   };
 }
 
@@ -164,6 +686,7 @@ function itemRecord(i) {
  */
 export function buildIndex(entries, items) {
   const byId = new Map(entries.map((e) => [e.id, e]));
+  const parentCache = new Map();
   const entryEls = [];
   const docs = [];
   entries.forEach((e) => {
@@ -171,12 +694,12 @@ export function buildIndex(entries, items) {
     entryEls.push(elements);
     docs.push({ kind: 0, fields, rec: hasRecord(e), bare: false });
   });
-  for (const i of items) docs.push({ kind: 1, fields: itemFields(i, byId.get(i.parent)), bare: i.from === "registry" && !i.description });
+  for (const i of items) docs.push({ kind: 1, fields: itemFields(i, byId.get(i.parent), parentCache), bare: i.from === "registry" && !i.description });
   const postings = new Map();
-  // An item's description does not count towards its length: a documented component should not lose to an undocumented one.
-  // Nor do a record-backed entry's keywords, contains and description (UNCOUNTED).
+  // An item's description, page description and inherited parent `meta` do not count towards its length.
+  // Nor do a record-backed entry's keywords, contains and about (UNCOUNTED).
   const docLen = ({ kind, fields, rec }) =>
-    Object.entries(fields).reduce((n, [f, toks]) => n + (((f === "description" || f === "page") && kind === 1) || (rec && UNCOUNTED.has(f)) ? 0 : toks.length * W[f]), 0);
+    Object.entries(fields).reduce((n, [f, toks]) => n + (((f === "description" || f === "page" || f === "meta") && kind === 1) || (rec && UNCOUNTED.has(f)) ? 0 : toks.length * W[f]), 0);
   const lens = docs.map(docLen);
   const avgLen = [0, 1].map((k) => {
     const l = lens.filter((_, d) => docs[d].kind === k);
@@ -241,9 +764,24 @@ const originOf = (url) => /^https?:\/\/[^/]+/.exec(url || "")?.[0] || null;
 const DERIVE_FROM = { i: (r, parent) => r.id.slice(parent.length + 1), s: (r) => r.slug, ns: (r) => r.names?.[0] };
 // "radio-group" → "Radio Group", from char codes: a string grown a char at a time stays a rope of every piece (150 MB for
 // 157k names) and split/map/join takes twice as long. Only a-z are capitalised; packIndex() checks every name it leaves out.
+const TITLE_BUF = Buffer.allocUnsafe(256);
 function titleCase(suffix) {
-  const codes = new Array(suffix.length);
-  for (let k = 0, start = true; k < suffix.length; k++) {
+  const len = suffix.length;
+  if (len <= 256) {
+    let ascii = true;
+    for (let k = 0, start = true; k < len; k++) {
+      const c = suffix.charCodeAt(k);
+      if (c > 127) {
+        ascii = false;
+        break;
+      }
+      TITLE_BUF[k] = c === 45 ? 32 : start && c >= 97 && c <= 122 ? c - 32 : c;
+      start = c === 45;
+    }
+    if (ascii) return TITLE_BUF.toString("latin1", 0, len);
+  }
+  const codes = new Array(len);
+  for (let k = 0, start = true; k < len; k++) {
     const c = suffix.charCodeAt(k);
     codes[k] = c === 45 ? 32 : start && c >= 97 && c <= 122 ? c - 32 : c;
     start = c === 45;
@@ -307,32 +845,79 @@ function packGroup(parent, items, derive) {
 
 // What a derived url is built from, read from a packed record (the slug may be 1: the id suffix).
 const PACKED_FROM = { i: (o) => o.i, s: (o) => (o.s === 1 ? o.i : o.s), ns: (o) => o.ns?.[0] };
-const UNPACK_KEYS = PACK_KEYS.slice(1).map(([k, short]) => [k, short, "-" + k]); // the id is built first
 
 function unpackGroup([parent, origin, defaults, recs, derive = {}], out = []) {
-  // the keys a record can have without storing them: group defaults and derived fields
-  const implicit = UNPACK_KEYS.map(([k]) => k in defaults || (k === "name" ? Boolean(derive.name) : Boolean(derive[k])));
-  for (const o of recs) {
-    // Every record gets its keys in PACK_KEYS order, stored, group default or derived alike: one object shape for the
-    // server's loops over items. Defaults and derived keys appended last made search_components' p95 +16 % (brief 25).
-    const r = { id: `${parent}/${o.i}`, parent };
-    for (let n = 0; n < UNPACK_KEYS.length; n++) {
-      const [k, short, absent] = UNPACK_KEYS[n];
-      let v = o[short];
-      if (v === undefined) {
-        if (!implicit[n] || o[absent]) continue; // absent: a default or derived url the record does not have
-        if (k in defaults) v = defaults[k];
-        else if (k === "name") v = NAME_RULES[derive.name](o.i);
-        else {
-          const [pre, from, post] = derive[k];
-          const part = PACKED_FROM[from](o);
-          v = typeof part === "string" && part ? pre + part + post : undefined;
-        }
-        if (v === undefined) continue;
-      } else if (k === "url" && origin && v.startsWith("/")) v = origin + v;
-      else if (k === "slug" && v === 1) v = o.i;
-      r[k] = v;
+  // Unrolled in exact PACK_KEYS order (avoiding 3.5M inner-loop dynamic property lookups over 216k items).
+  const prefix = `${parent}/`;
+  const nameFn = derive.name ? NAME_RULES[derive.name] : null;
+  const defAccess = "access" in defaults ? defaults.access : undefined;
+  const defGran = "granularity" in defaults ? defaults.granularity : undefined;
+  const defFrom = "from" in defaults ? defaults.from : undefined;
+  const defType = "type" in defaults ? defaults.type : undefined;
+  const defPreview = "preview" in defaults ? defaults.preview : undefined;
+  const urlDer = derive.url;
+  const urlPre = urlDer ? urlDer[0] : "";
+  const urlFrom = urlDer ? PACKED_FROM[urlDer[1]] : null;
+  const urlPost = urlDer ? urlDer[2] : "";
+  const iuDer = derive.install_url;
+  const iuPre = iuDer ? iuDer[0] : "";
+  const iuFrom = iuDer ? PACKED_FROM[iuDer[1]] : null;
+  const iuPost = iuDer ? iuDer[2] : "";
+
+  for (let idx = 0; idx < recs.length; idx++) {
+    const o = recs[idx];
+    const idSuf = o.i;
+    const r = { id: prefix + idSuf, parent };
+    let v = o.n;
+    if (v !== undefined) r.name = v;
+    else if (nameFn && !o["-name"]) r.name = nameFn(idSuf);
+
+    v = o.a;
+    if (v !== undefined) r.access = v;
+    else if (defAccess !== undefined && !o["-access"]) r.access = defAccess;
+
+    v = o.g;
+    if (v !== undefined) r.granularity = v;
+    else if (defGran !== undefined && !o["-granularity"]) r.granularity = defGran;
+
+    v = o.f;
+    if (v !== undefined) r.from = v;
+    else if (defFrom !== undefined && !o["-from"]) r.from = defFrom;
+
+    if (o.au !== undefined) r.auto = o.au;
+
+    v = o.s;
+    if (v !== undefined) r.slug = v === 1 ? idSuf : v;
+
+    v = o.u;
+    if (v !== undefined) r.url = origin && v.charCodeAt(0) === 47 ? origin + v : v;
+    else if (urlFrom && !o["-url"]) {
+      const part = urlFrom(o);
+      if (typeof part === "string" && part) r.url = urlPre + part + urlPost;
     }
+
+    v = o.t;
+    if (v !== undefined) r.type = v;
+    else if (defType !== undefined && !o["-type"]) r.type = defType;
+
+    v = o.iu;
+    if (v !== undefined) r.install_url = v;
+    else if (iuFrom && !o["-install_url"]) {
+      const part = iuFrom(o);
+      if (typeof part === "string" && part) r.install_url = iuPre + part + iuPost;
+    }
+
+    if (o.st !== undefined) r.stacks = o.st;
+    if (o.ex !== undefined) r.examples = o.ex;
+    if (o.l !== undefined) r.local = o.l;
+    if (o.e !== undefined) r.elements = o.e;
+    if (o.v !== undefined) r.variants = o.v;
+    if (o.ns !== undefined) r.names = o.ns;
+
+    v = o.pv;
+    if (v !== undefined) r.preview = v;
+    else if (defPreview !== undefined && !o["-preview"]) r.preview = defPreview;
+
     out.push(r);
   }
   return out;
@@ -367,22 +952,32 @@ export function encodePostings(p) {
   return s;
 }
 
+let DECODE_BUF = new Int32Array(65536);
 /** One posting list → Int32Array [doc, tf×100, mask, …] (half the memory of a JS array of the same numbers). */
 export function decodePostings(s) {
-  let n = 0;
-  for (let k = 0; k < s.length; k++) if (DIGIT_VALUE[s.charCodeAt(k)] < LAST) n++;
-  const nums = new Int32Array(n);
-  for (let k = 0, j = 0, acc = 0, last = 0; k < s.length; k++) {
+  const len = s.length;
+  if (DECODE_BUF.length < len) DECODE_BUF = new Int32Array(len);
+  let j = 0;
+  let acc = 0;
+  let last = 0;
+  let rem = 0;
+  for (let k = 0; k < len; k++) {
     const d = DIGIT_VALUE[s.charCodeAt(k)];
     if (d >= LAST) acc = acc * MORE + d - LAST;
     else {
       const v = acc * LAST + d;
-      nums[j] = j % 3 ? v : (last += v); // doc ids are delta-coded
-      j++;
+      if (rem === 0) {
+        last += v; // doc ids are delta-coded
+        DECODE_BUF[j++] = last;
+        rem = 1;
+      } else {
+        DECODE_BUF[j++] = v;
+        rem = rem === 1 ? 2 : 0;
+      }
       acc = 0;
     }
   }
-  return nums;
+  return DECODE_BUF.slice(0, j);
 }
 
 // ---------------------------------------------------------------- item descriptions (side file)
@@ -610,13 +1205,62 @@ function phraseTable() {
     const target = (isCat ? TAXONOMY.categories : a.target === "elements" ? TAXONOMY.elements : TAXONOMY.types).find((x) => x.id === a.id);
     if (!target) continue;
     const tag = isCat ? catTerm(a.id) : a.target === "elements" ? elTerm(a.id) : null;
-    const english = [target.label, ...(target.aliases || []).slice(0, 4)];
-    const alts = english.map((x) => ({ terms: [...tokens(x), ...(tag ? [tag] : [])], weight: 0.9 }));
-    if (tag) alts.push({ terms: [tag], weight: 0.9 });
-    for (const p of a.aliases) push(p, { kind: "tr", alts: [{ terms: tokens(p), weight: 1 }, ...alts] });
+    if (a.target === "elements") {
+      // Avoid expanding single-word Turkish element terms ("buton", "kart", "grafik") into multi-word English
+      // sub-components ("button group", "profile card", "bar chart") whose additive multi-word BM25 score beats
+      // the base element itself.
+      const labelParts = String(target.label || "")
+        .split(/\s*[/&]\s*/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const hasSingleLabel = labelParts.some((x) => split(x).length === 1);
+      const rawEnglish = [...labelParts, ...(target.aliases || []).slice(0, 4)];
+      const singleEnglish = rawEnglish.filter((x) => split(x).length === 1);
+      const buildAlts = (phraseWords) => {
+        const chosen = hasSingleLabel && singleEnglish.length > 0 && phraseWords.length === 1 ? singleEnglish : rawEnglish;
+        const seenAlt = new Set();
+        const alts = [];
+        for (const x of chosen) {
+          const toks = tokens(x);
+          if (!toks.length) continue;
+          const k = toks.join(" ");
+          if (seenAlt.has(k)) continue;
+          seenAlt.add(k);
+          alts.push({ terms: [...toks, ...(tag ? [tag] : [])], weight: 0.9 });
+        }
+        if (tag) alts.push({ terms: [tag], weight: 0.9 });
+        return alts;
+      };
+      for (const p of a.aliases) push(p, { kind: "tr", alts: [{ terms: tokens(p), weight: 1 }, ...buildAlts(split(p))] });
+    } else {
+      const english = [target.label, ...(target.aliases || []).slice(0, 4)];
+      const alts = english.map((x) => ({ terms: [...tokens(x), ...(tag ? [tag] : [])], weight: 0.9 }));
+      if (tag) alts.push({ terms: [tag], weight: 0.9 });
+      for (const p of a.aliases) push(p, { kind: "tr", alts: [{ terms: tokens(p), weight: 1 }, ...alts] });
+    }
   }
-  return rows.sort((a, b) => b.phrase.length - a.phrase.length);
+  return rows.sort((a, b) => b.phrase.length - a.phrase.length || (a.kind === "tr" ? 1 : 0) - (b.kind === "tr" ? 1 : 0));
 }
+
+const TR_SUFFIXES = ["ları", "leri", "lar", "ler", "su", "sü", "sı", "si", "nu", "nü", "nı", "ni", "da", "de", "ta", "te", "u", "ü", "ı", "i"];
+const NON_UI_QUERY_RE =
+  /\b(?:video|remotion|editframe|terminal|cli|tui|ink|opentui|icons?|ikon\w*|simge\w*|illustrations?|illüstrasyon\w*|svgs?|pdfs?|emails?|hooks?|themes?|styles?|fonts?|yazı\s+tipi|tipografi|skills?|prompts?|rules?|design\.md|agents?|mcp|mockups?|stock\s+photos?|vectors?)\b/i;
+const RESOURCE_QUERY_RE =
+  /\b(?:galler(?:y|ies)|collections?|librar(?:y|ies)|director(?:y|ies)|inspiration|showcases?|catalog(?:ue)?s?|archives?|examples?\s+of|list\s+of|sets?\s+of|packs?\s+of)\b/i;
+const RESOURCE_ENTRY_TYPES = new Set([
+  "gallery",
+  "directory",
+  "component-library",
+  "block-library",
+  "registry",
+  "icon-set",
+  "asset-library",
+  "font-foundry",
+  "design-system",
+]);
+const GENERIC_PLAIN = new Set(
+  "idea startup company new app website site web best modern clean free real good great simple nice cool awesome example project product page screen list tool tools kit build make create design ui ux".split(" "),
+);
 
 const editDistance1 = (a, b) => {
   if (Math.abs(a.length - b.length) > 1 || a === b) return a === b;
@@ -639,14 +1283,14 @@ export function createSearch(entries, index) {
   const description = index.describe?.get || ((i) => i.description || null);
   const image = index.describe?.image || ((i) => i.image || null);
   const close = () => index.describe?.close();
-  // document frequency without the docs that hold the term only in a page description (PAGE_WEIGHT note); a term no other
-  // field has keeps its full count. Counted once per term and kept.
+  // document frequency without the docs that hold the term only in a page description or inherited parent `meta`
+  // (PAGE_WEIGHT / DF_EXCLUDE notes); a term no other field has keeps its full count. Counted once per term and kept.
   const dfs = new Map();
   const pageFreeDf = (t, p) => {
     let df = dfs.get(t);
     if (df === undefined) {
       df = 0;
-      for (let k = 2; k < p.length; k += 3) if (p[k] & ~PAGE_BIT) df++;
+      for (let k = 2; k < p.length; k += 3) if (p[k] & ~DF_EXCLUDE) df++;
       if (!df) df = p.length / 3;
       dfs.set(t, df);
     }
@@ -661,6 +1305,65 @@ export function createSearch(entries, index) {
   const isItem = (d) => d >= E;
   const itemOf = (d) => items[d - E];
   const entryOf = (d) => (d < E ? entries[d] : entries[entryOfItem[d - E]]);
+
+  // Cached per-entry and per-item classifiers (zero disk bloat) + lazy docs <-> code twin map.
+  const entryMetaCache = new Map();
+  const itemMetaCache = new Map();
+  const nonUiFlags = new Uint8Array(items.length); // 0 = unknown, 1 = UI, 2 = non-UI (hot-loop fast path)
+  const getEntryMeta = (e) => {
+    if (!e) return { platforms: ["web"], styles: [], isNoveltyTheme: false };
+    let m = entryMetaCache.get(e.id);
+    if (!m) entryMetaCache.set(e.id, (m = entryMeta(e)));
+    return m;
+  };
+  const isNonUiItem = (d) => {
+    const idx = d - E;
+    let flag = nonUiFlags[idx];
+    if (!flag) {
+      const i = items[idx];
+      const p = entries[entryOfItem[idx]];
+      flag = itemIsNonUiFast(i, p, getEntryMeta(p)) ? 2 : 1;
+      nonUiFlags[idx] = flag;
+    }
+    return flag === 2;
+  };
+  const metaOf = (d) => {
+    if (!isItem(d)) return getEntryMeta(entries[d]);
+    let m = itemMetaCache.get(d);
+    if (!m) {
+      const i = itemOf(d);
+      const p = entryOf(d);
+      m = itemMeta(i, p, getEntryMeta(p));
+      itemMetaCache.set(d, m);
+    }
+    return m;
+  };
+  let codePairs = null;
+  const codeTwin = (itemId) => (codePairs ??= buildCodePairs(entries, items)).get(itemId) || null;
+
+  // Root-site <-> subdomain map (Brief 32 #4): site entry docs indexed by www-less domain, and subdomain entries pointing to their root site.
+  const siteByDomain = new Map(); // domain -> [entry doc]
+  entries.forEach((e, d) => {
+    if (e.kind !== "site") return;
+    const dom = String(e.domain || "").toLowerCase().replace(/^www\./, "");
+    if (!dom) return;
+    const list = siteByDomain.get(dom) || [];
+    list.push(d);
+    siteByDomain.set(dom, list);
+  });
+  const subOf = new Map(); // entry doc -> { rootDomain, subLabel }
+  entries.forEach((e, d) => {
+    const dom = String(e.domain || "").toLowerCase().replace(/^www\./, "");
+    if (!dom) return;
+    const parts = dom.split(".");
+    for (let i = 1; i < parts.length - 1; i++) {
+      const root = parts.slice(i).join(".");
+      if (siteByDomain.has(root)) {
+        subOf.set(d, { rootDomain: root, subLabel: parts.slice(0, i).join(".") });
+        break;
+      }
+    }
+  });
 
   // Navigational queries (brief 19b): a query that is a site's or repo's name ("radix ui" → Radix UI, "shadcn ui" →
   // shadcn/ui), its domain ("tailwindcss.com"), its repo name or a name it used to have ("framer motion" → Motion,
@@ -702,6 +1405,18 @@ export function createSearch(entries, index) {
     const hit = [...keys.flatMap((k) => nameKeys.get(k) || []), ...(formerKeys.get(whole) || [])]; // an old name only as a whole
     if (!hit.length && whole.length >= 6) for (const [k, ds] of nameKeys) if (k.length >= 6 && editDistance1(whole, k)) hit.push(...ds);
     return [...new Set(hit)];
+  }
+
+  function trWordMatches(word, target, stemOfWord) {
+    if (word === target || stemOfWord === stemWord(target)) return true;
+    if (word.length < 5) return false;
+    // Never strip Turkish suffixes off established English words in the index (e.g. "palette")
+    const p = P[stemOfWord];
+    if (p && p.length >= 15 && !/[çğıöşü]/i.test(word)) return false;
+    for (const suf of TR_SUFFIXES) {
+      if (word.endsWith(suf) && word.length - suf.length >= 3 && word.slice(0, -suf.length) === target) return true;
+    }
+    return false;
   }
 
   /** One query → concepts: [{ word, alts: [{ terms: [term], weight }] }] (score of a concept = best alt). */
@@ -746,7 +1461,11 @@ export function createSearch(entries, index) {
     const groups = new Set();
     for (const row of PHRASES)
       for (let i = 0; i + row.phrase.length <= words.length; i++) {
-        if (row.phrase.some((w, j) => used[i + j] || (words[i + j] !== w && stems[i + j] !== stemWord(w)))) continue;
+        const mismatch = row.phrase.some((w, j) =>
+          used[i + j] ||
+          (row.kind === "tr" ? !trWordMatches(words[i + j], w, stems[i + j]) : words[i + j] !== w && stems[i + j] !== stemWord(w)),
+        );
+        if (mismatch) continue;
         if (row.phrase.every((w) => STOP.has(w))) continue;
         const word = take(i, i + row.phrase.length - 1);
         if (row.group && groups.has(row.group)) continue;
@@ -789,13 +1508,40 @@ export function createSearch(entries, index) {
     return termCache.get(t);
   };
 
-  // the field names of a posting mask ("listed" shows as element, "page" as description), made once per mask value
+  // the field names of a posting mask ("listed" shows as element, "page" as description, "meta" as parent), made once per mask value
   const maskNames = new Map();
   const fieldNames = (mask) => {
     let names = maskNames.get(mask);
-    if (!names) maskNames.set(mask, (names = [...new Set(FIELDS.filter((_, i) => mask & (1 << i)).map((f) => (f === "listed" ? "element" : f === "page" ? "description" : f)))]));
+    if (!names)
+      maskNames.set(
+        mask,
+        (names = [
+          ...new Set(
+            FIELDS.filter((_, i) => mask & (1 << i)).map((f) => (f === "listed" ? "element" : f === "page" ? "description" : f === "meta" ? "parent" : f)),
+          ),
+        ]),
+      );
     return names;
   };
+
+  const normExcluded = (ex) => {
+    if (!ex) return null;
+    const list = ex instanceof Set ? [...ex] : Array.isArray(ex) ? ex : [ex];
+    if (!list.length) return null;
+    return new Set(list.map((x) => String(x || "").trim().toLowerCase().replace(/^www\./, "")).filter(Boolean));
+  };
+  const buildCtx = (query, f, hasElement = false) => {
+    const explicitNonUi = NON_UI_PLATFORMS.has(f.platform) || f.role === "asset" || f.role === "utility";
+    const wantsNonUi = explicitNonUi || NON_UI_QUERY_RE.test(query || "");
+    return {
+      wantsNonUi,
+      hasElement,
+      excludeNonUi: Boolean(f.excludeNonUi && !wantsNonUi),
+      wantsResource: RESOURCE_QUERY_RE.test(query || ""),
+      excludedRegs: normExcluded(f.exclude_registries),
+    };
+  };
+  const DEFAULT_CTX = { wantsNonUi: false, hasElement: false, excludeNonUi: false, wantsResource: false, excludedRegs: null };
 
   // Prior: small, capped. Readable entries and items with code first; no popularity.
   // Items an auto pattern wrote (`auto: true`, tools/sitemap-items.mjs) are one of hundreds of
@@ -804,35 +1550,76 @@ export function createSearch(entries, index) {
   // gets the readable prior: cta.gallery and navbar.design have no llms.txt but 504 and 29 mapped pages. An unreadable
   // entry with a record is penalised less than one without: the record describes it fully even if its pages can't be fetched.
   const AUTO_ITEM = 0.92;
-  function prior(d) {
+  const NON_UI_PRIOR = 0.72;
+  function prior(d, ctx = DEFAULT_CTX) {
     if (isItem(d)) {
       const i = itemOf(d);
-      return (i.access === "code" ? 1.06 : i.access === "gated" ? 0.94 : 1) * (i.local ? 1.04 : 1) * (i.auto ? AUTO_ITEM : 1);
+      let p =
+        (i.access === "code" ? 1.06 : i.access === "gated" ? 0.94 : 1) *
+        (i.local ? 1.04 : 1) *
+        (i.install_url ? 1.01 : 1) *
+        (i.auto ? AUTO_ITEM : 1);
+      if (!ctx.wantsNonUi) {
+        if ((i.from !== "repo-skill" || ctx.hasElement) && isNonUiItem(d)) p *= NON_UI_PRIOR;
+      }
+      if (ctx.wantsResource && i.granularity === "example") p *= 0.85;
+      return p;
     }
     const e = entries[d];
-    if (mapped.has(e.id)) return 1.08;
-    if (e.reach && e.reach.ok === false) return hasRecord(e) ? 0.95 : 0.85;
-    const p = e.probe || {};
-    return p.registry || p.registry_index || p.registry_root || p.llms || e.kind === "repo" ? 1.08 : 1;
+    let p;
+    if (mapped.has(e.id)) p = 1.08;
+    else if (e.reach && e.reach.ok === false) p = hasRecord(e) ? 0.95 : 0.85;
+    else {
+      const pr = e.probe || {};
+      p = pr.registry || pr.registry_index || pr.registry_root || pr.llms || e.kind === "repo" ? 1.08 : 1;
+    }
+    if (ctx.wantsResource && RESOURCE_ENTRY_TYPES.has(e.type)) p *= 1.12;
+    return p;
   }
 
-  /** filters: { element, variant, kind, category, registry, access, stack, scope: "all" | "entries" | "items" } */
-  function passes(d, f) {
+  /**
+   * Filters:
+   * - element, variant, kind, category, registry, access, stack, scope ("all" | "entries" | "items")
+   * - platform (PLATFORMS; "mobile" matches react-native/ios/flutter/android)
+   * - style (STYLES)
+   * - role (ROLES; "component" matches component+animation, "animation" matches animation role or animated style,
+   *         "block"/"asset"/"utility" match exact role)
+   * - exclude_registries (Array/Set of entry ids or domains, case-insensitive, www-stripped)
+   * - excludeNonUi (boolean; skips isNonUi items unless platform/role/query explicitly requests non-UI)
+   */
+  function passes(d, f, ctx = DEFAULT_CTX) {
     if (f.scope === "entries" && isItem(d)) return false;
     if (f.scope === "items" && !isItem(d)) return false;
     const entry = entryOf(d);
     if (f.kind && (isItem(d) || entry.kind !== f.kind)) return false;
     if (f.category && !entry?.categories.includes(f.category)) return false;
     if (f.registry && (!isItem(d) || (entry.id !== f.registry && entry.domain !== f.registry))) return false;
+    const ex = ctx.excludedRegs;
+    if (ex && entry) {
+      const eid = String(entry.id || "").toLowerCase();
+      const edom = String(entry.domain || "").toLowerCase().replace(/^www\./, "");
+      if (ex.has(eid) || (edom && ex.has(edom))) return false;
+    }
+    if (f.platform && !metaOf(d).platforms.includes(f.platform)) return false;
+    if (f.style && !metaOf(d).styles.includes(f.style)) return false;
     if (isItem(d)) {
       const i = itemOf(d);
       if (f.element && !(i.elements || []).includes(f.element)) return false;
       if (f.variant && !Object.values(i.variants || {}).some((vs) => vs.includes(f.variant))) return false;
       if (f.access && i.access !== f.access) return false;
       if (f.stack && !(i.stacks || []).includes(f.stack)) return false;
+      if (f.role) {
+        const m = metaOf(d);
+        if (f.role === "component") {
+          if (m.role !== "component" && m.role !== "animation") return false;
+        } else if (f.role === "animation") {
+          if (m.role !== "animation" && !m.styles.includes("animated")) return false;
+        } else if (m.role !== f.role) return false;
+      }
+      if (ctx.excludeNonUi && isNonUiItem(d)) return false;
     } else {
       if (f.element && !index.entry_elements[d].includes(f.element)) return false;
-      if (f.variant || f.access || f.stack) return false;
+      if (f.variant || f.access || f.stack || f.role) return false;
     }
     return true;
   }
@@ -840,9 +1627,23 @@ export function createSearch(entries, index) {
   /** doc → { s, hit: count of concepts, matched } for every doc a concept scores */
   function scoreConcepts(concepts) {
     const acc = new Map();
-    // A plain word counts 0.7 of a concept the taxonomy knows (element, synonym, category …) when the query has one:
-    // in "brand mark ideas for a new startup" the logo concept says what is asked, "ideas" and "startup" only describe it.
-    const plain = concepts.some((c) => c.kind !== "word") ? 0.7 : 1;
+    // Low-IDF / generic filler plain words count 0.7 of a taxonomy concept in the same query ("brand mark ideas for a
+    // new startup": logo says what is asked, "ideas"/"startup"/"new" only describe it). Specific high-IDF domain
+    // qualifiers ("fintech", "neobrutalism", "swipeable") preserve weight >= 1.0 so generic category words don't drown them.
+    const hasTaxonomy = concepts.some((c) => c.kind !== "word");
+    const maxIdf = Math.log(1 + N);
+    const highThresh = N >= 1000 ? 0.53 * maxIdf : 0.72 * maxIdf;
+    const rareThresh = 0.59 * maxIdf;
+    const plainWeight = (c) => {
+      if (!hasTaxonomy) return 1;
+      const t = c.alts[0]?.terms?.[0];
+      if (!t || GENERIC_PLAIN.has(t) || GENERIC_PLAIN.has(c.word)) return 0.7;
+      const wIdf = idf(t);
+      if (!wIdf || wIdf < highThresh) return 0.7;
+      // Very rare domain qualifiers (e.g. "fintech", "neobrutalism", "fitness") rival double-term generic category tags.
+      if (N >= 1000 && wIdf >= rareThresh) return 1.45;
+      return 1;
+    };
     for (const c of concepts) {
       const best = new Map(); // doc → [score, mask]
       // A synonym's words count at most as much as the typed words would: their idf is capped at the typed alt's.
@@ -877,7 +1678,7 @@ export function createSearch(entries, index) {
           if (!cur || s > cur[0]) best.set(d, [s, mask]);
         }
       }
-      const weight = c.kind === "word" ? plain : 1;
+      const weight = c.kind === "word" ? plainWeight(c) : 1;
       for (const [d, [s, mask]] of best) {
         let a = acc.get(d);
         if (!a) acc.set(d, (a = { s: 0, hit: 0, matched: [] }));
@@ -890,29 +1691,89 @@ export function createSearch(entries, index) {
   }
 
   /** A doc's score from its concept hits: coverage of the n concepts, all of them a bonus, times the prior. */
-  const conceptScore = (d, a, n) => {
+  const conceptScore = (d, a, n, ctx = DEFAULT_CTX) => {
     const coverage = a.hit / n;
-    return a.s * (0.35 + 0.65 * coverage * coverage) * (a.hit === n && n > 1 ? 1.25 : 1) * prior(d);
+    return a.s * (0.35 + 0.65 * coverage * coverage) * (a.hit === n && n > 1 ? 1.25 : 1) * prior(d, ctx);
   };
 
   /** → { analysis, ranked: [{ d, score, matched: [[word, field]] }] } over every doc that passes the filters */
   function rank(query, f = {}) {
     const analysis = analyse(query || "");
     const { concepts } = analysis;
-    if (!concepts.length) return { analysis, ranked: rankFilters(f) };
+    const ctx = buildCtx(query || "", f, analysis.elements.length > 0 || Boolean(f.element));
+    if (!concepts.length) return { analysis, ranked: rankFilters(f, ctx) };
     const acc = scoreConcepts(concepts);
+    const hasFilter = Boolean(
+      f.scope ||
+        f.kind ||
+        f.category ||
+        f.registry ||
+        f.element ||
+        f.variant ||
+        f.access ||
+        f.stack ||
+        f.platform ||
+        f.style ||
+        f.role ||
+        ctx.excludeNonUi ||
+        ctx.excludedRegs,
+    );
     const ranked = [];
+    const entryHits = new Map(); // entry doc d (< E) -> hit object (avoids 40k-item Map allocation)
     const n = concepts.length;
     for (const [d, a] of acc) {
-      if (!passes(d, f)) continue;
-      ranked.push({ d, score: conceptScore(d, a, n), matched: a.matched });
+      if (hasFilter && !passes(d, f, ctx)) continue;
+      const hit = { d, score: conceptScore(d, a, n, ctx), matched: a.matched };
+      ranked.push(hit);
+      if (d < E) entryHits.set(d, hit);
     }
-    const top = ranked.reduce((m, r) => Math.max(m, r.score), 0) || 1;
+    // Brief 32 #4: root site over its subdomains when the query names the site (e.g. "21st.dev react components")
+    const qLower = String(query || "").toLowerCase();
+    if (qLower.includes(".")) {
+      const explicitDomains = new Set([...qLower.matchAll(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+)\b/g)].map((m) => m[1].replace(/^www\./, "")));
+      for (const dom of explicitDomains) {
+        const roots = siteByDomain.get(dom);
+        if (!roots?.length) continue;
+        let maxSameDom = 0;
+        for (const [d, r] of entryHits) {
+          const edom = String(entries[d].domain || "").toLowerCase().replace(/^www\./, "");
+          if (edom === dom || edom.endsWith("." + dom)) maxSameDom = Math.max(maxSameDom, r.score);
+        }
+        for (const d of roots) {
+          const rr = entryHits.get(d);
+          if (rr) rr.score = Math.max(rr.score * 1.15, maxSameDom * 1.02);
+        }
+      }
+    }
+    // Also when a creator/misc subdomain site ranks above its root site without the query naming the subdomain's label
+    const STANDARD_SUB = new Set(["ui", "docs", "pro", "app", "styles", "blog", "api", "cdn", "web"]);
+    let qWords = null;
+    for (const [d, r] of entryHits) {
+      if (entries[d].kind !== "site") continue;
+      const sub = subOf.get(d);
+      if (!sub || STANDARD_SUB.has(sub.subLabel)) continue;
+      qWords ??= new Set(split(qLower));
+      if (split(sub.subLabel).some((t) => qWords.has(t))) continue; // query explicitly asks for this subdomain
+      const rootBrand = sub.rootDomain.split(".")[0];
+      if (!split(rootBrand).every((t) => qWords.has(t))) continue;
+      for (const rd of siteByDomain.get(sub.rootDomain) || []) {
+        const rr = entryHits.get(rd);
+        if (rr && rr.score < r.score && rr.score >= r.score * 0.75) rr.score = r.score * 1.02;
+      }
+    }
+
+    let top = 0;
+    for (let k = 0; k < ranked.length; k++) if (ranked[k].score > top) top = ranked[k].score;
+    if (!top) top = 1;
     for (const d of navigational(query || "", concepts)) {
-      if (!passes(d, f)) continue;
-      const r = ranked.find((x) => x.d === d);
+      if (hasFilter && !passes(d, f, ctx)) continue;
+      const r = entryHits.get(d);
       if (r) r.score = Math.max(r.score, top * 1.01);
-      else ranked.push({ d, score: top * 1.01, matched: [[String(query), "name"]] });
+      else {
+        const hit = { d, score: top * 1.01, matched: [[String(query), "name"]] };
+        ranked.push(hit);
+        entryHits.set(d, hit);
+      }
     }
     ranked.sort((a, b) => b.score - a.score || a.d - b.d);
     return { analysis, ranked };
@@ -963,18 +1824,18 @@ export function createSearch(entries, index) {
     return out;
   }
 
-  function rankFilters(f) {
+  function rankFilters(f, ctx = buildCtx("", f)) {
     const passing = [];
-    for (let d = 0; d < N; d++) if (passes(d, f)) passing.push(d);
+    for (let d = 0; d < N; d++) if (passes(d, f, ctx)) passing.push(d);
     const nameOf = (d) => (isItem(d) ? itemOf(d).name : entries[d].name).toLowerCase();
     if (f.registry) {
-      const ranked = passing.map((d) => ({ d, score: prior(d), matched: [] }));
+      const ranked = passing.map((d) => ({ d, score: prior(d, ctx), matched: [] }));
       return ranked.sort((a, b) => b.score - a.score || nameOf(a.d).localeCompare(nameOf(b.d)));
     }
     const concepts = filterConcepts(f);
     const acc = concepts.length ? scoreConcepts(concepts) : new Map();
     const secondary = (d) => (f.category && !isItem(d) && entries[d].categories[0] !== f.category ? SECONDARY_CATEGORY : 1);
-    const scored = passing.filter((d) => acc.has(d)).map((d) => ({ d, score: conceptScore(d, acc.get(d), concepts.length) * secondary(d), matched: [] }));
+    const scored = passing.filter((d) => acc.has(d)).map((d) => ({ d, score: conceptScore(d, acc.get(d), concepts.length, ctx) * secondary(d), matched: [] }));
     scored.sort((a, b) => b.score - a.score || a.d - b.d);
     // at most ITEMS_PER_ENTRY items of one entry, then the next round: the order inside each round stays by score
     const rounds = [];
@@ -1005,10 +1866,10 @@ export function createSearch(entries, index) {
     const catOrder = new Map(TAXONOMY.categories.map((c, n) => [`e:${c.id}`, n]));
     const groupRank = (key) => (key.startsWith("e:") ? -1e6 + (catOrder.get(key) ?? 1e5) : entryRank.get(key.slice(2)) ?? 1e6);
     const groups = [...byGroup].sort((a, b) => groupRank(a[0]) - groupRank(b[0]) || a[0].localeCompare(b[0])).map(([, ds]) => ds);
-    for (const g of groups) if (!isItem(g[0])) g.sort((a, b) => prior(b) - prior(a) || nameOf(a).localeCompare(nameOf(b)));
+    for (const g of groups) if (!isItem(g[0])) g.sort((a, b) => prior(b, ctx) - prior(a, ctx) || nameOf(a).localeCompare(nameOf(b)));
     for (const d of spread(groups)) ranked.push({ d, score: 0, matched: [] });
     return ranked;
   }
 
-  return { analyse, rank, isItem, itemOf, entryOf, description, image, close, entries, items, N, E, entryElements: index.entry_elements };
+  return { analyse, rank, isItem, itemOf, entryOf, metaOf, codeTwin, description, image, close, entries, items, N, E, entryElements: index.entry_elements };
 }

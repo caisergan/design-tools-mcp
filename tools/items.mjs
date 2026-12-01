@@ -107,7 +107,8 @@ export function defHasSource(def) {
 /**
  * Check a registry item's local corpus copy:
  * - `local`: true only when inline source (`src/<slug>/` or `items/<slug>.json` with content/css) is saved locally.
- * - `emptyStub`: true when `items/<slug>.json` was downloaded and holds neither source nor font/registryDependencies.
+ * - `emptyStub`: true when `items/<slug>.json` was downloaded and holds neither source nor font/registryDependencies
+ *   (including HTML SPA fallback pages cached instead of JSON).
  */
 export function localItemStatus(dir, name) {
   const key = slug(name);
@@ -127,12 +128,18 @@ export function localItemStatus(dir, name) {
     const hasMetaInstall = Boolean(def?.font) || (Array.isArray(def?.registryDependencies) && def.registryDependencies.length > 0);
     return { local: false, emptyStub: !hasMetaInstall };
   } catch {
+    try {
+      const head = readFileSync(itemFile, "utf8").slice(0, 512);
+      if (/^\s*<(!doctype|html|head|body)\b/i.test(head)) return { local: false, emptyStub: true };
+    } catch {
+      /* unreadable */
+    }
     return { local: false, emptyStub: false };
   }
 }
 
 /** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
-function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
   const file = join(dir, "registry.json");
   let data;
   try {
@@ -157,6 +164,16 @@ function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     if (prev) {
       // stack builds of one component (or a name that slugs the same): one item, every registry name kept
       if (stack && !prev.stacks?.includes(stack)) (prev.stacks ||= []).push(stack);
+      if (!prev.local && localItemStatus(dir, raw.name).local) {
+        prev.local = true;
+        if (prev.access === "page") {
+          const ra = registryAccess(reg, raw.name, checked, raw.meta);
+          if (ra.access === "code") {
+            prev.access = "code";
+            if (ra.install_url) prev.install_url = ra.install_url;
+          }
+        }
+      }
       prev.names.push(raw.name);
       continue;
     }

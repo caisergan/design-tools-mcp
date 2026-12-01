@@ -4,7 +4,7 @@ import { test, expect } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, defHasSource, localItemStatus } from "./items.mjs";
+import { stackOf, baseName, isDemo, llmsLinks, docsPage, loadItems, htmlTwin, registryAccess, defHasSource, localItemStatus, registryItems } from "./items.mjs";
 import { SKIP_TYPE } from "./tag.mjs";
 
 const ov = { assetDomains: new Set(), components: {} };
@@ -176,4 +176,84 @@ test("empty local stubs (files: [] with no css/font/registryDependencies) do not
   expect(card.access).toBe("page");
   expect(card.local).toBeUndefined();
   expect(card.install_url).toBeUndefined();
+});
+
+test("localItemStatus treats corrupt HTML SPA cached JSON files as empty stubs and ignores non-HTML parse errors", () => {
+  const dir = mkdtempSync(join(tmpdir(), "items-html-stub-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(join(dir, "items", "spa-doctype.json"), "<!doctype html>\n<html lang=\"en\"><head></head></html>");
+    writeFileSync(join(dir, "items", "spa-html.json"), "  <HTML><BODY>Not Found</BODY></HTML>");
+    writeFileSync(join(dir, "items", "truncated.json"), '{"name": "truncated", "files": [');
+
+    expect(localItemStatus(dir, "spa-doctype")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "spa-html")).toEqual({ local: false, emptyStub: true });
+    expect(localItemStatus(dir, "truncated")).toEqual({ local: false, emptyStub: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("registryItems downgrades corrupt HTML cached items and merges local=true across multi-stack builds", () => {
+  const dir = mkdtempSync(join(tmpdir(), "items-registry-merge-"));
+  try {
+    mkdirSync(join(dir, "items"), { recursive: true });
+    writeFileSync(
+      join(dir, "registry.json"),
+      JSON.stringify({
+        items: [
+          { name: "broken-chart", title: "Broken Chart", type: "registry:block" },
+          { name: "real-card", title: "Real Card", type: "registry:block" },
+          { name: "PillNav-JS-CSS", title: "Pill Nav", type: "registry:ui" },
+          { name: "PillNav-TS-TW", title: "Pill Nav", type: "registry:ui" },
+        ],
+      }),
+    );
+    writeFileSync(join(dir, "items", "broken-chart.json"), "<!doctype html><html><body>SPA</body></html>");
+    writeFileSync(
+      join(dir, "items", "real-card.json"),
+      JSON.stringify({ name: "real-card", files: [{ path: "card.tsx", content: "export const Card = () => <div />;" }] }),
+    );
+    // First stack build (JS-CSS) is not cached locally; second stack build (TS-TW) IS cached locally
+    writeFileSync(
+      join(dir, "items", "pillnav-ts-tw.json"),
+      JSON.stringify({ name: "PillNav-TS-TW", files: [{ path: "PillNav.tsx", content: "export const PillNav = () => <nav />;" }] }),
+    );
+    const parent = {
+      id: "demo-reg",
+      domain: "demo.reg",
+      probe: { registry: { url: "https://demo.reg/r/registry.json", item_status: 200 } },
+    };
+    const out = registryItems("demo.reg", parent, ov, dir);
+    const broken = out.find((i) => i.id === "demo-reg/broken-chart");
+    expect(broken.access).toBe("page");
+    expect(broken.install_url).toBeUndefined();
+    expect(broken.local).toBeUndefined();
+
+    const real = out.find((i) => i.id === "demo-reg/real-card");
+    expect(real.access).toBe("code");
+    expect(real.local).toBe(true);
+
+    const pill = out.find((i) => i.id === "demo-reg/pillnav");
+    expect(pill.stacks).toEqual(["js-css", "ts-tw"]);
+    expect(pill.access).toBe("code");
+    expect(pill.local).toBe(true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("amicro.vercel.app's 5 corrupt HTML cached items are downgraded while card-carousel stays local code", () => {
+  const byId = new Map(items.filter((i) => i.parent === "amicro-vercel-app").map((i) => [i.id, i]));
+  const good = byId.get("amicro-vercel-app/card-carousel");
+  expect(good).toBeDefined();
+  expect(good.access).toBe("code");
+  expect(good.local).toBe(true);
+  for (const name of ["activity-heatmap", "card-cover-flow", "dither-donut-chart", "dither-growth-chart", "uptime-chart"]) {
+    const it = byId.get(`amicro-vercel-app/${name}`);
+    expect(it).toBeDefined();
+    expect(it.access).toBe("page");
+    expect(it.install_url).toBeUndefined();
+    expect(it.local).toBeUndefined();
+  }
 });
