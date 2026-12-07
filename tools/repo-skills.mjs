@@ -27,8 +27,9 @@ export const skillsFileOf = (entry) => join(repoDirOf(entry), SKILLS_FILE);
 // ---------------------------------------------------------------- which SKILL.md files (pure)
 
 const SKILL_FILE = /(^|\/)SKILL\.md$/i;
-// build output and vendored copies never; placeholder skills (a template, an example) are not skills
-const NEVER_DIR = /^(node_modules|vendor|dist|build|out|coverage)$/i;
+const REFERENCE_DOC = /(^|\/)reference\/([a-z0-9][a-z0-9._-]*)\.md$/i;
+// build output, test fixtures, and vendored copies never; placeholder skills (a template, an example) are not skills
+const NEVER_DIR = /^(node_modules|vendor|dist|build|out|coverage|tests?|__tests__|fixtures?|evals?|benchmarks?|specs?)$/i;
 const PLACEHOLDER = /^(_?templates?|skill[-_]?template|readme|examples?|samples?|your[-_]skill(?:[-_]name)?)$/i;
 const GENERIC_DIR = /^(skills?|src)$/i;
 const dots = (p) => p.split("/").filter((s) => s.startsWith(".")).length;
@@ -36,13 +37,13 @@ const dots = (p) => p.split("/").filter((s) => s.startsWith(".")).length;
 /**
  * The SKILL.md files of a tree that become items → { picked: [{ path, folder, group }], total, copies, capped }.
  * One per skill folder name: a repo that mirrors its skills for several agents (.claude/skills/x, .agents/skills/x,
- * skills/x) keeps the copy outside dot folders, then the shortest path. A SKILL.md at the root is the repo's own (the
- * entry serves it: get_content on the repo) and is no item. Over the cap, a few from every group (the folder that holds
- * the skill folders: plugins/<p>/skills, agent-skills/<topic> …) in turn, as the tree items do.
+ * skills/x) keeps the copy outside dot folders, then the shortest path. A SKILL.md at the root is skipped when nested
+ * skills exist; when `allowRoot` is set and no nested SKILL.md exists, the root SKILL.md is kept.
  */
-export function skillPaths(paths, { cap = REPO_ITEM_CAP } = {}) {
-  const found = [...new Set(paths || [])]
-    .filter((p) => typeof p === "string" && SKILL_FILE.test(p) && p.includes("/") && isSafeRelPath(p))
+export function skillPaths(paths, { cap = REPO_ITEM_CAP, allowRoot = false } = {}) {
+  const allPaths = [...new Set(paths || [])].filter((p) => typeof p === "string" && isSafeRelPath(p));
+  const found = allPaths
+    .filter((p) => SKILL_FILE.test(p) && p.includes("/"))
     .filter((p) => !p.split("/").slice(0, -1).some((d) => NEVER_DIR.test(d)))
     .map((path) => {
       const dirs = path.split("/").slice(0, -1);
@@ -51,6 +52,10 @@ export function skillPaths(paths, { cap = REPO_ITEM_CAP } = {}) {
       return { path, folder: dirs[at], group: dirs.slice(0, at).join("/") };
     })
     .filter((s) => !PLACEHOLDER.test(s.folder));
+  if (!found.length && allowRoot) {
+    const rootSkill = allPaths.find((p) => /^SKILL\.md$/i.test(p));
+    if (rootSkill) found.push({ path: rootSkill, folder: "skill", group: "" });
+  }
   const byFolder = new Map();
   for (const s of found.sort((a, b) => dots(a.path) - dots(b.path) || a.path.length - b.path.length || (a.path < b.path ? -1 : 1))) {
     const k = s.folder.toLowerCase();
@@ -172,24 +177,52 @@ export function loadSkills(entry, { sha = null, file = skillsFileOf(entry) } = {
   }
 }
 
+/** Extract deduplicated `reference/<topic>.md` guides from a skill/design-rules repo tree (e.g. pbakaus/impeccable). */
+export function skillReferencePaths(paths, { cap = 40 } = {}) {
+  const found = [...new Set(paths || [])]
+    .filter((p) => typeof p === "string" && REFERENCE_DOC.test(p) && isSafeRelPath(p))
+    .filter((p) => !p.split("/").slice(0, -1).some((d) => NEVER_DIR.test(d)))
+    .filter((p) => !/\/degraded\//i.test(p))
+    .map((path) => {
+      const m = REFERENCE_DOC.exec(path);
+      return { path, topic: m[2] };
+    })
+    .filter((s) => !PLACEHOLDER.test(s.topic) && !/^(hooks|init|doctor|live-setup|routing|region-map|index)$/i.test(s.topic));
+  const byTopic = new Map();
+  for (const s of found.sort((a, b) => dots(a.path) - dots(b.path) || a.path.length - b.path.length || (a.path < b.path ? -1 : 1))) {
+    const k = s.topic.toLowerCase();
+    if (!byTopic.has(k)) byTopic.set(k, s);
+  }
+  return [...byTopic.values()].slice(0, cap);
+}
+
 /**
  * One agent-skill repo's skills → `docs` items: name and description from the frontmatter (else the folder name and the
  * file's first paragraph), the url of the SKILL.md at the tree's commit, tags from the name and the folder words.
+ * Also indexes unique `reference/*.md` craft guides for `design-rules` repos (e.g. pbakaus/impeccable).
  * A skill whose file did not answer is left out. → { items, capped, total, copies }
  */
 export function skillItems(entry, tree, cache, { overrides = loadTagOverrides() } = {}) {
   const { owner, repo } = repoParts(entry.url);
   const reg = `github.com/${owner}/${repo}`;
-  const sel = skillPaths(tree.paths || []);
+  const isDesignRules = (entry.categories || []).includes("design-rules");
+  const isUiComponentSkill = !entry.categories?.length || entry.categories.some((c) => ["components", "sections", "motion"].includes(c));
+  const sel = skillPaths(tree.paths || [], { allowRoot: isDesignRules });
   const got = new Map((cache?.skills || []).map((s) => [s.path, s]));
   const items = [];
+  const seenIds = new Set();
   for (const s of sel.picked) {
     const rec = got.get(s.path);
     if (!rec || rec.status !== 200) continue;
-    const name = rec.name || readable(s.folder);
-    const t = tagItem({ reg, name, title: readable(s.folder), type: "" }, { overrides });
+    const name = rec.name || (s.folder === "skill" ? entry.name : readable(s.folder));
+    const t = isUiComponentSkill
+      ? tagItem({ reg, name, title: readable(s.folder), type: "" }, { overrides })
+      : { elements: [], variants: {} };
+    const id = `${entry.id}/${slug(s.folder === "skill" ? repo : s.folder)}`;
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
     items.push({
-      id: `${entry.id}/${slug(s.folder)}`,
+      id,
       parent: entry.id,
       name,
       url: blobUrl(owner, repo, tree.sha, s.path),
@@ -200,6 +233,28 @@ export function skillItems(entry, tree, cache, { overrides = loadTagOverrides() 
       granularity: "page",
       from: "repo-skill",
     });
+  }
+  // Surface curated reference/*.md guides on design-rules skill repos (e.g. pbakaus/impeccable: craft, critique, polish, typeset, colorize, delight)
+  if (isDesignRules) {
+    const refDocs = skillReferencePaths(tree.paths || []);
+    for (const ref of refDocs) {
+      const id = `${entry.id}/${slug(`ref-${ref.topic}`)}`;
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+      const label = readable(ref.topic.replace(/\./g, "-"));
+      items.push({
+        id,
+        parent: entry.id,
+        name: `${entry.name}: ${label}`,
+        url: blobUrl(owner, repo, tree.sha, ref.path),
+        description: `${label} design craft & anti-slop reference guide from ${entry.name} (${owner}/${repo}).`,
+        elements: [],
+        variants: {},
+        access: "page",
+        granularity: "page",
+        from: "repo-skill",
+      });
+    }
   }
   return { items, capped: sel.capped, total: sel.total, copies: sel.copies };
 }

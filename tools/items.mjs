@@ -31,18 +31,26 @@ import { digestFile } from "./metadata.mjs";
 export const ITEMS_DIR = join(OUT, "items");
 const SITES = join(FILE.corpus, "sites");
 
-const registryOf = (e) => e.probe?.registry || e.probe?.registry_index || e.probe?.registry_root || null;
+const directRegistryOf = (e) => e.probe?.registry || e.probe?.registry_index || e.probe?.registry_root || null;
+// Shared multi-project hosts where a single page entry (e.g. akveo.github.io/eva-icons) must never hijack another project's sitemap.
+const SHARED_PROJECT_HOST = /(?:^|\.)(?:github\.io|substack\.com|itch\.io|medium\.com|notion\.site|notion\.so)$|^marketplace\.visualstudio\.com$/i;
 
 /** The entry that owns a corpus folder: the root site of the domain, else the first entry with a registry, else the first. */
 export function parentsByDomain(entries) {
   const byDomain = new Map();
+  const subpathReg = new Map();
   for (const e of entries) {
+    if (e.kind === "page" && directRegistryOf(e) && !subpathReg.has(e.domain)) subpathReg.set(e.domain, directRegistryOf(e));
     const cur = byDomain.get(e.domain);
-    const rank = (x) => (x.kind === "site" ? 0 : registryOf(x) ? 1 : 2);
+    const rank = (x) => (x.kind === "site" ? 0 : directRegistryOf(x) ? 1 : 2);
     if (!cur || rank(e) < rank(cur)) byDomain.set(e.domain, e);
   }
+  byDomain._subpathReg = subpathReg;
   return byDomain;
 }
+
+const registryOf = (e, subpathReg = null) =>
+  directRegistryOf(e) || (e?.kind === "site" && subpathReg?.get(e.domain)) || null;
 
 // ---------------------------------------------------------------- adapter 1: registries
 
@@ -241,7 +249,7 @@ export function loadAccessChecks(domain, { file = registryAccessFile(domain), wa
 }
 
 /** `dir` is the corpus folder (a site's by default; a repo's for repo entries, whose `domain` is "github.com/<o>/<r>"). */
-export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
+export function registryItems(domain, parent, ov, dir = join(SITES, domain), subpathReg = null) {
   const file = join(dir, "registry.json");
   let data;
   try {
@@ -250,7 +258,7 @@ export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
     return [];
   }
   const list = (Array.isArray(data) ? data : data?.items || []).filter((r) => r?.name);
-  const reg = registryOf(parent) || {};
+  const reg = registryOf(parent, subpathReg) || {};
   const checked = loadAccessChecks(domain);
   const out = new Map(); // id -> item
   const demos = [];
@@ -301,7 +309,7 @@ export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
       ...(stack ? { stacks: [stack] } : {}),
       ...(raw.type ? { type: raw.type } : {}),
       ...(install_url ? { install_url } : {}),
-      ...(status.local ? { local: true } : {}),
+      ...(status.local && access === "code" ? { local: true } : {}),
       from: "registry",
     });
   }
@@ -333,7 +341,7 @@ export function registryItems(domain, parent, ov, dir = join(SITES, domain)) {
         granularity: "example",
         ...(raw.type ? { type: raw.type } : {}),
         ...(install_url ? { install_url } : {}),
-        ...(status.local ? { local: true } : {}),
+        ...(status.local && access === "code" ? { local: true } : {}),
         from: "registry",
       });
     }
@@ -351,8 +359,10 @@ const SKIP_SEGMENT = /^(blog|posts?|news|changelog|releases?|careers|jobs|legal|
 const LOCALE = /^(cn|zh|zh-cn|zh-hans|zh-hant|zh-tw|ja|jp|ko|kr|fr|de|es|pt|pt-br|ru|it|id|tr|vi|th|pl|nl|ar|hi|uk|he|sv|da|fi|no|nb|cs|hu|ro|el|bg|fa|ms)$/i;
 export { COMPONENT_SEGMENT, SKIP_SEGMENT, LOCALE };
 // Only design entries get docs-page items: a Stripe API reference or a support centre also has "elements" and "contact" pages.
-const UI_CATEGORIES = new Set(["components", "sections", "inspiration", "templates", "motion", "color-effects", "layout", "registries"]);
+const UI_CATEGORIES = new Set(["components", "sections", "inspiration", "templates", "motion", "color-effects", "layout", "registries", "design-rules"]);
 const LINK = /^\s*[-*]\s*\[([^\]]+)\]\(([^)\s]+)\)(?:\s*[:—–-]\s*(.*))?$/gm;
+// Structured skill blocks (e.g. ui-skills.com/llms.txt): `- Title (owner/slug)\n  page: /skills/...\n  description: ...`
+const STRUCTURED_SKILL = /^-\s+([^\n]+)\n((?:  [a-z]+:[^\n]+\n?)+)/gm;
 
 export function llmsLinks(text, domain) {
   const out = [];
@@ -365,6 +375,22 @@ export function llmsLinks(text, domain) {
     }
     if (!/^https?:$/.test(u.protocol)) continue;
     out.push({ title: m[1].trim(), url: u.toString(), host: u.hostname.replace(/^www\./, ""), path: u.pathname, desc: (m[3] || "").trim() });
+  }
+  for (const m of text.matchAll(STRUCTURED_SKILL)) {
+    const fields = {};
+    for (const line of m[2].split(/\r?\n/)) {
+      const kv = /^\s+([a-z]+):\s*(.+)$/.exec(line);
+      if (kv) fields[kv[1]] = kv[2].trim();
+    }
+    if (!fields.page) continue;
+    let u;
+    try {
+      u = new URL(fields.page, `https://${domain}/`);
+    } catch {
+      continue;
+    }
+    if (!/^https?:$/.test(u.protocol)) continue;
+    out.push({ title: m[1].trim(), url: u.toString(), host: u.hostname.replace(/^www\./, ""), path: u.pathname, desc: (fields.description || "").trim(), structuredSkill: true });
   }
   return out;
 }
@@ -380,9 +406,11 @@ export function docsPage(link, domain, { ov }) {
   if (segs.some((s) => LOCALE.test(s) || SKIP_SEGMENT.test(s))) return null;
   const last = segs[segs.length - 1];
   if (!/[a-z]/i.test(last) || last === "index" || COMPONENT_SEGMENT.test(last)) return null; // section index pages
+  if (link.structuredSkill && segs[0] === "skills") return { slug: segs.slice(1).join("-"), segs, isSkill: true };
   const under = segs.slice(0, -1).some((s) => COMPONENT_SEGMENT.test(s));
   if (under) return { slug: last, segs };
-  if (segs.includes("docs")) {
+  if (segs.includes("docs") || segs.includes("skills") || segs.includes("rules")) {
+    if (segs.includes("skills") || segs.includes("rules")) return { slug: last, segs, isSkill: true };
     const t = tagItem({ reg: domain, name: last, title: "", type: "" }, { overrides: ov });
     if (t.elements.length) return { slug: last, segs };
   }
@@ -421,10 +449,10 @@ export function htmlTwin(url, sitemapKeys) {
 
 const cleanTitle = (t) => t.replace(/\s*\(\d+\)\s*$/, "").replace(/\s+/g, " ").trim();
 
-function llmsItems(domain, parent, ov, taken) {
+function llmsItems(domain, parent, ov, taken, subpathReg = null) {
   const file = join(SITES, domain, "llms.txt");
   if (!existsSync(file)) return [];
-  if (!parent.categories.some((c) => UI_CATEGORIES.has(c)) && !registryOf(parent)) return [];
+  if (!parent.categories.some((c) => UI_CATEGORIES.has(c)) && !registryOf(parent, subpathReg)) return [];
   const out = [];
   let keys; // pageKey → loc of the site's sitemap, read only when a markdown link shows up
   const pageUrl = (u) => {
@@ -444,7 +472,9 @@ function llmsItems(domain, parent, ov, taken) {
       continue;
     }
     const name = cleanTitle(link.title) || page.slug;
-    const t = tagItem({ reg: domain, name: page.slug, title: name, type: "" }, { overrides: ov });
+    const t = page.isSkill || parent.type === "design-rules"
+      ? { elements: [], variants: {} }
+      : tagItem({ reg: domain, name: page.slug, title: name, type: "" }, { overrides: ov });
     const item = {
       id,
       parent: parent.id,
@@ -612,17 +642,52 @@ function repoItems(entries, byEntry, parents, overrides) {
         repoRegistryUrls(e, items, tree);
         info.from = "registry";
       } else if (!sel.take) info.skip = sel.reason;
-      else if (!tree) info.skip = "no tree cached";
-      else if (tree.status !== "ok") info.skip = tree.status;
+      else if (!tree && !sel.rules) info.skip = "no tree cached";
+      else if (tree && tree.status !== "ok" && !sel.rules) info.skip = tree.status;
       else if (sel.skills) {
-        // agent-skill repo: one docs item per SKILL.md, from the frontmatter cache of the tree's commit
-        const cache = loadSkills(e, { sha: tree.sha });
-        if (!cache) info.skip = "agent-skill (no skills cache: bun tools/repo-skills.mjs --fetch)";
-        else {
+        // agent-skill or design-rules repo: SKILL.md frontmatter cache + design-rules README DESIGN.md collections
+        const cache = tree ? loadSkills(e, { sha: tree.sha }) : null;
+        if (cache) {
           const s = skillItems(e, tree, cache, { overrides: ov });
           items = s.items;
           Object.assign(info, { from: "repo-skill", capped: s.capped });
           if (!items.length) info.skip = "agent-skill (no SKILL.md files)";
+        } else if (sel.rules) {
+          const readmeFile = join(repoDirOf(e), "README.md");
+          if (existsSync(readmeFile)) {
+            const md = readFileSync(readmeFile, "utf8");
+            const seen = new Set();
+            let heading = "";
+            for (const line of md.split(/\r?\n/)) {
+              const hm = /^###\s+(.+)$/.exec(line);
+              if (hm) { heading = hm[1].trim(); continue; }
+              const lm = /^\s*[-*]\s+\[\*\*([^*]+)\*\*\]\((https?:\/\/[^)\s]+)\)\s*[-—–:]\s*(.+)$/.exec(line) ||
+                /^\s*[-*]\s+\[([^\]]+)\]\((https?:\/\/[^)\s]+design-md[^)\s]*)\)\s*[-—–:]\s*(.+)$/i.exec(line);
+              if (!lm) continue;
+              const brand = lm[1].trim();
+              const url = lm[2].trim();
+              const desc = lm[3].trim();
+              const id = `${e.id}/${slug(brand)}`;
+              if (!brand || seen.has(id) || !/design[-_.]?md/i.test(url + " " + heading + " " + e.name)) continue;
+              seen.add(id);
+              items.push({
+                id,
+                parent: e.id,
+                name: `${brand} DESIGN.md`,
+                url,
+                description: `${heading ? `[${heading}] ` : ""}${desc}`.slice(0, 400),
+                elements: [],
+                variants: {},
+                access: "page",
+                granularity: "page",
+                from: "repo-skill",
+              });
+            }
+          }
+          if (items.length) Object.assign(info, { from: "repo-skill", capped: 0 });
+          else info.skip = "design-rules (no cached tree or DESIGN.md entries)";
+        } else {
+          info.skip = "agent-skill (no skills cache: bun tools/repo-skills.mjs --fetch)";
         }
       } else {
         const t = treeItems(e, tree, { overrides: ov, repoOverride: override });
@@ -649,13 +714,26 @@ function repoItems(entries, byEntry, parents, overrides) {
 }
 
 /** The items of one corpus folder (adapters 1, 2, 3, 5 and the registry url templates), tagged under `overrides`. */
-function domainItems(domain, parent, overrides, { templateUrls = true, warn = true } = {}) {
-  const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides) : [];
+function domainItems(domain, parent, overrides, { templateUrls = true, warn = true, subpathReg = null } = {}) {
+  const reg = existsSync(join(SITES, domain, "registry.json")) ? registryItems(domain, parent, overrides, join(SITES, domain), subpathReg) : [];
   const taken = new Map(reg.map((i) => [i.id, i]));
-  const docs = llmsItems(domain, parent, overrides, taken);
+  const docs = llmsItems(domain, parent, overrides, taken, subpathReg);
   const maps = [];
   const pattern = loadPattern(domain, { strict: false }); // adapter 3: catalog/patterns/<domain>.json
-  if (pattern && !pattern.skip) {
+  // Guard shared multi-project hosts (e.g. akveo.github.io/eva-icons vs /nebular) so one project's page entry never steals another project's sitemap.
+  const sharedHostMismatch =
+    SHARED_PROJECT_HOST.test(domain) &&
+    parent.kind === "page" &&
+    (() => {
+      try {
+        const firstSeg = new URL(parent.url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+        const patRe = String(pattern?.match || pattern?.include || "");
+        return Boolean(firstSeg && patRe && !patRe.toLowerCase().includes(firstSeg));
+      } catch {
+        return false;
+      }
+    })();
+  if (pattern && !pattern.skip && !sharedHostMismatch) {
     const filters = loadFilters(domain, pattern);
     if (warn)
       for (const e of filters.empty)
@@ -696,11 +774,11 @@ export function buildItems(entries, { overrides = loadTagOverrides(), only = nul
     if (only && domain !== only) continue; // --check: one corpus folder
     const parent = parents.get(domain);
     if (!parent) continue;
-    let all = domainItems(domain, parent, overrides, { templateUrls });
+    let all = domainItems(domain, parent, overrides, { templateUrls, subpathReg: parents._subpathReg });
     const gated = assetGateOf(parent, all, overrides);
     if (gated) {
       const before = all;
-      all = domainItems(domain, parent, gated, { templateUrls, warn: false });
+      all = domainItems(domain, parent, gated, { templateUrls, warn: false, subpathReg: parents._subpathReg });
       noteAssetGate(parent, before, all);
     }
     if (pageInfo) {

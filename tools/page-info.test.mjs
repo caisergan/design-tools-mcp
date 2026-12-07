@@ -188,3 +188,21 @@ test("applyPageInfo: trailing-slash URLs reuse live slashless cache records but 
   expect(stats.dead).toBe(0);
   expect(deadHosts).toEqual([]);
 });
+
+test("100x page-info: drops paused/parked 200 deployments, strips leading site prefix, and preserves real Google Fonts 'Coming Soon'", () => {
+  const pausedParent = { id: "refframe-com", name: "Refframe", domain: "refframe.com", type: "gallery", categories: ["inspiration"] };
+  const pausedItems = [
+    { id: "refframe-com/shot-1", parent: "refframe-com", name: "Shot 1", url: "https://refframe.com/shots/1", elements: [], variants: {}, access: "page", from: "sitemap" },
+  ];
+  const pausedCache = {
+    "refframe.com": {
+      "https://refframe.com/shots/1": page({ title: "Refframe — Paused", description: "This deployment is temporarily paused." }),
+    },
+  };
+  const pausedOut = applyPageInfo(pausedItems, { pagesOf: (h) => pausedCache[h] || {}, parent: pausedParent, siteLines: [], overrides: NO_OVERRIDES, reg: "refframe.com" });
+  expect(pausedOut.items).toHaveLength(0);
+
+  // Real font named "Coming Soon" is never treated as soft-404
+  expect(isSoft404Text("Coming Soon")).toBe(false);
+  expect(isSoft404Text("This site is coming soon")).toBe(true);
+});

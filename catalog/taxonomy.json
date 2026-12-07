@@ -155,6 +155,12 @@
         "design.md",
         "design rules",
         "design guidelines",
+        "design system rules",
+        "design system guidelines",
+        "design taste",
+        "anti slop",
+        "frontend design skill",
+        "craft guidelines",
         "agent skill",
         "ui rules",
         "style guide"
@@ -1222,8 +1228,6 @@
             "cards",
             "tiers",
             "tier",
-            "three",
-            "two",
             "columns"
           ]
         },
@@ -1480,7 +1484,6 @@
           "aliases": [
             "grid",
             "columns",
-            "three",
             "masonry"
           ]
         },
@@ -1603,7 +1606,6 @@
           "definition": "Questions in two columns, or heading beside list.",
           "aliases": [
             "two column",
-            "two",
             "columns",
             "column",
             "col",
@@ -1774,8 +1776,7 @@
           "definition": "Floating or inset panel style.",
           "aliases": [
             "inset",
-            "floating",
-            "variant"
+            "floating"
           ]
         },
         {
@@ -1802,8 +1803,7 @@
           "definition": "Two panels: icon rail plus a secondary list.",
           "aliases": [
             "dual",
-            "double",
-            "two"
+            "double"
           ]
         },
         {
@@ -3723,6 +3723,54 @@
         "material design",
         "material you",
         "jetpack compose"
+      ]
+    },
+    {
+      "id": "dark-saas",
+      "label": "Linear / Vercel dark SaaS",
+      "definition": "Refined dark-mode SaaS and developer-tool aesthetic (Linear, Vercel, Raycast: crisp 1px borders, subtle gradients, monochrome hierarchy).",
+      "aliases": [
+        "linear style",
+        "vercel style",
+        "raycast style",
+        "dark saas",
+        "dark modern"
+      ]
+    },
+    {
+      "id": "editorial-minimal",
+      "label": "Swiss / Editorial minimalism",
+      "definition": "High-whitespace editorial and Swiss-grid aesthetic with sharp typographic hierarchy and restrained neutral surfaces.",
+      "aliases": [
+        "swiss style",
+        "swiss grid",
+        "editorial minimal",
+        "warm minimal",
+        "minimal editorial"
+      ]
+    },
+    {
+      "id": "apple-glass",
+      "label": "Apple fluid glass",
+      "definition": "Apple macOS/iOS/visionOS translucent glass materials, tactile spring physics, and optical polish.",
+      "aliases": [
+        "apple style",
+        "macos style",
+        "visionos",
+        "translucent blur",
+        "acrylic ui"
+      ]
+    },
+    {
+      "id": "design-taste",
+      "label": "Design taste & anti-slop",
+      "definition": "Curated design-engineering craft guidelines, DESIGN.md systems, and anti-slop taste references.",
+      "aliases": [
+        "good design taste",
+        "anti ai slop",
+        "stop ai slop",
+        "ui polish",
+        "design engineering"
       ]
     }
   ],

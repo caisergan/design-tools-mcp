@@ -11,7 +11,7 @@ import { createInterface } from "node:readline";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { FILE, ROOT, loadJSON } from "./lib.mjs";
-import { INDEX_FILE, descriptionsFile, loadIndex } from "./search.mjs";
+import { INDEX_FILE, descriptionsFile, loadIndex, entryCraftTier } from "./search.mjs";
 
 const ARGS = new Set(process.argv.slice(2));
 const JSON_MODE = ARGS.has("--json");
@@ -347,6 +347,7 @@ async function run() {
   const spotChecks = [];
   let tremorDocsLink = null;
   let wave2 = null;
+  let tasteSuite = null;
 
   try {
     const init = await rpc("initialize", {
@@ -639,6 +640,88 @@ async function run() {
         };
       }
     }
+
+    // -------------------------------------------------------- Suite 6: Design Taste, Craft Tier & Real-World Neon Queries
+    const hasDiscoverKits = tools.some((t) => t.name === "discover_kits");
+    const neonCodeQueries = [
+      "hero section",
+      "pricing table",
+      "dashboard sidebar",
+      "animated card",
+      "data table",
+      "command palette",
+      "login form",
+      "modal dialog",
+      "bento grid",
+      "toast notification",
+      "tabs",
+      "dropdown menu",
+    ];
+    let totalSlots = 0;
+    let freeCodeSlots = 0;
+    let flagshipOrCuratedTop5 = 0;
+    let top5Slots = 0;
+    let demotedInTop10 = 0;
+    for (const q of neonCodeQueries) {
+      const r = await callTool("search_components", { query: q }, { defaultLimitSearch: true });
+      const hits = (r.data?.hits || []).slice(0, 10);
+      totalSlots += hits.length;
+      freeCodeSlots += hits.filter((h) => h.access === "code").length;
+      demotedInTop10 += hits.filter((h) => entryCraftTier(h.registry) === "demoted").length;
+      const t5 = hits.slice(0, 5);
+      top5Slots += t5.length;
+      flagshipOrCuratedTop5 += t5.filter((h) => {
+        const tier = entryCraftTier(h.registry);
+        return tier === "flagship" || tier === "curated";
+      }).length;
+    }
+    const styleRecall = [];
+    for (const st of ["minimal", "editorial", "dark-saas", "glass"]) {
+      const r = await callTool("search_components", { query: "card", style: st, access: "code" }, { defaultLimitSearch: true });
+      styleRecall.push({
+        style: st,
+        total: r.data?.total ?? 0,
+        relaxed: Boolean(r.data?.relaxed),
+        bytes: r.bytes,
+      });
+    }
+    const rulesRes = await callTool("search_resources", { query: "design system rules", limit: 10 }, { defaultLimitSearch: true });
+    const ruleIds = (rulesRes.data?.resources || []).map((x) => x.id);
+    const tasteRuleHits = ruleIds.filter((id) =>
+      ["github-com-pbakaus-impeccable", "github-com-emilkowalski-skills", "github-com-voltagent-awesome-design-md", "styles-refero-design", "ui-skills-com"].includes(id),
+    );
+    const footerRes = await callTool("search_resources", { query: "a gallery of real website footers", limit: 5 }, { defaultLimitSearch: true });
+    const footerTop3 = (footerRes.data?.resources || []).slice(0, 3).map((x) => x.id);
+    let discoverCheck = null;
+    if (hasDiscoverKits) {
+      const dk = await callTool("discover_kits", {
+        query: "editorial minimal SaaS landing page",
+        style: "editorial",
+        elements: ["hero", "navbar", "pricing", "footer"],
+      });
+      discoverCheck = {
+        primaryCount: (dk.data?.primary || []).length,
+        accentCount: (dk.data?.accent || []).length,
+        rulesCount: (dk.data?.rules || []).length,
+        topKit: dk.data?.primary?.[0]?.id || null,
+        topCovers: dk.data?.primary?.[0]?.covers?.length || 0,
+        bytes: dk.bytes,
+      };
+    }
+    tasteSuite = {
+      freeCodePct: Number(pct(freeCodeSlots, totalSlots).toFixed(1)),
+      freeCodeSlots,
+      totalSlots,
+      flagshipOrCuratedTop5Pct: Number(pct(flagshipOrCuratedTop5, top5Slots).toFixed(1)),
+      flagshipOrCuratedTop5,
+      top5Slots,
+      demotedInTop10,
+      styleRecall,
+      tasteRuleHits,
+      footerDesignInTop3: footerTop3.includes("footer-design"),
+      footerTop3,
+      discoverCheck,
+    };
   } finally {
     rl.close();
     proc.kill();
@@ -702,6 +785,7 @@ async function run() {
     spotChecks,
     tremorDocsLink,
     wave2,
+    tasteSuite,
     errors,
   };
 
@@ -719,7 +803,7 @@ async function run() {
 // ---------------------------------------------------------------- Markdown formatting
 
 function printMarkdown(r) {
-  const { capabilities: cap, summary, diversity: d, mobile, spotChecks, tremorDocsLink, wave2, checks, errors } = r;
+  const { capabilities: cap, summary, diversity: d, mobile, spotChecks, tremorDocsLink, wave2, tasteSuite, checks, errors } = r;
   const mark = (ok) => (ok ? "PASS" : "FAIL");
   const lines = [];
 
@@ -858,6 +942,26 @@ function printMarkdown(r) {
     lines.push(
       `- \`get_component("${wave2.tremorDocsLink.ref}")\`: ${wave2.tremorDocsLink.pointsToCode ? "PASS (points to `github-com-tremorlabs-tremor/bar-chart`)" : "MISS (no code pointer)"}`,
     );
+    lines.push("");
+  }
+
+  if (tasteSuite) {
+    lines.push("## 6. Design Taste, Craft Tier & Real-World Neon Benchmark");
+    lines.push("");
+    lines.push("| Metric | Value | Target |");
+    lines.push("| --- | ---: | ---: |");
+    lines.push(`| Unfiltered \`search_components\` free \`code\` share (12 queries) | ${fmtPct(tasteSuite.freeCodePct)} (${tasteSuite.freeCodeSlots}/${tasteSuite.totalSlots}) | >= 70.0% |`);
+    lines.push(`| Flagship/Curated share in Top 5 | ${fmtPct(tasteSuite.flagshipOrCuratedTop5Pct)} (${tasteSuite.flagshipOrCuratedTop5}/${tasteSuite.top5Slots}) | >= 50.0% |`);
+    lines.push(`| Demoted low-craft kits in Top 10 | ${tasteSuite.demotedInTop10}/${tasteSuite.totalSlots} | 0 |`);
+    lines.push(`| \`footer-design\` in Top 3 for "a gallery of real website footers" | ${tasteSuite.footerDesignInTop3 ? "PASS" : "MISS"} (${tasteSuite.footerTop3.join(", ")}) | PASS |`);
+    lines.push(`| Canonical taste rules in Top 10 for "design system rules" | ${tasteSuite.tasteRuleHits.length} (${tasteSuite.tasteRuleHits.join(", ") || "none"}) | >= 2 |`);
+    for (const s of tasteSuite.styleRecall) {
+      lines.push(`| \`style:"${s.style}"\` (\`card\`, free code) | ${s.total} hits (${s.relaxed ? "RELAXED" : "exact"}) | exact > 0 |`);
+    }
+    if (tasteSuite.discoverCheck) {
+      const dk = tasteSuite.discoverCheck;
+      lines.push(`| \`discover_kits\` (editorial SaaS, 4 elements) | ${dk.primaryCount} primary + ${dk.accentCount} accent + ${dk.rulesCount} rules (top: \`${dk.topKit}\`, covers ${dk.topCovers}/4, ${dk.bytes} B) | <= 3,000 B |`);
+    }
     lines.push("");
   }
 

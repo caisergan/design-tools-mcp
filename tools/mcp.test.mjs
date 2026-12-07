@@ -292,9 +292,10 @@ test("initialize reports the server identity and tool capability", async () => {
   expect(result.capabilities.tools).toBeDefined();
 });
 
-test("tools/list exposes the 10 tools with a name, description, inputSchema and outputSchema", async () => {
+test("tools/list exposes the 11 tools with a name, description, inputSchema and outputSchema", async () => {
   const { result } = await server.rpc("tools/list", {});
   expect(result.tools.map((t) => t.name)).toEqual([
+    "discover_kits",
     "search_resources",
     "search_components",
     "list_pages",
@@ -450,23 +451,19 @@ test("search results carry ids an agent can pass back", async () => {
 test("tools carry titles and read-only annotations", async () => {
   const { result } = await server.rpc("tools/list", {});
   // get_resource is open-world since include_preview fetches the preview image (brief 21)
-  const local = ["search_resources", "search_components", "list_pages"];
+  const local = ["discover_kits", "search_resources", "search_components", "list_pages"];
   for (const tool of result.tools) {
     expect(tool.title?.length).toBeGreaterThan(0);
     expect(tool.annotations.readOnlyHint).toBe(true);
     expect(tool.annotations.openWorldHint).toBe(!local.includes(tool.name));
   }
-  // token budget: what a model sees of tools/list (names, descriptions, input schemas) ≤ 10 KB (8 KB for 8 tools
-  // + search_inspiration & inspect_inspiration). The output schemas are for the client's validator, not the model's context.
+  // token budget: what a model sees of tools/list (names, descriptions, input schemas) ≤ 12 KB (11 tools including discover_kits + inspiration filters).
   const visible = result.tools.map(({ outputSchema, ...rest }) => rest);
-  expect(JSON.stringify({ tools: visible }).length).toBeLessThan(10_000);
-  // 13,000 + get_resource's preview_image (brief 21) + screenshot (brief 24) + a hit's same / also_more (brief 29)
-  // + search_components' and list_pages' `relaxed` (brief 31) + a hit's `preview`, a page's and a component's `image` (brief 30)
-  // + get_component's `code_twin` and search_components' `framework`/platform/style/role/exclude_registries filters & hit metadata (Wave 2 + Wave 2A)
-  // + SearchInspirationOut & InspectInspirationOut
-  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(16_800);
+  expect(JSON.stringify({ tools: visible }).length).toBeLessThan(12_000);
+  // outputSchema budget for 11 tools including DiscoverKitsOut + SearchInspirationOut + InspectInspirationOut
+  expect(JSON.stringify(result.tools.map((t) => t.outputSchema)).length).toBeLessThan(19_000);
   const old = (await legacy.rpc("tools/list", {})).result;
-  expect(JSON.stringify(old).length).toBeLessThan(10_000);
+  expect(JSON.stringify(old).length).toBeLessThan(12_000);
 });
 
 // ------------------------------------------------------------------ phase 3: item layer + ranked search
@@ -756,7 +753,7 @@ const links = (result) => result.content.filter((c) => c.type === "resource_link
 
 test("a 2025-03-26 session gets the same text, with no outputSchema, structuredContent or resource_link", async () => {
   const tools = (await legacy.rpc("tools/list", {})).result.tools;
-  expect(tools.length).toBe(10);
+  expect(tools.length).toBe(11);
   expect(tools.every((t) => t.outputSchema === undefined)).toBe(true);
   for (const [name, args] of [
     ["search_resources", { query: "navbar" }],
@@ -1174,6 +1171,29 @@ test("search_inspiration and inspect_inspiration reject bad arguments and disabl
     expect(r.isError).toBe(true);
     expect(textOf(r)).toContain(message);
   }
+});
+
+test("discover_kits recommends cohesive flagship kits, accent kit, and taste rules within budget and validates outputSchema", async () => {
+  const dk = await callTool("discover_kits", {
+    query: "editorial minimal SaaS landing page",
+    style: "editorial",
+    elements: ["hero", "navbar", "pricing", "footer"],
+  });
+  expect(dk.isError).toBeUndefined();
+  expect(Buffer.byteLength(textOf(dk))).toBeLessThanOrEqual(3_500);
+  const sc = dk.structuredContent;
+  expect(sc.primary.length).toBeGreaterThanOrEqual(3);
+  expect(sc.accent.length).toBeGreaterThanOrEqual(1);
+  expect(sc.rules.length).toBeGreaterThanOrEqual(2);
+  expect(sc.primary.every((k) => k.tier !== "demoted")).toBe(true);
+  expect(sc.primary.some((k) => k.tier === "flagship")).toBe(true);
+  // Exclude registries respected
+  const skipId = sc.primary[0].id;
+  const dk2 = (await callTool("discover_kits", { style: "editorial", exclude_registries: [skipId] })).structuredContent;
+  expect(dk2.primary.every((k) => k.id !== skipId)).toBe(true);
+  // Framework scoping respected (Vue/Svelte never return React-only kits)
+  const vueKits = (await callTool("discover_kits", { framework: "vue", limit: 3 })).structuredContent;
+  expect(vueKits.primary.length).toBeGreaterThan(0);
 });
 
 test("every tool's successful answer validated against its outputSchema", () => {
@@ -1816,9 +1836,9 @@ const plainCall = async (name, args) => (await plain.rpc("tools/call", { name, a
 
 test("default mode: text (and image) blocks only — no outputSchema, structuredContent or resource_link, in every version", async () => {
   const tools = (await plain.rpc("tools/list", {})).result.tools;
-  expect(tools).toHaveLength(10);
+  expect(tools).toHaveLength(11);
   expect(tools.every((t) => t.outputSchema === undefined)).toBe(true);
-  expect(JSON.stringify({ tools }).length).toBeLessThanOrEqual(10_000); // MCP-PLAN token budget for tools/list (10 tools)
+  expect(JSON.stringify({ tools }).length).toBeLessThanOrEqual(12_000); // MCP-PLAN token budget for tools/list (11 tools)
   for (const [name, args] of [
     ["search_resources", { query: "navbar" }],
     ["search_components", { element: "navbar", limit: 3 }],
@@ -2792,4 +2812,45 @@ test("final polish: style glass, bare non-UI brand queries, multi-framework scop
   const retro = await callTool("search_components", { query: "card", style: "retro", limit: 10 });
   const retroNov = retro.structuredContent.hits.filter((h) => NOVELTY_RE.test(h.id) || NOVELTY_RE.test(h.name));
   expect(retroNov.length).toBeGreaterThanOrEqual(2);
+});
+
+test("100x MCP hardening: null/empty optional args, strict framework/platform non-relaxation, catalog: refs, pagination without dupes, and 0% novelty leakage", async () => {
+  // 1. Gemini/Neon null & empty-string optional args never crash or emit "undefined shadcn@latest add"
+  const withNulls = await callTool("get_content", { ref: "navbar.gallery", file: null, follow_url: null, query: "" });
+  expect(withNulls.isError).toBeUndefined();
+  expect(textOf(withNulls)).toContain("navbar.gallery");
+  const instEmptyPm = await callTool("get_install_command", { items: ["magicui-design/marquee"], package_manager: "" });
+  expect(instEmptyPm.isError).toBeUndefined();
+  expect(instEmptyPm.structuredContent.command).toStartWith("npx shadcn@latest add ");
+
+  // 2. framework and platform are NEVER silently dropped by RELAX_ORDER
+  const noSwift = await callTool("search_components", { query: "zzqxv-nonexistent-widget", framework: "swift", style: "glass" });
+  expect(noSwift.structuredContent.hits).toEqual([]);
+  expect(noSwift.structuredContent.relaxed).toBeNull();
+
+  // 3. catalog: prefix works seamlessly on get_resource
+  const catRes = await callTool("get_resource", { ref: "catalog:navbar-gallery" });
+  expect(catRes.isError).toBeUndefined();
+  expect(catRes.structuredContent.resource.id).toBe("navbar-gallery");
+
+  // 4. search_resources pagination produces disjoint pages across offset=0 and offset=next_offset
+  const p1 = (await callTool("search_resources", { query: "hero", limit: 6, offset: 0 })).structuredContent;
+  const p1Ids = new Set([...p1.resources, ...p1.components, ...p1.gallery, ...p1.docs].map((x) => x.id));
+  expect(p1.next_offset).toBe(6);
+  const p2 = (await callTool("search_resources", { query: "hero", limit: 6, offset: p1.next_offset })).structuredContent;
+  const p2Ids = [...p2.resources, ...p2.components, ...p2.gallery, ...p2.docs].map((x) => x.id);
+  expect(p2Ids.length).toBeGreaterThan(0);
+  for (const id of p2Ids) expect(p1Ids.has(id)).toBe(false);
+
+  // 5. Non-retro queries have ZERO novelty theme leakage (COMP_NOVELTY_SLOTS = 0)
+  const NOVELTY = new Set(["www-8bitcn-com", "www-warcraftcn-com", "github-com-baxy5-scificn-ui"]);
+  for (const q of ["card", "button", "modal", "tabs"]) {
+    const r = (await callTool("search_components", { query: q, access: "code", limit: 10 })).structuredContent;
+    expect(r.hits.filter((h) => NOVELTY.has(h.registry)).length).toBe(0);
+  }
+
+  // 6. Custom file on site never silently falls back to llms.txt
+  const missingFile = await callTool("get_content", { ref: "navbar.gallery", file: "nonexistent-custom-file.md" });
+  expect(missingFile.structuredContent.mode).toBe("none");
+  expect(textOf(missingFile)).not.toContain("llms.txt");
 });

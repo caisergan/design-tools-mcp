@@ -1683,3 +1683,27 @@ test("inspectInspiration with getSlicer -> null uses imageCache without false wa
   expect(slicerCalls).toBe(0);
   expect(tall.data.notes.join(" ")).toMatch(/Tall-page slicing unavailable \(no magick slicer available\); embedded single scaled image\./);
 });
+
+test("100x inspiration hardening: noise URL filters, <picture> dedupe, Awwwards/OPL related stripping, and Lapa hyphen matching", () => {
+  // Generated OG cards, concatenated broken URLs & social badges blocked; real UI component screenshots allowed
+  expect(isNoiseImageUrl("https://api.placid.app/u/abc123?title=foo")).toBe(true);
+  expect(isNoiseImageUrl("https://example.com/opengraph-image.png")).toBe(true);
+  expect(isNoiseImageUrl("https://example.com/og/component/card.png")).toBe(true);
+  expect(isNoiseImageUrl("https://cdn.example.com/logo-cloud-preview.png")).toBe(false);
+  expect(isNoiseImageUrl("https://cdn.example.com/icon-grid-demo.png")).toBe(false);
+  expect(isNoiseImageUrl("https://cdn.example.com/default/hero-shot.png")).toBe(false);
+  expect(isNoiseImageUrl("https://assets.awwwards.com/awards/default/thumb.png")).toBe(true);
+
+  // <picture> emits a single image unit (highest-res source) instead of duplicating 2-3x
+  const picHtml = `<html><body><main><picture>
+    <source srcset="https://cdn.example.com/shot-800.webp 800w, https://cdn.example.com/shot-1600.webp 1600w" type="image/webp">
+    <img src="https://cdn.example.com/shot-1200.jpg" alt="Hero preview">
+  </picture></main></body></html>`;
+  const extracted = extractMainPageImages(picHtml, "https://example.com/item");
+  expect(extracted).toHaveLength(1);
+  expect(extracted[0]).toBe("https://cdn.example.com/shot-1600.webp");
+
+  // Lapa hyphenated multi-word queries match cleanly
+  expect(matchLapaCategory("e-commerce landing page")).toBe("ecommerce");
+  expect(matchLapaCategory("web-app saas")).toBe("saas");
+});

@@ -26,6 +26,7 @@ const GAP_MS = 500; // ≤ 2 requests/s
 const TREE_TYPES = new Set(["component-library", "registry", "block-library"]);
 const SKIP_TYPES = new Set(["template", "tool", "app", "icon-set"]);
 const TREE_CATEGORIES = new Set(["components", "sections"]);
+const DESIGN_SKILL_CATEGORIES = new Set(["design-rules", "components", "motion", "sections", "inspiration", "fonts", "icons", "color-effects", "layout", "design-tools"]);
 
 /** owner__repo of a repo entry (the corpus folder name, as tools/fetch.mjs writes it), or null. */
 export function repoKey(entry) {
@@ -35,13 +36,20 @@ export function repoKey(entry) {
 export const repoDirOf = (entry) => join(REPOS, repoKey(entry));
 export const treeFileOf = (entry) => join(repoDirOf(entry), "tree.json");
 
-/** Does a repo entry get tree items? → { take, reason }; agent-skill repos are taken for their SKILL.md files. */
+/** Does a repo entry get tree items? → { take, reason }; design agent-skill and design-rules repos are taken for their skills/docs. */
 export function repoSelection(entry) {
   if (entry.kind !== "repo") return { take: false, reason: "not a repo" };
   if (entry.reach && entry.reach.ok === false) return { take: false, reason: `unreachable (${entry.reach.reason})` };
   const type = entry.type || null;
   if (TREE_TYPES.has(type)) return { take: true, reason: type };
-  if (type === "agent-skill") return { take: true, reason: "agent-skill", skills: true };
+  if (type === "agent-skill") {
+    const cats = entry.categories || [];
+    if (cats.length && !cats.some((c) => DESIGN_SKILL_CATEGORIES.has(c))) {
+      return { take: false, reason: `non-design agent-skill (${cats.join(",")})` };
+    }
+    return { take: true, reason: "agent-skill", skills: true };
+  }
+  if (type === "design-rules") return { take: true, reason: "design-rules", skills: true, rules: true };
   if (SKIP_TYPES.has(type)) return { take: false, reason: `type ${type}` };
   const cat = (entry.categories || []).find((c) => TREE_CATEGORIES.has(c));
   if (cat) return { take: true, reason: `category ${cat}` };
@@ -568,21 +576,40 @@ export function githubFetchProblem(url) {
 // Folder words that say where a file sits, not what it is; the rest (navbar, pricing, marketing/hero …) help tagging.
 const PLACE = /^(src|components?|ui|registry.*|bases?|radix|reka|base-ui|default|new-york(-v\d+)?|styles?|v\d+|packages?|core|shared|common|apps?)$/i;
 
+const STACK_LABELS = { react: "React", vue: "Vue", svelte: "Svelte", solid: "Solid", swift: "SwiftUI", flutter: "Flutter", kotlin: "Kotlin", astro: "Astro" };
+
+/** Synthesize a compact, accurate context description for a repo-tree item so elite repos are never starved in BM25. */
+function repoItemDescription(entry, c, ctxWords) {
+  const libName = String(entry.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const stackLabel = STACK_LABELS[c.stack] || c.stack || "";
+  const ctx = ctxWords.filter((w) => w.toLowerCase() !== c.name.toLowerCase()).slice(0, 2).join(" ");
+  const parts = [];
+  if (ctx) parts.push(`${c.name} (${ctx})`);
+  else parts.push(c.name);
+  const roleWord = (entry.categories || []).includes("sections") ? "section block" : (entry.categories || []).includes("motion") ? "animated primitive" : "UI element";
+  const tail = [stackLabel, roleWord, libName ? `from ${libName}` : ""].filter(Boolean).join(" ");
+  return `${parts.join(" ")} — ${tail}`.replace(/\s+/g, " ").trim();
+}
+
 /** One repo's tree → its items (`code`, from repo-tree), plus the counts the report prints. `repoOverride`: its repo_trees entry. */
 export function treeItems(entry, tree, { overrides, repoOverride = null } = {}) {
   const { owner, repo } = repoParts(entry.url);
   const reg = `github.com/${owner}/${repo}`; // the overrides.json components key of a repo item: "github.com/o/r/<name>"
   const r = treeComponents(tree.paths || [], repoTreeOptions(repoOverride, entry));
+  const access = entry.pricing === "paid" ? "gated" : "code";
   const items = r.items.map((c) => {
-    const t = tagItem({ reg, name: c.name, title: c.context.filter((w) => !PLACE.test(w)).map(readable).join(" "), type: "" }, { overrides });
+    const ctxWords = c.context.filter((w) => !PLACE.test(w)).map(readable);
+    const t = tagItem({ reg, name: c.name, title: ctxWords.join(" "), type: "" }, { overrides });
+    const description = repoItemDescription(entry, c, ctxWords);
     return {
       id: `${entry.id}/${c.slug}`,
       parent: entry.id,
       name: c.name,
       url: blobUrl(owner, repo, tree.sha, c.path),
+      ...(description ? { description } : {}),
       elements: t.elements,
       variants: t.variants,
-      access: "code",
+      access,
       granularity: "variant",
       stacks: [c.stack],
       ...(c.examples.length ? { examples: c.examples } : {}),
@@ -736,7 +763,8 @@ if (import.meta.main) {
       console.error(`${arg("--sample")}: ${!e ? "no such repo entry" : tree ? tree.status : "no tree cached"}`);
       process.exit(1);
     }
-    const r = treeComponents(tree.paths, repoTreeOptions(null, e));
+    const { byRepo } = loadRepoOverrides(entries.filter((x) => x.kind === "repo"));
+    const r = treeComponents(tree.paths, repoTreeOptions(repoOverrideOf(e, byRepo), e));
     for (const c of r.items) console.log(`${c.slug} · ${c.path}${c.files.length > 1 ? ` (+${c.files.length - 1} files)` : ""}${c.examples.length ? ` · ${c.examples.length} examples` : ""}${c.context.length ? ` · in ${c.context.join("/")}` : ""}`);
     console.log(`${r.items.length} items · capped ${r.capped} · vendored primitives left out ${r.primitives} (the build may still drop the repo as a twin of its site)`);
   } else if (process.argv.includes("--survey")) {
@@ -749,6 +777,7 @@ if (import.meta.main) {
     // no network and no site build: selection, cache status and tree items before the build's dedupe against sites
     const rows = { take: {}, skip: {}, cache: {} };
     let items = 0;
+    const { byRepo } = loadRepoOverrides(entries.filter((x) => x.kind === "repo"));
     for (const e of entries) {
       if (e.kind !== "repo" || !repoKey(e)) continue;
       const sel = repoSelection(e);
@@ -757,7 +786,7 @@ if (import.meta.main) {
       const tree = loadTree(e);
       const st = tree?.status || "not fetched";
       rows.cache[st] = (rows.cache[st] || 0) + 1;
-      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths, repoTreeOptions(null, e)).items.length;
+      if (st === "ok" && !sel.skills) items += treeComponents(tree.paths, repoTreeOptions(repoOverrideOf(e, byRepo), e)).items.length;
     }
     const line = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ");
     console.log(`taken: ${line(rows.take)}\nskipped: ${line(rows.skip)}\ntrees: ${line(rows.cache)}\ntree items before dedupe: ${items} (bun tools/items.mjs --dry prints the build's numbers)`);

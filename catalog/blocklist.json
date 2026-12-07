@@ -487,6 +487,393 @@
       "reason": "junk",
       "detail": "dead DNS domain: saasuji.com no longer resolves (ENOTFOUND, 0 live items)",
       "checked_at": "2026-12-01T00:00:00.000Z"
+    },
+    {
+      "url": "https://ruben.substack.com",
+      "domain": "ruben.substack.com",
+      "scope": "domain",
+      "name": "Claude Design",
+      "reason": "junk",
+      "detail": "off-topic non-design Substack newsletter spam (49 general Claude/Excel/LinkedIn posts)",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://seo-stuff.com",
+      "domain": "seo-stuff.com",
+      "scope": "domain",
+      "name": "Free SEO + AI Search Audit",
+      "reason": "junk",
+      "detail": "off-topic SEO backlink-bundle spam",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://isthereanytool.app",
+      "domain": "isthereanytool.app",
+      "scope": "domain",
+      "name": "isthereanytool.app",
+      "reason": "junk",
+      "detail": "aggregator parasite duplicating canonical design resources",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://chiefofautism.com",
+      "domain": "chiefofautism.com",
+      "scope": "domain",
+      "name": "octrascan design system (chiefofautism.com)",
+      "reason": "junk",
+      "detail": "dead/off-topic domain",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://amazon.jobs",
+      "domain": "amazon.jobs",
+      "scope": "domain",
+      "name": "Amazon Careers",
+      "reason": "junk",
+      "detail": "off-topic job listings",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://10minutemail.com",
+      "domain": "10minutemail.com",
+      "scope": "domain",
+      "name": "10 Minute Mail",
+      "reason": "junk",
+      "detail": "off-topic disposable email service",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://downdetector.com",
+      "domain": "downdetector.com",
+      "scope": "domain",
+      "name": "downdetector.com",
+      "reason": "junk",
+      "detail": "off-topic outage monitor",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://namecheap.com",
+      "domain": "namecheap.com",
+      "scope": "domain",
+      "name": "Namecheap",
+      "reason": "junk",
+      "detail": "off-topic domain registrar",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://pump.fun",
+      "domain": "pump.fun",
+      "scope": "domain",
+      "name": "pump.fun",
+      "reason": "junk",
+      "detail": "off-topic crypto memecoin site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://figmify.ai",
+      "domain": "figmify.ai",
+      "scope": "domain",
+      "name": "figmify.ai",
+      "reason": "junk",
+      "detail": "Vercel Deployment Paused dead site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://claude-skills.fr",
+      "domain": "claude-skills.fr",
+      "scope": "domain",
+      "name": "claude-skills.fr",
+      "reason": "junk",
+      "detail": "Hostinger parked domain",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://gutenberg.org",
+      "domain": "gutenberg.org",
+      "scope": "domain",
+      "name": "Project Gutenberg",
+      "reason": "junk",
+      "detail": "off-topic public-domain ebooks",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://openlibrary.org",
+      "domain": "openlibrary.org",
+      "scope": "domain",
+      "name": "Open Library",
+      "reason": "junk",
+      "detail": "off-topic book catalog",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://foundersdb.net",
+      "domain": "foundersdb.net",
+      "scope": "domain",
+      "name": "FoundersDB",
+      "reason": "junk",
+      "detail": "off-topic SaaS revenue database",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://radio.garden",
+      "domain": "radio.garden",
+      "scope": "domain",
+      "name": "radio.garden",
+      "reason": "junk",
+      "detail": "off-topic radio station directory",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://file.io",
+      "domain": "file.io",
+      "scope": "domain",
+      "name": "file.io",
+      "reason": "junk",
+      "detail": "off-topic ephemeral file transfer",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://citeme.app",
+      "domain": "citeme.app",
+      "scope": "domain",
+      "name": "CiteMe",
+      "reason": "junk",
+      "detail": "off-topic citation tool",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://apify.com",
+      "domain": "apify.com",
+      "scope": "domain",
+      "name": "Apify",
+      "reason": "junk",
+      "detail": "off-topic web scraping marketplace",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://tmog.org",
+      "domain": "tmog.org",
+      "scope": "domain",
+      "name": "TMOG",
+      "reason": "junk",
+      "detail": "off-topic non-design site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://free-css.com",
+      "domain": "free-css.com",
+      "scope": "domain",
+      "name": "free-css.com",
+      "reason": "junk",
+      "detail": "dead/dated CSS template directory",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://blobmaker.app",
+      "domain": "blobmaker.app",
+      "scope": "domain",
+      "name": "Blobmaker",
+      "reason": "junk",
+      "detail": "dead site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://loading-state-zoo.pages.dev",
+      "domain": "loading-state-zoo.pages.dev",
+      "scope": "domain",
+      "name": "loading-state-zoo.pages.dev",
+      "reason": "junk",
+      "detail": "dead site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://acrobatreaderonline.com",
+      "domain": "acrobatreaderonline.com",
+      "scope": "domain",
+      "name": "acrobatreaderonline.com",
+      "reason": "junk",
+      "detail": "off-topic PDF reader ad site",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://biconomy.com",
+      "domain": "biconomy.com",
+      "scope": "domain",
+      "name": "biconomy.com",
+      "reason": "junk",
+      "detail": "off-topic Web3 infrastructure",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://design.ricoui.com/brands",
+      "domain": "design.ricoui.com",
+      "scope": "url",
+      "name": "Deployment Paused (design.ricoui.com)",
+      "reason": "junk",
+      "detail": "Vercel Deployment Paused dead page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://aarav.ns.cloudflare.com",
+      "domain": "aarav.ns.cloudflare.com",
+      "scope": "url",
+      "name": "Cloudflare DNS",
+      "reason": "junk",
+      "detail": "Cloudflare nameserver error page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://may.ns.cloudflare.com",
+      "domain": "may.ns.cloudflare.com",
+      "scope": "url",
+      "name": "Cloudflare DNS",
+      "reason": "junk",
+      "detail": "Cloudflare nameserver error page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://coolors.co/2d728f-3b8ea5-",
+      "domain": "coolors.co",
+      "scope": "url",
+      "name": "Page Not Found - Coolors",
+      "reason": "junk",
+      "detail": "Coolors 404 Page Not Found",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://raphaelsalaja.com/library/12-principles-of-animation",
+      "domain": "raphaelsalaja.com",
+      "scope": "url",
+      "name": "12 Principles of Animation",
+      "reason": "junk",
+      "detail": "500 Internal Server Error page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://hemingwayapp.com",
+      "domain": "hemingwayapp.com",
+      "scope": "url",
+      "name": "Hemingway Editor",
+      "reason": "junk",
+      "detail": "off-topic prose readability checker",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://fiverr.com/s/3AG46Qr",
+      "domain": "fiverr.com",
+      "scope": "url",
+      "name": "Setup beehiiv newsletter, landing page, email automation, beehiiv website",
+      "reason": "junk",
+      "detail": "off-topic Fiverr freelance gig",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://fiverr.com/s/qDwVo69",
+      "domain": "fiverr.com",
+      "scope": "url",
+      "name": "Landing Page Design (Fiverr)",
+      "reason": "junk",
+      "detail": "off-topic Fiverr freelance gig",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://leadpages.com/?pscd=try.leadpages.com&ps_partner_key=MWI4ZGQ2MzUzZjdk&ps_xid=tkLcRFxMl8kD9D&gsxid=tkLcRFxMl8kD9D&gspk=MWI4ZGQ2MzUzZjdk",
+      "domain": "leadpages.com",
+      "scope": "url",
+      "name": "Leadpages",
+      "reason": "junk",
+      "detail": "affiliate tracking URL spam",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://chat.openai.com/auth/login",
+      "domain": "chat.openai.com",
+      "scope": "url",
+      "name": "ChatGPT",
+      "reason": "junk",
+      "detail": "login-required dead-end URL",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://aistudio.google.com/prompts/new_chat",
+      "domain": "aistudio.google.com",
+      "scope": "url",
+      "name": "Google AI Studio",
+      "reason": "junk",
+      "detail": "login-required dead-end URL",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://medium.com/@B14ck/business-logic-error-deleting-the-project-owner-by-manipulating-a-graphql-request-7e3bb5883d04",
+      "domain": "medium.com",
+      "scope": "url",
+      "name": "Business Logic Error — Deleting the Project Owner",
+      "reason": "junk",
+      "detail": "off-topic security/pentest article",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://internetindex.lol/site/ui.shadcn.com?amount=2",
+      "domain": "internetindex.lol",
+      "scope": "url",
+      "name": "The Internet Index",
+      "reason": "junk",
+      "detail": "aggregator parasite link",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/connorhpbrn/census",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "Census",
+      "reason": "junk",
+      "detail": "repo-gone 404",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://github.com/mahmoudilyan/marmoui",
+      "domain": "github.com",
+      "scope": "url",
+      "name": "marmo-ui",
+      "reason": "junk",
+      "detail": "dead 404 repo",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://linkedin.com",
+      "domain": "linkedin.com",
+      "scope": "url",
+      "name": "LinkedIn",
+      "reason": "junk",
+      "detail": "off-topic social network",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://linkedin.com/jobs",
+      "domain": "linkedin.com",
+      "scope": "url",
+      "name": "Find US Jobs, Internships, Jobs Near Me (LinkedIn Job Search)",
+      "reason": "junk",
+      "detail": "off-topic LinkedIn post/job page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://linkedin.com/signup/cold-join?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Ffeed%2Fupdate%2Furn%3Ali%3Aactivity%3A6583847517404839936",
+      "domain": "linkedin.com",
+      "scope": "url",
+      "name": "Sign Up (LinkedIn)",
+      "reason": "junk",
+      "detail": "off-topic LinkedIn post/job page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "url": "https://linkedin.com/feed/update/urn:li:activity:6583996815484428288",
+      "domain": "linkedin.com",
+      "scope": "url",
+      "name": "dataset #ai #deeplearning #gans (linkedin.com)",
+      "reason": "junk",
+      "detail": "off-topic LinkedIn post/job page",
+      "checked_at": "2026-12-07T00:00:00.000Z"
     }
   ]
 }

@@ -132,12 +132,11 @@ function renderRouter(items, hidden = 0) {
   lines.push("");
   lines.push("| Need | Go to |");
   lines.push("| --- | --- |");
-  lines.push("| Drop-in React/Tailwind components with source | reactbits.dev, magicui.design, ui.aceternity.com, kokonutui.com, reui.io, beui.dev, canvasui.dev |");
-  lines.push("| A navbar / hero / footer / CTA to copy | navbar.gallery, supahero.io, footer.design, cta.gallery, 404s.design |");
-  lines.push("| Whole-page references for a SaaS/AI landing | saaspo.com, land-book.com, landing.love, saaslandingpage.com, a1.gallery |");
-  lines.push("| Design rules that stop generic AI output | Nutlope/hallmark, obra/superpowers, styles.refero.design, pbakaus/impeccable, uirules.com, ui-skills.com |");
-  lines.push("| Motion, transitions, micro-interactions | transitions.dev, 60fps.design, motion-primitives.com, kinetics.colorion.co, microkit.co, amicro.vercel.app |");
-  lines.push("| Fonts / icons / color | fontshare.com, uncut.wtf, lucide-icons/lucide, hugeicons.com, ui.gradients.com |");
+  lines.push("| Primary component & primitive kits | ui.shadcn.com, coss.com/ui, base-ui.com, kibo-ui.com, sadmann7/diceui, radix-ui.com, adobe/react-spectrum |");
+  lines.push("| High-craft blocks & motion accents | tailark.com, blocks.so, motion-primitives.com, magicui.design, cult-ui.com, smoothui.dev, ui.aceternity.com, reactbits.dev |");
+  lines.push("| Section & visual inspiration galleries | minimal.gallery, darkmodedesign.com, seesaw.website, a1.gallery, recent.design, navbar.gallery, supahero.io, footer.design, cta.gallery, mobbin.com, 60fps.design |");
+  lines.push("| Design taste & anti-slop rules | pbakaus/impeccable, emilkowalski/skills, jakubkrehel/skills, Leonxlnx/taste-skill, VoltAgent/awesome-design-md, styles.refero.design, interfaces.rauno.me, ui-skills.com |");
+  lines.push("| Typography, icons & data viz | fontshare.com, uncut.wtf, pangrampangram.com, typewolf.com, fontpair.co, lucide.dev, phosphoricons.com, tremor.so, evilcharts.com |");
   lines.push("");
   lines.push("## Local prefetch");
   lines.push("");
@@ -270,12 +269,12 @@ function uniqueIds(items) {
  * catalog/overrides.json — hand fixes that survive every rebuild and metadata re-run:
  * { "schema_version": 1, "items": { "<id>": { "name": "…", "desc": "…", "categories": ["<category id>", …] } } }
  */
-const OVERRIDABLE = ["name", "desc", "about", "categories"];
+const OVERRIDABLE = ["name", "desc", "about", "categories", "stack", "pricing"];
 export const overrideStats = { applied: 0, unknown: [], badCategories: [], sites: { added: [], problems: [] } };
 /**
- * Runs twice: on the source values (counted), and again after the metadata merge on the entries that got a record —
- * hand fixes beat metadata, and explicit `type` (icon-set, asset-library, agent-skill …) also applies to entries without
- * a metadata record yet so downstream tools (e.g. tools/repo-skills.mjs) see it immediately.
+ * Runs twice: on the source values (counted), and again after the metadata merge —
+ * hand fixes beat metadata, and explicit `type`, `stack`, `pricing` and prose overrides also apply to entries without
+ * a metadata record yet so downstream tools (e.g. tools/repo-skills.mjs, tools/search.mjs) see them immediately.
  */
 export function applyOverrides(items, { file = loadJSON(FILE.overrides), afterMetadata = false } = {}) {
   if (!file?.items) return;
@@ -284,11 +283,7 @@ export function applyOverrides(items, { file = loadJSON(FILE.overrides), afterMe
     const it = byId.get(id);
     if (afterMetadata) {
       if (!it) continue;
-      if (it.metadata && it.metadata !== "missing" && !UNREAD_STATUS.has(it.metadata)) {
-        for (const k of [...OVERRIDABLE, "type"]) if (patch[k] !== undefined) it[k] = patch[k];
-      } else if (patch.type !== undefined) {
-        it.type = patch.type;
-      }
+      for (const k of [...OVERRIDABLE, "type"]) if (patch[k] !== undefined) it[k] = patch[k];
       continue;
     }
     if (!it) {
@@ -523,19 +518,19 @@ export function loadItems({ clean = false, metadata = true, metadataDir = METADA
   uniqueIds(items);
   nameAll(items);
   categorizeAll(items);
-  applyOverrides(items);
   overrideStats.sites = addSites(items, loadJSON(FILE.overrides)?.sites);
-  hintFallback(items);
 
-  // Entries with no machine-readable endpoint are dropped for good — catalog/blocklist.json
-  // is written by tools/prune.mjs, which tests every item the way the MCP would read it.
-  // scope:"domain" drops the whole domain, scope:"url" only the dead page.
+  // Entries with no machine-readable endpoint or confirmed off-topic junk are dropped before applying overrides.
+  // scope:"domain" drops the whole domain, scope:"url" only the dead/junk page.
   const blocked = loadJSON(FILE.blocklist);
   const blockedUrls = new Set((blocked?.items || []).map((b) => b.url));
   const blockedDomains = new Set((blocked?.items || []).filter((b) => b.scope !== "url").map((b) => b.domain));
   if (blockedUrls.size)
     for (let i = items.length - 1; i >= 0; i--)
       if (blockedUrls.has(items[i].url) || blockedDomains.has(items[i].domain)) items.splice(i, 1);
+
+  applyOverrides(items);
+  hintFallback(items);
 
   const prev = clean ? null : loadJSON(FILE.catalog);
   if (prev?.items) {

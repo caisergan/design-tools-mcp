@@ -2,7 +2,7 @@
 // Agent-skill repos as docs items (brief 27, tools/repo-skills.mjs): which SKILL.md files become items, the frontmatter
 // subset of YAML they use, the cache records, the items the build makes, and the resumable fetch. No network.
 import { test, expect } from "bun:test";
-import { skillPaths, parseFrontmatter, markdownLead, skillRecord, skillItems, fetchSkills, READ_BYTES } from "./repo-skills.mjs";
+import { skillPaths, skillReferencePaths, parseFrontmatter, markdownLead, skillRecord, skillItems, fetchSkills, READ_BYTES } from "./repo-skills.mjs";
 
 const SHA = "2d228630ba1446365f614a108cb8252f1feda202";
 const entry = { id: "github-com-o-skills", url: "https://github.com/o/skills", kind: "repo", type: "agent-skill" };
@@ -134,4 +134,21 @@ test("fetchSkills: one read per picked SKILL.md at the commit; a re-run at the s
   await fetchSkills(entry, { ...tree, sha: "f".repeat(40) }, { request, previous: again.record });
   expect(log.length).toBe(3);
   expect(READ_BYTES).toBeLessThanOrEqual(8192);
+});
+
+test("100x repo-skills: excludes test fixtures, supports root SKILL.md fallback, and extracts design-rules reference guides", () => {
+  const paths = [
+    "tests/fixtures/my-skill/SKILL.md",
+    "__tests__/fake/SKILL.md",
+    "skills/polish/SKILL.md",
+    "skills/impeccable/reference/typography.md",
+    "skills/impeccable/reference/color-and-contrast.md",
+    "skills/impeccable/reference/motion-design.md",
+  ];
+  const r = skillPaths(paths);
+  expect(r.picked.map((s) => s.folder)).toEqual(["polish"]);
+  const rootOnly = skillPaths(["SKILL.md", "README.md"], { allowRoot: true });
+  expect(rootOnly.picked.map((s) => s.path)).toEqual(["SKILL.md"]);
+  const refs = skillReferencePaths(paths);
+  expect(refs.map((s) => s.topic)).toEqual(["typography", "motion-design", "color-and-contrast"]);
 });

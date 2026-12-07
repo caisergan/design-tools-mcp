@@ -89,7 +89,7 @@ test("client: one child per host, www is the same host, bodies come back from th
   ];
   const { spawn, spawned, stdins } = fakeFetch({ records });
   const hosts = loadHosts(hostsFile(HOSTS), { warn: () => {} });
-  const client = createScraplingClient({ hosts, spawn, outDir: tmp("out"), warn: () => {} });
+  const client = createScraplingClient({ hosts, spawn, exists: () => true, outDir: tmp("out"), warn: () => {} });
   const first = await client.get("https://uiverse.io/buttons");
   expect(first.status).toBe(200);
   expect(first.body.toString()).toBe("<html>scraped 1</html>"); // the body is read from `file`
@@ -124,7 +124,7 @@ test("client: a child that dies falls back to fetch with one warning", async () 
   const hosts = loadHosts(hostsFile(`{"uiverse.io": {"mode": "http", "enabled": true}}`), { warn: () => {} });
   const warnings = [];
   const { spawn, stdins } = fakeFetch({ records: [], stderr: "python: boom" }); // no answer, then EOF
-  const client = createScraplingClient({ hosts, spawn, outDir: tmp("out3"), warn: (m) => warnings.push(m), timeout: 500 });
+  const client = createScraplingClient({ hosts, spawn, exists: () => true, outDir: tmp("out3"), warn: (m) => warnings.push(m), timeout: 500 });
   expect(await client.get("https://uiverse.io/buttons")).toBeNull();
   expect(await client.get("https://uiverse.io/cards")).toBeNull(); // the host stays dropped
   expect(warnings.length).toBe(1);
