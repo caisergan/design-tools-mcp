@@ -1,0 +1,904 @@
+{
+  "schema_version": 1,
+  "note": "Curated craft tiers, aesthetic profiles, inspiration gallery tiers, and design-taste canon read by search.mjs, inspiration.mjs, and mcp.mjs. Every ID here must exist in catalog/catalog.json.",
+  "tiers": {
+    "flagship": [
+      "ui-shadcn-com",
+      "base-ui-com",
+      "github-com-mui-base-ui",
+      "radix-ui-com",
+      "github-com-radix-ui-primitives",
+      "github-com-adobe-react-spectrum",
+      "coss-com",
+      "coss-com-ui",
+      "ark-ui-com",
+      "headlessui-com",
+      "mantine-dev",
+      "github-com-mantinedev-mantine",
+      "heroui-com",
+      "github-com-chakra-ui-chakra-ui",
+      "github-com-huntabyte-shadcn-svelte",
+      "github-com-radix-vue-shadcn-vue",
+      "github-com-hngngn-shadcn-solid",
+      "github-com-mrzachnugent-react-native-reusables",
+      "github-com-wix-react-native-ui-lib",
+      "github-com-nank1ro-shadcn-ui",
+      "github-com-dead8309-shadcn-kotlin",
+      "github-com-mobilecn-ui-swiftcn-ui",
+      "github-com-mobilecn-ui-nativecn-ui",
+      "magicui-design",
+      "ui-aceternity-com",
+      "motion-primitives-com",
+      "github-com-ibelick-motion-primitives",
+      "www-cult-ui-com",
+      "kibo-ui-com",
+      "kokonutui-com",
+      "animate-ui-com",
+      "reactbits-dev",
+      "smoothui-dev",
+      "eldoraui-site",
+      "skiper-ui-com",
+      "fancycomponents-dev",
+      "github-com-sadmann7-diceui",
+      "github-com-emilkowalski-sonner",
+      "github-com-emilkowalski-vaul",
+      "vaul-emilkowal-ski",
+      "github-com-dip-cmdk",
+      "github-com-barvian-number-flow",
+      "tremor-so",
+      "github-com-tremorlabs-tremor",
+      "evilcharts-com",
+      "mapcn-dev",
+      "shadcn-map-vercel-app",
+      "reui-io",
+      "blocks-so",
+      "tailark-com",
+      "elements-ai-sdk-dev",
+      "github-com-yonom-assistant-ui",
+      "www-tool-ui-com",
+      "platejs-org",
+      "intentui-com",
+      "canvasui-dev",
+      "beautifului-dev",
+      "www-ui-layouts-com",
+      "www-shadcnblocks-com",
+      "github-com-whatisjery-atelier-ui",
+      "github-com-sadmann7-shadcn-table",
+      "motion-dev",
+      "gsap-com",
+      "21st-dev",
+      "untitledui-com",
+      "github-com-pbakaus-impeccable",
+      "github-com-emilkowalski-skills",
+      "github-com-jakubkrehel-skills",
+      "github-com-leonxlnx-taste-skill",
+      "github-com-nutlope-hallmark",
+      "github-com-voltagent-awesome-design-md",
+      "github-com-voltagent-awesome-claude-design",
+      "github-com-google-labs-code-design-md",
+      "github-com-google-labs-code-stitch-skills",
+      "github-com-anthropics-skills",
+      "github-com-vercel-labs-agent-skills",
+      "github-com-s0xdk-refactoring-ui-skill",
+      "github-com-carmahhawwari-ui-design-brain",
+      "styles-refero-design",
+      "refero-design",
+      "designmd-me",
+      "designmd-app",
+      "interfaces-rauno-me",
+      "ui-skills-com",
+      "userinterface-wiki",
+      "uiplaybook-dev",
+      "developer-apple-com-design",
+      "shapeof-ai",
+      "ai-interaction-com",
+      "designsystemchecklist-com",
+      "carbondesignsystem-com",
+      "fontshare-com",
+      "uncut-wtf",
+      "pangrampangram-com",
+      "collletttivo-it",
+      "velvetyne-fr",
+      "typewolf-com",
+      "fontpair-co",
+      "fonts-google-com",
+      "fontsquirrel-com",
+      "open-foundry-com",
+      "freefaces-gallery",
+      "lucide-dev",
+      "phosphoricons-com",
+      "icons-pqoqubbw-dev",
+      "heroicons-com",
+      "tabler-io-icons",
+      "mobbin-com",
+      "recent-design",
+      "minimal-gallery",
+      "darkmodedesign-com",
+      "seesaw-website",
+      "a1-gallery",
+      "landing-gallery",
+      "awwwards-com",
+      "httpster-net",
+      "siteinspire-com",
+      "hoverstat-es",
+      "mindsparklemag-com",
+      "pafolios-com",
+      "kage-design",
+      "saaslandingpage-com",
+      "appshot-gallery",
+      "60fps-design",
+      "navbar-gallery",
+      "footer-design",
+      "cta-gallery",
+      "supahero-io",
+      "hero-gallery",
+      "404s-design",
+      "bentogrids-com",
+      "designspells-com",
+      "pricingpages-design",
+      "bestwebsite-gallery",
+      "onepagelove-com",
+      "lapa-ninja",
+      "layers-to",
+      "component-gallery",
+      "sectionmaster-com"
+    ],
+    "demoted": [
+      "uiverse-io",
+      "colorlib-com",
+      "graygrids-com",
+      "uideck-com",
+      "freebiesui-com",
+      "uidesigndaily-com",
+      "wrappixel-com",
+      "creative-tim-com-twcomponents",
+      "startbootstrap-com",
+      "uiable-com",
+      "shadcndashboard-dev",
+      "shadcnspace-com",
+      "shadcn-ui-blocks-vercel-app",
+      "shadcnstore-com",
+      "aura-build",
+      "vibeui-online",
+      "thebase-design",
+      "www-payload-components-xyz",
+      "jiro-build",
+      "refframe-com",
+      "purelanding-page",
+      "unsection-com",
+      "nsui-irung-me",
+      "basecn-dev",
+      "ds-interlace-tools",
+      "ui-persian-labs-ir",
+      "aicanvas-me",
+      "uibeats-com",
+      "ui-kitze-io",
+      "beui-dev",
+      "boardui-com"
+    ]
+  },
+  "aesthetics": {
+    "ui-shadcn-com": {
+      "styles": ["minimal", "editorial", "enterprise", "dark-saas"],
+      "vibes": ["clean", "minimal", "modern", "linear", "vercel", "saas", "dashboard", "swiss", "monochrome"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Canonical restrained Tailwind + Radix component kit; clean 1px borders and neutral surface hierarchy"
+    },
+    "coss-com-ui": {
+      "styles": ["minimal", "editorial", "dark-saas", "enterprise"],
+      "vibes": ["clean", "minimal", "linear", "vercel", "stripe", "swiss", "saas", "fintech", "monochrome", "refined"],
+      "base_primitive": "base-ui",
+      "kit_role": "primary",
+      "summary": "High-craft Base UI + Tailwind kit with crisp typography, restrained surfaces, and 600+ cohesive components"
+    },
+    "coss-com": {
+      "styles": ["minimal", "editorial", "dark-saas", "enterprise"],
+      "vibes": ["clean", "minimal", "linear", "vercel", "stripe", "swiss", "saas", "fintech", "monochrome", "refined"],
+      "base_primitive": "base-ui",
+      "kit_role": "primary",
+      "summary": "High-craft Base UI + Tailwind kit with crisp typography, restrained surfaces, and 600+ cohesive components"
+    },
+    "base-ui-com": {
+      "styles": ["minimal", "editorial", "enterprise"],
+      "vibes": ["unstyled", "primitive", "accessible", "clean", "minimal", "craft", "refined"],
+      "base_primitive": "base-ui",
+      "kit_role": "primitives",
+      "summary": "Unstyled accessible React primitives built by Radix/MUI creators for custom high-craft design systems"
+    },
+    "github-com-mui-base-ui": {
+      "styles": ["minimal", "editorial", "enterprise"],
+      "vibes": ["unstyled", "primitive", "accessible", "clean", "minimal", "craft"],
+      "base_primitive": "base-ui",
+      "kit_role": "primitives",
+      "summary": "Official Base UI React primitives source repo"
+    },
+    "radix-ui-com": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["unstyled", "primitive", "accessible", "clean", "minimal"],
+      "base_primitive": "radix",
+      "kit_role": "primitives",
+      "summary": "Accessible unstyled React primitives powering modern design systems"
+    },
+    "github-com-radix-ui-primitives": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["unstyled", "primitive", "accessible", "clean", "minimal"],
+      "base_primitive": "radix",
+      "kit_role": "primitives",
+      "summary": "Radix UI accessible React primitives source repo"
+    },
+    "github-com-adobe-react-spectrum": {
+      "styles": ["enterprise", "minimal"],
+      "vibes": ["accessible", "primitive", "enterprise", "fintech", "data-dense", "clean"],
+      "base_primitive": "react-aria",
+      "kit_role": "primitives",
+      "summary": "Adobe React Aria & Spectrum accessible primitives with gold-standard keyboard/focus behavior"
+    },
+    "ark-ui-com": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["headless", "primitive", "accessible", "clean", "multi-framework"],
+      "base_primitive": "ark-ui",
+      "kit_role": "primitives",
+      "summary": "Headless state-machine UI primitives for React, Vue, Solid, and Svelte"
+    },
+    "headlessui-com": {
+      "styles": ["minimal", "editorial"],
+      "vibes": ["unstyled", "tailwind", "clean", "minimal", "accessible"],
+      "base_primitive": "headless-ui",
+      "kit_role": "primitives",
+      "summary": "Unstyled accessible Tailwind Labs UI primitives"
+    },
+    "tailark-com": {
+      "styles": ["minimal", "dark-saas", "editorial", "bento"],
+      "vibes": ["linear", "vercel", "stripe", "saas", "marketing", "landing", "clean", "dark", "modern"],
+      "base_primitive": "radix",
+      "kit_role": "blocks",
+      "summary": "Sharp, restrained shadcn marketing blocks (heroes, features, bento, pricing, navbars) in Dusk/Mist/Veil themes"
+    },
+    "blocks-so": {
+      "styles": ["minimal", "enterprise", "dark-saas"],
+      "vibes": ["clean", "minimal", "saas", "dashboard", "app", "linear", "modern"],
+      "base_primitive": "radix",
+      "kit_role": "blocks",
+      "summary": "Clean, opinionated shadcn application blocks (sidebars, tables, forms, dialogs, stats)"
+    },
+    "magicui-design": {
+      "styles": ["animated", "dark-saas", "bento", "glass"],
+      "vibes": ["linear", "vercel", "stripe", "saas", "landing", "motion", "marquee", "bento", "modern", "micro-interaction"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Polished React + Tailwind + Motion animated accents, bento grids, marquees, docks, and hero effects"
+    },
+    "motion-primitives-com": {
+      "styles": ["animated", "minimal", "editorial"],
+      "vibes": ["apple", "spring", "tactile", "micro-interaction", "subtle", "minimal", "craft", "linear", "refined"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Restrained, Apple/Linear-grade physical motion primitives (morphing dialogs, docks, text effects, transitions)"
+    },
+    "github-com-ibelick-motion-primitives": {
+      "styles": ["animated", "minimal", "editorial"],
+      "vibes": ["apple", "spring", "tactile", "micro-interaction", "subtle", "minimal", "craft", "linear", "refined"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Restrained physical motion primitives source repo by Julien Thibeaut"
+    },
+    "www-cult-ui-com": {
+      "styles": ["minimal", "editorial", "animated", "bento"],
+      "vibes": ["craft", "minimal", "tactile", "stripe", "apple", "saas", "modern", "subtle", "micro-interaction"],
+      "base_primitive": "radix",
+      "kit_role": "motion",
+      "summary": "Design-engineer curated shadcn + Motion components with warm tactile craft"
+    },
+    "kibo-ui-com": {
+      "styles": ["minimal", "enterprise", "dark-saas"],
+      "vibes": ["linear", "vercel", "saas", "dashboard", "devtools", "clean", "minimal", "data-dense"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Composable production application components (kanban, gantt, calendar, code blocks, AI, tables)"
+    },
+    "kokonutui-com": {
+      "styles": ["minimal", "animated", "glass", "bento", "dark-saas"],
+      "vibes": ["clean", "modern", "saas", "glass", "apple", "micro-interaction", "bento"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Clean modern Tailwind + Motion UI components, glass surfaces, and bento layouts"
+    },
+    "smoothui-dev": {
+      "styles": ["animated", "minimal", "glass"],
+      "vibes": ["apple", "spring", "tactile", "micro-interaction", "fluid", "clean", "subtle"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Fluid spring-physics React UI components focused on tactile interaction feel"
+    },
+    "ui-aceternity-com": {
+      "styles": ["animated", "dark-saas", "3d", "bento"],
+      "vibes": ["dark", "linear", "saas", "landing", "hero", "spotlight", "3d", "motion", "spotlight"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "High-impact dark-mode landing & motion showcase components (spotlights, bento, floating navbars, 3D cards)"
+    },
+    "animate-ui-com": {
+      "styles": ["animated", "minimal"],
+      "vibes": ["spring", "micro-interaction", "motion", "clean", "radix", "base-ui"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Animated Radix/Base UI primitives and spring-driven micro-interactions"
+    },
+    "reactbits-dev": {
+      "styles": ["animated", "3d", "dark-saas", "playful"],
+      "vibes": ["motion", "shader", "webgl", "kinetic", "text-effect", "background", "interactive"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Large open-source library of animated text effects, interactive backgrounds, and creative React components"
+    },
+    "fancycomponents-dev": {
+      "styles": ["editorial", "animated", "playful"],
+      "vibes": ["editorial", "creative", "kinetic", "typography", "micro-interaction", "portfolio", "agency", "craft"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Creative editorial typography, kinetic physics, and agency-grade interactive React components"
+    },
+    "eldoraui-site": {
+      "styles": ["animated", "dark-saas", "bento"],
+      "vibes": ["saas", "landing", "dark", "motion", "bento", "modern"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Animated shadcn landing sections and interactive UI accents"
+    },
+    "skiper-ui-com": {
+      "styles": ["editorial", "animated", "minimal"],
+      "vibes": ["craft", "agency", "portfolio", "editorial", "tactile", "micro-interaction", "apple"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Minimal, editorial and agency-grade interactive UI components"
+    },
+    "github-com-sadmann7-diceui": {
+      "styles": ["minimal", "enterprise", "dark-saas"],
+      "vibes": ["accessible", "clean", "minimal", "devtools", "saas", "dashboard", "craft"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Accessible, composable Radix + Tailwind app components (combobox, kanban, data grids, file upload, tags)"
+    },
+    "github-com-sadmann7-shadcn-table": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["table", "data-dense", "fintech", "saas", "dashboard", "clean"],
+      "base_primitive": "radix",
+      "kit_role": "data",
+      "summary": "Production server-side data table with filtering, sorting, and facet controls"
+    },
+    "github-com-emilkowalski-sonner": {
+      "styles": ["minimal", "animated", "ios-native"],
+      "vibes": ["apple", "craft", "tactile", "spring", "minimal", "clean", "linear", "vercel"],
+      "base_primitive": "react",
+      "kit_role": "motion",
+      "summary": "Opinionated, Apple-grade stacked toast component by Emil Kowalski"
+    },
+    "github-com-emilkowalski-vaul": {
+      "styles": ["minimal", "animated", "ios-native"],
+      "vibes": ["apple", "craft", "tactile", "spring", "mobile", "drawer", "sheet", "minimal"],
+      "base_primitive": "radix",
+      "kit_role": "motion",
+      "summary": "iOS-grade unstyled swipeable drawer/sheet component for React by Emil Kowalski"
+    },
+    "vaul-emilkowal-ski": {
+      "styles": ["minimal", "animated", "ios-native"],
+      "vibes": ["apple", "craft", "tactile", "spring", "mobile", "drawer", "sheet", "minimal"],
+      "base_primitive": "radix",
+      "kit_role": "motion",
+      "summary": "iOS-grade swipeable drawer component docs by Emil Kowalski"
+    },
+    "github-com-dip-cmdk": {
+      "styles": ["minimal", "dark-saas", "enterprise"],
+      "vibes": ["linear", "raycast", "vercel", "devtools", "command", "keyboard", "minimal", "clean"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Fast, composable Linear/Raycast-style command menu primitive for React"
+    },
+    "github-com-barvian-number-flow": {
+      "styles": ["minimal", "animated", "data-viz"],
+      "vibes": ["fintech", "stripe", "apple", "craft", "tactile", "metric", "kpi", "pricing", "dashboard"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Silky animated number transitions, odometers, and currency/KPI counters"
+    },
+    "tremor-so": {
+      "styles": ["minimal", "enterprise", "data-viz"],
+      "vibes": ["fintech", "analytics", "dashboard", "saas", "kpi", "charts", "clean", "data-dense"],
+      "base_primitive": "radix",
+      "kit_role": "data",
+      "summary": "Clean enterprise dashboard & analytics charts, KPI cards, and trackers built on Tailwind"
+    },
+    "github-com-tremorlabs-tremor": {
+      "styles": ["minimal", "enterprise", "data-viz"],
+      "vibes": ["fintech", "analytics", "dashboard", "saas", "kpi", "charts", "clean", "data-dense"],
+      "base_primitive": "radix",
+      "kit_role": "data",
+      "summary": "Tremor React dashboard & analytics visualization components repo"
+    },
+    "evilcharts-com": {
+      "styles": ["dark-saas", "animated", "data-viz", "minimal"],
+      "vibes": ["fintech", "analytics", "dashboard", "charts", "dark", "linear", "modern"],
+      "base_primitive": "radix",
+      "kit_role": "data",
+      "summary": "Animated, dark-mode-ready shadcn/Recharts data visualization components"
+    },
+    "mapcn-dev": {
+      "styles": ["minimal", "dark-saas", "data-viz"],
+      "vibes": ["map", "geo", "dashboard", "clean", "dark", "modern"],
+      "base_primitive": "tailwind",
+      "kit_role": "data",
+      "summary": "Clean interactive MapLibre map components styled for shadcn/ui"
+    },
+    "reui-io": {
+      "styles": ["minimal", "enterprise", "dark-saas"],
+      "vibes": ["enterprise", "saas", "dashboard", "clean", "fintech", "b2b", "data-dense"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Comprehensive enterprise React/Tailwind UI component library & application blocks"
+    },
+    "intentui-com": {
+      "styles": ["minimal", "enterprise", "dark-saas"],
+      "vibes": ["accessible", "clean", "minimal", "saas", "dashboard", "modern"],
+      "base_primitive": "react-aria",
+      "kit_role": "primary",
+      "summary": "Accessible React Aria + Tailwind component kit with cohesive styling"
+    },
+    "elements-ai-sdk-dev": {
+      "styles": ["minimal", "dark-saas", "ai-ui"],
+      "vibes": ["vercel", "ai", "chat", "agent", "devtools", "clean", "minimal", "linear"],
+      "base_primitive": "radix",
+      "kit_role": "ai",
+      "summary": "Official Vercel AI SDK UI components (chat threads, prompt input, tool calls, reasoning, sources)"
+    },
+    "github-com-yonom-assistant-ui": {
+      "styles": ["minimal", "ai-ui", "enterprise"],
+      "vibes": ["ai", "chat", "agent", "clean", "minimal", "saas"],
+      "base_primitive": "radix",
+      "kit_role": "ai",
+      "summary": "Composable React primitives for production AI chat & assistant interfaces"
+    },
+    "www-tool-ui-com": {
+      "styles": ["minimal", "ai-ui", "dark-saas"],
+      "vibes": ["ai", "agent", "chat", "clean", "minimal", "devtools"],
+      "base_primitive": "radix",
+      "kit_role": "ai",
+      "summary": "Structured UI components for AI tool calls and generative responses"
+    },
+    "platejs-org": {
+      "styles": ["minimal", "editorial", "enterprise"],
+      "vibes": ["notion", "editor", "editorial", "writing", "clean", "saas"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Notion-style rich-text editor framework and shadcn editor toolbar/blocks"
+    },
+    "canvasui-dev": {
+      "styles": ["minimal", "animated", "dark-saas"],
+      "vibes": ["saas", "landing", "modern", "clean", "motion"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Curated Tailwind + Motion UI components and blocks"
+    },
+    "beautifului-dev": {
+      "styles": ["minimal", "editorial", "animated"],
+      "vibes": ["clean", "craft", "modern", "saas", "refined"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Curated minimal React UI components"
+    },
+    "www-ui-layouts-com": {
+      "styles": ["animated", "bento", "dark-saas", "3d"],
+      "vibes": ["landing", "saas", "bento", "motion", "scroll", "modern"],
+      "base_primitive": "motion",
+      "kit_role": "blocks",
+      "summary": "Interactive layouts, bento grids, scroll animations, and marketing blocks"
+    },
+    "www-shadcnblocks-com": {
+      "styles": ["minimal", "editorial", "enterprise", "bento"],
+      "vibes": ["saas", "marketing", "landing", "pricing", "hero", "clean", "b2b"],
+      "base_primitive": "radix",
+      "kit_role": "blocks",
+      "summary": "Large shadcn marketing and landing page section catalog"
+    },
+    "untitledui-com": {
+      "styles": ["minimal", "enterprise", "editorial"],
+      "vibes": ["saas", "fintech", "b2b", "clean", "enterprise", "dashboard", "modern"],
+      "base_primitive": "react-aria",
+      "kit_role": "primary",
+      "summary": "Polished React Aria + Tailwind enterprise UI kit and design system"
+    },
+    "mantine-dev": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["enterprise", "saas", "dashboard", "clean", "complete"],
+      "base_primitive": "mantine",
+      "kit_role": "primary",
+      "summary": "Full-featured React UI framework with 100+ accessible components and hooks"
+    },
+    "github-com-mantinedev-mantine": {
+      "styles": ["minimal", "enterprise"],
+      "vibes": ["enterprise", "saas", "dashboard", "clean", "complete"],
+      "base_primitive": "mantine",
+      "kit_role": "primary",
+      "summary": "Mantine React component library source repo"
+    },
+    "heroui-com": {
+      "styles": ["glass", "animated", "minimal"],
+      "vibes": ["modern", "clean", "saas", "glass", "accessible"],
+      "base_primitive": "react-aria",
+      "kit_role": "primary",
+      "summary": "Modern React Aria + Tailwind component library with crisp focus states and motion"
+    },
+    "github-com-whatisjery-atelier-ui": {
+      "styles": ["editorial", "minimal", "animated"],
+      "vibes": ["craft", "editorial", "apple", "subtle", "minimal", "tactile"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Craft-focused editorial and tactile motion components"
+    },
+    "github-com-xxtomm-spell-ui": {
+      "styles": ["minimal", "animated", "editorial"],
+      "vibes": ["craft", "subtle", "micro-interaction", "minimal", "refined"],
+      "base_primitive": "motion",
+      "kit_role": "motion",
+      "summary": "Subtle tactile React micro-interactions and animated UI primitives"
+    },
+    "github-com-huntabyte-shadcn-svelte": {
+      "styles": ["minimal", "dark-saas", "enterprise"],
+      "vibes": ["svelte", "clean", "minimal", "saas", "modern"],
+      "base_primitive": "svelte",
+      "kit_role": "primary",
+      "summary": "Canonical shadcn/ui port for Svelte 5 + Tailwind"
+    },
+    "github-com-radix-vue-shadcn-vue": {
+      "styles": ["minimal", "dark-saas", "enterprise"],
+      "vibes": ["vue", "clean", "minimal", "saas", "modern"],
+      "base_primitive": "vue",
+      "kit_role": "primary",
+      "summary": "Canonical shadcn/ui port for Vue 3 + Tailwind"
+    },
+    "github-com-hngngn-shadcn-solid": {
+      "styles": ["minimal", "dark-saas", "enterprise"],
+      "vibes": ["solid", "clean", "minimal", "saas", "modern"],
+      "base_primitive": "solid",
+      "kit_role": "primary",
+      "summary": "Canonical shadcn/ui port for SolidJS + Tailwind"
+    },
+    "github-com-mrzachnugent-react-native-reusables": {
+      "styles": ["minimal", "ios-native"],
+      "vibes": ["mobile", "react-native", "expo", "clean", "minimal", "native"],
+      "base_primitive": "react-native",
+      "kit_role": "primary",
+      "summary": "Universal shadcn-inspired component kit for React Native & Expo"
+    },
+    "github-com-mobilecn-ui-nativecn-ui": {
+      "styles": ["minimal", "ios-native"],
+      "vibes": ["mobile", "react-native", "expo", "clean", "native"],
+      "base_primitive": "react-native",
+      "kit_role": "primary",
+      "summary": "Copy-paste React Native UI components modeled on shadcn/ui"
+    },
+    "github-com-mobilecn-ui-swiftcn-ui": {
+      "styles": ["minimal", "ios-native"],
+      "vibes": ["ios", "swiftui", "apple", "mobile", "clean", "native"],
+      "base_primitive": "swiftui",
+      "kit_role": "primary",
+      "summary": "Native SwiftUI component kit modeled on shadcn/ui"
+    },
+    "github-com-nank1ro-shadcn-ui": {
+      "styles": ["minimal", "material-3", "ios-native"],
+      "vibes": ["flutter", "mobile", "clean", "minimal", "native"],
+      "base_primitive": "flutter",
+      "kit_role": "primary",
+      "summary": "Shadcn-inspired UI component kit for Flutter"
+    },
+    "github-com-dead8309-shadcn-kotlin": {
+      "styles": ["minimal", "material-3"],
+      "vibes": ["android", "kotlin", "compose", "mobile", "clean", "minimal"],
+      "base_primitive": "kotlin",
+      "kit_role": "primary",
+      "summary": "Shadcn-inspired Jetpack Compose UI components for Android"
+    },
+    "github-com-mohdamaan1-justforpixel-expressivelab": {
+      "styles": ["material-3", "animated", "playful"],
+      "vibes": ["android", "kotlin", "compose", "material-3", "expressive", "spring"],
+      "base_primitive": "kotlin",
+      "kit_role": "motion",
+      "summary": "Material 3 Expressive Jetpack Compose motion components"
+    },
+    "retroui-dev": {
+      "styles": ["brutalist", "retro", "playful"],
+      "vibes": ["neobrutalism", "brutalist", "bold", "retro", "playful"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Neo-brutalist Tailwind + shadcn component kit with bold borders and offset shadows"
+    },
+    "github-com-ekmas-neobrutalism-components": {
+      "styles": ["brutalist", "playful"],
+      "vibes": ["neobrutalism", "brutalist", "bold", "playful"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Neobrutalist React + Tailwind component kit"
+    },
+    "www-8bitcn-com": {
+      "styles": ["retro", "playful"],
+      "vibes": ["pixel", "8bit", "game", "retro", "arcade", "novelty"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "8-bit pixel-art retro novelty theme for shadcn/ui"
+    },
+    "www-warcraftcn-com": {
+      "styles": ["retro", "playful"],
+      "vibes": ["fantasy", "game", "rpg", "warcraft", "novelty"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Fantasy RPG game-themed novelty shadcn/ui kit"
+    },
+    "github-com-baxy5-scificn-ui": {
+      "styles": ["dark-tech", "retro"],
+      "vibes": ["scifi", "hud", "cyberpunk", "futuristic", "novelty"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Sci-fi HUD futuristic novelty shadcn/ui kit"
+    },
+    "thegridcn-com": {
+      "styles": ["dark-tech"],
+      "vibes": ["tron", "cyberpunk", "scifi", "hud", "neon", "novelty"],
+      "base_primitive": "radix",
+      "kit_role": "primary",
+      "summary": "Tron/cyberpunk grid novelty UI kit"
+    },
+    "github-com-pbakaus-impeccable": {
+      "styles": ["minimal", "editorial", "dark-saas"],
+      "vibes": ["taste", "craft", "anti-slop", "design-rules", "critique", "polish", "audit", "typography", "color"],
+      "kit_role": "rules",
+      "summary": "Flagship anti-slop frontend craft skill with 20+ reference guides (critique, polish, distill, colorize, delight)"
+    },
+    "github-com-emilkowalski-skills": {
+      "styles": ["minimal", "animated", "ios-native"],
+      "vibes": ["taste", "craft", "apple", "spring", "micro-interaction", "design-engineering", "anti-slop", "polish"],
+      "kit_role": "rules",
+      "summary": "Emil Kowalski's design engineering rules for tactile UI polish, easing, and invisible details"
+    },
+    "github-com-jakubkrehel-skills": {
+      "styles": ["minimal", "editorial", "animated"],
+      "vibes": ["taste", "craft", "polish", "micro-interaction", "optical", "typography", "anti-slop"],
+      "kit_role": "rules",
+      "summary": "Jakub Krehel's design-engineering craft guidelines for optical alignment, shadows, and motion"
+    },
+    "github-com-leonxlnx-taste-skill": {
+      "styles": ["minimal", "editorial", "dark-saas"],
+      "vibes": ["taste", "anti-slop", "editorial", "minimal", "craft", "typography", "layout"],
+      "kit_role": "rules",
+      "summary": "Opinionated anti-slop visual taste and editorial minimalism rules for AI coding agents"
+    },
+    "github-com-nutlope-hallmark": {
+      "styles": ["minimal", "editorial"],
+      "vibes": ["taste", "anti-slop", "craft", "design-rules", "brand"],
+      "kit_role": "rules",
+      "summary": "Opinionated design skill for distinctive, non-generic interfaces"
+    },
+    "github-com-voltagent-awesome-design-md": {
+      "styles": ["minimal", "editorial", "dark-saas", "enterprise"],
+      "vibes": ["design-md", "linear", "vercel", "stripe", "apple", "fintech", "saas", "tokens", "design-system", "rules"],
+      "kit_role": "rules",
+      "summary": "Curated collection of real product DESIGN.md files (Linear, Stripe, Vercel, Notion, Raycast, Apple, etc.)"
+    },
+    "styles-refero-design": {
+      "styles": ["minimal", "editorial", "dark-saas", "enterprise"],
+      "vibes": ["design-md", "linear", "vercel", "stripe", "fintech", "saas", "dashboard", "landing", "tokens", "rules"],
+      "kit_role": "rules",
+      "summary": "2,000+ AI-readable DESIGN.md style records from real top product websites"
+    },
+    "interfaces-rauno-me": {
+      "styles": ["minimal", "editorial", "ios-native"],
+      "vibes": ["vercel", "rauno", "craft", "taste", "web-interface-guidelines", "polish", "anti-slop"],
+      "kit_role": "rules",
+      "summary": "Rauno Freiberg / Vercel Web Interface Guidelines — concrete craft rules for layout, focus, motion, and typography"
+    },
+    "minimal-gallery": {
+      "styles": ["minimal", "editorial"],
+      "vibes": ["minimal", "swiss", "clean", "editorial", "portfolio", "agency", "whitespace"],
+      "kit_role": "gallery",
+      "summary": "Hand-curated showcase of minimal, restrained, high-whitespace web design"
+    },
+    "darkmodedesign-com": {
+      "styles": ["dark-saas", "minimal"],
+      "vibes": ["dark", "linear", "vercel", "saas", "devtools", "fintech", "modern"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of refined dark-mode websites and SaaS interfaces"
+    },
+    "seesaw-website": {
+      "styles": ["minimal", "editorial", "dark-saas"],
+      "vibes": ["modern", "saas", "fintech", "craft", "editorial", "clean"],
+      "kit_role": "gallery",
+      "summary": "Daily hand-picked gallery of contemporary high-craft web design"
+    },
+    "a1-gallery": {
+      "styles": ["editorial", "minimal"],
+      "vibes": ["craft", "editorial", "agency", "modern", "clean", "swiss"],
+      "kit_role": "gallery",
+      "summary": "Curated showcase of standout editorial and modern web design"
+    },
+    "recent-design": {
+      "styles": ["editorial", "animated", "dark-saas"],
+      "vibes": ["craft", "agency", "motion", "modern", "landing", "editorial"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of standout modern web design (formerly Godly)"
+    },
+    "mobbin-com": {
+      "styles": ["minimal", "ios-native", "enterprise"],
+      "vibes": ["mobile", "ios", "android", "fintech", "saas", "app", "flows", "onboarding", "dashboard"],
+      "kit_role": "gallery",
+      "summary": "Real-world mobile & web product UI screens and flows from top apps"
+    },
+    "appshot-gallery": {
+      "styles": ["minimal", "ios-native"],
+      "vibes": ["mobile", "ios", "apple", "fintech", "app", "clean", "craft"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of high-craft mobile app UI screenshots"
+    },
+    "60fps-design": {
+      "styles": ["animated", "ios-native", "minimal"],
+      "vibes": ["mobile", "motion", "micro-interaction", "spring", "apple", "fluid", "craft"],
+      "kit_role": "gallery",
+      "summary": "Curated mobile & web motion and micro-interaction gallery"
+    },
+    "navbar-gallery": {
+      "styles": ["minimal", "editorial", "dark-saas"],
+      "vibes": ["navbar", "navigation", "header", "saas", "clean", "modern"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of real website navigation bars"
+    },
+    "footer-design": {
+      "styles": ["minimal", "editorial", "dark-saas"],
+      "vibes": ["footer", "navigation", "saas", "editorial", "clean"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of real website footers"
+    },
+    "supahero-io": {
+      "styles": ["minimal", "dark-saas", "editorial"],
+      "vibes": ["hero", "landing", "saas", "modern", "clean"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of standout website hero sections"
+    },
+    "hero-gallery": {
+      "styles": ["minimal", "dark-saas", "editorial"],
+      "vibes": ["hero", "landing", "saas", "modern", "clean"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of live website hero sections"
+    },
+    "cta-gallery": {
+      "styles": ["minimal", "dark-saas"],
+      "vibes": ["cta", "conversion", "landing", "saas", "clean"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of call-to-action sections"
+    },
+    "bentogrids-com": {
+      "styles": ["bento", "minimal", "dark-saas"],
+      "vibes": ["bento", "grid", "apple", "saas", "features", "layout"],
+      "kit_role": "gallery",
+      "summary": "Curated gallery of bento grid UI layouts"
+    }
+  },
+  "inspiration_tiers": {
+    "tier1": [
+      "minimal-gallery",
+      "darkmodedesign-com",
+      "landing-gallery",
+      "seesaw-website",
+      "a1-gallery",
+      "awwwards-com",
+      "httpster-net",
+      "hoverstat-es",
+      "mindsparklemag-com",
+      "pafolios-com",
+      "kage-design",
+      "saaslandingpage-com",
+      "appshot-gallery",
+      "recent-design",
+      "bestwebsite-gallery",
+      "admiretheweb-com",
+      "webzooo-com",
+      "a-fresh-website",
+      "h1gallery-com",
+      "landingfolio-com",
+      "landings-dev",
+      "onepagelove-com",
+      "navbar-gallery",
+      "footer-design",
+      "cta-gallery",
+      "supahero-io",
+      "hero-gallery",
+      "60fps-design",
+      "mobbin-com",
+      "styles-refero-design",
+      "screensdesign-com",
+      "uiland-design",
+      "inspora-design",
+      "save-design",
+      "uiinspoo-com",
+      "sectionmaster-com",
+      "bentogrids-com",
+      "designspells-com",
+      "rebrand-gallery",
+      "pricingpages-design"
+    ],
+    "tier2": {
+      "404s-design": { "triggers": ["404", "error", "not found", "empty"] },
+      "loadmo-re": { "triggers": ["loader", "loading", "spinner", "skeleton", "progress"] },
+      "deck-gallery": { "triggers": ["deck", "pitch", "slide", "presentation"] },
+      "ogimage-gallery": { "triggers": ["og", "opengraph", "social card", "meta image"] },
+      "library-relume-io-figma-kits": { "kinds": ["kit"] },
+      "framer-com": { "kinds": ["web", "kit"] },
+      "threeui-com": { "kinds": ["component"] },
+      "motionsites-org": { "kinds": ["web", "component"] },
+      "reallygoodemails-com": { "triggers": ["email", "newsletter", "onboarding email", "transactional"] },
+      "interfaceingame-com": { "triggers": ["game", "hud", "gaming", "rpg", "inventory"] },
+      "fontsinuse-com": { "triggers": ["font", "typography", "typeface", "editorial", "poster", "book"] },
+      "bpando-org": { "triggers": ["packaging", "brand", "identity", "print", "logo"] },
+      "logosystem-co": { "triggers": ["logo", "brand", "mark", "identity"] },
+      "logoinspo-com": { "triggers": ["logo", "brand", "mark", "identity"] },
+      "worldbranddesign-com": { "triggers": ["packaging", "brand", "identity"] }
+    },
+    "excluded": [
+      "polyhaven-com",
+      "pixelbuddha-net",
+      "mockupcloud-com",
+      "wannathis-one",
+      "pixeden-com",
+      "craftwork-design",
+      "gradientora-com",
+      "tabbied-com",
+      "reelfolio-io",
+      "youworkforthem-com-fonts",
+      "fonts-google-com",
+      "bestfreefonts-com",
+      "dafont-com",
+      "fontsquirrel-com",
+      "posts-design",
+      "uiverse-io",
+      "colorlib-com",
+      "graygrids-com",
+      "uideck-com",
+      "freebiesui-com",
+      "uidesigndaily-com",
+      "wrappixel-com",
+      "creative-tim-com-twcomponents",
+      "startbootstrap-com",
+      "html5up-net",
+      "thebase-design",
+      "aura-build",
+      "vibeui-online",
+      "svgator-com",
+      "jiro-build",
+      "madewithvuejs-com",
+      "madewithreactjs-com",
+      "refframe-com",
+      "purelanding-page",
+      "unsection-com",
+      "simply-buttons-vercel-app",
+      "devfolios-one-vercel-app",
+      "circleloaders-dominikakissi-com",
+      "patttterns-net",
+      "webpo-space"
+    ]
+  },
+  "taste_canon": {
+    "principles": [
+      "Color restraint: build on a crisp neutral surface ladder (canvas, elevated surface, 1px hairline border, 3-level ink hierarchy) plus at most ONE intentional accent color. Reject generic purple/indigo-to-cyan AI gradients and muddy dark-blue slates.",
+      "Typography hierarchy: pair a characterful display face with a readable body face and tabular monospace for metrics/prices (search category:fonts instead of defaulting to Inter/Roboto). Use decisive scale jumps and tight display tracking.",
+      "Spatial cadence & focal asymmetry: generous negative space, clear visual anchor per viewport, crisp 1px borders and subtle optical elevation over heavy blurred drop shadows. Avoid robotic 3-equal-card grids and pill-badge-over-centered-H1 templates.",
+      "Kit coherence: commit to ONE primary component kit (+ at most 1 restrained motion/data accent kit). Never stitch clashing registries or leak novelty game themes (8bitcn/warcraftcn) into serious products.",
+      "Purposeful motion: reserve spring/physics motion for 1-2 meaningful interaction moments (layout transitions, tactile feedback, number transitions) rather than ambient sparkle/meteor soup."
+    ],
+    "canonical_rules": [
+      "github-com-pbakaus-impeccable",
+      "github-com-emilkowalski-skills",
+      "github-com-jakubkrehel-skills",
+      "github-com-leonxlnx-taste-skill",
+      "github-com-voltagent-awesome-design-md",
+      "styles-refero-design",
+      "interfaces-rauno-me"
+    ]
+  }
+}

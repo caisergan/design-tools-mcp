@@ -62,6 +62,12 @@ export const norm = (s) =>
 export const words = (s) => String(s || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 const SEP = /\s+(?:\||·|•|–|—|-|::|»|\/)\s+/;
 
+/** The first `segment | ...` of a text, or null. */
+export function firstSegment(text) {
+  const parts = String(text || "").split(SEP);
+  return parts.length > 1 ? parts[0].trim() : null;
+}
+
 /** The last ` | segment` of a text (separators | · • – — - :: » /), or null. */
 export function lastSegment(text) {
   const parts = String(text || "").split(SEP);
@@ -69,8 +75,8 @@ export function lastSegment(text) {
 }
 
 /**
- * The site-name suffixes of a host: trailing segments of its titles, og titles and descriptions that are on
- * SUFFIX_SHARE of its read pages (≥ BOILER_MIN), plus `names` (the entry's name and domain) wherever they trail.
+ * The site-name suffixes/prefixes of a host: trailing or leading segments of its titles, og titles and descriptions
+ * that are on SUFFIX_SHARE of its read pages (≥ BOILER_MIN), plus `names` (the entry's name and domain).
  */
 export function siteSuffixes(records, names = []) {
   const counts = new Map();
@@ -82,6 +88,8 @@ export function siteSuffixes(records, names = []) {
     for (const t of [r.title, r.og_title, r.description, r.og_description]) {
       const seg = lastSegment(t);
       if (seg && seg.length <= 60) seen.add(norm(seg));
+      const head = firstSegment(t);
+      if (head && head.length <= 60) seen.add(norm(head));
     }
     for (const s of seen) counts.set(s, (counts.get(s) || 0) + 1);
   }
@@ -90,14 +98,20 @@ export function siteSuffixes(records, names = []) {
   return out;
 }
 
-/** `text` without the site-name segments it ends with (repeatedly: "X | Templates | Site"). */
+/** `text` without the site-name segments it starts or ends with (repeatedly: "Site | X | Templates"). */
 export function stripSuffix(text, suffixes) {
   let t = String(text || "").replace(/\s+/g, " ").trim();
   for (;;) {
     const seg = lastSegment(t);
-    if (!seg || !suffixes.has(norm(seg))) return t;
+    if (!seg || !suffixes.has(norm(seg))) break;
     t = t.slice(0, t.length - seg.length).replace(new RegExp(`${SEP.source}$`), "").trim();
   }
+  for (;;) {
+    const seg = firstSegment(t);
+    if (!seg || !suffixes.has(norm(seg))) break;
+    t = t.slice(seg.length).replace(new RegExp(`^${SEP.source}`), "").trim();
+  }
+  return t;
 }
 
 /**
@@ -132,10 +146,10 @@ const SOFT_404_PATTERNS = [
   /\bpage\s+(?:does\s+not|doesn['’]?t)\s+exist\b/i,
   /^(?:sorry[,!]?\s+|oops[,!]?\s+)?we\s+(?:could\s+not|couldn['’]?t|cannot|can['’]?t)\s+find\s+(?:the|this|that)\s+page\b/i,
   /^(?:sorry|oops)[!,.]?\s+(?:this\s+page|the\s+page|that\s+page|something\s+went\s+wrong|page\s+not\s+found)\b/i,
-  // HTTP 4xx/5xx & WAF interstitial boilerplate
+  // HTTP 4xx/5xx, WAF interstitial, and paused/parked placeholder boilerplate
   /^(?:error\s+)?(?:403|500|502|503|504)(?:\s*[:\-–—]?\s*(?:forbidden|internal\s+server\s+error|bad\s+gateway|service\s+unavailable|gateway\s+timeout|error))?$/i,
-  /^(?:internal\s+server\s+error|service\s+unavailable|bad\s+gateway|gateway\s+timeout|access\s+denied|permission\s+denied|forbidden|just\s+a\s+moment|attention\s+required|checking\s+your\s+browser|something\s+went\s+wrong|page\s+unavailable|site\s+unavailable)$/i,
-  /\b(?:vercel\s+security\s+checkpoint|verifying\s+your\s+browser)\b/i,
+  /^(?:internal\s+server\s+error|service\s+unavailable|bad\s+gateway|gateway\s+timeout|access\s+denied|permission\s+denied|forbidden|just\s+a\s+moment|attention\s+required|checking\s+your\s+browser|something\s+went\s+wrong|page\s+unavailable|site\s+unavailable|deployment\s+paused|temporarily\s+paused|paused|under\s+(?:construction|maintenance))$/i,
+  /\b(?:is\s+temporarily\s+paused|deployment\s+paused|parked\s+domain|vercel\s+security\s+checkpoint|verifying\s+your\s+browser|(?:site|page|website)\s+(?:is\s+)?coming\s+soon)\b/i,
 ];
 
 /** True when `text` is a soft-404 / error-page boilerplate message (not a description of a 404-page design or gallery). */
@@ -250,9 +264,21 @@ export const descTags = (entry) =>
 export function applyPageInfo(items, { pagesOf, parent, siteLines = [], pattern = null, overrides, reg = parent?.domain, profiles = new Map() } = {}) {
   const stats = { described: {}, images: 0, dead: 0, dead_urls: 0, tagged: [], none: {} };
   const siteWords = [parent?.name, (parent?.domain || "").replace(/\.[a-z]+$/, "")].filter(Boolean);
+  const isWeakItemName = (name) => {
+    const s = String(name || "").trim();
+    if (!s || s.length <= 2) return true;
+    if (/^[a-z]?\d{1,6}$/i.test(s)) return true; // B150, 213, 04
+    if (/[0-9a-f]{8}\s+[0-9a-f]{4}/i.test(s) || /[0-9a-f]{8}-[0-9a-f]{4}/i.test(s)) return true; // UUID slug
+    return false;
+  };
+  const isPausedRec = (rec) =>
+    rec?.status === 200 &&
+    !rec.wall &&
+    [rec.title, rec.og_title, rec.description, rec.og_description].some((t) => t && isSoft404Text(stripSuffix(t, new Set(siteWords.map(norm)))));
   const profileOf = (host) => {
-    if (!profiles.has(host)) profiles.set(host, hostProfile(pagesOf(host), { names: siteWords }));
-    return profiles.get(host);
+    const key = `${parent?.id || ""}|${host}`;
+    if (!profiles.has(key)) profiles.set(key, hostProfile(pagesOf(host), { names: siteWords }));
+    return profiles.get(key);
   };
   const recOf = (i) => {
     if (!i.url || i.from === "repo-tree" || i.from === "repo-skill") return null;
@@ -300,8 +326,18 @@ export function applyPageInfo(items, { pagesOf, parent, siteLines = [], pattern 
       } else stats.dead++;
       continue;
     }
+    if (i.from !== "registry" && isPausedRec(r.rec)) {
+      stats.dead++;
+      continue;
+    }
     out.push(i);
     const profile = profileOf(r.host);
+    if (i.from !== "registry" && isWeakItemName(i.name)) {
+      const cleanTitle = stripSuffix(r.rec.og_title || r.rec.title || "", profile.suffixes);
+      if (cleanTitle && cleanTitle.length >= 3 && cleanTitle.length <= 90 && !isSoft404Text(cleanTitle) && (profile.texts.get(norm(cleanTitle)) || 0) < BOILER_MIN) {
+        i.name = cleanTitle;
+      }
+    }
     if (!i.image) {
       const img = pageImage(r.rec, profile);
       if (img) {

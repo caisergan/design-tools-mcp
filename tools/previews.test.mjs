@@ -21,6 +21,8 @@ import {
   sliceTallImage,
   embedPreview,
   CONVERT_INPUT_MAX,
+  isPrivateAddress,
+  extractImageDesignDna,
 } from "./lib.mjs";
 import { ogImageOf, crawlPreview } from "./probe.mjs";
 
@@ -510,7 +512,7 @@ test("sliceTallImage: validates slicer/bytes/ratio, computes crops & labels, ste
       },
       tmp,
     });
-    expect(killedRes).toEqual({ sliced: false, reason: "no result within 8 s" });
+    expect(killedRes).toEqual({ sliced: false, reason: "no result within 15 s" });
 
     const badJpeg = stubSliceRun({ size: [1280, 4000], out: () => PNG });
     expect((await sliceTallImage(PNG, { slicer: magick, run: badJpeg.run, tmp })).reason).toMatch(/did not write a jpeg/);
@@ -681,5 +683,52 @@ test.skipIf(!slicer || !canSpawn)("sliceTallImage with real magick: 3 distinct v
   } finally {
     rmSync(tmp, { recursive: true, force: true });
     rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("100x SSRF & Design DNA: IPv6 8-hextet normalization blocks non-canonical private addresses; extractImageDesignDna extracts palette & polarity", async () => {
+  // Non-canonical IPv6 loopback, mapped IPv4, NAT64, 6to4, Teredo, ULA, link-local
+  for (const ip of [
+    "0:0:0:0:0:0:0:1",
+    "0000::0001",
+    "::ffff:7f00:0001",
+    "::ffff:127.0.0.1",
+    "::ffff:a9fe:a9fe",
+    "64:ff9b::10.0.0.1",
+    "64:ff9b::0a00:0001",
+    "2002:7f00:0001::1",
+    "2001:0000:4136:e378:8000:63bf:3fff:fdd2",
+    "fc00::1",
+    "fd12:3456:789a::1",
+    "fe80::1",
+    "100.64.0.1",
+  ]) {
+    expect(isPrivateAddress(ip)).toBe(true);
+  }
+  for (const pub of ["93.184.216.34", "2606:4700:4700::1111", "2001:4860:4860::8888"]) {
+    expect(isPrivateAddress(pub)).toBe(false);
+  }
+
+  // Design DNA extraction when magick is available
+  const slicer = canSpawn ? findSlicer() : null;
+  if (slicer) {
+    const workDir = mkdtempSync(join(tmpdir(), "design-dna-"));
+    try {
+      const darkPath = join(workDir, "dark.png");
+      const gen = spawnSync(slicer.bin, [
+        "-size", "200x160", "xc:#0a0a0f",
+        "-fill", "#3b82f6", "-draw", "rectangle 20,20 70,50",
+        darkPath,
+      ]);
+      expect(gen.status).toBe(0);
+      const dna = await extractImageDesignDna(readFileSync(darkPath), { slicer });
+      expect(dna).not.toBeNull();
+      expect(dna.width).toBe(200);
+      expect(dna.height).toBe(160);
+      expect(dna.polarity).toBe("dark");
+      expect(dna.palette.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      rmSync(workDir, { recursive: true, force: true });
+    }
   }
 });

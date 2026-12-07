@@ -21,6 +21,7 @@ export const FILE = {
   screenshots: join(OUT, "corpus", "screenshots.json"),
   sources: join(OUT, "sources"),
   overrides: join(OUT, "overrides.json"),
+  curation: join(OUT, "curation.json"),
   taxonomy: join(OUT, "taxonomy.json"),
   sitemapsReport: join(OUT, "sitemaps-report.json"),
 };
@@ -158,24 +159,73 @@ export function isPublicHostname(host) {
   return !INTERNAL_SUFFIX.test(h);
 }
 
-/** Loopback, private, link-local, CGNAT, multicast or reserved: an address a fetch for an agent never goes to. */
+/** Expand any valid IPv6 address (including :: and IPv4-embedded forms) into 8 16-bit hextets, or null. */
+function expandIPv6(ip) {
+  let s = String(ip || "").toLowerCase().replace(/^\[|\]$/g, "");
+  const zone = s.indexOf("%");
+  if (zone >= 0) s = s.slice(0, zone);
+  // Convert trailing IPv4 dotted quad (e.g. ::ffff:127.0.0.1 or ::10.0.0.1) into two hextets
+  const v4 = /^(.*:)(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+  if (v4) {
+    if (isIP(v4[2]) !== 4) return null;
+    const oct = v4[2].split(".").map(Number);
+    s = `${v4[1]}${((oct[0] << 8) | oct[1]).toString(16)}:${((oct[2] << 8) | oct[3]).toString(16)}`;
+  }
+  const halves = s.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  const missing = 8 - (left.length + right.length);
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 0)) return null;
+  const parts = halves.length === 2 ? [...left, ...Array(missing).fill("0"), ...right] : left;
+  if (parts.length !== 8) return null;
+  const nums = parts.map((h) => (/^[0-9a-f]{1,4}$/.test(h) ? parseInt(h, 16) : NaN));
+  return nums.some(Number.isNaN) ? null : nums;
+}
+
+const isPrivateIPv4Octets = (x, y, z = 0) =>
+  x === 0 ||
+  x === 10 ||
+  x === 127 ||
+  x >= 224 ||
+  (x === 100 && y >= 64 && y <= 127) ||
+  (x === 169 && y === 254) ||
+  (x === 172 && y >= 16 && y <= 31) ||
+  (x === 192 && (y === 168 || (y === 0 && (z === 0 || z === 2)) || (y === 88 && z === 99))) ||
+  (x === 198 && (y === 18 || y === 19 || (y === 51 && z === 100))) ||
+  (x === 203 && y === 0 && z === 113);
+
+/** Loopback, private, link-local, CGNAT, multicast or reserved (full IPv4 + normalized IPv6): never fetch for an agent. */
 export function isPrivateAddress(ip) {
-  const a = String(ip || "").toLowerCase();
+  const a = String(ip || "").toLowerCase().trim();
   if (isIP(a) === 4) {
-    const [x, y] = a.split(".").map(Number);
-    return (
-      x === 0 || x === 10 || x === 127 || x >= 224 ||
-      (x === 100 && y >= 64 && y <= 127) ||
-      (x === 169 && y === 254) ||
-      (x === 172 && y >= 16 && y <= 31) ||
-      (x === 192 && (y === 168 || (y === 0 && a.startsWith("192.0.0.")))) ||
-      (x === 198 && (y === 18 || y === 19))
-    );
+    const [x, y, z] = a.split(".").map(Number);
+    return isPrivateIPv4Octets(x, y, z);
   }
   if (isIP(a) === 6) {
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(a);
-    if (mapped) return isPrivateAddress(mapped[1]);
-    return a === "::" || a === "::1" || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || /^ff/.test(a) || a.startsWith("::ffff:");
+    const h = expandIPv6(a);
+    if (!h) return true;
+    const isAllZero = (to) => h.slice(0, to).every((v) => v === 0);
+    // ::/128 (unspecified) and ::1/128 (loopback)
+    if (isAllZero(7) && (h[7] === 0 || h[7] === 1)) return true;
+    // ::ffff:0:0/96 (IPv4-mapped) and ::/96 (deprecated IPv4-compatible)
+    if ((isAllZero(5) && h[5] === 0xffff) || isAllZero(6)) {
+      return isPrivateIPv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8);
+    }
+    // 64:ff9b::/96 & 64:ff9b:1::/48 (NAT64)
+    if (h[0] === 0x0064 && h[1] === 0xff9b) {
+      if (isPrivateIPv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8)) return true;
+      if (h[2] === 1) return true;
+    }
+    // 100::/64 (discard), 2001::/32 (Teredo), 2001:db8::/32 (doc), 2002::/16 (6to4)
+    if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true;
+    if (h[0] === 0x2001 && (h[1] === 0x0000 || h[1] === 0x0db8)) return true;
+    if (h[0] === 0x2002) return true;
+    // fc00::/7 (ULA), fe80::/10 (link-local), fec0::/10 (site-local), ff00::/8 (multicast)
+    if ((h[0] & 0xfe00) === 0xfc00) return true;
+    if ((h[0] & 0xffc0) === 0xfe80 || (h[0] & 0xffc0) === 0xfec0) return true;
+    if ((h[0] & 0xff00) === 0xff00) return true;
+    return false;
   }
   return true; // not an address at all: refuse
 }
@@ -244,8 +294,8 @@ export async function readCapped(res, max) {
     if (done) break;
     chunks.push(value);
     size += value.length;
-    if (size >= max) {
-      cut = size > max;
+    if (size > max) {
+      cut = true;
       await reader.cancel().catch(() => {});
       break;
     }
@@ -277,7 +327,13 @@ export async function guardedFetch(url, rule, { max = 2_000_000, timeout = 15_00
     const problem = followProblem(current, rule);
     if (problem) throw new FetchRefusal(`${label} refused: ${problem}${hop ? ` (redirected to ${current})` : ""}.`);
     const host = new URL(current).hostname;
-    const addrs = await lookup(host, { all: true }).catch(() => []);
+    const addrs = await Promise.race([
+      lookup(host, { all: true }).catch(() => []),
+      new Promise((res) => {
+        if (signal.aborted) return res([]);
+        signal.addEventListener("abort", () => res([]), { once: true });
+      }),
+    ]);
     if (!addrs.length) throw new FetchRefusal(`${label}: ${host} does not resolve.`);
     if (addrs.some((a) => isPrivateAddress(a.address))) throw new FetchRefusal(`${label} refused: ${host} resolves to a private address.`);
     let res;
@@ -291,7 +347,12 @@ export async function guardedFetch(url, rule, { max = 2_000_000, timeout = 15_00
       const location = res.headers.get("location");
       if (!location) throw new FetchRefusal(`${label}: ${current} -> HTTP ${res.status} without a location.`);
       const from = new URL(current);
-      const to = new URL(location, current);
+      let to;
+      try {
+        to = new URL(location, current);
+      } catch {
+        throw new FetchRefusal(`${label}: ${current} -> invalid redirect location (${location}).`);
+      }
       // a site that moved (termcn.vercel.app/docs/x → www.termcn.dev/docs/x): the same path on another host joins the
       // allowed sites; the https, port, public-host and private-address checks still run on it
       if (to.host !== from.host && to.pathname === from.pathname && to.search === from.search) rule = { ...rule, sites: [...(rule.sites || []), to.hostname] };
@@ -345,13 +406,16 @@ const HEAD_IMAGE = ["og:image", "og:image:url", "og:image:secure_url", "twitter:
  * http(s) url), each null when missing. Reads the first <meta> of each name; `base` resolves a relative image url.
  */
 export function headMeta(html, base) {
+  const raw = String(html || "");
+  const headMatch = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(raw);
+  const headOnly = headMatch ? headMatch[1] : raw.split(/<body\b/i)[0] || raw;
   const meta = {};
-  for (const m of String(html || "").matchAll(/<meta\b[^>]*>/gi)) {
+  for (const m of headOnly.matchAll(/<meta\b[^>]*>/gi)) {
     const a = tagAttrs(m[0]);
     const key = (a.property || a.name || "").toLowerCase();
     if (key && typeof a.content === "string" && a.content.trim() && !(key in meta)) meta[key] = a.content.replace(/\s+/g, " ").trim();
   }
-  const title = decodeHtml(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(String(html || ""))?.[1] || "").replace(/\s+/g, " ").trim() || meta["og:title"] || meta["twitter:title"] || null;
+  const title = decodeHtml(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(headOnly)?.[1] || "").replace(/\s+/g, " ").trim() || meta["og:title"] || meta["twitter:title"] || null;
   const description = meta.description || meta["og:description"] || meta["twitter:description"] || null;
   let image = null;
   for (const k of HEAD_IMAGE) {
@@ -414,23 +478,29 @@ export function previewEmbedProblem({ type = "", bytes = 0, cut = false } = {}, 
  */
 export async function fetchImage(
   url,
-  { max = PREVIEW_MAX_BYTES, ua = "Mozilla/5.0 (compatible; design-tools/1.0)", lookupImpl, fetchImpl = fetch, redirects = 5, urlProblem = null } = {},
+  { max = PREVIEW_MAX_BYTES, timeout = PREVIEW_TIMEOUT, ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", lookupImpl, fetchImpl = fetch, redirects = 5, urlProblem = null } = {},
 ) {
   const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
-  const signal = AbortSignal.timeout(PREVIEW_TIMEOUT);
+  const signal = AbortSignal.timeout(timeout);
   let current = url;
   for (let hop = 0; hop <= redirects; hop++) {
     const problem = imageUrlProblem(current) || (typeof urlProblem === "function" ? urlProblem(current) : null);
     if (problem) return { problem: `${problem}${hop ? ` (redirected to ${current})` : ""}` };
     const host = new URL(current).hostname;
-    const addrs = await lookup(host, { all: true }).catch(() => []);
+    const addrs = await Promise.race([
+      lookup(host, { all: true }).catch(() => []),
+      new Promise((res) => {
+        if (signal.aborted) return res([]);
+        signal.addEventListener("abort", () => res([]), { once: true });
+      }),
+    ]);
     if (!addrs.length) return { problem: `${host} does not resolve` };
     if (addrs.some((a) => isPrivateAddress(a.address))) return { problem: `${host} resolves to a private address` };
     let res;
     try {
       res = await fetchImpl(current, { redirect: "manual", headers: { "user-agent": ua, accept: EMBED_ACCEPT }, signal });
     } catch (e) {
-      return { problem: e?.name === "TimeoutError" || e?.name === "AbortError" ? `no answer within ${PREVIEW_TIMEOUT / 1000} s` : "network error" };
+      return { problem: e?.name === "TimeoutError" || e?.name === "AbortError" ? `no answer within ${timeout / 1000} s` : "network error" };
     }
     if (res.status >= 300 && res.status < 400) {
       await res.body?.cancel().catch(() => {});
@@ -450,6 +520,7 @@ export async function fetchImage(
       return { url: current, status: res.status, type, bytes: declared, data: null, cut: false }; // a declared size is exact
     }
     const reader = res.body?.getReader();
+    if (!reader) return { url: current, status: res.status, type, bytes: 0, data: Buffer.alloc(0), cut: false };
     const chunks = [];
     let size = 0;
     let cut = false;
@@ -466,7 +537,7 @@ export async function fetchImage(
         }
       }
     } catch {
-      return { problem: `the body did not arrive within ${PREVIEW_TIMEOUT / 1000} s` };
+      return { problem: `the body did not arrive within ${timeout / 1000} s` };
     }
     return { url: current, status: res.status, type, bytes: cut ? size : declared || size, data: cut ? null : Buffer.concat(chunks.map((c) => Buffer.from(c))), cut };
   }
@@ -488,6 +559,7 @@ export const CONVERT_TIMEOUT = 8_000;
 export const CONVERT_STEPS = [
   { width: 1280, quality: 80 },
   { width: 800, quality: 70 },
+  { width: 640, quality: 55 },
 ];
 const CONVERT_MAX_PIXELS = 60_000_000; // a decompression bomb is refused before it is decoded
 const CONVERT_EXT = { "image/avif": "avif", "image/heic": "heic", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/bmp": "bmp", "image/tiff": "tiff" };
@@ -505,7 +577,15 @@ export function sniffImageType(data) {
   if (ascii(4, 8) === "ftyp") {
     const brand = ascii(8, 12);
     if (/^avi[fs]$/.test(brand)) return "image/avif";
-    if (/^(hei[cx]|hev[cx]|mif1|msf1)$/.test(brand)) return "image/heic";
+    // Cloudflare/libavif often sets major brand "mif1" with compatible brand "avif"/"avis" in bytes 16..boxSize.
+    const boxSize = Math.min(data.length, data.readUInt32BE(0) || 32);
+    if (brand === "mif1" || brand === "msf1") {
+      for (let off = 16; off + 4 <= boxSize; off += 4) {
+        if (/^avi[fs]$/.test(ascii(off, off + 4))) return "image/avif";
+      }
+      return "image/heic";
+    }
+    if (/^(hei[cx]|hev[cx])$/.test(brand)) return "image/heic";
   }
   return null;
 }
@@ -601,7 +681,7 @@ export async function convertImage(data, { converter, max = PREVIEW_MAX_BYTES, t
       const args =
         converter.name === "sips"
           ? ["-s", "format", "jpeg", "-s", "formatOptions", String(step.quality), ...(width > step.width ? ["--resampleWidth", String(step.width)] : []), input, "--out", output]
-          : ["-limit", "width", "20000", "-limit", "height", "20000", "-limit", "area", "60MP", `${CONVERT_EXT[type].replace("jpg", "jpeg")}:${input}[0]`, "-auto-orient", "-resize", `${step.width}x>`, "-strip", "-quality", String(step.quality), `jpeg:${output}`];
+          : ["-limit", "width", "20000", "-limit", "height", "20000", "-limit", "area", "60MP", `${CONVERT_EXT[type].replace("jpg", "jpeg")}:${input}[0]`, "-auto-orient", "-background", "white", "-alpha", "remove", "-alpha", "off", "-resize", `${step.width}x>`, "-strip", "-quality", String(step.quality), `jpeg:${output}`];
       await run(converter.bin, args, { timeout: left() });
       let out;
       try {
@@ -621,7 +701,8 @@ export async function convertImage(data, { converter, max = PREVIEW_MAX_BYTES, t
   }
 }
 
-const MAGICK_LIMITS = ["-limit", "width", "20000", "-limit", "height", "20000", "-limit", "area", "60MP"];
+const MAGICK_LIMITS = ["-limit", "width", "20000", "-limit", "height", "40000", "-limit", "area", "60MP"];
+const SLICE_TIMEOUT = 15_000;
 const SLICE_ATTEMPTS = [
   { quality: 75, resizeW: null },
   { quality: 60, resizeW: null },
@@ -637,7 +718,7 @@ const SLICE_ATTEMPTS = [
  */
 export async function sliceTallImage(
   data,
-  { slicer, maxWidth = 1280, maxSlices = 3, maxBytes = 180_000, minRatio = 2.0, timeout = CONVERT_TIMEOUT, run = runTool, tmp = tmpdir(), now = Date.now } = {},
+  { slicer, maxWidth = 1280, maxSlices = 3, maxBytes = 180_000, minRatio = 2.0, timeout = SLICE_TIMEOUT, run = runTool, tmp = tmpdir(), now = Date.now } = {},
 ) {
   if (!slicer || slicer.name !== "magick") return { sliced: false, reason: "no magick slicer available" };
   const raw = Buffer.isBuffer(data) ? data : data instanceof Uint8Array ? Buffer.from(data.buffer, data.byteOffset, data.byteLength) : null;
@@ -679,15 +760,18 @@ export async function sliceTallImage(
     const targetW = Math.min(width, maxWidth);
     const scaledH = Math.round(height * (targetW / width));
     const tileH = Math.min(scaledH, Math.round(targetW * 0.9));
-    const count = Math.min(Math.max(2, Math.ceil(scaledH / tileH)), Math.max(2, maxSlices));
+    const capSlices = Math.max(1, Number(maxSlices) || 3);
+    const count = capSlices === 1 ? 1 : Math.min(Math.max(2, Math.ceil(scaledH / tileH)), capSlices);
     const maxY = Math.max(0, scaledH - tileH);
-    const offsets = Array.from({ length: count }, (_, i) => Math.round((maxY * i) / (count - 1)));
+    const offsets = count === 1 ? [0] : Array.from({ length: count }, (_, i) => Math.round((maxY * i) / (count - 1)));
     const labels =
-      count === 2
-        ? ["Top / Hero", "Lower / Footer"]
-        : count === 3
-          ? ["Top / Hero", "Middle", "Lower / Footer"]
-          : Array.from({ length: count }, (_, i) => `Section ${i + 1}`);
+      count === 1
+        ? ["Top / Hero"]
+        : count === 2
+          ? ["Top / Hero", "Lower / Footer"]
+          : count === 3
+            ? ["Top / Hero", "Middle", "Lower / Footer"]
+            : Array.from({ length: count }, (_, i) => `Section ${i + 1}`);
 
     let srcArgs;
     if (width > targetW) {
@@ -695,12 +779,12 @@ export async function sliceTallImage(
       const work = join(dir, "work.mpc");
       await run(
         slicer.bin,
-        [...MAGICK_LIMITS, `${fmt}:${input}[0]`, "-auto-orient", "-resize", `${targetW}x>`, `mpc:${work}`],
+        [...MAGICK_LIMITS, `${fmt}:${input}[0]`, "-auto-orient", "-background", "white", "-alpha", "remove", "-alpha", "off", "-resize", `${targetW}x>`, `mpc:${work}`],
         { timeout: left() },
       );
       srcArgs = [`mpc:${work}`];
     } else {
-      srcArgs = [`${fmt}:${input}[0]`, "-auto-orient"];
+      srcArgs = [`${fmt}:${input}[0]`, "-auto-orient", "-background", "white", "-alpha", "remove", "-alpha", "off"];
     }
 
     const attempts = SLICE_ATTEMPTS.filter((a) => !a.resizeW || targetW > a.resizeW);
@@ -760,6 +844,115 @@ export async function sliceTallImage(
     return { sliced: true, width, height, slices };
   } catch (e) {
     return failed(e);
+  } finally {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Extract objective visual design DNA from a raster screenshot via one fast ImageMagick pass (~35 ms):
+ * exact dimensions, quantized dominant hex palette + area %, canvas polarity (dark/light/mid),
+ * dominant surface hex, accent hex, color discipline, and layout geometry. Returns null cleanly if magick is unavailable.
+ */
+export async function extractImageDesignDna(data, { slicer = findSlicer(), timeout = 4_000, run = runTool, tmp = tmpdir() } = {}) {
+  if (!slicer || slicer.name !== "magick") return null;
+  const raw = Buffer.isBuffer(data) ? data : data instanceof Uint8Array ? Buffer.from(data.buffer, data.byteOffset, data.byteLength) : null;
+  const type = sniffImageType(raw);
+  if (!type) return null;
+  let dir;
+  try {
+    dir = mkdtempSync(join(tmp, "design-dna-"));
+    const ext = CONVERT_EXT[type];
+    const fmt = ext.replace("jpg", "jpeg");
+    const input = join(dir, `in.${ext}`);
+    writeFileSync(input, raw);
+    const { stdout } = await run(
+      slicer.bin,
+      [
+        ...MAGICK_LIMITS,
+        `${fmt}:${input}[0]`,
+        "-auto-orient",
+        "-format",
+        "DIM %w %h\n",
+        "-write",
+        "info:",
+        "-background",
+        "white",
+        "-alpha",
+        "remove",
+        "-alpha",
+        "off",
+        "-resize",
+        "128x128>",
+        "+dither",
+        "-colors",
+        "6",
+        "-format",
+        "%c",
+        "histogram:info:",
+      ],
+      { timeout },
+    );
+    const dimMatch = /DIM\s+(\d+)\s+(\d+)/.exec(stdout || "");
+    const width = Number(dimMatch?.[1]) || null;
+    const height = Number(dimMatch?.[2]) || null;
+    const rows = [];
+    for (const m of String(stdout || "").matchAll(/^\s*(\d+):\s*\([^)]+\)\s*(#[0-9A-Fa-f]{6})/gm)) {
+      rows.push({ count: Number(m[1]), hex: m[2].toUpperCase() });
+    }
+    const total = rows.reduce((s, r) => s + r.count, 0);
+    if (!total) return width && height ? { width, height, palette: [] } : null;
+    rows.sort((a, b) => b.count - a.count);
+    const toHsl = (hex) => {
+      const r = parseInt(hex.slice(1, 3), 16) / 255;
+      const g = parseInt(hex.slice(3, 5), 16) / 255;
+      const b = parseInt(hex.slice(5, 7), 16) / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      const d = max - min;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return { lum, sat: s };
+    };
+    const palette = rows.slice(0, 6).map((r) => {
+      const pct = Math.max(1, Math.round((r.count * 100) / total));
+      const { lum, sat } = toHsl(r.hex);
+      return { hex: r.hex, pct, lum, sat };
+    });
+    const surface = palette[0]?.hex || null;
+    // Canvas polarity from weighted luminance of top 2 dominant surfaces
+    const top2 = palette.slice(0, 2);
+    const top2Weight = top2.reduce((s, c) => s + c.pct, 0) || 1;
+    const avgLum = top2.reduce((s, c) => s + c.lum * c.pct, 0) / top2Weight;
+    const polarity = avgLum < 0.28 ? "dark" : avgLum > 0.72 ? "light" : "mid";
+    const accentCand = palette
+      .filter((c) => c.sat >= 0.30 && c.pct >= 1)
+      .sort((a, b) => b.sat * Math.log1p(b.pct) - a.sat * Math.log1p(a.pct))[0];
+    const vividPct = palette.filter((c) => c.sat >= 0.35).reduce((s, c) => s + c.pct, 0);
+    const discipline = vividPct < 12 ? "restrained-neutral" : vividPct < 35 ? "balanced-accent" : "vivid-expressive";
+    const ratio = width && height ? height / width : null;
+    const geometry = !ratio
+      ? null
+      : ratio > 2.0
+        ? "full-page-tall"
+        : ratio > 1.35
+          ? "mobile-portrait"
+          : ratio <= 0.78
+            ? "desktop-viewport"
+            : "card-or-square";
+    return {
+      width,
+      height,
+      polarity,
+      surface,
+      accent: accentCand?.hex || null,
+      discipline,
+      geometry,
+      palette: palette.map(({ hex, pct }) => ({ hex, pct })),
+    };
+  } catch {
+    return null;
   } finally {
     if (dir) rmSync(dir, { recursive: true, force: true });
   }
@@ -872,8 +1065,10 @@ export function repoParts(url) {
  * order and keep the first that answers.
  */
 export function itemBaseCandidates(indexUrl) {
-  const origin = new URL(indexUrl).origin;
-  const dir = indexUrl.replace(/\/[^/]+\.json$/, "");
+  const u = new URL(indexUrl);
+  const origin = u.origin;
+  const cleanPath = u.pathname.replace(/\/[^/]+\.json$/, "").replace(/\/+$/, "");
+  const dir = cleanPath ? `${origin}${cleanPath}` : origin;
   return [
     ...new Set([
       dir,
@@ -884,6 +1079,7 @@ export function itemBaseCandidates(indexUrl) {
       `${origin}/r/registry`,
       `${origin}/r/styles/new-york-v4`,
       `${origin}/r/styles/new-york`,
+      `${origin}/r/styles/default`,
       origin,
     ]),
   ];
@@ -908,27 +1104,63 @@ export function stripItemPath(installUrl, name = null) {
 export const isGatedResponse = (status, body = "") =>
   status === 401 || /licen[cs]e|unauthoriz|unauthorized|authentication|\bapi key\b/i.test(body);
 
-export async function resolveItemBase(indexUrl, firstName, { ua = "Mozilla/5.0 (compatible; design-tools/1.0)", timeout = 10_000 } = {}) {
-  for (const base of itemBaseCandidates(indexUrl)) {
+export async function resolveItemBase(indexUrl, firstName, { ua = "Mozilla/5.0 (compatible; design-tools/1.0)", timeout = 4_500, fetchImpl = fetch, lookupImpl } = {}) {
+  const lookup = lookupImpl || (await import("node:dns/promises")).lookup;
+  let originHost;
+  try {
+    const u = new URL(indexUrl);
+    if (u.protocol !== "https:" && u.hostname !== "127.0.0.1" && u.hostname !== "localhost") return null;
+    originHost = u.hostname;
+  } catch {
+    return null;
+  }
+  // SSRF guard: skip public-host DNS check only for explicit localhost/127.0.0.1 test stubs
+  const isLoopbackStub = originHost === "127.0.0.1" || originHost === "localhost" || originHost === "::1";
+  if (!isLoopbackStub) {
+    if (!isPublicHostname(originHost)) return null;
+    const addrs = await lookup(originHost, { all: true }).catch(() => []);
+    if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address))) return null;
+  }
+  const candidates = itemBaseCandidates(indexUrl);
+  const probeOne = async (base) => {
     try {
-      const res = await fetch(`${base}/${encodeItemPath(firstName)}.json`, {
+      const res = await fetchImpl(`${base}/${encodeItemPath(firstName)}.json`, {
         redirect: "follow",
         headers: { "user-agent": ua },
         signal: AbortSignal.timeout(timeout),
       });
-      if (res.status === 401 || res.status === 403) return { base, gated: res.status };
+      if (res.status === 401 || res.status === 403) {
+        await res.body?.cancel().catch(() => {});
+        return { base, gated: res.status };
+      }
+      const contentType = res.headers.get("content-type") || "";
       if (!res.ok) {
-        const contentType = res.headers.get("content-type") || "";
         const body = await res.text().catch(() => "");
         const isJson = /json/i.test(contentType) || /^\s*[{[]/.test(body);
         if (isJson && isGatedResponse(res.status, body)) return { base, gated: res.status };
-        continue;
+        return null;
       }
-      if (!/json/i.test(res.headers.get("content-type") || "")) continue;
-      return { base, data: await res.json() };
+      const body = await res.text().catch(() => "");
+      if (!/json/i.test(contentType) && !/^\s*\{/.test(body)) return null;
+      let data;
+      try {
+        data = JSON.parse(body);
+      } catch {
+        return null;
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+      if (isGatedResponse(200, body) && !Array.isArray(data.files) && !data.css && !data.cssVars) return { base, gated: 403 };
+      if (!data.name && !Array.isArray(data.files) && !data.css && !data.cssVars && !data.registryDependencies && !data.font) return null;
+      return { base, data };
     } catch {
-      /* try the next layout */
+      return null;
     }
+  };
+  // Probe in parallel batches of 4 (10s worst-case instead of 90s serial hang!) while preserving candidate preference order.
+  for (let i = 0; i < candidates.length; i += 4) {
+    const batch = await Promise.all(candidates.slice(i, i + 4).map(probeOne));
+    const hit = batch.find(Boolean);
+    if (hit) return hit;
   }
   return null;
 }

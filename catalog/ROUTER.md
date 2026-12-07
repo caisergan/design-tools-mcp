@@ -6,20 +6,19 @@
 
 | Need | Go to |
 | --- | --- |
-| Drop-in React/Tailwind components with source | reactbits.dev, magicui.design, ui.aceternity.com, kokonutui.com, reui.io, beui.dev, canvasui.dev |
-| A navbar / hero / footer / CTA to copy | navbar.gallery, supahero.io, footer.design, cta.gallery, 404s.design |
-| Whole-page references for a SaaS/AI landing | saaspo.com, land-book.com, landing.love, saaslandingpage.com, a1.gallery |
-| Design rules that stop generic AI output | Nutlope/hallmark, obra/superpowers, styles.refero.design, pbakaus/impeccable, uirules.com, ui-skills.com |
-| Motion, transitions, micro-interactions | transitions.dev, 60fps.design, motion-primitives.com, kinetics.colorion.co, microkit.co, amicro.vercel.app |
-| Fonts / icons / color | fontshare.com, uncut.wtf, lucide-icons/lucide, hugeicons.com, ui.gradients.com |
+| Primary component & primitive kits | ui.shadcn.com, coss.com/ui, base-ui.com, kibo-ui.com, sadmann7/diceui, radix-ui.com, adobe/react-spectrum |
+| High-craft blocks & motion accents | tailark.com, blocks.so, motion-primitives.com, magicui.design, cult-ui.com, smoothui.dev, ui.aceternity.com, reactbits.dev |
+| Section & visual inspiration galleries | minimal.gallery, darkmodedesign.com, seesaw.website, a1.gallery, recent.design, navbar.gallery, supahero.io, footer.design, cta.gallery, mobbin.com, 60fps.design |
+| Design taste & anti-slop rules | pbakaus/impeccable, emilkowalski/skills, jakubkrehel/skills, Leonxlnx/taste-skill, VoltAgent/awesome-design-md, styles.refero.design, interfaces.rauno.me, ui-skills.com |
+| Typography, icons & data viz | fontshare.com, uncut.wtf, pangrampangram.com, typewolf.com, fontpair.co, lucide.dev, phosphoricons.com, tremor.so, evilcharts.com |
 
 ## Local prefetch
 
 `catalog/corpus/` holds what was already downloaded — check `catalog/corpus/MANIFEST.md` (one line per file) before pulling anything from the network. `corpus/sites/<domain>/` = llms.txt, registry items, extracted component source; `corpus/repos/<owner>__<repo>/` = README.md / SKILL.md.
 
-> 1365 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
+> 1331 more entries came from X posts but were shared only once, so they are kept out of this file. They are in `catalog.json` and show up in the MCP `search_resources` tool.
 
-## Components & UI kits · `components` (377)
+## Components & UI kits · `components` (369)
 
 - **The Component Gallery** — Reference of 60 interface components from 95 design systems, with 2,671 examples, names, markup a… · https://component.gallery `unreadable:no-endpoint`
 - **21st** — Community registry of 12,000+ React and Tailwind components, templates and themes, installable by… · https://21st.dev `llms.txt skill`
@@ -53,7 +52,6 @@
 - **Bencho** — Library of interactive React UI blocks and micro-interactions, plus 82 UI sounds and a wall of 15… · https://bencho.dev `registry:44 llms.txt`
 - **ColorKit** — Color Palettes, Gradients, Inspiration, and Color Tools · https://colorkit.co `unreadable:bot-walled`
 - **daisyUI** — Free Tailwind CSS component library: 68 CSS components, semantic color names, themes and no JavaS… · https://daisyui.com `llms.txt`
-- **free-css.com** — old but gold templates. · https://free-css.com `unreadable:dead`
 - **Headless UI** — Unstyled, fully accessible UI components for React and Vue that you style yourself; designed to p… · https://headlessui.com `unreadable:no-endpoint`
 - **NumberFlow** — React component that animates and formats numbers as they change, with locale, prefix and suffix… · https://number-flow.barvian.me `unreadable:no-endpoint`
 - **Skiper UI** — Component library of 106+ animated, uncommon React components for shadcn/ui projects, installable… · https://skiper-ui.com `unreadable:no-endpoint`
@@ -78,7 +76,6 @@
 - **Spectrum UI** — Open-source React component and block library of 250+ animated, copy-paste parts with shadcn CLI… · https://ui.spectrumhq.in `registry:315 llms-full`
 - **UI Layouts** — Open-source React and Tailwind component library with 300+ copy-paste components, visual effects… · https://www.ui-layouts.com `registry:327 llms-full`
 - **Watermelon** — Design ecosystem for startups: an open-source React UI library plus a design studio, with mobile,… · https://watermelon.sh `unreadable:no-endpoint`
-- **12 Principles of Animation** — Interactive guide to the 12 principles of animation with demos for each principle, aimed at web m… · https://raphaelsalaja.com/library/12-principles-of-animation `unreadable:no-endpoint`
 - **AI Agent Components · beUI** — Animated open-source React components for AI agent interfaces: prompt input, messages, streaming… · https://beui.dev/components/agents
 - **basecn** — shadcn/ui components rebuilt on Base UI, installable from a namespaced registry or copy-paste. · https://basecn.dev `registry:56 llms.txt`
 - **Community UI Components for React & Next.js** — Directory of thousands of community-published React and Next.js components, blocks, shaders and h… · https://21st.dev/community/components `skill`
@@ -89,7 +86,6 @@
 - **DesignSystems.one** — Catalogue of 120 real-world design systems with breakdowns, an agent-readiness index and free tok… · https://designsystems.one `registry:4 llms-full`
 - **DialKit** — npm library that mounts live controls in a running app to tune motion, layout, color and animatio… · https://dialkit.dev `unreadable:no-endpoint`
 - **Eldora UI** — 150+ free animated React components and landing-page blocks: text effects, backgrounds, globes, c… · https://eldoraui.site `registry:115 llms-full`
-- **emil-design-eng** — Emil Kowalski's design-engineering skill for AI agents: UI polish, animation decisions, gestures,… · https://ui-skills.com/skills/emilkowalski/emil-design-eng
 - **EvilCharts** — Animated, interactive chart components for shadcn/ui built on Recharts and Apache ECharts. · https://evilcharts.com `registry:279 llms-full skill`
 - **Figcomponents** — Curated library of 1,619 Figma components — buttons, dashboards, charts, iOS screens — free to co… · https://figcomponents.com `unreadable:no-endpoint`
 - **HeroUI** — Open-source React and React Native component library built on React Aria Components and Tailwind… · https://heroui.com `llms-full`
@@ -131,7 +127,6 @@
 - **Wensity UI** — React and Next.js component library with animated components, section blocks, templates and a CLI… · https://ui.wensity.com `registry:92 llms-full`
 - **@pierre/diffs** — Open-source library for rendering code diffs on the web, built on Shiki with React and vanilla JS… · https://diffs.com `llms-full`
 - **@pierre/trees** — Open-source file tree rendering library for the web, built for extreme performance on trees of te… · https://trees.software `llms-full`
-- **12-principles-of-animation** — Agent skill that reviews web animation code against Disney's 12 animation principles adapted for… · https://ui-skills.com/skills/raphaelsalaja/12-principles-of-animation
 - **8StarLabs UI** — Custom shadcn/ui registry of niche React components: timeline, status monitor, transport badge, f… · https://ui.8starlabs.com `registry:76 llms-full`
 - **AdaptTable** — Headless data table for React and Angular with adapters for Mantine, MUI, Chakra, Ant Design, Rad… · https://github.com/orwa-mahmoud/adapttable `repo`
 - **Agent Elements** — Open-source shadcn registry of 25 React components for agent UIs: chat shell, tool call cards, st… · https://agent-elements.21st.dev `registry:25 llms-full`
@@ -162,6 +157,7 @@
 - **Clerk** — Authentication and user management platform with a shadcn/ui component registry and llms.txt docu… · https://clerk.com `registry:12 llms-full skill`
 - **Clerk Elements shadcn/ui Examples (deprecated)** — Deprecated Clerk docs examples composing Clerk Elements with shadcn/ui to build custom sign-in, s… · https://clerk.com/docs/elements/examples/shadcn-ui `skill`
 - **clerk-shadcn-theme** — CSS theme that syncs Clerk's prebuilt components with shadcn/ui styles, with an optional dark mod… · https://github.com/stormynight9/clerk-shadcn-theme `repo`
+- **cmdk (dip/cmdk)** — Fast, composable, unstyled Linear/Raycast-style command menu & palette primitive for React · https://github.com/dip/cmdk `repo`
 - **Componentry** — Animated React UI components — text effects, hero backgrounds, cursor and scroll effects — instal… · https://github.com/harshjdhv/componentry `repo`
 - **Components – Chánh Đại** — 42 copy-paste React components for shadcn/ui: carousels, text effects, menus, testimonials and mo… · https://chanhdai.com/components
 - **country-state-dropdown** — Country and state dropdown component built with Next.js, Tailwind CSS, shadcn/ui and Zustand. · https://github.com/Jayprecode/country-state-dropdown `repo`
@@ -173,13 +169,10 @@
 - **DateRangePicker** — Shadcn date range picker with preset ranges, text entry, calendar selection and date comparison. · https://github.com/johnpolacek/date-range-picker-for-shadcn `repo`
 - **Design** — React component that turns URLs into interactive 3D tree or city artwork that becomes a scannable… · https://github.com/johnson7543/design `repo`
 - **Dice UI** — Accessible shadcn/ui component collection: 47 copy-paste React components plus utility primitives. · https://github.com/sadmann7/diceui `repo`
-- **dip/cmdk** — cmdk (pacocoursey/cmdk) — Fast, composable, unstyled command menu / command palette React component · https://github.com/dip/cmdk `repo`
 - **dominik-ui** — Opinionated React shadcn registry of components for AI apps, including expandable tabs and comman… · https://dominikkoch.dev `registry:4 llms.txt`
 - **Dot Matrix** — 55+ free dot matrix loaders for React, installed from a shadcn registry and owned as local code. · https://dotmatrix.zzzzshawn.cloud `registry:91`
 - **DropDrawer** — Responsive shadcn/ui menu: dropdown on desktop, drawer on mobile, as a drop-in DropdownMenu repla… · https://github.com/jiaweing/DropDrawer `registry:1 repo`
 - **Emblor** — Headless tag-input primitive for React: tag state, validation, keyboard and native form support. · https://github.com/JaleelB/emblor `repo`
-- **emilkowalski/sonner** — Sonner — An opinionated toast component for React · https://github.com/emilkowalski/sonner `repo`
-- **emilkowalski/vaul** — Vaul — Unstyled drawer / bottom sheet component for React · https://github.com/emilkowalski/vaul `repo`
 - **enhanced-button** — Drop-in shadcn/ui button expansion adding effects like shine, gooey, ring hover and gradient slid… · https://github.com/jakobhoeg/enhanced-button `repo`
 - **eo-n/ui** — Accessible UI primitives built with shadcn styles and Base UI, installed through the shadcn CLI. · https://github.com/aeonzz/eo-n `repo`
 - **Extend UI** — Copy-paste React components built on shadcn/ui, adding extra variants and blocks for landing page… · https://www.extend-ui.com `unreadable:no-endpoint`
@@ -189,7 +182,6 @@
 - **Fancy Multi Select** — Keyboard-accessible multi-select input built with cmdk and shadcn/ui for React forms. · https://craft.mxkaske.dev/post/fancy-multi-select `unreadable:no-endpoint`
 - **File Uploader** — Drag and drop file uploader for React with a reusable UploadThing hook, built on shadcn/ui and re… · https://github.com/sadmann7/file-uploader `repo`
 - **File Vault** — File upload component for React with a Cloudinary upload helper, demoed in a small Next.js app. · https://github.com/ManishBisht777/file-vault `repo`
-- **fixing-accessibility** — Agent skill that audits and fixes HTML accessibility: accessible names, keyboard access, focus, c… · https://ui-skills.com/skills/ibelick/fixing-accessibility
 - **flightcn** — Flight visualization components for React with prebuilt map blocks, installed from a shadcn regis… · https://flightcn.yencheng.dev `registry:13`
 - **Fluid Functionalism** — Open-source shadcn/ui-compatible components with spring physics and proximity hover, in Radix or… · https://fluid-functionalism.vercel.app `registry:80 llms-full`
 - **Flutter ShadcnUI** — Flutter port of shadcn/ui with 38 shipped widgets, from accordion and dialog to table, tabs and t… · https://github.com/nank1ro/shadcn-ui `repo`
@@ -229,10 +221,8 @@
 - **LogoDraw** — SwiftUI component that animates a logo: it traces the outline like a pen, then reveals the fill —… · https://github.com/RhuanCruz/swiftui-logo-draw `repo`
 - **Lukacho UI** — Animated React UI components for landing pages: dropdowns, tabs, charts, pricing, cursors, backgr… · https://ui.lukacho.com/components `unreadable:no-endpoint`
 - **Maily** — Open-source WYSIWYG editor that builds mobile-ready emails from pre-designed components, hosted o… · https://github.com/arikchakma/maily.to `repo`
-- **make-interfaces-feel-better** — Agent skill with design engineering principles for polished interfaces: micro-interactions, motio… · https://ui-skills.com/skills/jakubkrehel/make-interfaces-feel-better
 - **manfromexistence/ui** — Copy-paste React UI kit: components, sidebar and auth blocks, icons, animations and themes built… · https://github.com/manfromexistence/ui `repo`
 - **Manifest UI** — shadcn/ui blocks for building ChatGPT Apps and MCP Apps: 32 components for cards, forms, chat, pa… · https://ui.manifest.build `registry:32`
-- **marmo-ui** — React components for Applications combined with MCP Server · https://github.com/mahmoudilyan/marmoui `repo`
 - **Matsu-theme for shadcn/ui** — Ghibli-inspired theme for shadcn/ui with a watercolor palette, custom fonts and themed component… · https://matsu-theme.vercel.app `unreadable:no-endpoint`
 - **mertJF/tailblocks** — Tailblocks — Ready-to-use Tailwind CSS UI blocks and landing page sections · https://github.com/mertJF/tailblocks `repo`
 - **mindmapcn** — Mind map component for React and shadcn/ui projects, built on Mind Elixir with theme-aware stylin… · https://github.com/SSShooter/mindmapcn `registry:1 repo`
@@ -291,7 +281,6 @@
 - **SaladUI** — Phoenix LiveView component library inspired by shadcn/ui, usable as a package or copied in as edi… · https://github.com/bluzky/salad_ui `repo`
 - **SCIFICN/UI** — Retro sci-fi React component library with phosphor-terminal styling, copy-paste components and th… · https://github.com/baxy5/scificn-ui `repo`
 - **SearchAddress** — React address search input with OpenStreetMap Nominatim autocomplete, grouped results and debounc… · https://github.com/UretzkyZvi/search-address `repo`
-- **shadcn** — Agent skill for a project-aware shadcn/ui workflow: finding, adding, composing and fixing compone… · https://ui-skills.com/skills/shadcn-ui/shadcn
 - **Shadcn Address Autocomplete** — Address autocomplete input component for React built on the Google Places API and shadcn/ui. · https://github.com/NiazMorshed2007/shadcn-address-autocomplete `repo`
 - **Shadcn Admin Kit** — Component kit for building React admin apps with shadcn/ui: CRUD pages, data tables, forms and auth. · https://github.com/marmelab/shadcn-admin-kit `registry:3 repo`
 - **Shadcn Cal** — Replica of the Cal.com monthly calendar built with shadcn/ui, Radix Colors and React Aria. · https://shadcn-cal-com.vercel.app/?date=2024-04-29 `unreadable:no-endpoint`
@@ -355,6 +344,7 @@
 - **SolanAuth** — Responsive Solana wallet sign-in and account modal for Next.js, built on @solana/web3.js with Nex… · https://solanauth.vercel.app `unreadable:no-endpoint`
 - **Sona UI** — Shadcn registry of animated React components: tabs, dropdowns, dialogs, buttons, text effects and… · https://sonaui.com `registry:46`
 - **Sonner** — An opinionated toast component for React · https://sonner.emilkowal.ski `unreadable:no-endpoint`
+- **Sonner (emilkowalski/sonner)** — Opinionated, Apple-grade stacked toast notification component for React by Emil Kowalski · https://github.com/emilkowalski/sonner `repo`
 - **Sortable** — Headless sortable component built with shadcn/ui, Radix UI and dnd-kit, for lists, forms and tables. · https://github.com/sadmann7/sortable `repo`
 - **spartan** — Angular port of shadcn/ui: 55+ accessible headless primitives plus copy-paste styled components,… · https://github.com/goetzrobin/spartan `repo`
 - **Spectrum UI** — Copy-paste library of 250+ animated React components, blocks and templates built on shadcn/ui and… · https://github.com/arihantcodes/spectrum-ui `registry:315 repo`
@@ -392,6 +382,7 @@
 - **useLayouts** — Free animated React components and micro-interactions built with Framer Motion and Tailwind CSS,… · https://uselayouts.com `registry:64`
 - **useModalControlQuery** — Hook that opens and closes shadcn modal components through URL query params. · https://shadcn.davidsling.in/hooks/use-modal-control-query `unreadable:no-endpoint`
 - **Vaul** — Drawer component for React, published on npm as vaul, with a docs and demo site at vaul.emilkowal… · https://vaul.emilkowal.ski `unreadable:no-endpoint`
+- **Vaul (emilkowalski/vaul)** — Unstyled iOS-grade swipeable drawer and bottom sheet component for React by Emil Kowalski · https://github.com/emilkowalski/vaul `repo`
 - **Vengeance UI** — Animated React component library for landing pages and marketing sites, distributed as shadcn reg… · https://www.vengenceui.com `registry:134`
 - **Vyoma UI** — React component library built on shadcn/ui with animated components, AI chat inputs, text animati… · https://vyomaui.design `unreadable:no-endpoint`
 - **w3-kit** — React component library of 27 web3 UI components and 12 primitives for wallets, DeFi, NFTs and tr… · https://github.com/w3-kit/ui `registry:29 repo`
@@ -702,7 +693,7 @@
 - **Torph** — Dependency-free text morphing component for React, Vue, Svelte and vanilla JS that animates text… · https://torph.lochie.me `unreadable:no-endpoint`
 - **Unicorn Studio** — No-code WebGL shaders and interactive motion design tool · https://unicorn.studio `llms.txt`
 
-## Design rules for AI · `design-rules` (69)
+## Design rules for AI · `design-rules` (65)
 
 - **Refero Styles** — Library of 2,000+ AI-readable DESIGN.md style records from real product websites, with colors, ty… · https://styles.refero.design `unreadable:no-endpoint`
 - **DesignMD** — Paste a URL and get a DESIGN.md with measured colour roles, type scale, spacing, radii, component… · https://designmd.me `llms.txt`
@@ -721,11 +712,8 @@
 - **Design System Checklist** — Open-source checklist site for planning, building and growing a design system. · https://designsystemchecklist.com `unreadable:no-endpoint`
 - **DESIGN.md Generator** — Free tool that reads a website URL and writes a DESIGN.md with its colours, typography, spacing a… · https://sokosumi.com/tools/design-md
 - **getdesign.md** — Collection of DESIGN.md design-system analyses of 550+ popular websites, made to hand to AI codin… · https://getdesign.md `unreadable:no-endpoint`
-- **Humanizer** — Agent skill that rewrites AI-sounding text so it reads like the writer, removing chatbot patterns… · https://skills.sh/blader/humanizer `unreadable:no-endpoint`
 - **MengTo/Skills** — Portable agent skills for Codex, Claude and Cursor: web design, SVG illustration, Three.js games… · https://github.com/MengTo/Skills `repo`
-- **Stop Slop** — Agent skill that removes predictable AI writing patterns from prose: filler phrases, formulaic st… · https://skills.sh/hardikpandya/stop-slop `unreadable:no-endpoint`
 - **AI Interaction Atlas** — Open-source taxonomy and pattern reference for AI interaction design, with 100+ patterns across A… · https://ai-interaction.com `unreadable:no-endpoint`
-- **answer-first** — Agent skill of eleven rules that move the answer to the top of every reply, with no preamble. · https://skills.sh/charlie947/answer-first `unreadable:no-endpoint`
 - **Design report websites like Vercel** — Public design.md file that teaches coding agents to design official Vercel-branded report sites w… · https://vercel.com/design.md
 - **Design Systems Repo** — Curated gallery of design system examples plus articles, tools, books and talks about design syst… · https://designsystemsrepo.com `unreadable:no-endpoint`
 - **DESIGN.md** — A file format that describes a design system to coding agents: design tokens plus markdown ration… · https://github.com/google-labs-code/design.md `repo`
@@ -736,38 +724,37 @@
 - **Get DESIGN.md** — Turns any public URL into a full-page PNG and an implementation-ready DESIGN.md with tokens, comp… · https://weekend.company/get-design-md `unreadable:no-endpoint`
 - **Hallmark** — Design skill for AI coding agents that builds, audits and redesigns UI without the AI-generated l… · https://skills.sh/Nutlope/hallmark `unreadable:no-endpoint`
 - **How our agents build on-brand pages with design.md** — How Vercel built design.md — one public file any coding agent can load to make on-brand pages — a… · https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md
-- **i-have-adhd** — Agent skill that stops coding assistants from burying the answer: ten ADHD-friendly output rules. · https://skills.sh/ayghri/i-have-adhd `unreadable:no-endpoint`
 - **Impeccable** — Design guidance for AI coding agents: one skill, 23 commands, live browser iteration and 61 detec… · https://github.com/pbakaus/impeccable `repo`
 - **Impeccable** — Design guidance for AI coding agents: one skill, 24 commands and 59 detector rules for frontend w… · https://skills.sh/pbakaus/impeccable `unreadable:no-endpoint`
 - **Taste Skill** — Agent skills that upgrade AI-built frontends: layout, typography, motion and spacing rules instea… · https://skills.sh/Leonxlnx/taste-skill `unreadable:no-endpoint`
 - **The Shape of AI** — Pattern library for AI UX with 60 patterns in six groups — Wayfinders, Inputs, Tuners, Governors,… · https://shapeof.ai `unreadable:no-endpoint`
 - **UI UX Pro Max** — AI skill that generates a tailored design system and recommends styles, palettes and fonts for UI… · https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill `unreadable:no-endpoint`
-- **Understand Anything** — Agent skills that turn any codebase, docs or wiki into an interactive knowledge graph you can exp… · https://skills.sh/Egonex-AI/Understand-Anything `unreadable:no-endpoint`
 - **vercel-labs/agent-skills** — Vercel's agent skills for coding agents: React performance rules, web design and writing audits,… · https://github.com/vercel-labs/agent-skills `repo`
-- **vercel-react-best-practices** — Agent skill with 70 prioritized rules for React and Next.js performance, from waterfalls to bundl… · https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices `unreadable:no-endpoint`
-- **voiceprint** — Agent skill that turns your own spoken transcript into a finished article, keeping your sentences. · https://skills.sh/charlie947/voiceprint `unreadable:no-endpoint`
 - **Awesome Claude Design** — 68 ready-to-use DESIGN.md files that Claude Design expands into a full UI scaffold in one shot. · https://github.com/VoltAgent/awesome-claude-design `repo`
 - **Awesome DESIGN.md** — Collection of 73 DESIGN.md files analyzed from real brand design systems, ready to drop into a pr… · https://github.com/VoltAgent/awesome-design-md `repo`
 - **design.md** — changed how I design with AI.( You can also use Claude ) Most AI UI still looks generic. Not beca… · https://design.md `unreadable:dead`
+- **emil-design-eng** — Emil Kowalski's design-engineering skill for AI agents: UI polish, animation decisions, gestures,… · https://ui-skills.com/skills/emilkowalski/emil-design-eng
 - **emil-design-eng** — Agent skill encoding Emil Kowalski's design engineering philosophy for UI polish and animation de… · https://skills.sh/emilkowalski/skills/emil-design-eng `unreadable:no-endpoint`
 - **Frontend Design** — Agent skill that guides distinctive frontend interface design and rejects generic AI aesthetics t… · https://skills.sh/anthropics/skills/frontend-design `unreadable:no-endpoint`
 - **Skills for Designers and Engineers** — 14 agent skills that help coding agents make better UI and animation decisions, from easing curve… · https://github.com/emilkowalski/skills `repo`
-- **Supabase Postgres Best Practices** — Agent skill with Postgres performance optimization rules in 8 priority categories, from query tun… · https://skills.sh/supabase/agent-skills/supabase-postgres-best-practices `unreadable:no-endpoint`
 - **Taste Skill** — Open-source SKILL.md files that give AI coding agents design rules for typography, spacing, color… · https://tasteskill.dev `llms.txt`
 - **TypeUI DESIGN.md Extractor** — Chrome extension that extracts a website's styles and generates a DESIGN.md or SKILL.md blueprint… · https://github.com/bergside/design-md-chrome `repo`
 - **UI UX Pro Max** — Agent skill that generates a tailored design system — styles, palettes, fonts and UX rules — befo… · https://github.com/nextlevelbuilder/ui-ux-pro-max-skill `repo`
 - **userinterface.wiki** — Interactive demos of UI, motion and UX principles, plus a 152-rule skill for AI coding agents. · https://userinterface.wiki `unreadable:no-endpoint`
 - **Web Interface Guidelines** — Agent skill that audits UI code against Vercel's Web Interface Guidelines and reports terse file:… · https://skills.sh/vercel-labs/agent-skills/web-design-guidelines `unreadable:no-endpoint`
+- **12-principles-of-animation** — Agent skill that reviews web animation code against Disney's 12 animation principles adapted for… · https://ui-skills.com/skills/raphaelsalaja/12-principles-of-animation
 - **AI Design Skills** — A growing collection of design skills for AI coding tools; the first is a landing-page system wit… · https://github.com/elayadesign/ai-design-skills `repo`
+- **Anthropic Skills** — Public Agent Skills repository: document skills for docx, pdf, pptx and xlsx, example skills, a t… · https://github.com/anthropics/skills `repo`
 - **antislop** — Rules that stop AI coding agents from producing generic AI-slop UI, copy and code comments — a fi… · https://github.com/miqdadbadjuber/anti-slop `repo`
-- **dmmulroy/anti-slop** — anti-slop — Agent skill for eliminating generic AI slop in code and UI · https://github.com/dmmulroy/anti-slop `repo`
+- **fixing-accessibility** — Agent skill that audits and fixes HTML accessibility: accessible names, keyboard access, focus, c… · https://ui-skills.com/skills/ibelick/fixing-accessibility
 - **google-labs-code/stitch-skills** — Stitch Skills — Google Labs agent skills for design systems, DESIGN.md, and shadcn/ui · https://github.com/google-labs-code/stitch-skills `repo`
 - **Hallmark** — Design skill for Claude Code, Cursor and Codex that builds UI from 21 themes and 57 anti-slop che… · https://github.com/Nutlope/hallmark `repo`
-- **hardikpandya/stop-slop** — Stop Slop — Agent skill for removing predictable AI writing and UI slop · https://github.com/hardikpandya/stop-slop `skill repo`
 - **IP as Logo** — Agent skill that writes image-generation prompts for simple, cute IP mascot characters. · https://github.com/s1dashu/ip-as-logo-skill `skill repo`
 - **jakubkrehel/skills** — UI engineering and interface craft agent skills (make-interfaces-feel-better, better-ui) · https://github.com/jakubkrehel/skills `repo`
+- **make-interfaces-feel-better** — Agent skill with design engineering principles for polished interfaces: micro-interactions, motio… · https://ui-skills.com/skills/jakubkrehel/make-interfaces-feel-better
 - **Memi** — CLI, agent skills and CI gate that audit a frontend for design-system and accessibility issues be… · https://github.com/sarveshsea/memi `repo`
 - **Refactoring UI (Claude Code skill)** — Claude Code skill that applies Refactoring UI's spacing, type, color and shadow rules when stylin… · https://github.com/s0xDk/refactoring-ui-skill `skill repo`
+- **shadcn** — Agent skill for a project-aware shadcn/ui workflow: finding, adding, composing and fixing compone… · https://ui-skills.com/skills/shadcn-ui/shadcn
 - **StyleSeed** — Agent skill pack that turns recorded design decisions into project-local rules and a scored quali… · https://github.com/bitjaru/styleseed `repo`
 - **Taste Skill** — Portable agent skills that upgrade AI-built interfaces: layout, typography, motion and spacing ru… · https://github.com/Leonxlnx/taste-skill `repo`
 - **UI Rules** — Workspace that stores your brand's design rules and tokens and serves them to AI coding tools ove… · https://uirules.com `llms.txt`
@@ -842,7 +829,7 @@
 - **React Icons** — React SVG icon components for 30+ popular icon packs, imported per icon so only the icons used ar… · https://github.com/react-icons/react-icons `repo`
 - **Stash Icons** — Open-source set of 24x24 SVG icons built as React and TypeScript packages in five styles: duotone… · https://github.com/stash-ui/icons `repo`
 
-## Color & effects · `color-effects` (47)
+## Color & effects · `color-effects` (46)
 
 - **Coolors** — Color palette generator with millions of community schemes, image color picker, contrast checker… · https://coolors.co `unreadable:no-endpoint`
 - **Grainient** — Library of 1481 grainy, smooth and animated gradients plus AI backgrounds, with lifetime-access d… · https://grainient.supply `unreadable:no-endpoint`
@@ -854,7 +841,6 @@
 - **colorion** — Browsable library of 30,000 curated color palettes with tag filters, one-tap HEX copy and palette… · https://colorion.co `unreadable:no-endpoint`
 - **ColorSpace** — Enter a color to generate matching palettes, plus CSS gradient generators for two and three colors. · https://mycolor.space `unreadable:no-endpoint`
 - **CSS Gradient** — Free CSS gradient generator with a visual picker, copy-ready CSS, plus a swatch gallery, color sh… · https://cssgradient.io `unreadable:no-endpoint`
-- **Blobmaker** — Make organic SVG shapes for your next design · https://blobmaker.app `unreadable:dead`
 - **GRADIENTOOL** — Generator that rolls unique animated 3D gradients in the browser and exports the output. · https://gradientool.com `unreadable:no-endpoint`
 - **Haikei** — Web app that generates randomized SVG backgrounds and shapes (waves, blobs, grids, gradients) wit… · https://haikei.app `unreadable:no-endpoint`
 - **Khroma** — AI color tool that learns which colors you like and generates palettes you can search, preview an… · https://khroma.co `unreadable:no-endpoint`
@@ -920,14 +906,13 @@
 - **Dareful** — Library of free 4K and HD stock video clips under a Creative Commons attribution license. · https://dareful.com `unreadable:no-endpoint`
 - **Higgsfield AI** — Multi-model AI platform for generating and editing video, image and voice content for creators, a… · https://higgsfield.ai `llms-full`
 
-## Design tools & plugins · `design-tools` (56)
+## Design tools & plugins · `design-tools` (55)
 
 - **Canva** — Online design and publishing tool: make social posts, presentations, videos, print and websites f… · https://canva.com `unreadable:no-endpoint`
 - **Aura** — AI website builder that turns prompts into landing pages, sites and UI sections, exportable as HT… · https://aura.build `llms.txt`
 - **Neuform** — AI builder that turns prompts into HTML landing pages, remix templates and reusable DESIGN.md des… · https://neuform.ai `unreadable:no-endpoint`
 - **OpenDesign** — Open-source, local-first workspace that turns a coding agent into a design engine with SKILL.md s… · https://open-design.ai `llms.txt`
 - **Shortcuts.design** — Searchable reference of keyboard shortcuts for design, development, productivity and 3D tools. · https://shortcuts.design `unreadable:no-endpoint`
-- **figmify.ai** — Deployment Paused · https://figmify.ai `unreadable:no-endpoint`
 - **Figma** — Collaborative browser-based design canvas for UI, prototyping, whiteboarding, slides and develope… · https://figma.com `unreadable:no-endpoint`
 - **Framer** — AI website builder that designs and publishes sites on a visual canvas with CMS, SEO and hosting… · https://framer.com `llms.txt`
 - **Vizcom** — AI design tool that turns sketches into photorealistic 3D product renders, with prompt-based iter… · https://vizcom.ai `unreadable:no-endpoint`
@@ -979,63 +964,20 @@
 - **Tooey** — A design tool for the terminal: lay out designs in a text grid with glyph-based borders and flex… · https://tooey.design `unreadable:no-endpoint`
 - **UI Builder** — Drop-in Figma-style visual editor that lets non-developers compose pages from your React componen… · https://github.com/olliethedev/ui-builder `repo`
 
-## Reading & learning · `learning` (66)
+## Reading & learning · `learning` (21)
 
-- **Claude Design** — Newsletter guide to Claude Design: how to access it, quick tests, the video hack for slides and h… · https://ruben.substack.com/p/claude-design `unreadable:no-endpoint`
-- **Claude Skills** — Newsletter guide to Claude Skills: what they are, how to build your first skill, team skills and… · https://ruben.substack.com/p/claude-skills `unreadable:no-endpoint`
-- **being good at ai is (stupidly) simple** — Beginner's survival guide to AI, written like IKEA instructions: pick the smart model and let the… · https://ruben.substack.com/p/s `unreadable:no-endpoint`
-- **Claude For Dummies** — Beginner's guide to Claude for people who never used it: what it is, how it compares to ChatGPT a… · https://ruben.substack.com/p/claude-for-dummies `unreadable:no-endpoint`
-- **Claude for teams** — Step-by-step playbook for rolling out Claude across a team in one week, from Projects and prompt… · https://ruben.substack.com/p/claude-for-teams `unreadable:no-endpoint`
-- **Cowork** — Step-by-step guide to setting up and using Claude Cowork, from plugins and connectors to a first… · https://ruben.substack.com/p/claude-cowork `unreadable:no-endpoint`
-- **How to stop hitting Claude usage limits** — 23 tips for using Claude more cheaply and staying under usage limits, from token-counting habits… · https://ruben.substack.com/p/how-to-stop-hitting-claude-usage `unreadable:no-endpoint`
-- **Claude Connectors** — Guide to Claude Connectors: connecting apps like Gmail and Slack, nine favorite connectors, the f… · https://ruben.substack.com/p/claude-connectors `unreadable:no-endpoint`
-- **I can be you.** — Guide to capturing your voice, taste and patterns in one text file you upload to Claude, ChatGPT,… · https://ruben.substack.com/p/youre-just-a-text-file `unreadable:no-endpoint`
-- **Prompting is the worst way to use Claude.** — Why one-shot prompts give average results, and how to give Claude persistent context via Claude C… · https://ruben.substack.com/p/stop-prompting-claude `unreadable:no-endpoint`
-- **Prompt 4.7** — Condensed version of Anthropic's 31-page prompting guide for Claude Opus 4.7: how to prompt the n… · https://ruben.substack.com/p/prompt-47 `unreadable:no-endpoint`
-- **Vibecoding.** — Guide to vibecoding with Claude Code for non-coders: setup, a copy-paste mega prompt, costs, a be… · https://ruben.substack.com/p/the-claude-code-bible `unreadable:no-endpoint`
-- **It's not [X], it's [Y].** — How the 'it's not X, it's Y' negative-parallelism pattern gives AI writing away, plus an anti-AI… · https://ruben.substack.com/p/its-not-x-its-y `unreadable:no-endpoint`
-- **Stop learning Excel.** — Guide comparing AI tools for building and editing Excel spreadsheets — Claude Cowork, ChatGPT, Sh… · https://ruben.substack.com/p/how-to-make-perfect-spreadsheets `unreadable:no-endpoint`
-- **Stop using your own Claude at work.** — Guide to using a personal AI account for work safely: switching off training, anonymizing data, t… · https://ruben.substack.com/p/how-to-use-your-personal-ai-at-work `unreadable:no-endpoint`
-- **Certified.** — How to get the three free Anthropic Claude certifications — and add them to LinkedIn — while avoi… · https://ruben.substack.com/p/im-claude-certified `unreadable:no-endpoint`
-- **Can you detect AI?** — Paid newsletter post on how Substack's AI detector works and how to write so your text does not r… · https://ruben.substack.com/p/how-to-bypass-ai-detectors `unreadable:no-endpoint`
-- **Claude + Linkedin.** — Guide to training Claude on your LinkedIn posts and turning your own writing style into a reusabl… · https://ruben.substack.com/p/claude-linkedin `unreadable:no-endpoint`
-- **27 Claude tips after 1,800 hours.** — Paid post with 27 non-obvious tips for working with Claude, from the How to AI newsletter. · https://ruben.substack.com/p/1800-hours-of-claude `unreadable:no-endpoint`
 - **Claude 101** — Free guides for mastering Claude, arranged in four levels from beginner to advanced. · https://claude101.com `unreadable:no-endpoint`
-- **Infographics.** — Step-by-step guide to making infographics with AI in Claude, including the full copy-paste prompt. · https://ruben.substack.com/p/infographics `unreadable:no-endpoint`
 - **ai goodies** — Newsletter on AI, UX and design: workflows, roles, resources and trends. · https://aigoodies.beehiiv.com `llms.txt`
-- **Claude Code.** — Guide for non-coders to Claude Code: where it fits, how to prompt it and its limits. · https://ruben.substack.com/p/claude-code `unreadable:no-endpoint`
-- **Claude.** — Guide to setting up Claude: Cowork, Excel, Plugins, Artifacts and Projects, and where it falls sh… · https://ruben.substack.com/p/claude `unreadable:no-endpoint`
 - **How to AI** — Newsletter with one step-by-step AI guide per email, showing exactly where to click on the author… · https://how-to-ai.guide `unreadable:dead`
-- **My mother & Claude** — Paid post that teaches a complete beginner how to use Claude, framed as lessons for the author's… · https://ruben.substack.com/p/my-mother-and-claude `unreadable:no-endpoint`
 - **NameThatUI** — Visual dictionary that turns a sloppy description of a UI piece into its real name, API symbol an… · https://namethatui.com `llms-full`
-- **Prompt Engineering 101** — Paid newsletter post with six rules for prompting today's LLMs, from dropping "step-by-step" to c… · https://ruben.substack.com/p/how-to-ask-ai-once `unreadable:no-endpoint`
-- **Slides.** — Three tested methods for making PowerPoint decks with AI: Claude, Gamma, and Claude plus Gamma. · https://ruben.substack.com/p/powerpoint `unreadable:no-endpoint`
-- **Sorry, Claude** — Paid comparison of ChatGPT 6-Astra vs Claude Fable-5.1 that picks ChatGPT as the winner, with whe… · https://ruben.substack.com/p/sorry-claude `unreadable:no-endpoint`
 - **swiped.** — Weekly swipe file of top-performing design posts on X and LinkedIn, each with a prompt to write y… · https://swiped.design `llms.txt`
-- **Switch** — Paid guide to switching between Claude and ChatGPT, covering data export, custom instructions and… · https://ruben.substack.com/p/how-to-switch-ai `unreadable:no-endpoint`
 - **System Design** — Free written course on system design at scale: networking, databases, distributed systems and fiv… · https://github.com/karanpratapsingh/system-design `repo`
-- **🍌 Banana.** — Guide to setting up and prompting Gemini's Nano Banana 2 for photorealistic, consistent AI images. · https://ruben.substack.com/p/banana-2-3bd `unreadable:no-endpoint`
-- **🪄 Magic.** — Essay on why folders of saved prompts fail, and why context files beat prompts when working with… · https://ruben.substack.com/p/magic `unreadable:no-endpoint`
-- **1,000,000.** — Essay on why AI access alone will not win 1M LinkedIn followers: taste and consistency do. · https://ruben.substack.com/p/1000000 `unreadable:no-endpoint`
 - **AI in Design Report 2026** — Designer Fund report on how design teams use AI — 900+ designers surveyed, chapters on tools, cra… · https://stateofaidesign.com `unreadable:no-endpoint`
 - **ByteByteGo** — Interview-prep platform pairing text-based system design and coding courses with 400+ visual engi… · https://bytebytego.com `unreadable:no-endpoint`
-- **Cowork (How to AI)** — April 2026 guide to setting up Claude Cowork: folder structure, instruction files and saving cred… · https://ruben.substack.com/p/claude-cowork-20 `unreadable:no-endpoint`
-- **Fable 5** — Guide to using Claude Fable-5 without burning money: model families, per-token costs, and when th… · https://ruben.substack.com/p/dont-use-claude-fable-5 `unreadable:no-endpoint`
 - **Google Skills** — Google's learning platform for AI and cloud skills: free starter courses, badges and certificatio… · https://skills.google `unreadable:no-endpoint`
-- **how to better use AI (before prompting)** — Guide to what to set up before typing a prompt: thinking mode, search, and giving the AI context… · https://ruben.substack.com/p/how-to-better-use-ai-before-prompting `unreadable:no-endpoint`
-- **How to deslop Claude in 2 words** — Newsletter post showing how the two-word prompt "Use ASD-STE100" fixes Claude's AI writing style. · https://ruben.substack.com/p/how-to-deslop-claude-in-2-words `unreadable:no-endpoint`
-- **How to install Claude Excel.** — Step-by-step guide to installing Claude in Excel and using it on formulas, data cleaning, analysi… · https://ruben.substack.com/p/ai-couldnt-do-excel `unreadable:no-endpoint`
-- **I am just a text file.** — Essay on distilling how you think and write into one markdown file so any AI can write in your vo… · https://ruben.substack.com/p/i-am-just-a-text-file `unreadable:no-endpoint`
-- **I was wrong about Claude** — Rewritten Claude Cowork setup guide: Skills and Projects instead of folders, saving money, and a… · https://ruben.substack.com/p/learn-80-of-claude-cowork-in-20-minutes `unreadable:no-endpoint`
 - **LeetCode** — Platform to practice coding problems with contests, a discussion forum, study plans and a premium… · https://leetcode.com `unreadable:no-endpoint`
 - **Machine Learning Systems Design** — Booklet on machine learning systems design with 27 interview-style questions and practical links. · https://github.com/chiphuyen/machine-learning-systems-design `repo`
 - **Noiced** — Small hand-picked list of video links for designers and creative people, curated by Maze. · https://noiced.com `unreadable:no-endpoint`
-- **Privacy (How to AI)** — Paid guide to what happens to AI chat prompts, who can read them, how long they are kept, and how… · https://ruben.substack.com/p/privacy `unreadable:no-endpoint`
-- **Search.** — Article comparing AI search tools and arguing Grok 4.20 is now the best, with a search benchmark… · https://ruben.substack.com/p/grok-420 `unreadable:no-endpoint`
-- **The new Claude charts.** — Guide to creating interactive charts inside Claude chats, with copy-paste prompts and sharing tips. · https://ruben.substack.com/p/claude-charts `unreadable:no-endpoint`
-- **Workaholic.** — Essay on how AI increased work rather than reducing it, with five rules against performative prod… · https://ruben.substack.com/p/ai-holic `unreadable:no-endpoint`
-- **Claude Cowork + Project** — Guide to setting up Claude Cowork Projects with persistent memory, instructions and scheduled tasks. · https://ruben.substack.com/p/claude-cowork-project `unreadable:no-endpoint`
-- **Cowork.** — Paid Substack post on setting up Claude Cowork with the /setup-cowork command. · https://ruben.substack.com/p/you-need-to-stop-overthinking-cowork `unreadable:no-endpoint`
 - **DBMS Tutorial** — Tutorial hub covering DBMS topics: ER model, normalization, transactions, indexing, SQL and inter… · https://geeksforgeeks.org/dbms `unreadable:no-endpoint`
 - **Discuss** — Discussion forum on LeetCode for coding problems, interviews and networking, with trending and al… · https://leetcode.com/discuss `unreadable:no-endpoint`
 - **Frontend Mentor** — Coding-challenge platform: build real projects from professional Figma designs and get AI code re… · https://frontendmentor.io `unreadable:no-endpoint`
@@ -1044,9 +986,7 @@
 - **Refactoring.Guru** — Illustrated guides to refactoring, design patterns, code smells and SOLID principles. · https://refactoring.guru `unreadable:no-endpoint`
 - **sarwarbeing-ai/Agentic_Design_Patterns** — sarwarbeing-ai/Agentic_Design_Patterns · https://github.com/sarwarbeing-ai/Agentic_Design_Patterns `repo unreadable:repo-gone`
 - **You Don't Need Animations** — Essay on when UI animations help and when they hurt, with live demos of timing, frequency and per… · https://emilkowal.ski/ui/you-dont-need-animations `unreadable:no-endpoint`
-- **Open Library** — Open, editable library catalog with 3M+ books to read or borrow free, browsable by subject, autho… · https://openlibrary.org `unreadable:no-endpoint`
 - **OpenStax** — Site offering free college textbooks for students, browsable by subject. · https://openstax.org `unreadable:no-endpoint`
-- **Project Gutenberg** — Library of 79,574 free public-domain eBooks to read online or download, with no fees or registrat… · https://gutenberg.org `unreadable:dead`
 
 ## shadcn registries · `registries` (20)
 
@@ -1071,17 +1011,15 @@
 - **WA UI** — shadcn/ui registry of WhatsApp Web chat components built on WhatsApp's WDS design tokens. · https://ui.meta-cloud-api.site `registry:34`
 - **WDS Shadcn Registry** — Shadcn registry of five accessible React components: action button, loading swap, multi-select, n… · https://wds-shadcn-registry.netlify.app `registry:10`
 
-## Dev & AI tools · `dev-ai-tools` (294)
+## Dev & AI tools · `dev-ai-tools` (284)
 
 - **Perplexity** — Free AI answer engine that answers questions in real time; Pro adds more models and deep research. · https://perplexity.ai `unreadable:no-endpoint`
 - **Replit** — AI app and website builder: describe an idea and Replit Agent builds, deploys and hosts a working… · https://replit.com `llms-full`
 - **ChatGPT** — AI assistant for chat, writing, images, research and code, with free and paid plans and desktop a… · https://chatgpt.com `unreadable:no-endpoint`
-- **Hemingway Editor** — Writing editor that highlights wordy sentences, adverbs, passive voice and readability problems i… · https://hemingwayapp.com `unreadable:no-endpoint`
 - **Grammarly** — AI writing assistant that checks grammar and spelling, rewrites sentences and adjusts tone in any… · https://grammarly.com `unreadable:no-endpoint`
 - **Internet Archive** — Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine · https://archive.org `unreadable:no-endpoint`
 - **DeepL** — AI translation platform for text, documents, voice and media in 100+ languages, with a developer… · https://deepl.com `unreadable:no-endpoint`
 - **iLovePDF** — Online PDF toolkit: merge, split, compress, convert, edit, sign, OCR and redact PDFs in the browser. · https://ilovepdf.com `unreadable:no-endpoint`
-- **Namecheap** — Domain registrar and web hosting provider: domains, DNS, SSL certificates, email and website tools. · https://namecheap.com `unreadable:bot-walled`
 - **Notion** — AI workspace for notes, docs, wikis, projects and databases, with agents and a 30,000+ template m… · https://notion.so `llms.txt`
 - **remove.bg** — Automatic background remover: upload a photo and get a transparent or solid-color background in s… · https://removebg.com `unreadable:no-endpoint`
 - **Smallpdf** — Web platform with 30+ PDF tools to convert, compress, edit, merge, split and sign documents. · https://smallpdf.com `unreadable:no-endpoint`
@@ -1096,11 +1034,8 @@
 - **Squoosh** — Image compression web app that shrinks images with different codecs entirely in the browser. · https://squoosh.app `unreadable:no-endpoint`
 - **Have I Been Pwned** — Data breach search: check whether an email address appears in 1,000+ breached sites, with alerts,… · https://haveibeenpwned.com `unreadable:no-endpoint`
 - **JustPaste.it** — Paste text or images and share them as a link, anonymously and without an account. · https://justpaste.it `unreadable:no-endpoint`
-- **10 Minute Mail** — Free disposable email address and inbox that self-destructs after 10 minutes, with no signup. Run… · https://10minutemail.com `unreadable:no-endpoint`
-- **downdetector.com** — check if site is down · https://downdetector.com `unreadable:no-endpoint`
 - **VirusTotal** — Scans files, URLs and domains with over 70 antivirus engines and blocklisting services. · https://virustotal.com `unreadable:no-endpoint`
 - **SimilarSites.com** — Browser extension and site that find websites similar to the page you are browsing. · https://similarsites.com `unreadable:no-endpoint`
-- **Setup beehiiv newsletter, landing page, email automation, beehiiv website** — Freelance gig for Beehiiv newsletter setup: branded templates, landing page, email automation and… · https://fiverr.com/s/3AG46Qr
 - **remove.bg** — AI service that removes image backgrounds automatically in seconds. · https://remove.bg `unreadable:no-endpoint`
 - **Midjourney** — AI image and video generation service: text prompts become images on the web app or Discord, sold… · https://midjourney.com `unreadable:bot-walled`
 - **Sevalla** — Hosting platform to run applications, databases, object storage and static sites without managing… · https://sevalla.com `unreadable:no-endpoint`
@@ -1113,7 +1048,6 @@
 - **Cursor** — AI coding agent and code editor: agents write, test and review code across desktop, CLI, Slack, G… · https://cursor.com `llms.txt`
 - **Gamma** — AI platform that turns prompts into presentations, documents, websites and social media visuals. · https://gamma.app `llms.txt`
 - **HeyGen** — AI video platform that turns scripts, photos and audio into avatar-narrated videos and translates… · https://heygen.com `llms-full`
-- **LinkedIn** — Log In or Sign Up · https://linkedin.com `unreadable:no-endpoint`
 - **Synthesia** — AI video platform that creates avatar-led training, comms and marketing videos in 140+ languages. · https://synthesia.io `llms.txt`
 - **The System Design Primer** — Open-source guide with system design topics, interview questions with solutions and Anki flashcar… · https://github.com/donnemartin/system-design-primer `repo`
 - **v0** — AI agent that turns prompts, screenshots or Figma files into working web apps and UI components,… · https://v0.dev `unreadable:no-endpoint`
@@ -1146,15 +1080,18 @@
 - **CoolDock** — Mac app that adds a second Dock with 160+ live widgets: music, calendar, weather, todos, system s… · https://dock.cool `llms.txt`
 - **Devopness** — DevOps platform that deploys apps and provisions cloud infrastructure in your own AWS, Azure, GCP… · https://github.com/devopness/devopness `repo`
 - **Explee** — AI outbound agent that researches your market, writes personalized cold emails and books demos. · https://explee.com `unreadable:no-endpoint`
+- **Humanizer** — Agent skill that rewrites AI-sounding text so it reads like the writer, removing chatbot patterns… · https://skills.sh/blader/humanizer `unreadable:no-endpoint`
 - **NoteGPT** — AI study and work assistant that summarises YouTube videos, PDFs and audio, and generates podcast… · https://notegpt.io `llms.txt`
 - **Novu** — Open-source notification infrastructure: one API for in-app inbox, email, SMS, push and chat, plu… · https://github.com/novuhq/novu `repo`
 - **OpenReplay** — Self-hosted session replay, cobrowsing and product analytics that keep user data inside your own… · https://github.com/openreplay/openreplay `repo`
 - **OpusClip** — AI video tool that cuts long videos into short vertical clips with captions and reframing, then p… · https://opus.pro `llms.txt`
 - **Orca** — Open-source desktop app that runs many CLI coding agents in parallel, each in its own isolated gi… · https://onorca.dev `unreadable:no-endpoint`
 - **Papermark** — Open-source DocSend alternative: share documents by link with custom domains, branding and built-… · https://github.com/papermark/papermark `repo`
+- **Stop Slop** — Agent skill that removes predictable AI writing patterns from prose: filler phrases, formulaic st… · https://skills.sh/hardikpandya/stop-slop `unreadable:no-endpoint`
 - **Supaste** — Local-first clipboard and screenshot history app for Mac with search, OCR, multi-clip copy, clip… · https://supaste.com `unreadable:no-endpoint`
 - **System Design 101** — Open-source repo of 300+ illustrated system design explainers: APIs, databases, caching, payments… · https://github.com/ByteByteGoHq/system-design-101 `repo`
 - **VibeIndex Directory** — Directory of 285 vibe-coding tools in 16 categories, from browser app builders and AI IDEs to tes… · https://vibeindex.dev `unreadable:no-endpoint`
+- **answer-first** — Agent skill of eleven rules that move the answer to the top of every reply, with no preamble. · https://skills.sh/charlie947/answer-first `unreadable:no-endpoint`
 - **API Finder** — Directory of 181 public APIs across 45 categories, with auth, CORS and pricing details for each. · https://apifinder.io `unreadable:no-endpoint`
 - **Archify** — Agent skill that turns ideas, plans or codebases into interactive HTML diagrams: architecture, wo… · https://skills.sh/tt-a1i/archify `unreadable:no-endpoint`
 - **awesome-scalability** — Reading list of articles and case studies on scaling, reliability and performance of large-scale… · https://github.com/binhnguyennus/awesome-scalability `repo`
@@ -1163,11 +1100,11 @@
 - **Claude for teams.** — Seven-day playbook for rolling out Claude across a team with Projects and prompt templates. · https://how-claude.team `unreadable:no-endpoint`
 - **CleanShot X** — Mac screenshot and screen-recording app with annotation, scrolling capture, OCR and cloud sharing. · https://cleanshot.com `unreadable:no-endpoint`
 - **Cowork.** — Guide to setting up Claude Cowork: folder structure, global instructions, saving credits, first 2… · https://claude-co.work `unreadable:no-endpoint`
+- **i-have-adhd** — Agent skill that stops coding assistants from burying the answer: ten ADHD-friendly output rules. · https://skills.sh/ayghri/i-have-adhd `unreadable:no-endpoint`
 - **Magic UI** — Fantasy and RPG UI sound effects library: menu, select, confirm, level-up and loot sounds, royalt… · https://boomlibrary.com/sound-effects/magic-ui `unreadable:no-endpoint`
 - **Mobbin MCP** — Design MCP server that lets AI agents search 600,000+ real app screens and UI patterns from shipp… · https://mobbin.com/mcp `mcp`
 - **NeetCode** — Roadmap page of NeetCode's coding interview prep: structured courses, 1,000+ problems and Versus… · https://neetcode.io/roadmap `unreadable:no-endpoint`
 - **No AI Slop** — Agent skill that removes 20+ patterns of AI slop from writing while keeping the author's voice. · https://github.com/petergyang/no-ai-slop `repo`
-- **pump.fun** — Solana memecoin launchpad: create a coin, trade instantly on a bonding curve, and track launches. · https://pump.fun `unreadable:dead`
 - **Red Hat Hardened Images** — Free, vendor-neutral catalog of distroless, micro-sized container images, scanned for security an… · https://red.ht/4xbsoSD `unreadable:no-endpoint`
 - **skills** — CLI that installs agent skills from GitHub repos or URLs into Claude Code, Codex, Cursor, OpenCod… · https://github.com/vercel-labs/skills `repo`
 - **Skills For Real Engineers** — Collection of small, composable agent skills for everyday engineering work, taken straight from M… · https://github.com/mattpocock/skills `repo`
@@ -1175,10 +1112,12 @@
 - **System Design Resources** — Curated link list of system design articles, papers and engineering blog posts, grouped by topic. · https://github.com/InterviewReady/system-design-resources `repo`
 - **system-design-interview** — Handbook of system design interview tips, reading lists and reference answers for IT company inte… · https://github.com/checkcheckzz/system-design-interview `repo`
 - **Toolfolio** — Curated directory of AI, design, no-code and productivity tools, with collections, reviews, coupo… · https://toolfolio.io `unreadable:no-endpoint`
+- **Understand Anything** — Agent skills that turn any codebase, docs or wiki into an interactive knowledge graph you can exp… · https://skills.sh/Egonex-AI/Understand-Anything `unreadable:no-endpoint`
+- **vercel-react-best-practices** — Agent skill with 70 prioritized rules for React and Next.js performance, from waterfalls to bundl… · https://skills.sh/vercel-labs/agent-skills/vercel-react-best-practices `unreadable:no-endpoint`
 - **Vibecoding.** — Beginner's guide to vibecoding with Claude Code: setup steps, a mega prompt, costs and pitfalls. · https://claudecode.free `unreadable:no-endpoint`
+- **voiceprint** — Agent skill that turns your own spoken transcript into a finished article, keeping your sentences. · https://skills.sh/charlie947/voiceprint `unreadable:no-endpoint`
 - **Agent Skills** — 24 engineering workflow skills and 9 slash commands that drive AI coding agents from spec through… · https://github.com/addyosmani/agent-skills `repo`
 - **agentmemory** — Local-first persistent memory server for AI coding agents, shared across 25 coding agents. · https://agent-memory.dev `llms-full`
-- **Amazon Careers** — Amazon's global careers site for corporate jobs, internships and career programs. · https://amazon.jobs `unreadable:no-endpoint`
 - **Apple Design Resources** — Official Apple design resources: UI kits, icon templates, fonts, SF Symbols and product bezels fo… · https://developer.apple.com/design/resources `unreadable:no-endpoint`
 - **ATS Resume Checker** — Simulates an applicant tracking system scan and grades a resume on 20+ checks, then offers AI rev… · https://kickresu.me/GwvqIm4 `unreadable:no-endpoint`
 - **au.marketscreener.com** — Reuters via MarketScreener · https://au.marketscreener.com/news/eu-is-set-to-propose-ban-on-social-media-and-ai-chatbots-for-under-15s-ce785bdcde8ffe22 `unreadable:no-endpoint`
@@ -1191,11 +1130,9 @@
 - **Claude For Dummies** — Free beginner's guide to Claude: what it is, how it differs from ChatGPT, and how to use it. · https://how-to-claude.ai `unreadable:no-endpoint`
 - **Claude-Mem** — Persistent memory for coding agents: captures what a session did, compresses it and injects relev… · https://github.com/thedotmack/claude-mem `repo`
 - **directoryfinder.com** — Best Directories to Submit Your Startup or Business (2026) · https://directoryfinder.com `unreadable:bot-walled`
-- **Done-For-You Package** — Done-for-you AI search pack: 10 citation-optimized pages, 3 DR50+ backlink placements and a full… · https://seo-stuff.com/gold-plan-package
 - **Estaymart landing page giveaway** — Ended giveaway page on Jiro, a design prompt library for AI website builders; it links out to bro… · https://jiro.build/g/fIc0Mokm4g `unreadable:no-endpoint`
 - **EXCLUSIVE: Switzerland's Aeon acquires Aware Health as Seed funding passes €12M** — Zurich-based Aeon acquires German blood diagnostics platform Aware Health, taking its Seed fundin… · https://eu-startups.com/2026/09/exclusive-switzerlands-aeon-acquires-aware-health-as-total-seed-funding-passes-e12-million `unreadable:no-endpoint`
 - **feat(core): cap web_search calls per session (#11852)** — Merged pull request adding a per-session cap on web_search tool calls in the Qwen Code agent, plu… · https://github.com/QwenLM/qwen-code/pull/11852
-- **Find US Jobs, Internships, Jobs Near Me (LinkedIn Job Search)** — Find US Jobs, Internships, Jobs Near Me · https://linkedin.com/jobs `unreadable:no-endpoint`
 - **fix(cli): reap running monitors when the process dies on an uncaught exception** — Merged pull request in QwenLM/qwen-code: the CLI reaps monitor processes before exiting on an unc… · https://github.com/QwenLM/qwen-code/pull/11742
 - **fix(core): accept Claude Code tool names in tool hook matchers** — Merged pull request in QwenLM/qwen-code: tool hook matchers now accept Claude Code tool names lik… · https://github.com/QwenLM/qwen-code/pull/11826
 - **fix(core): keep escaped whitespace at pipe-list entry edges (#11860)** — Merged pull request fixing hook matchers in Qwen Code that dropped an escaped space at the edge o… · https://github.com/QwenLM/qwen-code/pull/11860
@@ -1206,7 +1143,6 @@
 - **fix(goal): keep a full-claim checkpoint replay from spending a stall** — Merged pull request in QwenLM/qwen-code: a successful checkpoint replay no longer spends a stall,… · https://github.com/QwenLM/qwen-code/pull/11796
 - **fix(skills): re-apply a Skill's side effects when a session is resumed** — Merged pull request in QwenLM/qwen-code: resumed sessions re-apply each Skill's allowedTools rule… · https://github.com/QwenLM/qwen-code/pull/11280
 - **Football Match Analyzer** — Multi-agent AI system that turns football match video into performance analytics — player trackin… · https://github.com/predaaaasaaaaaaa/mult-agents-football-match-analyzer `repo`
-- **Free SEO + AI Search Audit** — Offer of a free manual audit of a site's visibility in Google and AI search platforms, delivered… · https://seo-stuff.com/free-audit
 - **Gemini Notebook** — AI research assistant from Google that turns your documents into slide decks, mind maps, audio ov… · https://notebooklm.google.com `unreadable:no-endpoint`
 - **God's Eye View** — Browser spy-satellite simulator on a photorealistic 3D globe with live aircraft, ships, satellite… · https://github.com/bilawalsidhu/gods-eye-view `repo`
 - **Google Gemini** — Google's AI assistant for writing, planning and brainstorming, with AI image generation and photo… · https://gemini.google.com `unreadable:no-endpoint`
@@ -1229,7 +1165,6 @@
 - **Pieces** — Desktop AI memory layer that captures your work context on-device and serves it to AI tools throu… · https://pieces.app `llms.txt`
 - **Plane** — Open-source, AI-native project management workspace: work items, cycles, wiki, dashboards and age… · https://plane.so `llms.txt`
 - **plugins/pstack/skills/unslop at main (github.com)** — plugins/pstack/skills/unslop at main · cursor/plugins · https://github.com/cursor/plugins/tree/main/pstack/skills/unslop
-- **Premium Content Bundle** — Writes 60 long-form 1,000-word articles built to rank in Google and get cited by AI assistants, d… · https://seo-stuff.com/premium-content-bundle-service
 - **Privacy-First Invoice Generator** — Browser-based invoice editor: fill in an invoice and export it as a PDF, with data saved locally… · https://invoicegenerator.io `unreadable:no-endpoint`
 - **React** — A JavaScript library for building web and native user interfaces with declarative, component-base… · https://github.com/facebook/react `repo`
 - **react-bits** — Claude Code skill that pulls real React Bits component source from the live registry instead of r… · https://philotheephilix.github.io/reactbits.dev-skill `unreadable:no-endpoint`
@@ -1242,8 +1177,8 @@
 - **Release v2.1.271** — Claude Code v2.1.271: fast mode in remote sessions, per-command allowed_domains sandboxing, host… · https://github.com/anthropics/claude-code/releases/tag/v2.1.271
 - **Revone** — macOS app that unifies revenue from Stripe, Gumroad, Lemon Squeezy, Paddle and other payment prov… · https://revone.app `unreadable:no-endpoint`
 - **Screen Movie** — macOS screen recorder and video editor that turns raw recordings into framed product demos with m… · https://screen.movie `unreadable:no-endpoint`
-- **SEO Stuff** — Credit-based SEO research tools plus done-for-you content and backlink services for Google and AI… · https://seo-stuff.com `llms.txt`
 - **Ship Studio** — Free, open-source desktop app for agentic development: AI agent terminal, live preview, visual ed… · https://ship.studio `unreadable:no-endpoint`
+- **Supabase Postgres Best Practices** — Agent skill with Postgres performance optimization rules in 8 priority categories, from query tun… · https://skills.sh/supabase/agent-skills/supabase-postgres-best-practices `unreadable:no-endpoint`
 - **Superset** — Desktop workspace for orchestrating many CLI coding agents in parallel, each task in an isolated… · https://superset.sh `llms-full`
 - **System Design Academy** — Curated index of system design and AI engineering case studies, fundamentals and interview guides. · https://github.com/systemdesign42/system-design-academy `repo`
 - **Toolfolio** — Curated directory and marketplace to discover AI, design, no-code and productivity tools. · https://toolfolio.com `unreadable:no-endpoint`
@@ -1256,8 +1191,6 @@
 - **agentcn** — shadcn-style registry of 76 installable AI agent recipes for the Eve, Flue, Mastra and LangGraph… · https://agentcn.vercel.app `registry:76 llms-full`
 - **Agentic Plugin Marketplace** — Marketplace of 94 composable agentic plugins — 202 agents, 183 skills, 105 commands — for Claude… · https://github.com/wshobson/agents `repo`
 - **AlternativeTo** — Crowdsourced directory of 156,904 software titles with user-suggested alternatives, ranked by 2,0… · https://alternativeto.net `unreadable:no-endpoint`
-- **Anthropic Skills** — Public Agent Skills repository: document skills for docx, pdf, pptx and xlsx, example skills, a t… · https://github.com/anthropics/skills `repo`
-- **Apify** — Marketplace of 84,000+ ready-to-run cloud tools (Actors) for web scraping, data extraction and AI… · https://apify.com `llms.txt`
 - **Archify** — Agent skill that turns plain-English descriptions or a codebase into explorable, self-contained H… · https://tt-a1i.github.io/archify `unreadable:no-endpoint`
 - **archive.ph** · https://archive.ph `unreadable:dead`
 - **AuditZap** — Website audit tool: 40 SEO, performance and AI-visibility checks with fixes ranked by revenue imp… · https://auditzap.io `llms.txt`
@@ -1266,7 +1199,6 @@
 - **Browser Use** — Remote browser platform for AI agents: run tasks with Browser Use Agents or point your own Playwr… · https://browser-use.com `llms-full`
 - **Canva Video Background Remover** — Canva Pro tool that removes a video's background in one click so the subject can sit on a new scene. · https://unscreen.com `unreadable:no-endpoint`
 - **Chat With Youtube** — Open-source Chrome extension that summarizes YouTube videos and answers questions about their con… · https://chat-with-youtube.vercel.app `unreadable:no-endpoint`
-- **CiteMe** — Citation generator and reference checker formatting real source records in 60+ citation styles. · https://citeme.app `llms-full`
 - **Claude Code Skills & Plugins** — 388 Claude Code skills, plugins and agent skills for 13 AI coding tools: engineering, marketing,… · https://github.com/alirezarezvani/claude-skills `repo`
 - **Claude SEO** — SEO analysis plugin for Claude Code: 25 sub-skills and 18 specialist agents covering technical, c… · https://github.com/AgriciDaniel/claude-seo `repo`
 - **Cleanup.pictures** — Web tool that erases objects, people, text and watermarks from photos with AI inpainting. · https://cleanup.pictures `unreadable:no-endpoint`
@@ -1281,17 +1213,18 @@
 - **design.johnson7543.com** — /qr route on design.johnson7543.com, a JavaScript-rendered collection of interactive design tools… · https://design.johnson7543.com/qr `unreadable:no-endpoint`
 - **Dia** — Desktop browser with AI chat that reads across your tabs and tools, plus profiles, split view and… · https://diabrowser.com `unreadable:no-endpoint`
 - **DisplayBuddy** — Mac and Windows utility that controls external monitor brightness, contrast, volume and inputs ov… · https://displaybuddy.app `unreadable:no-endpoint`
+- **dmmulroy/anti-slop** — anti-slop — Agent skill for eliminating generic AI slop in code and UI · https://github.com/dmmulroy/anti-slop `repo`
 - **DOAJ** — Index of open access journals and articles, with search, an API and open metadata dumps. · https://doaj.org `unreadable:no-endpoint`
 - **Elicit** — AI research assistant that searches 138M+ academic papers and drafts cited reports, tables and re… · https://elicit.org `unreadable:no-endpoint`
 - **Envin** — Framework-agnostic, type-safe environment variable validation for JavaScript projects, with an in… · https://envin.turbostarter.dev `unreadable:no-endpoint`
 - **Every Noise at Once** — Clickable map and ranked list of music genres built from streaming data, by Glenn McDonald. · https://everynoise.com `unreadable:no-endpoint`
-- **file.io** — Anonymous file sharing up to 4 GB: upload a file, share the link, and it self-destructs after dow… · https://file.io `unreadable:no-endpoint`
 - **FrameOS** — Mac app that records iPhone, iPad and Android app demos and exports polished videos and screensho… · https://tryframeos.com `unreadable:no-endpoint`
 - **GitHub MCP Server** — GitHub's official MCP server connecting AI agents to repos, issues, pull requests, Actions and co… · https://github.com/github/github-mcp-server `repo`
 - **Glaze** — Mac app that builds local-first desktop apps by chatting with AI agents, then publishes or shares… · https://glaze.app `unreadable:no-endpoint`
 - **Goldie** — CLI and studio that turn app flows into App Store and Google Play screenshots and preview videos. · https://github.com/kacperkapusciak/goldie `repo`
 - **Grade Calculator** — Student grade calculator and dashboard: grade overviews per subject with weighted averages and da… · https://grades.nstr.dev `unreadable:no-endpoint`
 - **Grok Bot** — Always-on AI teammates that sign in to your tools from their own cloud computer, run routines and… · https://x.ai/bot `unreadable:no-endpoint`
+- **hardikpandya/stop-slop** — Stop Slop — Agent skill for removing predictable AI writing and UI slop · https://github.com/hardikpandya/stop-slop `skill repo`
 - **Image generation** — OpenAI API guide for generating and editing images with the image generation models. · https://developers.openai.com/api/docs/guides/image-generation
 - **Imprompt** — Chrome extension that rewrites your prompts on ChatGPT, Claude and Gemini and chats with any webp… · https://github.com/avalynndev/imprompt `repo`
 - **Invoify** — Free browser-based invoice generator: fill a form, pick one of thirteen templates, download or em… · https://github.com/aliabb01/invoify `repo`
@@ -1334,12 +1267,10 @@
 - **pi-workflows** — Workflow engine for the Pi coding agent: TypeScript graph workflows, JSON control flow and a live… · https://github.com/osolmaz/pi-workflows `repo`
 - **Playwright MCP** — MCP server that lets LLM agents drive a real browser through Playwright accessibility snapshots i… · https://github.com/microsoft/playwright-mcp `repo`
 - **ponytail** — Rule set that makes AI coding agents write the least code that works, with review, audit and debt… · https://ponytail.dev `unreadable:no-endpoint`
-- **Premium Authority Bundle** — Places 3 DR50+ editorial backlinks on sites already cited in AI search, with anchor strategy and… · https://seo-stuff.com/premium-backlink-bundle-service
 - **Privnote** — Free web service that turns a note into a self-destructing, optionally password-protected link. · https://privnote.com `unreadable:no-endpoint`
 - **proxmox-helper-scripts** — Archived front-end for the Proxmox VE Helper Scripts catalog; the website was merged into the Com… · https://github.com/BramSuurdje/proxmox-helper-scripts `repo`
 - **Proxy Cloud** — Flutter VPN client for Android, Windows, macOS and Linux with V2Ray connections and Telegram MTPr… · https://github.com/code3-dev/ProxyCloud `repo`
 - **QuackDB** — In-browser DuckDB SQL playground and editor over local files; queries run in WebAssembly and noth… · https://github.com/mattf96s/QuackDB `repo`
-- **radio.garden** — Explore live radio by rotating the globe · https://radio.garden `unreadable:dead`
 - **Raindrop.io** — All-in-one bookmark manager for saving, organizing and searching links, media and files, with app… · https://raindrop.io `unreadable:no-endpoint`
 - **S5ARC** — Multi-tenant e-commerce platform: launch online stores on custom subdomains, with admin dashboard… · https://github.com/S5SAJID/next-dashcommerce `repo`
 - **Screenshot to Code** — Web app that converts a screenshot or design into clean code, with HTML, Tailwind, React and Vue… · https://screenshottocode.com `unreadable:no-endpoint`
@@ -1356,7 +1287,6 @@
 - **The Agency** — A roster of AI agent personas for software teams, from frontend and backend specialists to SRE, m… · https://github.com/msitarzewski/agency-agents `repo`
 - **TiDB AI Assistant** — Public AI assistant demo answering questions about TiDB with a knowledge-graph RAG pipeline. · https://tidb.ai `unreadable:no-endpoint`
 - **TinEye** — Reverse image search engine: give it an image and it finds where that image appears on the web. · https://tineye.com `unreadable:no-endpoint`
-- **TMOG** — Native task manager for macOS, Windows and Linux that names the process and subsystem behind a sl… · https://tmog.org `unreadable:no-endpoint`
 - **Translate App** — AI translation app for text, images and PDF documents, built with Next.js, the AI SDK and shadcn/ui. · https://github.com/developaul/translate-app `repo`
 - **Tunefind** — Database of songs heard in TV shows, movies and games, browsable per title and episode with commu… · https://tunefind.com `unreadable:no-endpoint`
 - **TypeLabs** — MonkeyType-inspired typing test app with 160+ themes, sound effects and Spotify playback, built w… · https://github.com/imsandeshpandey/typelabs `repo`

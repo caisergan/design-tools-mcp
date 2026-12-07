@@ -238,6 +238,38 @@ export const InspectInspirationOut = obj({
   notes: strs,
 });
 
+/** One cohesive UI kit recommendation from discover_kits. */
+export const KitRecommendation = obj({
+  id: str,
+  name: str,
+  url: str,
+  tier: { type: "string", enum: ["flagship", "curated", "standard", "demoted"] },
+  kit_role: nstr,
+  base_primitive: nstr,
+  summary: str,
+  styles: strs,
+  platforms: strs,
+  free_code: int,
+  gated: int,
+  covers: strs,
+  missing: strs,
+});
+
+/** discover_kits: kit-first cohesive system recommendations + companion accent + matching design-taste rules. */
+export const DiscoverKitsOut = obj({
+  query: str,
+  filters: obj({
+    style: nstr,
+    framework: nstr,
+    platform: nstr,
+    elements: strs,
+    exclude_registries: strs,
+  }),
+  primary: list(KitRecommendation),
+  accent: list(KitRecommendation),
+  rules: list(obj({ id: str, name: str, summary: str, url: str })),
+});
+
 /** The filters together matched nothing: the answer is the closest relaxation, these filters dropped (brief 31). */
 const Relaxed = nullable(obj({ dropped: strs, matches: int }));
 const filters = (names) => obj(Object.fromEntries(names.map((n) => [n, nstr])));
@@ -311,4 +343,5 @@ export const OUTPUT_SCHEMAS = {
   get_install_command: InstallPlan,
   search_inspiration: SearchInspirationOut,
   inspect_inspiration: InspectInspirationOut,
+  discover_kits: DiscoverKitsOut,
 };

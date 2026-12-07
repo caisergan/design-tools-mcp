@@ -112,18 +112,6 @@
       ],
       "note": "brief 28 review: a library of prompts, skills and evals for AI-assisted design: design-rules first"
     },
-    "foundersdb-net": {
-      "categories": [
-        "learning"
-      ],
-      "note": "brief 28 review: a database of SaaS revenue case studies is business reading, not design inspiration"
-    },
-    "gutenberg-org": {
-      "categories": [
-        "learning"
-      ],
-      "note": "brief 28 review: public-domain ebook library is reading material, not a dev tool (type asset-library kept: book titles are not UI elements)"
-    },
     "hvpandya-com-llm-design-systems": {
       "categories": [
         "learning",
@@ -139,12 +127,6 @@
       "name": "Next.js Boilerplate",
       "desc": "Next.js starter with TypeScript, NextAuth.js, PostgreSQL (Prisma), Sentry, Tailwind CSS v4 and shadcn/ui; the live demo is behind a sign-in.",
       "note": "brief 28 review: login-required record named \"unknown\": the entry shows the source's name and desc instead"
-    },
-    "openlibrary-org": {
-      "categories": [
-        "learning"
-      ],
-      "note": "brief 28 review: open book catalog is reading material, not a dev tool"
     },
     "promiseajacob-vercel-app": {
       "categories": [
@@ -180,7 +162,10 @@
     },
     "github-com-dmmulroy-anti-slop": {
       "type": "agent-skill",
-      "note": "Wave 3B: agent-skill repo with nested SKILL.md file"
+      "note": "TypeScript/Oxlint code linter skill, not visual UI design rules",
+      "categories": [
+        "dev-ai-tools"
+      ]
     },
     "github-com-zarazhangrui-frontend-slides": {
       "type": "agent-skill",
@@ -188,7 +173,11 @@
     },
     "github-com-hardikpandya-stop-slop": {
       "type": "agent-skill",
-      "note": "Wave 3B: agent-skill repo"
+      "note": "Prose writing anti-slop skill, not visual UI design rules",
+      "categories": [
+        "dev-ai-tools",
+        "learning"
+      ]
     },
     "github-com-barvian-number-flow": {
       "name": "NumberFlow (barvian/number-flow)",
@@ -198,7 +187,15 @@
         "components",
         "motion"
       ],
-      "note": "Wave 5: flagship animated number counter/ticker repo discoverability"
+      "note": "Wave 5: flagship animated number counter/ticker repo discoverability",
+      "type": "component-library",
+      "stack": [
+        "react",
+        "vue",
+        "svelte",
+        "typescript"
+      ],
+      "pricing": "free"
     },
     "github-com-adobe-react-spectrum": {
       "name": "React Aria / Adobe React Spectrum",
@@ -207,7 +204,14 @@
       "categories": [
         "components"
       ],
-      "note": "Wave 5: flagship React Aria / React Spectrum repo discoverability"
+      "note": "Wave 5: flagship React Aria / React Spectrum repo discoverability",
+      "type": "component-library",
+      "stack": [
+        "react",
+        "typescript",
+        "react-aria"
+      ],
+      "pricing": "free"
     },
     "github-com-mui-base-ui": {
       "name": "Base UI (mui/base-ui)",
@@ -216,7 +220,318 @@
       "categories": [
         "components"
       ],
-      "note": "Wave 5: flagship Base UI repo discoverability"
+      "note": "Wave 5: flagship Base UI repo discoverability",
+      "type": "component-library",
+      "stack": [
+        "react",
+        "typescript",
+        "base-ui"
+      ],
+      "pricing": "free"
+    },
+    "skills-sh-hardikpandya-stop-slop": {
+      "categories": [
+        "dev-ai-tools",
+        "learning"
+      ],
+      "note": "Prose writing anti-slop skill"
+    },
+    "skills-sh-blader-humanizer": {
+      "categories": [
+        "dev-ai-tools",
+        "learning"
+      ],
+      "note": "Prose writing humanizer skill"
+    },
+    "skills-sh-supabase-agent-skills-supabase-postgres-best-practices": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Postgres database skill, not UI design rules"
+    },
+    "skills-sh-vercel-labs-agent-skills-vercel-react-best-practices": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "React performance engineering skill, not visual design rules"
+    },
+    "skills-sh-ayghri-i-have-adhd": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Productivity skill, not UI design rules"
+    },
+    "skills-sh-charlie947-answer-first": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Communication skill, not UI design rules"
+    },
+    "skills-sh-charlie947-voiceprint": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Prose voice skill, not UI design rules"
+    },
+    "skills-sh-egonex-ai-understand-anything": {
+      "categories": [
+        "dev-ai-tools"
+      ],
+      "note": "Codebase comprehension skill, not UI design rules"
+    },
+    "gpui-kit-com": {
+      "categories": [
+        "components"
+      ],
+      "note": "Rust GPUI component library, not design-rules"
+    },
+    "github-com-anthropics-skills": {
+      "categories": [
+        "design-rules",
+        "dev-ai-tools"
+      ],
+      "type": "agent-skill",
+      "note": "Contains frontend-design, brand-guidelines, canvas-design craft skills"
+    },
+    "lucide-animated-com": {
+      "type": "icon-set",
+      "categories": [
+        "icons",
+        "motion"
+      ],
+      "note": "Animated Lucide icon set — gate UI element tags"
+    },
+    "hugeicons-animated-com": {
+      "type": "icon-set",
+      "categories": [
+        "icons",
+        "motion"
+      ],
+      "note": "Animated Hugeicons set — gate UI element tags"
+    },
+    "craftwork-design": {
+      "type": "asset-library",
+      "categories": [
+        "media",
+        "icons"
+      ],
+      "note": "Asset/illustration/3D marketplace — keep 2 categories so recordAssetGate fires"
+    },
+    "freebiesui-com": {
+      "type": "asset-library",
+      "categories": [
+        "media",
+        "inspiration"
+      ],
+      "note": "Legacy Figma/Sketch/XD freebie archive — keep out of component element tags"
+    },
+    "github-com-emilkowalski-sonner": {
+      "type": "component-library",
+      "stack": [
+        "react",
+        "typescript"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "motion"
+      ],
+      "name": "Sonner (emilkowalski/sonner)",
+      "desc": "Opinionated, Apple-grade stacked toast notification component for React by Emil Kowalski"
+    },
+    "github-com-emilkowalski-vaul": {
+      "type": "component-library",
+      "stack": [
+        "react",
+        "radix",
+        "typescript"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "motion"
+      ],
+      "name": "Vaul (emilkowalski/vaul)",
+      "desc": "Unstyled iOS-grade swipeable drawer and bottom sheet component for React by Emil Kowalski"
+    },
+    "github-com-dip-cmdk": {
+      "type": "component-library",
+      "stack": [
+        "react",
+        "radix",
+        "typescript"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components"
+      ],
+      "name": "cmdk (dip/cmdk)",
+      "desc": "Fast, composable, unstyled Linear/Raycast-style command menu & palette primitive for React"
+    },
+    "nxui-geoql-in": {
+      "type": "registry",
+      "stack": [
+        "vue",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "registries"
+      ],
+      "note": "Vue 3 shadcn-vue registry (not React)"
+    },
+    "shadcncraft-com": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "freemium",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "shuip-plvo-dev": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "nextjs",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "ui-bklit-com": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "sections"
+      ]
+    },
+    "ui-unlumen-com": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "freemium",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "vantaui-registry-vercel-app": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "freemium",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "mdx-graphs-kshv-me": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "clerk-com": {
+      "type": "registry",
+      "stack": [
+        "react",
+        "nextjs",
+        "tailwind",
+        "shadcn"
+      ],
+      "pricing": "freemium",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "coss-com-ui": {
+      "type": "component-library",
+      "stack": [
+        "react",
+        "tailwind",
+        "base-ui",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "coss-com": {
+      "type": "component-library",
+      "stack": [
+        "react",
+        "tailwind",
+        "base-ui",
+        "shadcn"
+      ],
+      "pricing": "free",
+      "categories": [
+        "components",
+        "registries"
+      ]
+    },
+    "ui-skills-com-skills-emilkowalski-emil-design-eng": {
+      "categories": [
+        "design-rules"
+      ],
+      "note": "Curated UI design engineering skill on ui-skills.com"
+    },
+    "ui-skills-com-skills-ibelick-fixing-accessibility": {
+      "categories": [
+        "design-rules"
+      ],
+      "note": "Curated UI design engineering skill on ui-skills.com"
+    },
+    "ui-skills-com-skills-jakubkrehel-make-interfaces-feel-better": {
+      "categories": [
+        "design-rules"
+      ],
+      "note": "Curated UI design engineering skill on ui-skills.com"
+    },
+    "ui-skills-com-skills-raphaelsalaja-12-principles-of-animation": {
+      "categories": [
+        "design-rules"
+      ],
+      "note": "Curated UI design engineering skill on ui-skills.com"
+    },
+    "ui-skills-com-skills-shadcn-ui-shadcn": {
+      "categories": [
+        "design-rules"
+      ],
+      "note": "Curated UI design engineering skill on ui-skills.com"
     }
   },
   "components": {
@@ -381,6 +696,12 @@
         "packages/shadergradient/src"
       ],
       "note": "Wave 3: core ShaderGradient React components without Framer UI wrapper overrides"
+    },
+    "h3rmel/guarahooks": {
+      "skip": "React hooks collection whose src/components contains only docs-site chrome (Callout, HookSource, OpenInV0)"
+    },
+    "MengTo/threeui": {
+      "skip": "Docs website chrome (BrandMark, BrowsePage, InstallationSteps); threeui-com covers the catalog"
     }
   },
   "sites": {

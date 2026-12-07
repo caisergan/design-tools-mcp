@@ -13,7 +13,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT } from "./lib.mjs";
 
-const TOOLS = ["search_resources", "search_components", "list_pages", "get_resource", "list_components", "get_content", "get_component", "get_install_command"];
+const TOOLS = [
+  "discover_kits",
+  "search_resources",
+  "search_components",
+  "list_pages",
+  "get_resource",
+  "list_components",
+  "get_content",
+  "get_component",
+  "get_install_command",
+  "search_inspiration",
+  "inspect_inspiration",
+];
 const PREFIX = "mcp__design-resources__";
 
 // ------------------------------------------------------------------ transcript

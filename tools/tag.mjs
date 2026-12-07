@@ -30,7 +30,8 @@ export const stem = (w) => {
 };
 
 export const SKIP_TYPE = /^registry:(hook|lib|style|theme|font|file)$/;
-const ASSET_TYPES = new Set(["icon-set", "asset-library"]);
+const ASSET_TYPES = new Set(["icon-set", "asset-library", "font-foundry", "design-rules"]);
+const STRICT_ASSET_TYPES = new Set(["font-foundry", "design-rules"]);
 
 // An alias token matches a text token or its singular; the alias itself is not stemmed, so plural aliases match only plurals.
 const eqTok = (a, raw) => a === raw || a === stem(raw);
@@ -48,11 +49,11 @@ const inside = (a, b) => a[0] >= b[0] && a[1] <= b[1];
 const strictlyInside = (a, b) => inside(a, b) && a[1] - a[0] < b[1] - b[0];
 
 /** Element hits in one text field: [{ el, span, alias, viaVariant, weak }]. */
-export function elementsIn(text, { field = "name", vetoText = "", taxonomy = TAXONOMY } = {}) {
+export function elementsIn(text, { field = "name", vetoText = "", taxonomy = TAXONOMY, allowWithTail = false } = {}) {
   const toks = tok(text);
   if (!toks.length) return [];
   const vtoks = tok(vetoText);
-  const withIdx = toks.indexOf("with");
+  const withIdx = allowWithTail ? -1 : toks.indexOf("with");
   const cand = [];
   for (const e of taxonomy.elements) {
     const ex = (e.exclude || []).flatMap((p) => findSpans(toks, p));
@@ -127,9 +128,10 @@ export function recordAssetGate(entry, items) {
   const tagged = items.filter((i) => i.elements?.length).length;
   const out = (gate, why) => ({ gate, why, tagged, items: items.length });
   if (!ASSET_TYPES.has(entry?.type)) return out(false, "not an asset type");
+  if (!tagged) return out(false, "no item carries an element");
+  if (STRICT_ASSET_TYPES.has(entry.type)) return out(true, `strict asset type ${entry.type}`);
   const cat = (entry.categories || []).find((c) => COMPONENT_CATEGORIES.has(c));
   if (cat) return out(false, `category ${cat}`);
-  if (!tagged) return out(false, "no item carries an element");
   if (tagged >= ASSET_GATE_SHARE * items.length) return out(false, `${tagged} of ${items.length} items carry an element`);
   return out(true, `${tagged} of ${items.length} items carry an element`);
 }

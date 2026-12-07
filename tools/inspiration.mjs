@@ -12,8 +12,10 @@ import {
   readCapped,
   fetchImage,
   embedPreview,
+  extractImageDesignDna,
   CONVERT_INPUT_MAX,
 } from "./lib.mjs";
+import { loadCuration } from "./search.mjs";
 
 // ---------------------------------------------------------------- constants
 
@@ -479,10 +481,21 @@ const NOISE_PATH_SEGMENT =
 const NOISE_FILENAME =
   /(?:^|\/)(?:favicon|apple-touch-icon|thumb_user|user[_-]?avatar|profile[_-]?pic|gravatar|brand[_-]?logo|site[_-]?logo|wordmark|spinner|loader|placeholder|spacer|pixel|1x1)(?:[._/-]|$)/i;
 const NOISE_EXACT_ASSET_NAME =
-  /(?:^|\/)(?:logo|icon|avatar)(?:[_-][a-z0-9-]+)?\.(?:png|jpe?g|webp|gif|svg|ico)$/i;
+  /(?:^|\/)(?:logo|icon|avatar)(?:[_-](?!cloud|grid|group)[a-z0-9-]+)?\.(?:png|jpe?g|webp|gif|svg|ico)$/i;
 const NON_IMAGE_MEDIA_EXT = /\.(?:mp4|webm|mov|m4v|avi|mkv|ogv|mp3|wav)(?:$|[?#])/i;
-const NOISE_HOST_RE = /^(?:logo\.|logos\.|icons?\.|favicon\.|avatars?\.)/i;
-const NOISE_EXPLICIT_HOSTS = new Set(["logo.parsew.com", "logo.clearbit.com", "og-image.vercel.app", "og-image.vercel.sh"]);
+const NOISE_HOST_RE = /^(?:logo\.|logos\.|icons?\.|favicon\.|avatars?\.|api\.placid\.|placid\.|media\d*\.giphy\.|og\.railway\.)/i;
+const NOISE_EXPLICIT_HOSTS = new Set([
+  "logo.parsew.com",
+  "logo.clearbit.com",
+  "og-image.vercel.app",
+  "og-image.vercel.sh",
+  "placid.app",
+  "api.placid.app",
+  "media.giphy.com",
+  "images.bannerbear.com",
+]);
+// Malformed concatenated hostnames from bad relative URL joins (e.g. jiro.buildlightspeed, site.comfoo)
+const MALFORMED_HOST_RE = /\.(?:build|com|io|dev|org|net|app|design)[a-z]{3,}$/i;
 
 /**
  * Filter generated text OG cards, favicons, avatars, logos, icons, non-image video/audio URLs,
@@ -501,21 +514,23 @@ export function isNoiseImageUrl(url) {
   const path = u.pathname;
   const pathAndQuery = `${path}${u.search}`;
 
+  if (MALFORMED_HOST_RE.test(host)) return true;
   if (isGeneratedRepoCard(u.href)) return true;
   if (NOISE_EXPLICIT_HOSTS.has(host) || NOISE_HOST_RE.test(host)) return true;
-  if (/^og-image\.vercel\./i.test(host)) return true;
+  if (/^og-image\.vercel\./i.test(host) || /(?:^|\.)placid\.app$/i.test(host)) return true;
 
-  // Generated text OG banners (e.g. /og?title=..., /opengraph-image?title=..., /api/og?...)
+  // Generated text OG banners (/og?title=..., Next.js /opengraph-image, /og/component/..., /api/og)
   if (/\/(?:og|og-image)(?:\.[a-z]+)?(?:\/)?\?(?:[^#]*&)?(?:title|heading|text)=/i.test(pathAndQuery)) return true;
-  if (/\/opengraph-image(?:\.[a-z]+)?(?:\?|$|\/)/i.test(pathAndQuery) && /(?:^|[?&])(?:title|heading|text)=/i.test(u.search)) return true;
+  if (/\/opengraph-image(?:\.[a-z]+)?(?:\?|$|\/)/i.test(pathAndQuery)) return true;
+  if (/\/(?:images\/)?og\/(?:component|block|docs|post|blog)\b/i.test(path)) return true;
   if (/\/api\/og(?:\?|$|\/)/i.test(pathAndQuery)) return true;
 
   // Non-raster icons/favicons and video/audio media files
   if (/\.(?:ico|svg)(?:$|\?)/i.test(path)) return true;
   if (NON_IMAGE_MEDIA_EXT.test(path) || NON_IMAGE_MEDIA_EXT.test(pathAndQuery)) return true;
 
-  // Awwwards user avatars / defaults and generic avatars/logos/icons/gridCard thumbs
-  if (/\/avatar\//i.test(path) || /\/default\//i.test(path)) return true;
+  // Awwwards user avatars / defaults (scoped to awwwards so Drupal /sites/default/files/ is not falsely dropped)
+  if (/\/avatar\//i.test(path) || (host.includes("awwwards") && /\/default\//i.test(path))) return true;
   if (/thumb_user/i.test(pathAndQuery) || /gridCard/i.test(pathAndQuery)) return true;
   if (NOISE_PATH_SEGMENT.test(path)) return true;
   if (NOISE_FILENAME.test(path)) return true;
@@ -528,10 +543,14 @@ export function isNoiseImageUrl(url) {
   if (widthParam) {
     const w = Number(widthParam[1]);
     const h = heightParam ? Number(heightParam[1]) : null;
-    if (w > 0 && w <= 360) return true;
+    if (w > 0 && w <= 360 && !(h && h >= 600 && w >= 320)) return true;
     if (w > 0 && w < 400 && h && h <= 540) return true;
   }
-  const dimMatch = /(?:^|[/_-])(\d{2,3})x(\d{2,3})(?:[._/-]|$)/i.exec(path);
+  if (heightParam && !widthParam) {
+    const h = Number(heightParam[1]);
+    if (h > 0 && h <= 120) return true;
+  }
+  const dimMatch = /(?:^|[/_-])(\d{2,3})x(\d{2,3})(?:@\dx)?(?:[._/-]|$)/i.exec(path);
   if (dimMatch) {
     const w = Number(dimMatch[1]);
     const h = Number(dimMatch[2]);
@@ -962,17 +981,22 @@ export function parseAwwwardsDetail(html, url = "https://www.awwwards.com/") {
     }
   };
 
-  for (const tagMatch of s.matchAll(/<img\b[^>]*>/gi)) {
+  // Scope to primary content (strip nav/footer/aside & related/similar sections so other sites' thumbnails never leak in).
+  let primaryHtml = s;
+  for (const tag of ["nav", "footer", "aside"]) primaryHtml = stripBalancedTag(primaryHtml, tag);
+  primaryHtml = stripRelatedSections(primaryHtml);
+
+  for (const tagMatch of primaryHtml.matchAll(/<img\b[^>]*>/gi)) {
     considerImageAttrs(parseTagAttrs(tagMatch[0]));
   }
-  for (const pic of extractMatchedBlocks(s, /<(picture)\b[^>]*>/gi)) {
+  for (const pic of extractMatchedBlocks(primaryHtml, /<(picture)\b[^>]*>/gi)) {
     for (const srcMatch of pic.matchAll(/<source\b[^>]*>/gi)) {
       const attrs = parseTagAttrs(srcMatch[0]);
       if (/^(?:video|audio)\//i.test(attrs.type || "")) continue;
       considerImageAttrs(attrs);
     }
   }
-  for (const vidMatch of s.matchAll(/<video\b[^>]*>/gi)) {
+  for (const vidMatch of primaryHtml.matchAll(/<video\b[^>]*>/gi)) {
     const attrs = parseTagAttrs(vidMatch[0]);
     const alt = attrs["aria-label"] || attrs.title || "";
     for (const k of ["data-poster", "poster"]) {
@@ -988,8 +1012,9 @@ export function parseAwwwardsDetail(html, url = "https://www.awwwards.com/") {
     else elements.push(item);
   }
 
+  // Keep only the primary submission cover (avoiding stray nominee cards) followed by the inspected site's UI elements
   const images = [
-    ...submissions.map((item, idx) => ({
+    ...submissions.slice(0, 2).map((item, idx) => ({
       url: item.url,
       kind: "submission",
       label: idx === 0 ? "Cover screenshot" : `Submission view ${idx + 1}`,
@@ -1178,6 +1203,11 @@ export function parseOnePageLoveDetail(html) {
     }
   }
 
+  // Scope to primary content (strip nav/footer/aside & related sections so "Similar One Pagers" never leak in).
+  let oplPrimary = s;
+  for (const tag of ["nav", "footer", "aside"]) oplPrimary = stripBalancedTag(oplPrimary, tag);
+  oplPrimary = stripRelatedSections(oplPrimary);
+
   // Extract assets.onepagelove.com URLs
   const rawUrls = [];
   const collect = (u) => {
@@ -1186,7 +1216,7 @@ export function parseOnePageLoveDetail(html) {
       rawUrls.push(resolved);
     }
   };
-  for (const tagMatch of s.matchAll(/<(?:img|source|a)\b[^>]*>/gi)) {
+  for (const tagMatch of oplPrimary.matchAll(/<(?:img|source|a)\b[^>]*>/gi)) {
     const attrs = parseTagAttrs(tagMatch[0]);
     for (const k of ["data-srcset", "srcset"]) {
       if (attrs[k]) for (const entry of parseSrcset(attrs[k], "https://onepagelove.com/")) collect(entry.url);
@@ -1234,7 +1264,7 @@ export function parseOnePageLoveDetail(html) {
   if (desktopImage) {
     images.push({
       url: desktopImage,
-      rawUrl: desktopRaw,
+      rawUrl: desktopImage,
       label: "Desktop full-page",
       role: "desktop",
     });
@@ -1242,15 +1272,16 @@ export function parseOnePageLoveDetail(html) {
   if (mobileImage) {
     images.push({
       url: mobileImage,
-      rawUrl: mobileRaw,
+      rawUrl: mobileImage,
       label: "Mobile view",
       role: "mobile",
     });
   }
   for (const extra of fallbackShots.slice(0, 2)) {
+    const normExtra = normalizeOplImageUrl(extra, 1280);
     images.push({
-      url: normalizeOplImageUrl(extra, 1280),
-      rawUrl: extra,
+      url: normExtra,
+      rawUrl: normExtra,
       label: "Additional screenshot",
       role: "extra",
     });
@@ -1309,8 +1340,8 @@ export function matchLapaCategory(query) {
     }
   }
 
-  // 3. Individual tokens
-  const tokens = cleaned.split(/[\s]+/).filter(Boolean);
+  // 3. Individual tokens (split hyphens too so "ai-powered" / "fintech-app" match!)
+  const tokens = cleaned.split(/[\s-]+/).filter(Boolean);
   for (const tok of tokens) {
     if (LAPA_CATEGORY_SET.has(tok)) {
       addMatch(tok, 20, 10);
@@ -1700,9 +1731,9 @@ export function parseBraveImageResults(json, siteFilter = "") {
 // ---------------------------------------------------------------- Generic Detail Page Images
 
 const RELATED_ATTR_RE =
-  /\b(?:related|similar|more[-_ ]?(?:websites?|sites?|designs?|inspiration|examples?)|recommended|suggestions|also[-_ ]?like|you[-_ ]?may|explore[-_ ]?more|other[-_ ]?(?:websites?|sites?))\b/i;
+  /\b(?:related[-_ ]?(?:posts?|sites?|websites?|designs?|items?|section|grid)?|similar[-_ ]?(?:posts?|sites?|websites?|designs?|one[-_ ]?pagers?)?|more[-_ ]?(?:websites?|sites?|designs?|inspiration|examples?)|also[-_ ]?like|you[-_ ]?may|explore[-_ ]?more|other[-_ ]?(?:websites?|sites?))\b/i;
 const RELATED_HEADING_RE =
-  /<h[2-5]\b[^>]*>[\s\S]{0,120}?\b(?:related|similar|more\s+(?:websites?|sites?|designs?|inspiration|examples?)|recommended|you\s+may\s+also|explore\s+more)\b[\s\S]{0,120}?<\/h[2-5]>/i;
+  /<h[2-5]\b[^>]*>[\s\S]{0,120}?\b(?:related|similar|more\s+(?:websites?|sites?|designs?|inspiration|examples?)|you\s+may\s+also|explore\s+more)\b[\s\S]{0,120}?<\/h[2-5]>/i;
 
 function stripRelatedSections(html) {
   let s = String(html || "");
@@ -1714,7 +1745,7 @@ function stripRelatedSections(html) {
     });
   }
   const headingMatch = RELATED_HEADING_RE.exec(s);
-  if (headingMatch && headingMatch.index > 0) {
+  if (headingMatch && headingMatch.index > 0 && /<(?:img|picture|video)\b/i.test(s.slice(0, headingMatch.index))) {
     s = s.slice(0, headingMatch.index);
   }
   return s;
@@ -1750,9 +1781,11 @@ export function extractMainPageImages(html, pageUrl, { fallbackImage = null } = 
   const articles = !mains.length ? extractMatchedBlocks(cleaned, /<(article)\b[^>]*>/gi) : [];
   let scope = mains[0] || articles[0] || cleaned;
 
-  for (const tag of ["header", "nav", "footer", "aside"]) {
+  // Strip site chrome (keep <header> when it contains no <nav> and holds a hero screenshot)
+  for (const tag of ["nav", "footer", "aside"]) {
     scope = stripBalancedTag(scope, tag);
   }
+  scope = stripBalancedTag(scope, "header", (openTag) => !/\bhero\b/i.test(openTag));
   scope = stripRelatedSections(scope);
 
   const out = [];
@@ -1765,17 +1798,17 @@ export function extractMainPageImages(html, pageUrl, { fallbackImage = null } = 
     out.push(u);
   };
 
-  for (const tagMatch of scope.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
-    const attrs = parseTagAttrs(tagMatch[0]);
-    if (/^(?:video|audio)\//i.test(attrs.type || "")) continue;
-    if (isSmallOrLogoTag(attrs)) continue;
-
-    const candidates = [];
+  const candidatesFromAttrs = (attrs) => {
+    const cands = [];
+    if (/^(?:video|audio)\//i.test(attrs.type || "")) return cands;
+    if (isSmallOrLogoTag(attrs)) return cands;
+    // Prefer standard web raster (jpeg/webp/png) slightly over avif when dimensions tie
+    const fmtBonus = /image\/(?:jpeg|png|webp)/i.test(attrs.type || "") ? 20 : /image\/avif/i.test(attrs.type || "") ? -20 : 0;
     for (const k of ["data-srcset", "srcset"]) {
       if (!attrs[k]) continue;
       for (const entry of parseSrcset(attrs[k], pageUrl)) {
         if (!imageUrlProblem(entry.url) && !isPaywalledHost(entry.url) && !isNoiseImageUrl(entry.url)) {
-          candidates.push(entry);
+          cands.push({ url: entry.url, score: entry.score + fmtBonus });
         }
       }
     }
@@ -1783,12 +1816,37 @@ export function extractMainPageImages(html, pageUrl, { fallbackImage = null } = 
       const u = resolveHttpUrl(attrs[k], pageUrl);
       if (u && !imageUrlProblem(u) && !isPaywalledHost(u) && !isNoiseImageUrl(u)) {
         const wm = /(?:^|[/?,&_])(?:width|w)=(\d+)/i.exec(u);
-        candidates.push({ url: u, score: wm ? Number(wm[1]) : 500 });
+        cands.push({ url: u, score: (wm ? Number(wm[1]) : 500) + fmtBonus });
       }
     }
-    if (!candidates.length) continue;
-    candidates.sort((a, b) => b.score - a.score);
-    pushValid(candidates[0].url);
+    return cands;
+  };
+
+  // Parse each <picture> block as ONE image unit (prevents duplicating the exact same screenshot across avif/webp/jpg!)
+  const pictureBlocks = extractMatchedBlocks(scope, /<(picture)\b[^>]*>/gi);
+  for (const pic of pictureBlocks) {
+    const picCands = [];
+    for (const tagMatch of pic.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
+      picCands.push(...candidatesFromAttrs(parseTagAttrs(tagMatch[0])));
+    }
+    if (picCands.length) {
+      picCands.sort((a, b) => b.score - a.score);
+      pushValid(picCands[0].url);
+    }
+  }
+  const withoutPictures = stripBalancedTag(scope, "picture");
+  for (const tagMatch of withoutPictures.matchAll(/<img\b[^>]*>/gi)) {
+    const cands = candidatesFromAttrs(parseTagAttrs(tagMatch[0]));
+    if (!cands.length) continue;
+    cands.sort((a, b) => b.score - a.score);
+    pushValid(cands[0].url);
+  }
+  for (const vidMatch of withoutPictures.matchAll(/<video\b[^>]*>/gi)) {
+    const attrs = parseTagAttrs(vidMatch[0]);
+    for (const k of ["data-poster", "poster"]) {
+      const u = resolveHttpUrl(attrs[k], pageUrl);
+      if (u) pushValid(u);
+    }
   }
 
   // Fallback to og:image / twitter:image if main body yielded nothing
@@ -1906,6 +1964,7 @@ export function createInspiration({
   const searchCache = createTtlCache({ max: CACHE_MAX_ENTRIES, ttlMs: SEARCH_CACHE_TTL_MS, now });
   const detailCache = createTtlCache({ max: CACHE_MAX_ENTRIES, ttlMs: DETAIL_CACHE_TTL_MS, now });
   const figmaMetaCache = createTtlCache({ max: 128, ttlMs: DETAIL_CACHE_TTL_MS * 2, now });
+  const braveMetaCache = createTtlCache({ max: 128, ttlMs: DETAIL_CACHE_TTL_MS * 2, now });
   let figmaCooldownUntil = 0;
 
   const TRANSIENT_IMAGE_NOTE = /no answer within|no result within|network error|did not arrive|could not be read|does not resolve/;
@@ -2005,7 +2064,13 @@ export function createInspiration({
       assertAllowedUrl(current, hop ? `Redirect (${current})` : "URL");
       if (checkDns) {
         const host = new URL(current).hostname;
-        const addrs = await lookup(host, { all: true }).catch(() => []);
+        const addrs = await Promise.race([
+          lookup(host, { all: true }).catch(() => []),
+          new Promise((res) => {
+            if (signal.aborted) return res([]);
+            signal.addEventListener("abort", () => res([]), { once: true });
+          }),
+        ]);
         if (!addrs.length) throw new Error(`${host} does not resolve`);
         if (addrs.some((a) => isPrivateAddress(a.address))) throw new Error(`${host} resolves to a private address`);
       }
@@ -2020,37 +2085,78 @@ export function createInspiration({
         await res.body?.cancel?.().catch(() => {});
         const loc = headerOf(res, "location");
         if (!loc) throw new Error(`HTTP ${res.status} without location`);
-        current = new URL(loc, current).href;
+        try {
+          current = new URL(loc, current).href;
+        } catch {
+          throw new Error(`Invalid redirect location (${loc})`);
+        }
         continue;
       }
 
       const contentType = headerOf(res, "content-type");
       const text = await readResponseTextCapped(res, max);
-      return { url: current, status: res.status, ok: res.status >= 200 && res.status < 300, contentType, text };
+      // Treat HTTP 202 (AWS WAF JS challenge on Dribbble/Figma) and Cloudflare challenge interstitials as non-OK
+      const isWaf202 = res.status === 202;
+      const isWafHtml =
+        res.status === 200 &&
+        /text\/html/i.test(contentType) &&
+        text.length < 30_000 &&
+        /<title[^>]*>\s*(?:just a moment|attention required|access denied|robot check)/i.test(text);
+      return {
+        url: current,
+        status: res.status,
+        ok: res.status >= 200 && res.status < 300 && !isWaf202 && !isWafHtml,
+        contentType,
+        text,
+      };
     }
     throw new Error(`more than ${redirects} redirects`);
   }
 
   // ---------------------------------------------------------------- source adapters
 
-  async function searchCatalog(query, kind) {
+  async function searchCatalog(query, kind, { style = null, platform = null, theme = null } = {}) {
     const S = resolveSearch();
     if (!S || typeof S.rank !== "function") return { items: [], status: "unavailable" };
 
-    const { ranked } = S.rank(query, { scope: "items", access: "page" });
+    const inspTiers = loadCuration().inspiration;
+    const rankOpts = { scope: "items", access: "page", preview: true, excludeNonUi: true };
+    if (style) rankOpts.style = style;
+    if (platform && platform !== "web") rankOpts.platform = platform;
+    const effectiveQuery = [query, theme === "dark" && !/\bdark\b/i.test(query) ? "dark" : "", theme === "light" && !/\blight\b/i.test(query) ? "light" : ""]
+      .filter(Boolean)
+      .join(" ");
+    let { ranked } = S.rank(effectiveQuery, rankOpts);
+    // Graceful fallback if strict style/platform filter returned nothing on catalog galleries
+    if ((!ranked || !ranked.length) && (style || platform)) {
+      ({ ranked } = S.rank(effectiveQuery, { scope: "items", access: "page", preview: true, excludeNonUi: true }));
+    }
+    const qLower = effectiveQuery.toLowerCase();
     const seenImg = new Set();
     const seenParents = new Set();
     const filtered = [];
     let scanned = 0;
+    let checked = 0;
 
     for (const r of ranked || []) {
-      if (scanned >= 400 || (seenParents.size >= 30 && filtered.length >= 60)) break;
-      scanned++;
+      if (scanned >= 400 || checked >= 4000 || (seenParents.size >= 30 && filtered.length >= 60)) break;
+      checked++;
       if (typeof S.isItem === "function" && !S.isItem(r.d)) continue;
       const item = typeof S.itemOf === "function" ? S.itemOf(r.d) : null;
       if (!item || !item.preview || !item.url) continue;
+      scanned++;
       if (imageUrlProblem(item.url) || disabledHost(item.url) || isPaywalledHost(item.url)) continue;
-      if (/mobbin/i.test(item.parent || "")) continue;
+      if (/mobbin|gumroad/i.test(item.parent || "")) continue;
+
+      const parentId = item.parent || "";
+      // Exclude non-UI assets, template mills, broken-OG, paused, and dated freebie farms from visual inspiration
+      if (inspTiers.excluded.has(parentId)) continue;
+      const tier2Rule = inspTiers.tier2[parentId];
+      if (tier2Rule) {
+        const trigOk = Array.isArray(tier2Rule.triggers) && tier2Rule.triggers.some((t) => qLower.includes(t));
+        const kindOk = Array.isArray(tier2Rule.kinds) && tier2Rule.kinds.includes(kind);
+        if (!trigOk && !kindOk) continue;
+      }
 
       const img = typeof S.image === "function" ? S.image(item) : item.image || null;
       if (!img || !img.startsWith("https://")) continue;
@@ -2063,15 +2169,32 @@ export function createInspiration({
       const entry =
         (typeof S.entryOf === "function" ? S.entryOf(r.d) : null) ||
         lookupCatalogEntry(S, item.parent);
+      const isTier1 = inspTiers.tier1.has(parentId);
+      // Skip non-gallery asset/font/tool/template docs unless explicitly kit/component or Tier 1 curated
+      if (
+        entry &&
+        !isTier1 &&
+        kind !== "kit" &&
+        kind !== "component" &&
+        ["asset-library", "icon-set", "font-foundry", "tool", "generator", "plugin", "article", "course"].includes(entry.type)
+      ) {
+        continue;
+      }
       const desc = typeof S.description === "function" ? S.description(item) : item.description || "";
       const haystack = `${item.name || ""} ${item.parent || ""} ${entry?.name || ""} ${desc || ""} ${(item.elements || []).join(" ")}`;
 
       let score = Number(r.score) || 1;
+      if (isTier1 && kind !== "kit" && kind !== "component") score *= 1.4;
+      if (entry?.type === "gallery" && kind !== "kit" && kind !== "component") score *= 1.15;
       if (kind === "kit" && /\b(?:figma|kit|kits|relume|template|templates|uikit|ui\s+kit|design\s+system)\b/i.test(haystack)) {
         score *= 1.6;
       } else if (kind === "app" && /\b(?:app|mobile|ios|android|dashboard|screen|screens|saas)\b/i.test(haystack)) {
         score *= 1.5;
+      } else if (kind === "web" && /\b(?:landing|website|homepage|hero|saas|portfolio|agency)\b/i.test(haystack)) {
+        score *= 1.25;
       }
+      if (theme === "dark" && (parentId === "darkmodedesign-com" || /\bdark\b/i.test(haystack))) score *= 1.3;
+      if (theme === "light" && /\blight\b/i.test(haystack)) score *= 1.2;
 
       const tags = [
         ...(Array.isArray(item.elements) ? item.elements : []),
@@ -2101,13 +2224,21 @@ export function createInspiration({
 
     filtered.sort((a, b) => b.score - a.score);
 
-    // Per-site diversity: group by item.parent (ordered by best-scoring hit) and round-robin
-    const byParent = new Map();
+    // Tiered per-site diversity: strong hits (>= 55% of top score) round-robin before weak hits
+    // so a score=2 junk parent never jumps ahead of a score=24 curated gallery hit.
+    const topScore = filtered[0]?.score || 0;
+    const strongCut = topScore * 0.55;
+    const strongByParent = new Map();
+    const weakByParent = new Map();
     for (const row of filtered) {
-      if (!byParent.has(row.parent)) byParent.set(row.parent, []);
-      byParent.get(row.parent).push(row.candidate);
+      const bucket = row.score >= strongCut ? strongByParent : weakByParent;
+      if (!bucket.has(row.parent)) bucket.set(row.parent, []);
+      bucket.get(row.parent).push(row.candidate);
     }
-    const items = roundRobinGroups([...byParent.values()]).slice(0, 24);
+    const items = [
+      ...roundRobinGroups([...strongByParent.values()]),
+      ...roundRobinGroups([...weakByParent.values()]),
+    ].slice(0, 24);
     return { items, status: `${items.length} hits` };
   }
 
@@ -2132,6 +2263,9 @@ export function createInspiration({
       return { items: [], status: "invalid-json" };
     }
     const items = parseBraveImageResults(json, siteFilter);
+    for (const item of items) {
+      if (item.url) braveMetaCache.set(canonicalUrlKey(item.url), item);
+    }
     return { items, status: `${items.length} hits` };
   }
 
@@ -2144,7 +2278,7 @@ export function createInspiration({
     const res = await paced("layers.to", () => guardedGet(url, { timeout: SOURCE_TIMEOUT_MS }));
     if (!res.ok) return { items: [], status: `http-${res.status}` };
     const items = parseLayersSearch(res.text);
-    searchCache.set(key, items);
+    if (items.length) searchCache.set(key, items);
     return { items, status: `${items.length} hits` };
   }
 
@@ -2157,7 +2291,7 @@ export function createInspiration({
     const res = await paced("www.awwwards.com", () => guardedGet(url, { timeout: SOURCE_TIMEOUT_MS }));
     if (!res.ok) return { items: [], status: `http-${res.status}` };
     const items = parseAwwwardsSearch(res.text);
-    searchCache.set(key, items);
+    if (items.length) searchCache.set(key, items);
     return { items, status: `${items.length} hits` };
   }
 
@@ -2170,8 +2304,25 @@ export function createInspiration({
     const res = await paced("onepagelove.com", () => guardedGet(url, { timeout: SOURCE_TIMEOUT_MS }));
     if (!res.ok) return { items: [], status: `http-${res.status}` };
     const items = parseOnePageLoveSearch(res.text);
-    searchCache.set(key, items);
+    if (items.length) searchCache.set(key, items);
     return { items, status: `${items.length} hits` };
+  }
+
+  function rankLapaByQuery(items, query, cat) {
+    const qToks = String(query || "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length >= 3 && t !== cat);
+    if (!qToks.length || items.length <= 1) return items;
+    return items
+      .map((item, idx) => {
+        const hay = `${item.title || ""} ${item.id || ""} ${(item.tags || []).join(" ")}`.toLowerCase();
+        let hits = 0;
+        for (const t of qToks) if (hay.includes(t)) hits++;
+        return { item, hits, idx };
+      })
+      .sort((a, b) => b.hits - a.hits || a.idx - b.idx)
+      .map((x) => x.item);
   }
 
   async function searchLapa(query) {
@@ -2180,14 +2331,14 @@ export function createInspiration({
 
     const key = `lapa:${cat}`;
     const hit = searchCache.get(key);
-    if (hit) return { items: hit, status: `${hit.length} hits (${cat}, cached)` };
+    if (hit) return { items: rankLapaByQuery(hit, query, cat), status: `${hit.length} hits (${cat}, cached)` };
 
     const url = `https://www.lapa.ninja/category/${encodeURIComponent(cat)}/`;
     const res = await paced("www.lapa.ninja", () => guardedGet(url, { timeout: SOURCE_TIMEOUT_MS }));
     if (!res.ok) return { items: [], status: `http-${res.status}` };
     const items = parseLapaCategory(res.text, cat);
-    searchCache.set(key, items);
-    return { items, status: `${items.length} hits (${cat})` };
+    if (items.length) searchCache.set(key, items);
+    return { items: rankLapaByQuery(items, query, cat), status: `${items.length} hits (${cat})` };
   }
 
   async function searchFigma(query) {
@@ -2203,6 +2354,7 @@ export function createInspiration({
       if (hasBraveKey()) {
         const fb = await searchBrave(query, "figma.com/community/file");
         for (const item of fb.items) if (item.id) figmaMetaCache.set(item.id, item);
+        if (fb.items.length) searchCache.set(key, fb.items);
         return {
           items: fb.items,
           status: fb.items.length ? `waf-cooldown (brave: ${fb.items.length} hits)` : "waf-cooldown",
@@ -2215,6 +2367,7 @@ export function createInspiration({
       if (hasBraveKey()) {
         const fb = await searchBrave(query, "figma.com/community/file");
         for (const item of fb.items) if (item.id) figmaMetaCache.set(item.id, item);
+        if (fb.items.length) searchCache.set(key, fb.items);
         return {
           items: fb.items,
           status: fb.items.length ? `waf-cooldown (brave: ${fb.items.length} hits)` : "waf-cooldown",
@@ -2223,7 +2376,7 @@ export function createInspiration({
       return { items: [], status: "waf-cooldown" };
     }
 
-    const url = `https://www.figma.com/api/search/community_resources?query=${encodeURIComponent(query)}&editor_type=all&price=all&sort_by=relevancy&creators=all`;
+    const url = `https://www.figma.com/api/search/community_resources?query=${encodeURIComponent(query)}&editor_type=figma&price=all&resource_type=files&sort_by=relevancy&creators=all`;
     const res = await paced("www.figma.com", () =>
       guardedGet(url, { timeout: SOURCE_TIMEOUT_MS, accept: "application/json" }),
     );
@@ -2240,7 +2393,7 @@ export function createInspiration({
     }
     const items = parseFigmaSearch(json);
     for (const item of items) figmaMetaCache.set(item.id, item);
-    searchCache.set(key, items);
+    if (items.length) searchCache.set(key, items);
     return { items, status: `${items.length} hits` };
   }
 
@@ -2251,7 +2404,7 @@ export function createInspiration({
     if (hit) return { items: hit, status: `${hit.length} hits (cached)` };
 
     const res = await searchBrave(query, "dribbble.com/shots");
-    if (res.items.length || res.status === "0 hits") searchCache.set(key, res.items);
+    if (res.items.length) searchCache.set(key, res.items);
     return res;
   }
 
@@ -2281,12 +2434,23 @@ export function createInspiration({
 
   // ---------------------------------------------------------------- searchInspiration
 
-  async function searchInspiration({ query, sources = ["all"], kind = "all", limit = 4, include_images = true } = {}) {
+  async function searchInspiration({ query, sources = ["all"], kind = "all", style = null, platform = null, theme = null, limit = 4, include_images = true } = {}) {
     const q = String(query ?? "").trim();
     if (!q) throw new Error("Pass a non-empty search query.");
     const normKind = INSPIRATION_KINDS.includes(kind) ? kind : "all";
+    const normStyle = style ? String(style).trim().toLowerCase() : null;
+    const normPlatform = platform ? String(platform).trim().toLowerCase() : null;
+    const normTheme = theme === "dark" || theme === "light" ? theme : null;
     const L = Math.max(1, Math.min(8, Math.floor(Number(limit) || 4)));
     const attachImages = include_images !== false;
+    // Enrich live showcase queries with explicit aesthetic/theme qualifiers when not already in q
+    const liveQ = [
+      q,
+      normStyle && !q.toLowerCase().includes(normStyle.replace(/-/g, " ")) ? normStyle.replace(/-/g, " ") : "",
+      normTheme && !new RegExp(`\\b${normTheme}\\b`, "i").test(q) ? normTheme : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
     const activeSources = resolveActiveSources(sources, normKind);
     const sources_status = {};
@@ -2295,19 +2459,19 @@ export function createInspiration({
     const runAdapter = (src) => {
       switch (src) {
         case "catalog":
-          return searchCatalog(q, normKind);
+          return searchCatalog(q, normKind, { style: normStyle, platform: normPlatform, theme: normTheme });
         case "layers":
-          return searchLayers(q);
+          return searchLayers(liveQ);
         case "awwwards":
-          return searchAwwwards(q);
+          return searchAwwwards(liveQ);
         case "onepagelove":
-          return searchOnePageLove(q);
+          return searchOnePageLove(liveQ);
         case "lapa":
-          return searchLapa(q);
+          return searchLapa(liveQ);
         case "figma":
-          return searchFigma(q);
+          return searchFigma(liveQ);
         case "dribbble":
-          return searchDribbble(q);
+          return searchDribbble(liveQ);
         default:
           return Promise.resolve({ items: [], status: "unknown" });
       }
@@ -2509,6 +2673,14 @@ export function createInspiration({
       return parseInspectUrl(trimmed);
     }
 
+    // Accept bare catalog item IDs (e.g. "minimal-gallery/some-slug" copied from search_resources / list_pages)
+    if (trimmed.includes("/") && !/[\s\\]/.test(trimmed) && !trimmed.includes("..")) {
+      const S = resolveSearch();
+      if (lookupCatalogItem(S, trimmed)) {
+        return { source: "catalog", id: trimmed, url: null, cacheKey: `catalog:${trimmed}` };
+      }
+    }
+
     throw new Error(`Unsupported ref "${trimmed}". Use a prefixed ref (layers:, awwwards:, onepagelove:, lapa:, figma:, catalog:) or a public https:// URL.`);
   }
 
@@ -2625,7 +2797,7 @@ export function createInspiration({
         palette: [],
         candidates: parsed.images.map((img) => ({
           url: img.url,
-          rawUrl: img.url,
+          rawUrl: img.rawUrl || img.url,
           label: img.label,
           preferSlice: img.role === "desktop",
           isDesktop: img.role === "desktop",
@@ -2760,8 +2932,21 @@ export function createInspiration({
         const entry = lookupCatalogEntry(S, item.parent);
         storedAuthor = entry?.name || item.parent || null;
         storedTags = [...(item.elements || []), ...Object.values(item.variants || {}).flat()].filter(Boolean).slice(0, 8);
+
+        // Delegate catalog items pointing at known showcase platforms (awwwards, onepagelove, lapa, layers) to their dedicated parsers!
+        try {
+          const delegated = parseInspectUrl(pageUrl);
+          if (delegated.source !== "web") {
+            const sub = await loadDetailMetadata(delegated);
+            if (sub?.candidates?.length) return { ...sub, source: "catalog" };
+          }
+        } catch {
+          /* fall through to generic catalog inspection */
+        }
       }
 
+      // Check Brave metadata cache first for WAF-protected URLs (e.g. Dribbble shots discovered via Brave)
+      const braveCached = braveMetaCache.get(canonicalUrlKey(pageUrl));
       const host = new URL(pageUrl).host;
       let html = "";
       let fetchNote = null;
@@ -2773,23 +2958,24 @@ export function createInspiration({
         fetchNote = e?.message || "page fetch failed";
       }
 
-      if (!html && !storedImage) {
+      const fallbackImg = storedImage || braveCached?.fullImageUrl || braveCached?.imageUrl || null;
+      if (!html && !fallbackImg) {
         throw new Error(`Could not inspect ${pageUrl}: ${fetchNote || "empty response"}.`);
       }
 
       const meta = html ? headMeta(html, pageUrl) : { title: null, description: null, image: null };
       const imgs = html
-        ? extractMainPageImages(html, pageUrl, { fallbackImage: storedImage })
-        : storedImage
-          ? [storedImage]
+        ? extractMainPageImages(html, pageUrl, { fallbackImage: fallbackImg })
+        : fallbackImg
+          ? [fallbackImg]
           : [];
 
       detail = {
         source: target.source,
-        title: storedTitle || meta.title || pageUrl,
+        title: storedTitle || braveCached?.title || meta.title || pageUrl,
         url: pageUrl,
         live_url: null,
-        author: storedAuthor,
+        author: storedAuthor || braveCached?.author || null,
         description: storedDesc || meta.description || null,
         tags: storedTags,
         palette: [],
@@ -2799,11 +2985,14 @@ export function createInspiration({
           label: i === 0 ? "Primary screenshot" : `Screenshot ${i + 1}`,
           preferSlice: i === 0,
         })),
-        baseNotes: fetchNote && storedImage ? [`${fetchNote}; fell back to stored catalog preview image.`] : [],
+        baseNotes: fetchNote && fallbackImg ? [`${fetchNote}; fell back to stored catalog preview image.`] : [],
+        _cacheable: Boolean(imgs.length && !fetchNote),
       };
     }
 
-    detailCache.set(target.cacheKey, detail);
+    if (detail.candidates?.length && detail._cacheable !== false) {
+      detailCache.set(target.cacheKey, detail);
+    }
     return detail;
   }
 
@@ -2832,9 +3021,16 @@ export function createInspiration({
     const attachedImages = [];
     const images_meta = [];
     const seenImageData = new Set();
+    // Cap candidate pool and enforce an overall wall-clock budget so broken galleries never hang inspect_inspiration
+    pool = pool.slice(0, Math.max(maxImgs * 3, 12));
+    const inspectDeadline = now() + 18_000;
 
     for (const cand of pool) {
       if (attachedImages.length >= maxImgs) break;
+      if (now() >= inspectDeadline && attachedImages.length > 0) {
+        notes.push("Stopped fetching additional images after 18 s budget.");
+        break;
+      }
 
       const remaining = maxImgs - attachedImages.length;
       const shouldTrySlice =
@@ -2946,13 +3142,22 @@ export function createInspiration({
           const digest = imageDataDigest(b64);
           if (seenImageData.has(digest)) continue;
           seenImageData.add(digest);
-          attachedImages.push({ data: b64, mimeType: s.mimeType || "image/jpeg" });
+          const sliceLabel = s.label || `${cand.label} slice`;
+          const sliceW = Number(s.width) || null;
+          const sliceH = Number(s.height) || null;
+          const sliceIdx = attachedImages.length + 1;
+          const sliceDims = sliceW && sliceH ? ` (${sliceW}×${sliceH})` : "";
+          attachedImages.push({
+            data: b64,
+            mimeType: s.mimeType || "image/jpeg",
+            caption: `[${sliceIdx}] ${sliceLabel}${sliceDims} [sliced]`,
+          });
           images_meta.push({
             index: attachedImages.length,
-            label: s.label || `${cand.label} slice`,
+            label: sliceLabel,
             url: fetchUrl,
-            width: Number(s.width) || null,
-            height: Number(s.height) || null,
+            width: sliceW,
+            height: sliceH,
             sliced: true,
             attached: true,
           });
@@ -2970,13 +3175,21 @@ export function createInspiration({
         if (sliceUnavailableReason) {
           notes.push(`Tall-page slicing unavailable (${sliceUnavailableReason}); embedded single scaled image.`);
         }
-        attachedImages.push({ data: emb.image.data, mimeType: emb.image.mimeType });
+        const imgW = Number(slicedResult?.width) || cand.width || null;
+        const imgH = Number(slicedResult?.height) || cand.height || null;
+        const imgIdx = attachedImages.length + 1;
+        const imgDims = imgW && imgH ? ` (${imgW}×${imgH})` : "";
+        attachedImages.push({
+          data: emb.image.data,
+          mimeType: emb.image.mimeType,
+          caption: `[${imgIdx}] ${cand.label}${imgDims}`,
+        });
         images_meta.push({
           index: attachedImages.length,
           label: cand.label,
           url: fetchUrl,
-          width: Number(slicedResult?.width) || cand.width || null,
-          height: Number(slicedResult?.height) || cand.height || null,
+          width: imgW,
+          height: imgH,
           sliced: false,
           attached: true,
         });
@@ -2986,6 +3199,27 @@ export function createInspiration({
         }
         notes.push(`${cand.label}: ${emb?.note || "could not embed image"}`);
       }
+    }
+
+    // Pixel-derived Design DNA extraction on the primary attached screenshot (fills palette/polarity/accent/dims for ALL sources!)
+    let designDna = null;
+    if (attachedImages.length > 0 && slicer) {
+      try {
+        const primaryBuf = Buffer.from(attachedImages[0].data, "base64");
+        designDna = await extractImageDesignDna(primaryBuf, { slicer, timeout: 3_500 });
+      } catch {
+        designDna = null;
+      }
+    }
+    const effectivePalette =
+      detail.palette?.length
+        ? detail.palette
+        : designDna?.palette?.length
+          ? designDna.palette.map((p) => `${p.hex} (${p.pct}%)`)
+          : [];
+    if (designDna?.width && designDna?.height && images_meta[0] && !images_meta[0].width) {
+      images_meta[0].width = designDna.width;
+      images_meta[0].height = designDna.height;
     }
 
     const links = [{ uri: detail.url, name: detail.title }];
@@ -2999,7 +3233,17 @@ export function createInspiration({
     ];
     if (detail.live_url) lines.push(`live_url: ${detail.live_url}`);
     if (detail.author) lines.push(`author: ${detail.author}`);
-    if (detail.palette?.length) lines.push(`palette: ${detail.palette.join(", ")}`);
+    if (effectivePalette.length) lines.push(`palette: ${effectivePalette.join(", ")}`);
+    if (designDna?.polarity) {
+      const dnaParts = [
+        `polarity: ${designDna.polarity}`,
+        designDna.surface ? `surface: ${designDna.surface}` : null,
+        designDna.accent ? `accent: ${designDna.accent}` : "accent: monochrome/neutral",
+        designDna.discipline ? `discipline: ${designDna.discipline}` : null,
+        designDna.geometry ? `geometry: ${designDna.geometry}` : null,
+      ].filter(Boolean);
+      lines.push(`design_dna: ${dnaParts.join(" · ")}`);
+    }
     if (detail.tags?.length) lines.push(`tags: ${detail.tags.join(", ")}`);
     if (detail.description) lines.push(`description: ${clipText(detail.description, 400)}`);
 
@@ -3009,6 +3253,10 @@ export function createInspiration({
         const dims = m.width && m.height ? ` (${m.width}×${m.height})` : "";
         lines.push(`[${m.index}] ${m.label}${dims}${m.sliced ? " [sliced]" : ""}`);
       }
+      const nextStyle = designDna?.polarity === "dark" ? "dark-saas" : "minimal";
+      lines.push(
+        `taste_brief: Study the pixels before coding — extract (1) surface/border/ink hierarchy + 1 accent from palette, (2) display-to-body type contrast & generous whitespace, (3) focal asymmetry over default 3-card grids → next: discover_kits({ style: "${nextStyle}" }) to commit to ONE cohesive kit.`,
+      );
     } else {
       lines.push("images (0): none embedded.");
     }
@@ -3028,7 +3276,7 @@ export function createInspiration({
         author: detail.author || null,
         description: detail.description || null,
         tags: detail.tags || [],
-        palette: detail.palette || [],
+        palette: effectivePalette,
         images_meta,
         notes,
       },
@@ -3040,6 +3288,7 @@ export function createInspiration({
     searchCache.clear();
     detailCache.clear();
     figmaMetaCache.clear();
+    braveMetaCache.clear();
     figmaCooldownUntil = 0;
     if (imageCache) {
       for (const key of [...imageCache.keys()]) {

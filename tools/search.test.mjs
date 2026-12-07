@@ -392,10 +392,12 @@ test("a query still ranks the way it did: filters only change query-less calls",
 
 // ---------------------------------------------------------------- brief 32 / Wave 2: repo words, docs↔code twins, framework filter, navigational & taxonomy upgrades
 
-test("INDEX_SCHEMA is 10 and rejects stale schema-9 and schema-8 index files on load", () => {
-  expect(INDEX_SCHEMA).toBe(10);
+test("INDEX_SCHEMA is 11 and rejects stale schema-10, schema-9 and schema-8 index files on load", () => {
+  expect(INDEX_SCHEMA).toBe(11);
   const { file, catalogFile } = files(buildIndex(entries, items));
   const raw = JSON.parse(readFileSync(file, "utf8"));
+  writeFileSync(file, JSON.stringify({ ...raw, schema: 10 }));
+  expect(loadIndex(entries, { file, catalogFile })).toBeNull();
   writeFileSync(file, JSON.stringify({ ...raw, schema: 9 }));
   expect(loadIndex(entries, { file, catalogFile })).toBeNull();
   writeFileSync(file, JSON.stringify({ ...raw, schema: 8 }));
@@ -663,7 +665,24 @@ test("Brief 32 #1 + parent metadata inheritance: repo words, stack and style key
 test("exported constants & itemMeta classify platforms, roles, styles, isNonUi, isGenericPrimitive and isNoveltyTheme", () => {
   expect(PLATFORMS).toEqual(["web", "mobile", "react-native", "ios", "flutter", "android", "vue", "svelte", "angular", "solid", "terminal", "video", "pdf-email"]);
   expect(ROLES).toEqual(["component", "block", "animation", "asset", "utility"]);
-  expect(STYLES).toEqual(["minimal", "brutalist", "glass", "ios-native", "material-3", "retro", "playful", "editorial", "3d", "bento", "dark-tech", "animated"]);
+  expect(STYLES).toEqual([
+    "minimal",
+    "brutalist",
+    "glass",
+    "ios-native",
+    "material-3",
+    "retro",
+    "playful",
+    "editorial",
+    "3d",
+    "bento",
+    "dark-tech",
+    "animated",
+    "dark-saas",
+    "enterprise",
+    "data-viz",
+    "ai-ui",
+  ]);
 
   const remocn = site("remocn-dev", { domain: "remocn.dev", name: "Remocn", stack: ["react", "remotion"] });
   const termcn = site("termcn-vercel-app", { domain: "termcn.vercel.app", name: "Termcn", stack: ["react", "ink", "opentui"] });
@@ -1180,4 +1199,29 @@ test("multi-framework parent items explicitly scoped to one framework do not lea
   expect(svelteToast).toEqual(["ark-ui-com/toast-svelte"]);
   const svelteCode = S.rank("", { scope: "items", platform: "svelte", access: "code" }).ranked.map((r) => S.itemOf(r.d).id);
   expect(svelteCode).toEqual(["canvasui-dev/ascii-object-svelte"]);
+});
+
+test("100x ranking fixes: NFKC normalization, stemWord irregulars, multi-tenant host stripping, weighted coverage, and craft-prior filter sorting", () => {
+  const es = [
+    site("cool-ui-hosted", { domain: "cool-ui.vercel.app", name: "Cool UI", desc: "Minimalist buttons" }),
+    site("other-kit-hosted", { domain: "other-kit.vercel.app", name: "Other Kit", desc: "Tables" }),
+    site("coss-com", { domain: "coss.com", name: "coss ui", desc: "Accessible Base UI components", mentions: 8 }),
+    site("www-warcraftcn-com", { domain: "warcraftcn.com", name: "WarcraftCN", desc: "Warcraft retro UI", mentions: 1 }),
+  ];
+  const its = [
+    { id: "coss-com/hero-section", parent: "coss-com", name: "Hero Section", access: "code", granularity: "variant", from: "registry", elements: ["hero"], variants: {}, description: "Editorial hero with crisp typography" },
+    { id: "www-warcraftcn-com/hero-orc", parent: "www-warcraftcn-com", name: "Hero Orc", access: "code", granularity: "variant", from: "registry", elements: ["hero"], variants: {}, description: "Warcraft hero banner" },
+    { id: "cool-ui-hosted/button", parent: "cool-ui-hosted", name: "Button", access: "code", granularity: "variant", from: "registry", elements: ["button"], variants: {} },
+  ];
+  const S = createSearch(es, buildIndex(es, its));
+  // Multi-tenant host suffix ("vercel", "app") must not falsely match every *.vercel.app project
+  expect(S.rank("vercel", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id)).not.toContain("cool-ui-hosted/button");
+  // Irregular plural "heroes" matches "hero"
+  const heroIds = S.rank("heroes", { scope: "items" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(heroIds[0]).toBe("coss-com/hero-section");
+  // Filter-only calls rank flagship/rich kits ahead of demoted/alphabetical entries
+  const filtered = S.rank("", { scope: "items", element: "hero" }).ranked.map((r) => S.itemOf(r.d).id);
+  expect(filtered[0]).toBe("coss-com/hero-section");
+  // NFKC fullwidth query still resolves identically
+  expect(S.rank("\uFF28\uFF45\uFF52\uFF4F", { scope: "items" }).ranked.length).toBeGreaterThan(0);
 });
